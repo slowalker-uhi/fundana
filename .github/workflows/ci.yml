@@ -68,9 +68,15 @@ jobs:
           node --check web/app.js
           for f in audit/ui/*/_tools/*.mjs; do node --check "$f"; done
 
-      - name: UI 契约（字段/DOM 对应）
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - run: python scripts/check_ui_contract.py
+      - name: 安装 Python 依赖（契约脚本要 import fundana 包）
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: UI 契约（字段/DOM 对应）
+        run: python scripts/check_ui_contract.py

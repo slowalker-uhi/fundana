@@ -2761,7 +2761,7 @@ ZIP：`audit/ui/stage617/ui_screenshots_stage617.zip` **1,554,267B / 19 entries 
 | 15 | Production Safety | PASS | PROTECTED 状态包 + 恢复点 + 回滚镜像 1.0.28 在场 |
 | 16 | Natural Acceptance | PENDING | 连续交易日 0/3（12-13 为 skipped，周日无披露） |
 | 17 | Production Deployment | PASS | 1.0.29 双容器 healthy，healthz `code_version=1.0.29` |
-| 18 | Git | BLOCKED | 本地提交 `4e277cd`，push 被 DNS 劫持阻断 |
+| 18 | Git | PUSHED | 提交 `4e277cd`…`a6341e8` 已推送；18:41 后仓库迁移到 `slowalker-uhi/fundana`，`main` + 全部 tag 已推新库（详见 §26.18） |
 | 19 | Resource Governance | PASS | 394GB 可用（41% 余量），未 prune，容器仅 api+scheduler |
 | 20 | Corporate Action Evidence | PARTIAL | 15/15 真实分红、金额 100% 已知；事件表只覆盖 175/9,219 只 |
 | 21 | Holdings Data Integrity | PARTIAL | 472007 修复生效；F-110 与 4 只债券身份未闭环 |
@@ -2775,14 +2775,14 @@ ZIP：`audit/ui/stage617/ui_screenshots_stage617.zip` **1,554,267B / 19 entries 
 | 29 | UI Screenshot Evidence | PASS | 14 张 PNG + ZIP 1,554,267B / 19 entries / testzip ok |
 | 30 | Resource Cleanup & Backup Retention | PARTIAL | backups 123GB 未 prune；F-102 的 INTERRUPTED 标记未落 |
 | 31 | Git Commit Hygiene | PASS | 6 个提交信息含动机与影响面，工作树干净（除 3 个临时探针） |
-| 32 | Version/Tag/GitHub Release Consistency | BLOCKED | tag v1.0.29 无法推送；1.0.29 无 Release |
+| 32 | Version/Tag/GitHub Release Consistency | PASS | tag `v1.0.29` 指向 `4e277cd`，已推两库；Release `v1.0.29`（prerelease）已建；新库 tag 同步 |
 | 33 | README & CHANGELOG Accuracy | PARTIAL | README 徽章 6.16 已更新；无 1.0.29 CHANGELOG 条目 |
 
 ### 26.16 八项总裁定
 
 | # | 判定 | 状态 | 说明 |
 | --- | --- | --- | --- |
-| 1 | Git | **BLOCKED** | 6 个提交本地完成（HEAD `4e277cd`），push 因 DNS 劫持（github.com→198.19.221.96）与 TLS `SEC_E_INVALID_TOKEN` 失败；ssh.github.com→198.19.246.39 直接 close；baidu/pypi 正常，属时段性网络阻断，不是凭据问题 |
+| 1 | Git | **PUSHED** | 网络恢复后 `8d37ec3..a6341e8` 推送成功；随后按 m25603 把仓库迁到 `slowalker-uhi/fundana`（`main` + v1.0.24…v1.0.29 全部 tag），tag `v1.0.29`→`4e277cd`、Release 已建；CI 改由 Actions 跑（§26.18） |
 | 2 | Production | **DEPLOYED** | 1.0.29 `sha256:fa52fe24…`，api+scheduler healthy，schema 0070，回滚镜像 1.0.28 在场 |
 | 3 | Date Integrity | **PARTIAL** | 12-11 为有效净值日、lag 0、日期证据未证 0；但 251 只义务缺口与 2027 悬崖未解，`unknown_lifecycle` 92 只 |
 | 4 | Metric Integrity | **PASS** | 6 指标独立复算零 FAIL（6.16）+ 事件链三闸重建（本轮），009605 假分红已消除 |
