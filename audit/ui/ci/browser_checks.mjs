@@ -231,6 +231,11 @@ async function main() {
     /* ── 4. 对比：勾 2 只 → #cmp-body ── */
     await step("compare-two", async () => {
       await openRankings(page);
+      // 「比」列不在核心视图（cmp 非 core），必须先展开「全部字段」才有点选入口。
+      const toggle = await page.$("#col-toggle");
+      if (toggle && (await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+      await page.waitForFunction(() => document.querySelectorAll("#rank-body tbody input.cmp").length > 0,
+        null, { timeout: 15000 });
       await page.click('tr[data-fcode="007001"] input.cmp');
       await page.click('tr[data-fcode="007002"] input.cmp');
       const bar = await page.$eval("#cmp-bar", (el) => (el.innerText || "").trim());
