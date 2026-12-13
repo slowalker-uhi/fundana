@@ -59,7 +59,14 @@ OBSERVATION_FIELDS = ("status", "start_date", "end_date", "n_obs", "max_gap_days
 
 # 计算输入指纹的口径版本：收益路径、窗口规则、门槛任一改变都要进位，
 # 否则"同 hash"会被误读成"同输入"（F-109）。
-FORWARD_CONTRACT = "forward-observe-2026.12.1"
+# 2026.12.2：指纹从"净值行 + 版本"扩到真实输入全集（公司行为 / 费率 / 窗口规则 /
+# config_hash），旧口径的 hash 与新口径不可比，故进位。
+FORWARD_CONTRACT = "forward-observe-2026.12.2"
+
+# 0071 给修订台账补的列（F-109）。旧库/最小 schema 没有这些列时，写入端按
+# PRAGMA table_info 自动降级，绝不因缺列抛异常（与 0065/0069 的兼容策略一致）。
+REVISION_EXTRA_COLUMNS = ("formula_contract", "config_hash", "input_hash",
+                          "prev_input_hash", "trigger", "supersedes_revision_id")
 
 # 什么算"结论变了"：状态 + 结果数值。依据字段（n_obs / end_date / reason_code…）
 # 会随净值到账每天变化，但它们不改变结论；若一并算作变更，not_ready 行会每天刷一条
@@ -129,6 +136,81 @@ def _row_get(row, key: str, default=None):
         return default
 
 
+# ── F-109：输入指纹要覆盖的真实输入 ─────────────────────────────────────────
+# 只把净值行塞进 hash 不够。同一批净值在不同外部事实下算出的东西不可比：
+# 公司行为会改写收益链（0061/0067 起事件参与复权），费率决定费后口径，
+# 窗口/门槛规则一改整条判定就换了。这些输入分三层取：
+#   cohort 级静态（口径契约 / config_hash / 代码版本 / 无风险利率 / 冻结时刻）、
+#   基金级动态（公司行为快照 / 费率快照）、
+#   观察级（净值行 + 起算日 + target + grace + 最小点数比例与期望点数）。
+
+
+def _expected_points(horizon: int, min_ratio: float) -> int:
+    """到期所需最少净值点数。_observe 用它判 insufficient_points，指纹也必须同口径。"""
+    return max(3, int(round(horizon * 252.0 / 365.0 * min_ratio)))
+
+
+def _cohort_inputs(cohort: dict) -> dict[str, Any]:
+    """cohort 级静态输入。freeze_json 是建 cohort 时冻结的不可变快照。"""
+    freeze: dict = {}
+    raw = cohort.get("freeze_json")
+    if raw:
+        try:
+            freeze = json.loads(raw) or {}
+        except (TypeError, ValueError):
+            freeze = {}
+    return {
+        "business_date": str(cohort.get("business_date") or "")[:10],
+        "formula_contract": str(cohort.get("formula_contract")
+                                or freeze.get("formula_contract") or ""),
+        "config_hash": str(freeze.get("config_hash") or ""),
+        "code_version": str(freeze.get("code_version") or ""),
+        "risk_free_rate": freeze.get("risk_free_rate"),
+        "frozen_at": str(freeze.get("frozen_at") or "")[:19],
+    }
+
+
+def _digest(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                                     default=str).encode("utf-8")).hexdigest()
+
+
+def _aux_inputs(conn) -> dict[str, dict]:
+    """按 fcode 汇总会影响收益/成本口径的外部输入：公司行为与费率。
+
+    两张表都很小（事件按基金几十条、费率按基金几档），整表读一次比每只基金各查
+    两次便宜得多。缺表（旧库 / 测试里的最小 schema）时退化为空映射，指纹照常算，
+    只是标记"本库无此类输入"，不抛异常。
+    """
+    events: dict[str, list] = {}
+    try:
+        for r in conn.execute(
+                "SELECT fcode, event_type, ex_date, cash_per_unit, split_factor, unit_basis,"
+                " revision, COALESCE(observed_at, '') FROM fund_corporate_action"
+                " ORDER BY fcode, ex_date, event_type"):
+            events.setdefault(r["fcode"], []).append(list(r))
+    except Exception:                                        # noqa: BLE001
+        events = {}
+    fees: dict[str, list] = {}
+    try:
+        for r in conn.execute(
+                "SELECT fcode, kind, tier_no, amount_lo_cny, amount_hi_cny, days_lo, days_hi,"
+                " rate_pct, discount_pct, fixed_cny FROM fund_fee_tier"
+                " ORDER BY fcode, kind, tier_no"):
+            fees.setdefault(r["fcode"], []).append(list(r))
+    except Exception:                                        # noqa: BLE001
+        fees = {}
+    try:
+        for r in conn.execute(
+                "SELECT fcode, mgr_fee_pct, trust_fee_pct, sales_fee_pct, has_discount"
+                " FROM fund_fee_meta ORDER BY fcode"):
+            fees.setdefault(r["fcode"], []).append(["meta"] + list(r)[1:])
+    except Exception:                                        # noqa: BLE001
+        pass
+    return {"events": {k: _digest(v) for k, v in events.items()},
+            "fees": {k: _digest(v) for k, v in fees.items()}}
+
+
 def _member_roles(conn, cohort_id: str) -> dict[str, set]:
     """(cohort, fcode) -> 角色集合。同一基金可以同时是 formal 与对照（或多条 matched_to），
     但经济观察只有一条 —— 汇总必须按观察聚合，不能按 member 行聚合（F-105/F-106）。"""
@@ -149,14 +231,18 @@ def _obs_row(conn, key):
 
 
 def _write_observation(conn, key, payload: dict, cols: set, *, revision_no: int,
-                       computed_at: str | None, touch: str, exists: bool) -> None:
+                       computed_at: str | None, touch: str, exists: bool,
+                       touch_only: bool = False) -> None:
     """落当前值。列按库内实况取（旧库可能没有 revision_no / last_computed_at）。
 
     - 值变了（或首写）才写 computed_at —— 它表示"当前值产生的时刻"；
-    - last_computed_at 每次求值都刷新 —— 它表示"最后一次被重算过"。
-    两条合起来才能回答"这条 matured 是不是被重算过、重算有没有改变结论"。
+    - last_computed_at / last_attempted_at 每次求值都刷新 —— 表示"最后一次被求值"；
+    - touch_only=True 只刷新时间戳，载荷一个字节都不写（输入指纹未变的幂等重算）。
+    三条合起来才能回答"这条 matured 是不是被重算过、重算有没有改变结论"。
     """
-    data: list[tuple[str, Any]] = [(k, payload.get(k)) for k in OBSERVATION_FIELDS if k in cols]
+    touch_only = touch_only and exists          # 首写必须带完整载荷，不能只写时间戳
+    data: list[tuple[str, Any]] = [] if touch_only else [
+        (k, payload.get(k)) for k in OBSERVATION_FIELDS if k in cols]
     if "revision_no" in cols:
         data.append(("revision_no", revision_no))
     if "last_computed_at" in cols:
@@ -185,18 +271,29 @@ def _write_observation(conn, key, payload: dict, cols: set, *, revision_no: int,
 
 
 def record_revision(conn, observation_id, *, prev, new, inputs_version, reason,
-                    publication_id=None, computed_at=None) -> dict[str, Any]:
+                    publication_id=None, computed_at=None, formula_contract=None,
+                    config_hash=None, trigger=None, supersedes=None) -> dict[str, Any]:
     """前瞻观察的**唯一**写入口：先落当前值，再（仅当结论变化时）追加一条修订。
 
     prev 传 None = 由本函数按 observation_id 回读现有行（推荐，调用方不必自己维护前值）；
     也可显式传上一版载荷用于回放/补录。new 是本次算出的载荷（_observe 的返回值）。
 
-    规则：
-    - 只有 JUDGMENT_FIELDS 真的变化才写 revision；同值重算只刷新 last_computed_at；
-    - 首写（库内无该行）写一条 is_initial=1 的修订，prev_* 为 NULL —— 这样"第一版结论
-      基于哪版输入算出来"同样有答案，留痕不留空白；
+    三种写入形态（F-106 幂等 / F-108 时间语义）：
+    1. 首写或结论变化 -> 落载荷 + computed_at + last_value_changed_at，追加一条修订；
+    2. 输入指纹变了但结论没变 -> 只更新证据字段与指纹，computed_at / last_value_changed_at
+       一律不动（值没变就不是"值变更时刻"），也不产生修订；
+    3. 输入指纹与上次一致（同一 cohort 重复 evaluate）-> 只刷新 last_attempted_at /
+       last_computed_at，载荷一个字节都不写，修订零新增。这是幂等的关键：日常
+       due_only 重跑不会把同一批输入再算一遍账。
+
+    其余规则不变：
+    - 只有 JUDGMENT_FIELDS 真的变化才写 revision；
+    - 首写（库内无该行）写一条 is_initial=1 的修订，prev_* 为 NULL；
     - revision_no 自增，且恒等于该 observation 在台账里的条数（首写 = 1）；
-    - same_day_revision_of 指向同一 observation **当天**上一条 revision_id（本地日期）。
+    - same_day_revision_of 指向同一 observation **当天**上一条 revision_id（本地日期）；
+    - supersedes_revision_id 指向该 observation 上一条修订（跨天也指），rev 链条不断；
+    - formula_contract / config_hash / input_hash / prev_input_hash / trigger 落台账，
+      库内没有这些列（0069 之前的旧库）时按列实况自动降级，不抛异常。
 
     事务由调用方控制（与 create_cohort / evaluate 一致）：本函数不 commit。
     """
@@ -218,6 +315,13 @@ def record_revision(conn, observation_id, *, prev, new, inputs_version, reason,
     if new_canon.get("status") is None:
         raise ValueError("record_revision: new 载荷必须带 status")
 
+    # 指纹：没有新指纹时沿用旧值 —— 绝不把已有指纹写回 NULL，也绝不给历史 NULL 行
+    # 凭空补一个（历史 NULL = unknown，只有真实计算才允许产生指纹）。
+    prev_hash = prev_canon.get("input_hash") if prev_canon else None
+    new_hash = new_canon.get("input_hash") or prev_hash
+    new_canon["input_hash"] = new_hash
+    inputs_same = bool(prev_hash) and prev_hash == new_hash
+
     initial = prev_canon is None
     changed = initial or _judgment(prev_canon) != _judgment(new_canon)
 
@@ -231,42 +335,63 @@ def record_revision(conn, observation_id, *, prev, new, inputs_version, reason,
     if key is not None:
         _write_observation(conn, key, new_canon, cols, revision_no=rev_no,
                            computed_at=stamp if changed else None, touch=stamp,
-                           exists=row is not None)
+                           exists=row is not None,
+                           touch_only=not changed and inputs_same)
 
     out = {"observation_id": oid, "changed": changed, "initial": initial,
            "recorded": False, "revision_id": None, "revision_no": rev_no,
-           "same_day_revision_of": None, "computed_at": stamp,
+           "same_day_revision_of": None,
+           "computed_at": stamp if (changed or row is None) else _row_get(row, "computed_at"),
+           "attempted_at": stamp, "inputs_same": inputs_same,
+           "input_changed": (not inputs_same) and (prev_hash is not None or new_hash is not None),
+           "input_hash": new_hash, "prev_input_hash": prev_hash,
            "reason": reason, "inputs_version": inputs_version,
            "trail_table": REVISION_TABLE in _tables(conn)}
     if not changed or not out["trail_table"]:
         return out
 
+    rev_cols = _cols(conn, REVISION_TABLE)
     same_day = None
+    supersedes_id = supersedes
     prev_rev = conn.execute(
-        "SELECT revision_id FROM %s WHERE observation_id=?"
-        " AND substr(computed_at, 1, 10) = ? AND revision_no < ?"
-        " ORDER BY revision_no DESC, rowid DESC LIMIT 1" % REVISION_TABLE,
-        (oid, stamp[:10], rev_no)).fetchone()
+        "SELECT revision_id, computed_at FROM %s WHERE observation_id=?"
+        " AND revision_no < ? ORDER BY revision_no DESC, rowid DESC LIMIT 1" % REVISION_TABLE,
+        (oid, rev_no)).fetchone()
     if prev_rev is not None:
-        same_day = prev_rev[0]
+        supersedes_id = supersedes_id or prev_rev[0]
+        if str(prev_rev[1] or "")[:10] == stamp[:10]:
+            same_day = prev_rev[0]
 
     revision_id = uuid.uuid4().hex
+    values = {
+        "revision_id": revision_id, "observation_id": oid,
+        "cohort_id": key[0] if key else None, "fcode": key[1] if key else None,
+        "horizon_days": key[2] if key else None, "revision_no": rev_no,
+        "is_initial": 1 if initial else 0,
+        "prev_status": prev_canon.get("status") if prev_canon else None,
+        "new_status": new_canon.get("status"),
+        "prev_value": (json.dumps(prev_canon, ensure_ascii=False, sort_keys=True)
+                       if prev_canon else None),
+        "new_value": json.dumps(new_canon, ensure_ascii=False, sort_keys=True),
+        "prev_return_pct": prev_canon.get("total_return_pct") if prev_canon else None,
+        "new_return_pct": new_canon.get("total_return_pct"),
+        "inputs_version": inputs_version, "computed_at": stamp, "reason": reason,
+        "publication_id": publication_id, "same_day_revision_of": same_day,
+        # F-109：这一版修订是按什么口径、什么配置、哪批输入算出来的。
+        "formula_contract": formula_contract, "config_hash": config_hash,
+        "input_hash": new_hash, "prev_input_hash": prev_hash,
+        "trigger": trigger or reason, "supersedes_revision_id": supersedes_id,
+        # 0069 的列名，与 input_hash 同值（旧读端继续可用）。
+        "new_input_hash": new_hash,
+    }
+    use = [(k, v) for k, v in values.items() if k in rev_cols]
     conn.execute(
-        "INSERT INTO %s(revision_id, observation_id, cohort_id, fcode, horizon_days,"
-        " revision_no, is_initial, prev_status, new_status, prev_value, new_value,"
-        " prev_return_pct, new_return_pct, inputs_version, computed_at, reason,"
-        " publication_id, same_day_revision_of)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)" % REVISION_TABLE,
-        (revision_id, oid, key[0] if key else None, key[1] if key else None,
-         key[2] if key else None, rev_no, 1 if initial else 0,
-         prev_canon.get("status") if prev_canon else None, new_canon.get("status"),
-         json.dumps(prev_canon, ensure_ascii=False, sort_keys=True) if prev_canon else None,
-         json.dumps(new_canon, ensure_ascii=False, sort_keys=True),
-         prev_canon.get("total_return_pct") if prev_canon else None,
-         new_canon.get("total_return_pct"), inputs_version, stamp, reason,
-         publication_id, same_day))
+        "INSERT INTO %s(%s) VALUES(%s)" % (
+            REVISION_TABLE, ", ".join(k for k, _ in use), ", ".join("?" * len(use))),
+        tuple(v for _, v in use))
     out.update({"recorded": True, "revision_id": revision_id,
-                "same_day_revision_of": same_day})
+                "same_day_revision_of": same_day,
+                "supersedes_revision_id": supersedes_id})
     return out
 
 
@@ -424,24 +549,36 @@ def _chain(rows: list[dict]) -> tuple[float | None, float | None, int]:
     return (wealth - 1.0) * 100.0, mdd, max_gap
 
 
-def _input_hash(cohort: dict, fcode: str, horizon: int, rows: list[dict],
-                version: str | None, min_ratio: float) -> str:
-    """观察的实际输入指纹：起算日、期限、用到的净值行、门槛、输入版本、口径版本。
+def _input_hash(fcode: str, horizon: int, rows: list[dict], *, version: str | None,
+                min_ratio: float, window: dict, cohort_inputs: dict,
+                events: str | None, fees: str | None) -> str:
+    """观察的实际输入指纹（F-109）。
 
-    没有它，两轮 evaluate 之间"值变了"无法回答是输入变了还是逻辑变了（F-109）。
+    必须覆盖**真实输入**，否则"同 hash"会被误读成"同输入"：
+    - 净值序列：nav_date + unit_nav + growth_pct（_chain 真正消费的三列）；
+    - 公司行为：该基金事件快照 digest（改写收益链的外部事实）；
+    - 费用：费率快照 digest + 是否已扣费的口径标记（当前口径不扣费，标记写死）；
+    - 频率/窗口/可执行日期规则：起算规则、target、grace、最小点数比例与期望点数；
+    - 口径与配置：contract / formula_contract / config_hash / code_version / 无风险利率；
+    - inputs_version：这次用的是哪一版输入（publication_id / run_id）。
+
+    历史 218,064 行的 input_hash 是 NULL（0069 之前没有该字段），那是 unknown，
+    不是"无输入"；本函数只给**当次真实计算**生成指纹，不承担回填。
     """
     payload = {
         "contract": FORWARD_CONTRACT,
-        "business_date": str(cohort.get("business_date") or "")[:10],
+        "cohort": cohort_inputs,
+        "window": window,
         "fcode": fcode,
         "horizon_days": int(horizon),
         "min_ratio": min_ratio,
         "inputs_version": version,
-        "rows": [[str(r.get("nav_date") or "")[:10], r.get("unit_nav"), r.get("acc_nav")]
+        "events": events,
+        "fees": {"model": "gross_no_fee_deduction", "digest": fees},
+        "rows": [[str(r.get("nav_date") or "")[:10], r.get("unit_nav"), r.get("growth_pct")]
                  for r in rows],
     }
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
-                                     default=str).encode("utf-8")).hexdigest()
+    return _digest(payload)
 
 
 def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
@@ -511,6 +648,10 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
     counts = {"matured": 0, "not_ready": 0, "unverifiable": 0}
     skipped = {"horizon_not_due": 0, "already_matured": 0, "bad_cohort_date": 0}
     revisions = unchanged = trail_missing = 0
+    fingerprint_updates = idempotent = 0
+    member_rows = distinct_members = 0
+    # 外部输入（公司行为 / 费率）整表读一次，按 fcode 建指纹映射；缺表时为空。
+    aux = _aux_inputs(conn)
     for co in cohorts:
         try:
             base_d = date.fromisoformat(str(co["business_date"])[:10])
@@ -529,12 +670,14 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
         _seen: dict[str, dict] = {}
         for r in conn.execute(
                 "SELECT fcode, role FROM forward_member WHERE cohort_id=?", (co["cohort_id"],)):
+            member_rows += 1
             m = _seen.get(r["fcode"])
             if m is None:
                 m = _seen[r["fcode"]] = {"fcode": r["fcode"], "role": r["role"], "roles": []}
                 members.append(m)
             if r["role"] not in m["roles"]:
                 m["roles"].append(r["role"])
+        distinct_members += len(members)
         done: set[tuple] = set()
         if due_only:
             done = {(r["fcode"], int(r["horizon_days"])) for r in conn.execute(
@@ -546,8 +689,12 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
         stamp = db.now_iso()
         version = inputs_version or co.get("publication_id") or co.get("run_id")
         why = reason or ("due_only_refresh" if due_only else "cohort_freeze")
+        ctx = _cohort_inputs(co)
+        start = str(co["business_date"])[:10]
         for m in members:
-            series = _series(conn, m["fcode"], str(co["business_date"])[:10], max_target)
+            series = _series(conn, m["fcode"], start, max_target)
+            ev_digest = aux["events"].get(m["fcode"])
+            fee_digest = aux["fees"].get(m["fcode"])
             for h in due:
                 if (m["fcode"], h) in done:
                     skipped["already_matured"] += 1
@@ -555,21 +702,37 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
                 tgt = targets[h].isoformat()
                 rows = [r for r in series if r["nav_date"] <= tgt]
                 obs = _observe(conn, co, m["fcode"], h, min_ratio, grace, rows=rows, today=today_s)
-                obs["input_hash"] = _input_hash(co, m["fcode"], h, rows, version, min_ratio)
+                # 窗口/可执行日期规则与门槛一起进指纹：改规则 = 换输入，必须换 hash。
+                window = {"start_rule": "nav_date > business_date",
+                          "end_rule": "nav_date <= business_date + horizon",
+                          "start_date": start, "target_date": tgt,
+                          "grace_days": grace, "min_points_ratio": min_ratio,
+                          "expected_points": _expected_points(h, min_ratio)}
+                obs["input_hash"] = _input_hash(
+                    m["fcode"], h, rows, version=version, min_ratio=min_ratio,
+                    window=window, cohort_inputs=ctx, events=ev_digest, fees=fee_digest)
                 counts[obs["status"]] = counts.get(obs["status"], 0) + 1
                 trail = record_revision(
                     conn, observation_id(co["cohort_id"], m["fcode"], h), prev=None, new=obs,
                     inputs_version=version, reason=why,
-                    publication_id=co.get("publication_id"), computed_at=stamp)
+                    publication_id=co.get("publication_id"), computed_at=stamp,
+                    formula_contract=ctx["formula_contract"], config_hash=ctx["config_hash"],
+                    trigger=why)
                 if trail["recorded"]:
                     revisions += 1
                 elif trail["changed"]:
                     trail_missing += 1          # 台账表缺失（迁移未应用）：值已落库，但没留痕
+                elif trail.get("inputs_same"):
+                    idempotent += 1             # 同输入重算：只刷尝试时刻，零写入
                 else:
-                    unchanged += 1
+                    unchanged += 1              # 输入变了、结论没变：只更新计算指纹
+                    fingerprint_updates += 1
         conn.commit()
     return {"cohorts": len(cohorts), **counts, "skipped": skipped,
-            "revisions": revisions, "unchanged": unchanged, "trail_missing": trail_missing}
+            "revisions": revisions, "unchanged": unchanged, "trail_missing": trail_missing,
+            "fingerprint_updates": fingerprint_updates, "idempotent": idempotent,
+            "member_rows": member_rows, "distinct_members": distinct_members,
+            "fanout_suppressed": member_rows - distinct_members}
 
 
 def _stats(values: list[float]) -> dict[str, Any]:
@@ -598,26 +761,52 @@ def summary(conn, cohort_id: str | None = None, *,
     # Stage 6.14 §8：matured 不等于终值。1,722/26,862 条成熟观测在重算后数值变化，
     # 所以汇总必须同时暴露留痕规模与最近一次重算时间，否则前端会把它当定论。
     rev = {"trail_available": False, "revision_rows": 0, "revised_observations": 0,
-           "last_computed_at": None}
+           "last_revision_at": None, "last_computed_at": None}
+    scope = "" if not cohort_id else " WHERE cohort_id=?"
+    scope_args: tuple = () if not cohort_id else (cohort_id,)
     try:
         row = conn.execute(
             "SELECT COUNT(*), COUNT(DISTINCT observation_id), MAX(computed_at)"
-            " FROM forward_observation_revision").fetchone()
-        # F-108：台账 computed_at 是**修订发生时刻**，与 observation.computed_at（当前
-        # 值产生时刻）同名不同义。这里同时给新名字，旧键保留以免读端断裂。
+            " FROM forward_observation_revision" + scope, scope_args).fetchone()
+        # F-108：台账 computed_at 是**修订发生时刻** → last_revision_at；observation 的
+        # computed_at 是**当前值产生时刻**。同名不同义，所以这里不再拿台账时间冒充
+        # last_computed_at：那个键改读观察侧的真实重算时间（下方单独查）。
         rev.update({"trail_available": True, "revision_rows": row[0] or 0,
-                    "revised_observations": row[1] or 0, "last_revision_at": row[2],
-                    "last_computed_at": row[2]})
+                    "revised_observations": row[1] or 0, "last_revision_at": row[2]})
+    except Exception:                                          # noqa: BLE001
+        pass
+    try:
+        rev["last_computed_at"] = conn.execute(
+            "SELECT MAX(last_computed_at) FROM forward_observation" + scope,
+            scope_args).fetchone()[0]
     except Exception:                                          # noqa: BLE001
         pass
     matured_formal_total = 0
     months: set[str] = set()
     excess_positive = False
     today = date.fromisoformat(db.today_cn())
+    # F-105：三个口径必须能分别对账，混成一个数字就是这次 23,428 行差额的来源。
+    #   member_rows            forward_member 的真实行数（含多 role / 多 matched_to）
+    #   distinct_member        (cohort,fcode) 去重后的成员数 = 经济主体数
+    #   observation_rows       经济观察行数（PK 唯一，等于 distinct_observation）
+    #   joined_rows_legacy     旧 JOIN 写法会读到的行数（= 成员行数放大后）
+    recon = {"cohorts": len(cohorts), "member_rows": 0, "distinct_member": 0,
+             "observation_rows": 0, "distinct_observation": 0,
+             "joined_rows_legacy": 0, "fanout_excess_rows": 0,
+             "rows_without_member": 0, "multi_role_observations": 0,
+             "matured_observations": 0, "matured_formal_observations": 0,
+             "role_observations": {"formal": 0, "control_style": 0, "control_risk": 0},
+             "cohorts_with_matured": 0}
+    matured_cohorts: set[str] = set()
     for co in cohorts:
         horizons = [r[0] for r in conn.execute(
             "SELECT DISTINCT horizon_days FROM forward_observation WHERE cohort_id=?"
             " ORDER BY horizon_days", (co["cohort_id"],))]
+        mcount = {r["fcode"]: int(r["n"] or 0) for r in conn.execute(
+            "SELECT fcode, COUNT(*) AS n FROM forward_member WHERE cohort_id=?"
+            " GROUP BY fcode", (co["cohort_id"],))}
+        recon["member_rows"] += sum(mcount.values())
+        recon["distinct_member"] += len(mcount)
         for h in horizons:
             # F-105：原来这里 JOIN forward_member，一个观察会被成员的每一行复制一次
             # （201,192 唯一观察 → 224,620 JOIN 行，+11.2%）。观察本身已带 cohort/fcode/
@@ -627,10 +816,17 @@ def summary(conn, cohort_id: str | None = None, *,
                 " WHERE o.cohort_id = ? AND o.horizon_days = ?", (co["cohort_id"], h))]
             roles = _member_roles(conn, co["cohort_id"])
             for r in rows:
+                # 一个 fcode 可以同时是 formal 与对照（或多条 matched_to）：roles 保留全集，
+                # 统计时每个角色各计一次，但**观察本身只算一条**（F-105 的核心）。
                 r["roles"] = roles.get(r["fcode"]) or set()
                 r["role"] = "formal" if "formal" in r["roles"] else (
                     "control_style" if "control_style" in r["roles"] else
                     ("control_risk" if "control_risk" in r["roles"] else None))
+            joined = sum(mcount.get(r["fcode"], 0) for r in rows)
+            no_member = sum(1 for r in rows if not mcount.get(r["fcode"]))
+            multi_role = sum(1 for r in rows if len(r["roles"]) > 1)
+            role_n = {k: sum(1 for r in rows if k in r["roles"])
+                      for k in ("formal", "control_style", "control_risk")}
             formal = [r["total_return_pct"] for r in rows
                       if "formal" in r["roles"] and r["status"] == "matured" and r["total_return_pct"] is not None]
             style = [r["total_return_pct"] for r in rows
@@ -668,7 +864,29 @@ def summary(conn, cohort_id: str | None = None, *,
                         "status_counts": {s: sum(1 for r in rows if r["status"] == s)
                                           for s in ("matured", "not_ready", "unverifiable")},
                         "revised_observations": sum(1 for r in rows
-                                                    if (r.get("revision_no") or 0) > 0)})
+                                                    if (r.get("revision_no") or 0) > 0),
+                        # 三口径对账（F-105）：观察行 / 去重成员 / 旧 JOIN 行数并列给出，
+                        # 差额就是历史上被放大的行数，不再靠猜。
+                        "observation_rows": len(rows),
+                        "distinct_observation": len(rows),
+                        "distinct_member": len(roles),
+                        "member_rows": sum(mcount.values()),
+                        "joined_rows_legacy": joined,
+                        "fanout_excess_rows": joined - len(rows),
+                        "rows_without_member": no_member,
+                        "multi_role_observations": multi_role,
+                        "role_observations": role_n})
+            recon["observation_rows"] += len(rows)
+            recon["distinct_observation"] += len(rows)
+            recon["joined_rows_legacy"] += joined
+            recon["rows_without_member"] += no_member
+            recon["multi_role_observations"] += multi_role
+            for k, n in role_n.items():
+                recon["role_observations"][k] += n
+            matured_n = sum(1 for r in rows if r["status"] == "matured")
+            recon["matured_observations"] += matured_n
+            if matured_n:
+                matured_cohorts.add(co["cohort_id"])
     if not cohorts:
         level = 0
     elif matured_formal_total == 0:
@@ -682,9 +900,21 @@ def summary(conn, cohort_id: str | None = None, *,
                and r.get("days_to_maturity") is not None
                and r["days_to_maturity"] >= 0]
     nxt = min(pending, key=lambda r: (r["days_to_maturity"], r["horizon_days"])) if pending else None
+    recon["fanout_excess_rows"] = recon["joined_rows_legacy"] - recon["observation_rows"]
+    recon["matured_formal_observations"] = matured_formal_total
+    recon["cohorts_with_matured"] = len(matured_cohorts)
+    recon["revision_rows"] = rev["revision_rows"]
+    recon["note"] = ("member_rows 是 forward_member 真实行数（多 role / 多 matched_to 各占一行），"
+                     "distinct_member 是 (cohort,fcode) 去重后的经济主体数，"
+                     "observation_rows 是 forward_observation 行数（PK 唯一）。"
+                     "旧实现 JOIN forward_member 会读到 joined_rows_legacy 行，"
+                     "差额 fanout_excess_rows 就是被重复计数的行；合法多角色不清洗、不唯一化。")
     return {"evidence_level": level, "evidence_label": "LEVEL_%d" % level,
             "cohorts": len(cohorts), "matured_formal_observations": matured_formal_total,
+            "matured_observations": recon["matured_observations"],
+            "cohorts_with_matured": recon["cohorts_with_matured"],
             "distinct_decision_months": len(months), "rows": out, "revisions": rev,
+            "reconciliation": recon,
             "next_maturity_date": nxt.get("maturity_date") if nxt else None,
             "next_maturity_days": nxt.get("days_to_maturity") if nxt else None,
             "next_maturity_horizon_days": nxt.get("horizon_days") if nxt else None,
@@ -699,6 +929,10 @@ def cohort_list(conn, limit: int = 20) -> list[dict[str, Any]]:
         cid = co["cohort_id"]
         members = {r["role"]: r["n"] for r in conn.execute(
             "SELECT role, COUNT(*) AS n FROM forward_member WHERE cohort_id=? GROUP BY 1", (cid,))}
+        member_rows = sum(members.values())
+        distinct_members = conn.execute(
+            "SELECT COUNT(DISTINCT fcode) FROM forward_member WHERE cohort_id=?",
+            (cid,)).fetchone()[0] or 0
         obs = {r["status"]: r["n"] for r in conn.execute(
             "SELECT status, COUNT(*) AS n FROM forward_observation WHERE cohort_id=? GROUP BY 1",
             (cid,))}
@@ -712,6 +946,8 @@ def cohort_list(conn, limit: int = 20) -> list[dict[str, Any]]:
                     "revision_of": co["revision_of"] if "revision_of" in co.keys() else None,
                     "universe_count": co["universe_count"],
                     "investable_count": co["investable_count"],
-                    "members": members, "observations": obs, "horizons": horizons,
+                    "members": members, "member_rows": member_rows,
+                    "distinct_members": distinct_members,
+                    "observations": obs, "horizons": horizons,
                     "created_at": co["created_at"]})
     return out
