@@ -255,7 +255,9 @@ jobs:
               json.dump(meta, fh, ensure_ascii=False, indent=2)
           print(json.dumps(meta, ensure_ascii=False))
           PY
-          sha256sum dist/image/fundana-image.tar.gz | tee dist/image/fundana-image.tar.gz.sha256
+          # 校验文件必须写相对 basename：artifact 下载后落在 dist/image/ 下，
+          # 写全路径会让 image-verify 的 `sha256sum -c` 去找 dist/image/dist/image/… 而失败。
+          ( cd dist/image && sha256sum fundana-image.tar.gz | tee fundana-image.tar.gz.sha256 )
           du -h dist/image/fundana-image.tar.gz
         env:
           BUILD_VERSION: ${{ steps.ver.outputs.version }}
