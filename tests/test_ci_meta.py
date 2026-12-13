@@ -28,6 +28,13 @@ REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
 SCRIPTS_CI = REPO / "scripts" / "ci"
 
+if not WORKFLOW.is_file():
+    # 镜像内刻意不含 CI 配置（.dockerignore 排除 .github/），这些断言只在仓库里成立。
+    # 直接 skip 而不是让 4 个用例报 FileNotFoundError：镜像内全量回归必须是绿的，
+    # 否则「镜像内回归通过」这条证据就没法用。
+    raise unittest.SkipTest(
+        "CI 元测试只在仓库内成立：镜像不含 .github/workflows/ci.yml")
+
 sys.path.insert(0, str(SCRIPTS_CI))
 
 import docker_context_check  # noqa: E402

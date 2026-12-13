@@ -814,6 +814,35 @@ def is_protected(path) -> bool:
     return (Path(path) / PROTECT_MARKER).is_file()
 
 
+def iter_backups(out_root) -> list[Path]:
+    """列出所有含 manifest 的备份目录，兼容历史嵌套布局。
+
+    真实事故（Stage 6.18）：有 4 份 PROTECTED 备份被放在
+    `backups/<别名>/<时间戳>-<标签>/` 这样的两层路径里。旧的 prune_old/latest
+    只看顶层目录，于是这些备份既不占保留名额、也不算最新，永远不会被恢复流程选中；
+    一旦将来有人把清理改成递归，它们又会被当普通目录删掉。这里统一把「顶层有
+    manifest」和「顶层是包装目录、子目录有 manifest」视为同一类条目。
+    """
+    root = Path(out_root)
+    if not root.is_dir():
+        return []
+    found: list[Path] = []
+    for entry in sorted(root.iterdir()):
+        if not entry.is_dir():
+            continue
+        if (entry / MANIFEST).is_file():
+            found.append(entry)
+            continue
+        try:
+            children = sorted(entry.iterdir())
+        except OSError:
+            continue
+        for child in children:
+            if child.is_dir() and (child / MANIFEST).is_file():
+                found.append(child)
+    return found
+
+
 def prune_old(out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KEEP_WEEKLY,
               keep: str | None = None) -> list[str]:
     """保留最近 keep_daily 份 + 每周最后一份（共 keep_weekly 周）；返回删除清单。
@@ -822,8 +851,7 @@ def prune_old(out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KEEP
     带 PROTECTED 标记的目录永不删除，也不占用 kept 名额。
     """
     out_root = Path(out_root)
-    all_dirs = [p for p in out_root.iterdir()
-                if p.is_dir() and (p / MANIFEST).is_file()]
+    all_dirs = iter_backups(out_root)
     # 失败现场永不自动删除：它可能是唯一能解释"为什么这一份不能用"的证据。
     entries = sorted([p for p in all_dirs if is_valid(p)],
                      key=lambda p: p.name, reverse=True)
@@ -852,8 +880,16 @@ def prune_old(out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KEEP
     for p in entries:
         if p.name in keep_names:
             continue
+        wrapper = p.parent if p.parent != out_root else None
         shutil.rmtree(p, ignore_errors=True)
         removed.append(p.name)
+        # 包装目录（历史嵌套布局）清空后不再保留空壳，否则它会一直挡住同名别名。
+        if wrapper is not None:
+            try:
+                if not any(wrapper.iterdir()):
+                    wrapper.rmdir()
+            except OSError:
+                pass
     return removed
 
 
@@ -861,7 +897,6 @@ def latest(out_root) -> Path | None:
     out_root = Path(out_root)
     if not out_root.is_dir():
         return None
-    cands = sorted([p for p in out_root.iterdir()
-                    if p.is_dir() and (p / MANIFEST).is_file() and is_valid(p)],
+    cands = sorted([p for p in iter_backups(out_root) if is_valid(p)],
                    key=lambda p: p.name)
     return cands[-1] if cands else None

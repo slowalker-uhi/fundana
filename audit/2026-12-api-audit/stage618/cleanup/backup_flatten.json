@@ -1,0 +1,49 @@
+{
+  "flattened": [
+    {
+      "wrapper": "20261211T134800-pre-1.0.19",
+      "inner": "20261211T134056-pre-1.0.19",
+      "protected": true,
+      "valid": true,
+      "total_bytes": 9139521162,
+      "removed_wrapper": true
+    },
+    {
+      "wrapper": "20261211T1535-stage613-drill",
+      "inner": "20261211T153326-stage613-drill",
+      "protected": true,
+      "valid": true,
+      "total_bytes": 9139545717,
+      "removed_wrapper": true
+    },
+    {
+      "wrapper": "pre1016-holdings",
+      "inner": "20261211T085850-pre-1.0.16-holdings-repair",
+      "protected": true,
+      "valid": true,
+      "total_bytes": 9118834734,
+      "removed_wrapper": true
+    },
+    {
+      "wrapper": "prod-pre106",
+      "inner": "20261210T162718-pre-1.0.6",
+      "protected": true,
+      "valid": true,
+      "total_bytes": 8464351105,
+      "removed_wrapper": true
+    }
+  ],
+  "skipped": [
+    {
+      "wrapper": "20261212T130405-daily",
+      "innner": []
+    }
+  ],
+  "removed_half_package": {
+    "dir": "20261212T130405-daily",
+    "files": {
+      "fundana.db": 4646051840,
+      "fundana.db-journal": 1024
+    }
+  }
+}

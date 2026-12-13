@@ -55,3 +55,6 @@ audit/**/_profile/
 
 # 浏览器 profile（CDP 会话状态，勿入库）
 audit/ui/**/profile*/
+
+# 云端候选镜像 artifact（本地验证用，不入库）
+.ci-image/
