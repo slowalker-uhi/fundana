@@ -6,6 +6,54 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.31] - 2026-12-14
+
+Stage 6.19（RATIO-01 / UI-PC-01 / F-110 / F-119 / F-130 / D-122 / D-123 / D-127 / D-129 / D-CI-01）的软件载体。
+判据与证据见 `audit/reports/current/` 五份报告与 `audit/2026-12-api-audit/stage619/`。
+
+### Added
+- **比率语义层**（RATIO-01）：新增 `fundana/metrics/reliability.py`，把 Sharpe/Sortino/Calmar
+  拆成"值 + 状态 + 可靠性"：状态 observed / capped_upper / capped_lower / undefined，
+  可靠性 ok / coarse_denominator / short_span / low_frequency / insufficient_evidence。
+  **截断只认存储的 `*_cap_hit`，绝不从"数值等于 cap"反推**；截断值显示为 `≥10（评分截断）`，
+  原始值另列。榜单/对比/详情三个接口挂同一视图，CSV 每个比率后追加"原始值 / 显示口径 / 可靠性"三列。
+- **快照来源**（D-129 CONDITIONAL）：迁移 0077 给 `publication_metric_snapshot` 加 `provenance`，
+  区分 live（发布当刻写入）/ backfill（按归档还原）/ unknown（历史未标记）/ mixed；
+  `reconstruct` 遇两个来源签名不一致即 `skipped_ambiguous`，不猜。
+- **费率条款与份额族真实写入**（D-127）：`write_fee_terms` 写 `fund_fee_term`（申购/赎回/管理/托管/销售服务），
+  `write_share_family` 写 `fund_share_family`；读端 `terms_from_fee_term` 做 PIT 过滤，
+  `terms_from_db` 优先新表，旧表仅作回退。
+- **持仓披露台账采集即记账**（F-110）：`holdings_evidence.record_period` 在采集现场按内容指纹幂等写入，
+  不再依赖手工 CLI。
+
+### Changed
+- **PC 导航**（UI-PC-01）：主导航 15 项收敛为 3 项（基金榜单 / 我的自选 / 基金对比）+「研究与系统」下拉，
+  15 个视图与 hash 深链全部保留；默认首页改为 `#/rankings`。
+- **默认榜单列**：9 个逻辑列（代码+名称合并为一列），Sortino/Calmar 退出默认视图，Sharpe 归入"风险比率"列组；
+  列组下拉可选 核心 / ＋风险比率 / ＋区间收益 / 全部字段；工具栏两行合一。
+- **对比页**：图表与年度收益前置，15 行指标表折叠进 `<details>`；**详情页**侧栏由 8 项压到 4 项，
+  成立日/净值区间/费率/申购状态收进折叠 facts。
+- **strict 分母语义**（D-122）：`grace_new_fund`（成立未满宽限期、从未有净值）不再计入 strict 分母，
+  改为可见的 `grace_not_due` 计数；97% 阈值不变，legacy 90% 仍不参与放行。
+- **日历未知即阻断**（D-123）：无官方交易日历的年份返回 `calendar_unknown` 并阻断放行。
+- `compare_fund` 恒返回结构体（no_table / no_publication / no_snapshot / no_rows 四态带原因），不再用 `None` 表示失败。
+
+### Fixed
+- F-131：`risk.py` 早已返回 `freq / mar_per / mar_annual / downside_dev_dec`，但 `engine.py` 从未落库；
+  迁移 0076 补列并条件写入，中间量可复核。
+- F-132：移动卡片年化取错字段（2.97 vs 2.98），改用统一的 `rankPeriodCell`。
+
+### CI
+- `image-verify` 对同一候选追加**镜像内全量回归**与版本自校验，artifact 校验不再只证明"字节没坏"。
+
+### 验证
+- 宿主全量：2,043 tests / skipped 12 / OK。
+- 镜像内全量：见 Actions `image-verify` 运行记录。
+- 迁移 0076 / 0077 在状态包恢复库上演练通过；生产部署记录见 `production_acceptance_log.md`。
+
+### 追溯
+Stage 6.19；决策 RATIO-01 / UI-PC-01 / D-122 / D-123 / D-124 / D-125 / D-127 / D-128 / D-129 / D-130 / D-CI-01。
+
 ## [1.0.30] - 2026-12-13
 
 Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软件载体。

@@ -93,6 +93,16 @@ async function tableRows(page) {
       });
       // 列 key 是 code，行属性是 fcode —— 统一成 fcode 供断言使用。
       if (cells.code && !cells.fcode) cells.fcode = cells.code;
+      // Stage 6.19：代码与名称合并成「基金」列，cell 形如 "472007 名称 [同家族 N 只]"。
+      if (cells.fund) {
+        const m = cells.fund.match(/^(\d{6})/);
+        if (m) {
+          if (!cells.fcode) cells.fcode = m[1];
+          if (!cells.name) {
+            cells.name = cells.fund.slice(m[1].length).replace(/同家族.*$/, "").trim();
+          }
+        }
+      }
       return { fcode: tr.dataset.fcode, cells };
     }));
 }
@@ -144,8 +154,10 @@ async function main() {
       assert(byCol.annual_1y && byCol.annual_1y.indexOf("近1年") === 0, "近1年表头缺失：" + JSON.stringify(byCol.annual_1y));
       assert(byCol.mdd.indexOf("1年最大回撤") === 0, "回撤表头不符：" + JSON.stringify(byCol.mdd));
       assert(byCol.buyable.indexOf("可申购") === 0, "可申购表头不符：" + JSON.stringify(byCol.buyable));
-      const codeHead = byCol.fcode || byCol.code;
-      assert(codeHead && byCol.name, "代码/名称列缺失：" + JSON.stringify(Object.keys(byCol)));
+      // Stage 6.19：核心视图把代码+名称合并为「基金」列；三列任一组合都算通过。
+      const codeHead = byCol.fcode || byCol.code || byCol.fund;
+      const nameHead = byCol.name || byCol.fund;
+      assert(codeHead && nameHead, "代码/名称列缺失：" + JSON.stringify(Object.keys(byCol)));
       observations.headers = Object.keys(byCol).length;
       return { annual_1y: byCol.annual_1y, mdd: byCol.mdd, buyable: byCol.buyable, columns: Object.keys(byCol).length };
     });
