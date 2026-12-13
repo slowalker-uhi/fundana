@@ -5,8 +5,8 @@
 > 本系统**不预测收益、不构成投资建议**。所有榜单都带证据等级与数据可信度，未通过前瞻验证的策略只标为研究/观察。
 
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-1,981%20passed-brightgreen)](#测试与验证)
-[![schema](https://img.shields.io/badge/schema-0070-blue)](#架构与目录)
+[![tests](https://img.shields.io/badge/tests-1,989%20passed-brightgreen)](#测试与验证)
+[![schema](https://img.shields.io/badge/schema-0075-blue)](#架构与目录)
 [![image](https://img.shields.io/badge/image-fundana%3A1.0.30-informational)](#维护升级与恢复)
 
 ---
@@ -168,7 +168,7 @@ fundana/
 ├── guards.py                      迁移与重大写入的技术前置守卫（F-80）
 ├── runcontext.py                  运行上下文（不可变，绑定证据）
 ├── api/server.py                  HTTP API + 静态前端
-├── migrations/                    64 个有序迁移（schema 0064）
+├── migrations/                    75 个有序迁移（schema 0075）
 └── web/                           原生 JS 前端（无构建步骤）
 deploy/docker/                     Dockerfile / entrypoint / scheduler / healthcheck
 audit/reports/current/             五份固定报告（审计结论、缺陷矩阵、下一阶段、验收日志）

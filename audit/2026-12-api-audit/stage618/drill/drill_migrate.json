@@ -1,0 +1,30 @@
+{
+  "risk": "high",
+  "recovery_point": {
+    "path": "/backup/20261213T163430-pre-1.0.29",
+    "age_hours": 5.66,
+    "includes_raw": true,
+    "protected": true,
+    "schema_version": "0067_projection_and_identity.sql",
+    "generation": 102
+  },
+  "applied": [
+    "0071_forward_revision_input_contract.sql",
+    "0072_holdings_evidence_v2.sql",
+    "0073_publication_metric_snapshot.sql",
+    "0074_board_quota_shadow.sql",
+    "0075_fee_applicability.sql"
+  ],
+  "pending_before": [
+    "0071_forward_revision_input_contract.sql",
+    "0072_holdings_evidence_v2.sql",
+    "0073_publication_metric_snapshot.sql",
+    "0074_board_quota_shadow.sql",
+    "0075_fee_applicability.sql"
+  ],
+  "ledger_backfill": {
+    "scanned": 15,
+    "recorded": 15
+  },
+  "note": "恢复点来自 restored 库自带台账（/backup 只读挂载可见）；不是本轮新备份"
+}

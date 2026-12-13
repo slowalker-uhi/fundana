@@ -1,0 +1,205 @@
+{
+  "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+  "run_id": "20261212T225733-screen-d8fcf4",
+  "generation": 102,
+  "created_at": "2026-12-12T22:58:33+08:00",
+  "nav_as_of": "2026-12-11",
+  "metric_as_of": "2026-12-11",
+  "universe": 8696,
+  "l9_pass": 161,
+  "published_count": 48,
+  "mode": "read_only (sqlite uri mode=ro)",
+  "boards": [
+    {
+      "board": "bond_stable",
+      "cap": 50,
+      "selected": 36,
+      "window_tail": 34,
+      "eligible": 70,
+      "shadow_selected": 50,
+      "gained": 14,
+      "held_back_by_cap": 20,
+      "blocked_reason": null,
+      "trim_by_reason": {
+        "family_rep_lost": 33,
+        "company_cap": 42,
+        "formal_target_trim": 34
+      }
+    },
+    {
+      "board": "bond_enhanced",
+      "cap": 50,
+      "selected": 12,
+      "window_tail": 0,
+      "eligible": 12,
+      "shadow_selected": 12,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": "insufficient_qualified",
+      "trim_by_reason": {
+        "family_rep_lost": 4
+      }
+    },
+    {
+      "board": "bond_core",
+      "cap": 50,
+      "selected": 42,
+      "window_tail": 0,
+      "eligible": 42,
+      "shadow_selected": 42,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": "insufficient_qualified",
+      "trim_by_reason": {}
+    },
+    {
+      "board": "bond_core10",
+      "cap": 10,
+      "selected": 10,
+      "window_tail": 0,
+      "eligible": 10,
+      "shadow_selected": 10,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": null,
+      "trim_by_reason": {}
+    },
+    {
+      "board": "bond_long",
+      "cap": 20,
+      "selected": 20,
+      "window_tail": 0,
+      "eligible": 20,
+      "shadow_selected": 20,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": null,
+      "trim_by_reason": {}
+    },
+    {
+      "board": "bond_watch",
+      "cap": 150,
+      "selected": 105,
+      "window_tail": 0,
+      "eligible": 105,
+      "shadow_selected": 105,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": "insufficient_qualified",
+      "trim_by_reason": {}
+    },
+    {
+      "board": "bond_locked",
+      "cap": 60,
+      "selected": 13,
+      "window_tail": 0,
+      "eligible": 13,
+      "shadow_selected": 13,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": "insufficient_qualified",
+      "trim_by_reason": {}
+    },
+    {
+      "board": "bond_rookie",
+      "cap": 30,
+      "selected": 30,
+      "window_tail": 0,
+      "eligible": 30,
+      "shadow_selected": 30,
+      "gained": 0,
+      "held_back_by_cap": 0,
+      "blocked_reason": null,
+      "trim_by_reason": {}
+    }
+  ],
+  "published_if_decoupled": 62,
+  "published_now": 48,
+  "trim_json_full": {
+    "family_rep_lost": {
+      "n": 37,
+      "boards": {
+        "bond_stable": 33,
+        "bond_enhanced": 4
+      },
+      "examples": [
+        "000944",
+        "003040",
+        "003157",
+        "005139",
+        "006208",
+        "007920",
+        "011659",
+        "011660",
+        "013400",
+        "013865",
+        "004322",
+        "014457",
+        "014670",
+        "015351",
+        "016211",
+        "016482",
+        "016608",
+        "016663",
+        "016800",
+        "018137"
+      ]
+    },
+    "company_cap": {
+      "n": 42,
+      "boards": {
+        "bond_stable": 42
+      },
+      "examples": [
+        "013068",
+        "020082",
+        "019204",
+        "000402",
+        "261002",
+        "009655",
+        "006834",
+        "002864",
+        "011953",
+        "006980",
+        "017305",
+        "000147",
+        "003156",
+        "040026",
+        "000943",
+        "110051",
+        "003867",
+        "014785",
+        "019396",
+        "018665"
+      ]
+    },
+    "formal_target_trim": {
+      "n": 34,
+      "boards": {
+        "bond_stable": 34
+      },
+      "examples": [
+        "660016",
+        "005350",
+        "040040",
+        "008761",
+        "009593",
+        "000015",
+        "016607",
+        "020060",
+        "019755",
+        "006645",
+        "003078",
+        "017509",
+        "020092",
+        "013951",
+        "530021",
+        "006073",
+        "008646",
+        "012395",
+        "013399",
+        "003193"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1298 @@
+{
+ "generated_at": "2026-12-13T19:45:51+08:00",
+ "as_of": "2026-12-13",
+ "db": "/app/var/db/fundana.db (mode=ro)",
+ "logic_version": "holdings_evidence/2.1.0 (inline mirror)",
+ "schema_state": {
+  "ledger_rows": 0,
+  "version_rows": 0,
+  "disclosure_has_scope_class": false,
+  "identity_table": false,
+  "migration_0072_applied": false
+ },
+ "latest_run": {
+  "run_id": "20261212T225733-screen-d8fcf4",
+  "business_date": "2026-12-12",
+  "universe_count": 8696,
+  "base_pass_count": 3079,
+  "l9_pass_count": 161,
+  "published_count": 48
+ },
+ "funds": {
+  "016662": {
+   "name": "平安元福短债发起式A",
+   "style": "bond_short",
+   "audit_before_1212": {
+    "items": 14,
+    "sum_pct": 71.4,
+    "conclusion": "PURE_CONVERTIBLE_BLOCK 拦截"
+   },
+   "old_logic": {
+    "holdings_scope": "top5_partial",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 20.68,
+    "top1_pct": 4.19,
+    "top10_pct": 20.68,
+    "credit_pct": 21.37,
+    "credit_issuer_top_pct": 4.12,
+    "convertible_pct": 5.31,
+    "rate_pct": 14.7,
+    "certified_absence": false,
+    "assess_blocked": true,
+    "assess_blocked_flags": [
+     "convertible"
+    ],
+    "assess_watch_flags": [],
+    "conclusion": "block"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 20.68,
+    "bond_alloc_pct": 92.79,
+    "coverage_pct": 22.2869,
+    "scope": "top5",
+    "scope_basis": "sum/alloc=0.223,rows=5",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:51:27+08:00",
+    "identity_state": "insufficient_identity",
+    "identity_unknown_pct": 8.22,
+    "identity_items": [
+     {
+      "bond_code": "102482277",
+      "bond_name": "24福瑞能源MTN002",
+      "pct": 4.12,
+      "stored_class": "other",
+      "kind": "credit",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "212400006",
+      "bond_name": "24北京农商行债01",
+      "pct": 4.11,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "212400007",
+      "bond_name": "24中信银行债01",
+      "pct": 4.11,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "240202",
+      "bond_name": "24国开02",
+      "pct": 4.15,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "2600004",
+      "bond_name": "26超长特别国债04",
+      "pct": 4.19,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 8.34,
+     "credit": 4.12,
+     "other": 0.0,
+     "unknown": 8.22
+    },
+    "worst_case_dims": [
+     "convertible"
+    ],
+    "qualified": false,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ],
+    "holdings_scope": "top5",
+    "holdings_coverage_pct": 22.2869,
+    "holdings_identity_state": "insufficient_identity",
+    "holdings_evidence_quality": "insufficient",
+    "label": "持仓证据不足（scope_top5、insufficient_identity）"
+   }
+  },
+  "003039": {
+   "name": "广发集富纯债A",
+   "style": "bond_credit",
+   "audit_before_1212": {
+    "items": 14,
+    "sum_pct": 167.14,
+    "conclusion": "top10 138% 拦截"
+   },
+   "old_logic": {
+    "holdings_scope": "top5_partial",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 43.18,
+    "top1_pct": 14.16,
+    "top10_pct": 43.18,
+    "credit_pct": 17.37,
+    "credit_issuer_top_pct": 4.72,
+    "convertible_pct": 0.0,
+    "rate_pct": 59.37,
+    "certified_absence": false,
+    "assess_blocked": false,
+    "assess_blocked_flags": [],
+    "assess_watch_flags": [],
+    "conclusion": "pass"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 43.18,
+    "bond_alloc_pct": 106.81,
+    "coverage_pct": 40.4269,
+    "scope": "top5",
+    "scope_basis": "sum/alloc=0.404,rows=5",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:33:16+08:00",
+    "identity_state": "bounded_unknown",
+    "identity_unknown_pct": 4.72,
+    "identity_items": [
+     {
+      "bond_code": "09260401.IB",
+      "bond_name": "26农发清发01",
+      "pct": 8.34,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "220405.IB",
+      "bond_name": "22农发05",
+      "pct": 9.52,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "230310.IB",
+      "bond_name": "23进出10",
+      "pct": 4.72,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": "中国进出口银行"
+     },
+     {
+      "bond_code": "230402.IB",
+      "bond_name": "23农发02",
+      "pct": 14.16,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260411.IB",
+      "bond_name": "26农发11",
+      "pct": 6.44,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 38.46,
+     "credit": 0.0,
+     "other": 0.0,
+     "unknown": 4.72
+    },
+    "worst_case_dims": [],
+    "qualified": false,
+    "reasons": [
+     "scope_top5"
+    ],
+    "holdings_scope": "top5",
+    "holdings_coverage_pct": 40.4269,
+    "holdings_identity_state": "bounded_unknown",
+    "holdings_evidence_quality": "insufficient",
+    "label": "持仓证据不足（scope_top5）"
+   }
+  },
+  "009309": {
+   "name": "国寿安保尊庆6个月持有期债券A",
+   "style": "bond_primary_enhanced",
+   "audit_before_1212": {
+    "items": 16,
+    "sum_pct": 55.1,
+    "conclusion": "block:top1"
+   },
+   "old_logic": {
+    "holdings_scope": "complete",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 90.95,
+    "top1_pct": 36.76,
+    "top10_pct": 90.95,
+    "credit_pct": 7.11,
+    "credit_issuer_top_pct": 7.11,
+    "convertible_pct": 0.0,
+    "rate_pct": 83.84,
+    "certified_absence": true,
+    "assess_blocked": true,
+    "assess_blocked_flags": [
+     "top1"
+    ],
+    "assess_watch_flags": [
+     "top10"
+    ],
+    "conclusion": "block"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 90.95,
+    "bond_alloc_pct": 90.96,
+    "coverage_pct": 99.989,
+    "scope": "full",
+    "scope_basis": "sum/alloc=1.000",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:35:40+08:00",
+    "identity_state": "bounded_unknown",
+    "identity_unknown_pct": 7.11,
+    "identity_items": [
+     {
+      "bond_code": "019789",
+      "bond_name": "25特国06",
+      "pct": 7.11,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": "中国政府（特别国债）"
+     },
+     {
+      "bond_code": "019790",
+      "bond_name": "25国债17",
+      "pct": 3.55,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "019835",
+      "bond_name": "26国债09",
+      "pct": 7.12,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "230203",
+      "bond_name": "23国开03",
+      "pct": 36.76,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "230208",
+      "bond_name": "23国开08",
+      "pct": 36.41,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 83.84,
+     "credit": 0.0,
+     "other": 0.0,
+     "unknown": 7.11
+    },
+    "worst_case_dims": [],
+    "qualified": true,
+    "reasons": [],
+    "holdings_scope": "full",
+    "holdings_coverage_pct": 99.989,
+    "holdings_identity_state": "bounded_unknown",
+    "holdings_evidence_quality": "limited",
+    "label": "持仓证据完整"
+   }
+  },
+  "009310": {
+   "name": "国寿安保尊庆6个月持有期债券C",
+   "style": "bond_primary_enhanced",
+   "audit_before_1212": {
+    "items": 16,
+    "sum_pct": 55.1,
+    "conclusion": "block:top1"
+   },
+   "old_logic": {
+    "holdings_scope": "complete",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 90.95,
+    "top1_pct": 36.76,
+    "top10_pct": 90.95,
+    "credit_pct": 7.11,
+    "credit_issuer_top_pct": 7.11,
+    "convertible_pct": 0.0,
+    "rate_pct": 83.84,
+    "certified_absence": true,
+    "assess_blocked": true,
+    "assess_blocked_flags": [
+     "top1"
+    ],
+    "assess_watch_flags": [
+     "top10"
+    ],
+    "conclusion": "block"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 90.95,
+    "bond_alloc_pct": 90.96,
+    "coverage_pct": 99.989,
+    "scope": "full",
+    "scope_basis": "sum/alloc=1.000",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:35:40+08:00",
+    "identity_state": "bounded_unknown",
+    "identity_unknown_pct": 7.11,
+    "identity_items": [
+     {
+      "bond_code": "019789",
+      "bond_name": "25特国06",
+      "pct": 7.11,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": "中国政府（特别国债）"
+     },
+     {
+      "bond_code": "019790",
+      "bond_name": "25国债17",
+      "pct": 3.55,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "019835",
+      "bond_name": "26国债09",
+      "pct": 7.12,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "230203",
+      "bond_name": "23国开03",
+      "pct": 36.76,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "230208",
+      "bond_name": "23国开08",
+      "pct": 36.41,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 83.84,
+     "credit": 0.0,
+     "other": 0.0,
+     "unknown": 7.11
+    },
+    "worst_case_dims": [],
+    "qualified": true,
+    "reasons": [],
+    "holdings_scope": "full",
+    "holdings_coverage_pct": 99.989,
+    "holdings_identity_state": "bounded_unknown",
+    "holdings_evidence_quality": "limited",
+    "label": "持仓证据完整"
+   }
+  },
+  "019715": {
+   "name": "嘉实双季欣享6个月持有债券A",
+   "style": "bond_primary_enhanced",
+   "audit_before_1212": {
+    "items": 47,
+    "sum_pct": 64.83,
+    "conclusion": "block:top1"
+   },
+   "old_logic": {
+    "holdings_scope": "complete",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 87.62,
+    "top1_pct": 40.14,
+    "top10_pct": 87.62,
+    "credit_pct": 6.8,
+    "credit_issuer_top_pct": 6.8,
+    "convertible_pct": 0.0,
+    "rate_pct": 80.82,
+    "certified_absence": true,
+    "assess_blocked": true,
+    "assess_blocked_flags": [
+     "top1"
+    ],
+    "assess_watch_flags": [
+     "top10"
+    ],
+    "conclusion": "block"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 87.62,
+    "bond_alloc_pct": 101.11,
+    "coverage_pct": 86.6581,
+    "scope": "full",
+    "scope_basis": "sum/alloc=0.867",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:38:20+08:00",
+    "identity_state": "resolved",
+    "identity_unknown_pct": 0.0,
+    "identity_items": [
+     {
+      "bond_code": "09260401",
+      "bond_name": "26农发清发01",
+      "pct": 40.14,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "232480033",
+      "bond_name": "24建行二级资本债02A",
+      "pct": 6.8,
+      "stored_class": "credit",
+      "kind": "credit",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "240403",
+      "bond_name": "24农发03",
+      "pct": 13.52,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "2600004",
+      "bond_name": "26超长特别国债04",
+      "pct": 13.71,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260201",
+      "bond_name": "26国开01",
+      "pct": 13.45,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 80.82,
+     "credit": 6.8,
+     "other": 0.0,
+     "unknown": 0.0
+    },
+    "worst_case_dims": [],
+    "qualified": true,
+    "reasons": [],
+    "holdings_scope": "full",
+    "holdings_coverage_pct": 86.6581,
+    "holdings_identity_state": "resolved",
+    "holdings_evidence_quality": "limited",
+    "label": "持仓证据完整"
+   }
+  },
+  "019716": {
+   "name": "嘉实双季欣享6个月持有债券C",
+   "style": "bond_primary_enhanced",
+   "audit_before_1212": {
+    "items": 47,
+    "sum_pct": 64.83,
+    "conclusion": "block:top1"
+   },
+   "old_logic": {
+    "holdings_scope": "complete",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 87.62,
+    "top1_pct": 40.14,
+    "top10_pct": 87.62,
+    "credit_pct": 6.8,
+    "credit_issuer_top_pct": 6.8,
+    "convertible_pct": 0.0,
+    "rate_pct": 80.82,
+    "certified_absence": true,
+    "assess_blocked": true,
+    "assess_blocked_flags": [
+     "top1"
+    ],
+    "assess_watch_flags": [
+     "top10"
+    ],
+    "conclusion": "block"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 87.62,
+    "bond_alloc_pct": 101.11,
+    "coverage_pct": 86.6581,
+    "scope": "full",
+    "scope_basis": "sum/alloc=0.867",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:38:20+08:00",
+    "identity_state": "resolved",
+    "identity_unknown_pct": 0.0,
+    "identity_items": [
+     {
+      "bond_code": "09260401",
+      "bond_name": "26农发清发01",
+      "pct": 40.14,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "232480033",
+      "bond_name": "24建行二级资本债02A",
+      "pct": 6.8,
+      "stored_class": "credit",
+      "kind": "credit",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "240403",
+      "bond_name": "24农发03",
+      "pct": 13.52,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "2600004",
+      "bond_name": "26超长特别国债04",
+      "pct": 13.71,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260201",
+      "bond_name": "26国开01",
+      "pct": 13.45,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 80.82,
+     "credit": 6.8,
+     "other": 0.0,
+     "unknown": 0.0
+    },
+    "worst_case_dims": [],
+    "qualified": true,
+    "reasons": [],
+    "holdings_scope": "full",
+    "holdings_coverage_pct": 86.6581,
+    "holdings_identity_state": "resolved",
+    "holdings_evidence_quality": "limited",
+    "label": "持仓证据完整"
+   }
+  },
+  "007429": {
+   "name": "鹏扬淳盈6个月定开债A",
+   "style": "bond_primary_enhanced",
+   "audit_before_1212": {
+    "items": 40,
+    "sum_pct": 45.82,
+    "conclusion": "ok（状态未变）"
+   },
+   "old_logic": {
+    "holdings_scope": "top5_partial",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 41.81,
+    "top1_pct": 9.64,
+    "top10_pct": 41.81,
+    "credit_pct": 26.62,
+    "credit_issuer_top_pct": 9.04,
+    "convertible_pct": 19.2,
+    "rate_pct": 32.77,
+    "certified_absence": false,
+    "assess_blocked": false,
+    "assess_blocked_flags": [],
+    "assess_watch_flags": [],
+    "conclusion": "pass"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 41.81,
+    "bond_alloc_pct": 98.95,
+    "coverage_pct": 42.2537,
+    "scope": "top5",
+    "scope_basis": "sum/alloc=0.423,rows=5",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:35:05+08:00",
+    "identity_state": "bounded_unknown",
+    "identity_unknown_pct": 9.04,
+    "identity_items": [
+     {
+      "bond_code": "09240203",
+      "bond_name": "24国开清发03",
+      "pct": 7.72,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "09260401",
+      "bond_name": "26农发清发01",
+      "pct": 9.64,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "2600004",
+      "bond_name": "26超长特别国债04",
+      "pct": 7.71,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260206",
+      "bond_name": "26国开06",
+      "pct": 7.7,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260308",
+      "bond_name": "26进出08",
+      "pct": 9.04,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": "中国进出口银行"
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 32.77,
+     "credit": 0.0,
+     "other": 0.0,
+     "unknown": 9.04
+    },
+    "worst_case_dims": [],
+    "qualified": false,
+    "reasons": [
+     "scope_top5"
+    ],
+    "holdings_scope": "top5",
+    "holdings_coverage_pct": 42.2537,
+    "holdings_identity_state": "bounded_unknown",
+    "holdings_evidence_quality": "insufficient",
+    "label": "持仓证据不足（scope_top5）"
+   }
+  },
+  "007430": {
+   "name": "鹏扬淳盈6个月定开债C",
+   "style": "bond_primary_enhanced",
+   "audit_before_1212": {
+    "items": 40,
+    "sum_pct": 45.82,
+    "conclusion": "ok（状态未变）"
+   },
+   "old_logic": {
+    "holdings_scope": "top5_partial",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 41.81,
+    "top1_pct": 9.64,
+    "top10_pct": 41.81,
+    "credit_pct": 26.62,
+    "credit_issuer_top_pct": 9.04,
+    "convertible_pct": 19.2,
+    "rate_pct": 32.77,
+    "certified_absence": false,
+    "assess_blocked": false,
+    "assess_blocked_flags": [],
+    "assess_watch_flags": [],
+    "conclusion": "pass"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 41.81,
+    "bond_alloc_pct": 98.95,
+    "coverage_pct": 42.2537,
+    "scope": "top5",
+    "scope_basis": "sum/alloc=0.423,rows=5",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-11-05T17:45:36+08:00",
+    "identity_state": "bounded_unknown",
+    "identity_unknown_pct": 9.04,
+    "identity_items": [
+     {
+      "bond_code": "09240203",
+      "bond_name": "24国开清发03",
+      "pct": 7.72,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "09260401",
+      "bond_name": "26农发清发01",
+      "pct": 9.64,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "2600004",
+      "bond_name": "26超长特别国债04",
+      "pct": 7.71,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260206",
+      "bond_name": "26国开06",
+      "pct": 7.7,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "260308",
+      "bond_name": "26进出08",
+      "pct": 9.04,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": "中国进出口银行"
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 32.77,
+     "credit": 0.0,
+     "other": 0.0,
+     "unknown": 9.04
+    },
+    "worst_case_dims": [],
+    "qualified": false,
+    "reasons": [
+     "scope_top5"
+    ],
+    "holdings_scope": "top5",
+    "holdings_coverage_pct": 42.2537,
+    "holdings_identity_state": "bounded_unknown",
+    "holdings_evidence_quality": "insufficient",
+    "label": "持仓证据不足（scope_top5）"
+   }
+  },
+  "472007": {
+   "name": "汇添富利率债",
+   "style": "bond_credit",
+   "audit_before_1212": {
+    "items": 10,
+    "sum_pct": 83.46,
+    "conclusion": "watch→ok，排名未变"
+   },
+   "old_logic": {
+    "holdings_scope": "top5_partial",
+    "report_period": "2026Q3",
+    "items_count": 5,
+    "sum_pct": 44.75,
+    "top1_pct": 11.89,
+    "top10_pct": 44.75,
+    "credit_pct": 6.99,
+    "credit_issuer_top_pct": 6.99,
+    "convertible_pct": 0.0,
+    "rate_pct": 51.72,
+    "certified_absence": false,
+    "assess_blocked": false,
+    "assess_blocked_flags": [],
+    "assess_watch_flags": [],
+    "conclusion": "pass"
+   },
+   "new_logic": {
+    "available": true,
+    "report_period": "2026Q3",
+    "period_end": "2026-09-30",
+    "age_days": 74,
+    "items_count": 5,
+    "sum_pct": 44.75,
+    "bond_alloc_pct": 104.05,
+    "coverage_pct": 43.0082,
+    "scope": "top5",
+    "scope_basis": "sum/alloc=0.430,rows=5",
+    "version": 0,
+    "version_state": "unversioned",
+    "available_at": "2026-12-11T09:42:40+08:00",
+    "identity_state": "insufficient_identity",
+    "identity_unknown_pct": 6.99,
+    "identity_items": [
+     {
+      "bond_code": "092318001",
+      "bond_name": "23农发清发01",
+      "pct": 9.71,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "09250432",
+      "bond_name": "25农发清发32",
+      "pct": 11.89,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "09260202",
+      "bond_name": "26国开清发02",
+      "pct": 9.16,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "180205",
+      "bond_name": "18国开05",
+      "pct": 7.0,
+      "stored_class": "rate",
+      "kind": "rate",
+      "identity_state": "derived",
+      "candidate_issuer": null
+     },
+     {
+      "bond_code": "180310",
+      "bond_name": "18进出10",
+      "pct": 6.99,
+      "stored_class": "other",
+      "kind": "unknown",
+      "identity_state": "unknown",
+      "candidate_issuer": "中国进出口银行"
+     }
+    ],
+    "classes": {
+     "convertible": 0.0,
+     "rate": 37.76,
+     "credit": 0.0,
+     "other": 0.0,
+     "unknown": 6.99
+    },
+    "worst_case_dims": [
+     "convertible"
+    ],
+    "qualified": false,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ],
+    "holdings_scope": "top5",
+    "holdings_coverage_pct": 43.0082,
+    "holdings_identity_state": "insufficient_identity",
+    "holdings_evidence_quality": "insufficient",
+    "label": "持仓证据不足（scope_top5、insufficient_identity）"
+   }
+  }
+ },
+ "blast_radius": {
+  "universe": 8696,
+  "old_pass": 161,
+  "new_pass": 2,
+  "insufficient": 159,
+  "by_reason": {
+   "scope_top5": 96,
+   "scope_top10": 24,
+   "insufficient_identity": 87,
+   "scope_partial_deep": 38
+  },
+  "by_scope": {
+   "top5": 96,
+   "top10": 24,
+   "partial_deep": 38,
+   "full": 1
+  },
+  "examples": [
+   {
+    "fcode": "000015",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 19.83,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "000033",
+    "style": "bond_credit",
+    "scope": "top10",
+    "items": 10,
+    "sum_pct": 36.32,
+    "reasons": [
+     "scope_top10",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "000147",
+    "style": "bond_credit",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 17.37,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "000186",
+    "style": "bond_primary_enhanced",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 18.42,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "000206",
+    "style": "bond_credit",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 23.79,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "000402",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 19.32,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "000943",
+    "style": "bond_credit",
+    "scope": "partial_deep",
+    "items": 11,
+    "sum_pct": 69.83,
+    "reasons": [
+     "scope_partial_deep"
+    ]
+   },
+   {
+    "fcode": "000944",
+    "style": "bond_credit",
+    "scope": "partial_deep",
+    "items": 11,
+    "sum_pct": 69.83,
+    "reasons": [
+     "scope_partial_deep"
+    ]
+   },
+   {
+    "fcode": "002486",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 22.43,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "002632",
+    "style": "bond_secondary_enhanced",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 40.99,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "002864",
+    "style": "bond_short",
+    "scope": "partial_deep",
+    "items": 12,
+    "sum_pct": 54.75,
+    "reasons": [
+     "scope_partial_deep",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "002868",
+    "style": "bond_pure",
+    "scope": "partial_deep",
+    "items": 13,
+    "sum_pct": 69.02,
+    "reasons": [
+     "scope_partial_deep",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "002927",
+    "style": "bond_credit",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 18.42,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "003039",
+    "style": "bond_credit",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 43.18,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "003040",
+    "style": "bond_credit",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 43.18,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "003078",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 34.76,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "003156",
+    "style": "bond_credit",
+    "scope": "partial_deep",
+    "items": 11,
+    "sum_pct": 31.88,
+    "reasons": [
+     "scope_partial_deep"
+    ]
+   },
+   {
+    "fcode": "003157",
+    "style": "bond_credit",
+    "scope": "partial_deep",
+    "items": 11,
+    "sum_pct": 30.83,
+    "reasons": [
+     "scope_partial_deep"
+    ]
+   },
+   {
+    "fcode": "003167",
+    "style": "bond_secondary_enhanced",
+    "scope": "partial_deep",
+    "items": 22,
+    "sum_pct": 63.13,
+    "reasons": [
+     "scope_partial_deep"
+    ]
+   },
+   {
+    "fcode": "003192",
+    "style": "bond_primary_enhanced",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 21.31,
+    "reasons": [
+     "scope_top5"
+    ]
+   },
+   {
+    "fcode": "003193",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 14.9,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "003209",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 15.49,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "003223",
+    "style": "bond_credit",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 12.56,
+    "reasons": [
+     "scope_top5",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "003280",
+    "style": "bond_pure",
+    "scope": "top10",
+    "items": 9,
+    "sum_pct": 27.21,
+    "reasons": [
+     "scope_top10",
+     "insufficient_identity"
+    ]
+   },
+   {
+    "fcode": "003452",
+    "style": "bond_pure",
+    "scope": "top5",
+    "items": 5,
+    "sum_pct": 13.78,
+    "reasons": [
+     "scope_top5"
+    ]
+   }
+  ],
+  "qualified": [
+   {
+    "fcode": "009615",
+    "style": "bond_index",
+    "scope": "full",
+    "sum_pct": 74.15
+   },
+   {
+    "fcode": "017509",
+    "style": "bond_short",
+    "scope": "full",
+    "sum_pct": 90.09
+   }
+  ]
+ },
+ "conclusion": {
+  "note": "旧结论来自镜像 risk_gate.assess；新结论来自内联复算的新口径。生产库未应用 0072（ledger 0 行、无 identity 表），因此 version_state 一律 unversioned、身份只看名称锚与审计种子。"
+ }
+}

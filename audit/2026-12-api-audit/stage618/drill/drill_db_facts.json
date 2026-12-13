@@ -1,0 +1,28 @@
+{
+  "db_bytes": 9107595264,
+  "quick_check": "ok",
+  "tables": 96,
+  "migrations": 75,
+  "schema_head": "0075_fee_applicability.sql",
+  "generation": 102,
+  "publication": {
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "generation": 102,
+    "status": "committed",
+    "created_at": "2026-12-12T22:58:33+08:00"
+  },
+  "nav_rows": 10468775,
+  "nav_max_date": "2026-12-11",
+  "funds": 9219,
+  "metric_rows": 76032,
+  "new_tables": {
+    "publication_metric_snapshot": 0,
+    "board_quota_shadow": 0,
+    "fund_fee_term": 0,
+    "fund_share_family": 0,
+    "fund_holding_bond_identity": 4,
+    "fund_holding_disclosure": 0
+  },
+  "recovery_point_rows": 29
+}

@@ -1,0 +1,179 @@
+{
+  "stage": "6.18",
+  "captured_at": "2026-12-13T13:48:18.700Z",
+  "base": "http://127.0.0.1:8091/",
+  "meta": {
+    "code_version": "1.0.30",
+    "tables": 94,
+    "status": "ok",
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "generation": 102,
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "gate_status": "warning",
+    "as_of": {
+      "nav": "2026-12-11",
+      "metric": "2026-12-11",
+      "coverage": "2026-12-11"
+    },
+    "coverage_pct": 95.7559,
+    "committed_at": "2026-12-12T22:58:33+08:00",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "git_sha": "cf7531a51b3a4e0f40ef5e175f68a408c6a04464",
+    "git_short": "cf7531a",
+    "image": "fundana:1.0.30 sha256:bd6c412315363ad7c424d17813d4d58def24d04d5e8c585cb26aa4cda98d8d37",
+    "branch": "main",
+    "frontend": "STATIC_ASSET_VERIFIED（无构建步骤：web/app.js + web/styles.css 直接下发）"
+  },
+  "cloud": {
+    "run": 49112201352,
+    "job": "browser",
+    "csv": "ci_browser/ci_rankings.csv"
+  },
+  "journeys_local": [
+    {
+      "journey": "J1",
+      "file": "deployed/j01_overview.png",
+      "desc": "概览页（榜单摘要 + 覆盖门禁）",
+      "bytes": 180917,
+      "sha256": "c7f24cc4f472f880d7b44737e4ca7155c16e30a6f1a8b0e493197da4fce1ae2c"
+    },
+    {
+      "journey": "J2",
+      "file": "deployed/j02_rankings_stable.png",
+      "desc": "稳健榜桌面（36 行 36 列，指标口径第 8 列）",
+      "bytes": 140176,
+      "sha256": "abd6172b176d33f7a146e57cb63a1e8bde4488752c79db8f770743ece994d6c4"
+    },
+    {
+      "journey": "J3",
+      "file": "deployed/j03_rankings_filter_007.png",
+      "desc": "搜索 q=007 筛选后 3 行",
+      "bytes": 101550,
+      "sha256": "7fb27a699a48aa2fa505d2f9b5335696549e25b9505b22cefacfba83db339f81"
+    },
+    {
+      "journey": "J4",
+      "file": "deployed/j04_fund_472007_overview.png",
+      "desc": "472007 详情概览（6 页签）",
+      "bytes": 207791,
+      "sha256": "190b1507b1500f61e8588361c4ba86674c287403f461ccffe6721031350172c1"
+    },
+    {
+      "journey": "J5",
+      "file": "deployed/j05_fund_472007_holdings.png",
+      "desc": "472007 持仓单期（44.75%，信用债 0）",
+      "bytes": 202700,
+      "sha256": "e48efd42c3115cbeb1c261aa9dc34ce40c91699c54b35f3e31c08e7f5f2e4f4a"
+    },
+    {
+      "journey": "J6",
+      "file": "deployed/j06_compare_bar_two.png",
+      "desc": "对比条 2/3 选中态",
+      "bytes": 103189,
+      "sha256": "ba9dda01d270096afbaad29ea0fc4f15a60c46b8a4e7aca29d75fb5d3587483a"
+    },
+    {
+      "journey": "J7",
+      "file": "deployed/j07_compare_two.png",
+      "desc": "两只对比表",
+      "bytes": 71549,
+      "sha256": "f0d2c63a89a5120d528ff079cf48732574f4fdc2a8a40d397efd152d5e6fa977"
+    },
+    {
+      "journey": "J8",
+      "file": "deployed/j08_compare_three.png",
+      "desc": "三只对比表",
+      "bytes": 77592,
+      "sha256": "56f5b334db497fc6a905442467f06e653ed33f0da32d4a57161bd019f4bc6a6b"
+    },
+    {
+      "journey": "J9",
+      "file": "deployed/j09_watchlist.png",
+      "desc": "自选页（星标后 5 只）",
+      "bytes": 72076,
+      "sha256": "ca9c2f771965af656f55cbcf69d3aeef25a74009b4ab3846108278fecc14b7eb"
+    },
+    {
+      "journey": "J10",
+      "file": "deployed/j10_rankings_csv.png",
+      "desc": "榜单 CSV 入口（下载留证见 ci_browser/）",
+      "bytes": 103466,
+      "sha256": "39435679fbe3a2c6d2f9f6f023e1e4dd79b6c70272b01c6030ae77a715e540d6"
+    },
+    {
+      "journey": "J11",
+      "file": "deployed/j11_forward.png",
+      "desc": "前瞻跟踪页",
+      "bytes": 105513,
+      "sha256": "e1611512ab994513dc47f7462ee4ef8d0c0939faf50bb89bdb40f0c981a0ec6e"
+    },
+    {
+      "journey": "J12",
+      "file": "deployed/j12_quality.png",
+      "desc": "数据质量页",
+      "bytes": 103352,
+      "sha256": "fc984fef973d714ba59070c0e0aeb56364e95152e4da60e50073c88b9a0a3582"
+    },
+    {
+      "journey": "J13",
+      "file": "deployed/j13_api_health.png",
+      "desc": "API 健康页",
+      "bytes": 131706,
+      "sha256": "a852e8d53c542eae7992d9d994ed4af724fbd0875b29f20f7e89e5b5163f54ff"
+    },
+    {
+      "journey": "J14",
+      "file": "deployed/j14_rankings_mobile_390.png",
+      "desc": "移动 390×844 榜单卡片（核心 4 格同屏）",
+      "bytes": 70936,
+      "sha256": "5734d0b29aa016d4ca83470572af5d5cfc6737c66b496b293aad1912ddb356af"
+    },
+    {
+      "journey": "J15",
+      "file": "deployed/j15_fund_mobile_390.png",
+      "desc": "移动 390×844 详情",
+      "bytes": 115912,
+      "sha256": "e8fb54d1fb5e90769ca67362fc60f85272baf23c6b199937dd8bbafd52e50a48"
+    }
+  ],
+  "journeys_cloud": [
+    {
+      "journey": "CI-1",
+      "file": "ci_browser/desktop-rankings.png",
+      "desc": "云端 browser job 桌面榜单",
+      "bytes": 173901,
+      "sha256": "7914c4e5b2b634c226621cce6900312de8a5d0179dfac788323f65597ea2432c"
+    },
+    {
+      "journey": "CI-2",
+      "file": "ci_browser/mobile-390x844-core.png",
+      "desc": "云端 browser job 移动核心视图",
+      "bytes": 234901,
+      "sha256": "c2100b1db6e878398a6758af5842f2ff0aa99a7a2b36ace739589f66b98bfd6f"
+    },
+    {
+      "journey": "CI-3",
+      "file": "ci_browser/mobile-390x844-allcols.png",
+      "desc": "云端 browser job 移动全部列",
+      "bytes": 234388,
+      "sha256": "ff13545ca74530dfae97984b2cfeaaa9f1239dd4e3927c2155b01398e4b4956b"
+    },
+    {
+      "journey": "CI-4",
+      "file": "ci_browser/ci_rankings.csv",
+      "desc": "云端真实下载 CSV（2,124B / BOM / CRLF / 5 行）",
+      "bytes": 2124,
+      "sha256": "735c65b7eb67708014ec4fcb80f59ad8de25467927ca52c62cf4fd449fd066c4"
+    },
+    {
+      "journey": "CI-5",
+      "file": "ci_browser/ci_browser_facts.json",
+      "desc": "云端 browser job 断言事实",
+      "bytes": 6680,
+      "sha256": "1ee2583ff77016534512e54f13d81ed80d4cd190b7463e6e8d03d2c6871d88a3"
+    }
+  ],
+  "local_download_note": "本地 headless Chrome 下载保存被取消（bytes 收满后 state=canceled），权威 CSV 证据取云端 browser job artifact；本地记录见 _tools/capture618_facts.json 的 journeys[*].downloads。",
+  "missing": []
+}

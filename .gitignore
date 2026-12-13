@@ -58,3 +58,9 @@ audit/ui/**/profile*/
 
 # 云端候选镜像 artifact（本地验证用，不入库）
 .ci-image/
+
+# GitHub Actions 下载产物（run artifact，本地核对用，不入库）
+.ci-artifacts/
+
+# 本地临时构建上下文（CI 镜像验证用的 sqlite fixture，不入库）
+build/

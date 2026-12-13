@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "problems": [],
+  "target": "/restore",
+  "restore_s": 1916.2,
+  "db_copy_s": 734.8,
+  "reports_extract_s": 333.6,
+  "state_extract_s": 10.8,
+  "raw_extract_s": 95.4,
+  "recovery_point": {
+    "generation": 102,
+    "nav_as_of": "2026-12-11",
+    "schema_version": "0070_metric_event_evidence.sql",
+    "reports_generation": 102,
+    "reports_consistent": true
+  },
+  "report_files": 9819,
+  "raw_files": 4810,
+  "raw_bytes": 153202262,
+  "startable": true,
+  "source_backup": "backups/20261213T205521-pre-1.0.30",
+  "note": "宿主 bind mount 上跑的；Stage 6.16 用 Docker 卷时 restore_s 477.8，本轮 1,916.2 全是 Windows bind mount I/O 成本（db_copy 734.8s）"
+}

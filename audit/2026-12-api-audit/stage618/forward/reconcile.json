@@ -1,0 +1,499 @@
+{
+  "db": "file:/app/var/db/fundana.db?mode=ro",
+  "as_of_utc": "2026-12-13 11:34:55",
+  "schema": {
+    "migrations": 70,
+    "latest": "0070_metric_event_evidence.sql",
+    "has_0071": false,
+    "observation_columns": [
+      "cohort_id",
+      "fcode",
+      "horizon_days",
+      "status",
+      "start_date",
+      "end_date",
+      "n_obs",
+      "max_gap_days",
+      "start_lag_days",
+      "total_return_pct",
+      "annual_dec",
+      "mdd_dec",
+      "reason_code",
+      "computed_at",
+      "revision_no",
+      "last_computed_at",
+      "last_attempted_at",
+      "last_value_changed_at",
+      "input_hash"
+    ],
+    "member_columns": [
+      "cohort_id",
+      "fcode",
+      "role",
+      "matched_to",
+      "style_code",
+      "formal_score"
+    ],
+    "revision_columns": [
+      "revision_id",
+      "observation_id",
+      "cohort_id",
+      "fcode",
+      "horizon_days",
+      "revision_no",
+      "is_initial",
+      "prev_status",
+      "new_status",
+      "prev_value",
+      "new_value",
+      "prev_return_pct",
+      "new_return_pct",
+      "inputs_version",
+      "computed_at",
+      "reason",
+      "publication_id",
+      "same_day_revision_of",
+      "new_input_hash"
+    ],
+    "revision_missing_for_F109": [
+      "formula_contract",
+      "config_hash",
+      "input_hash",
+      "prev_input_hash",
+      "trigger",
+      "supersedes_revision_id"
+    ],
+    "nav_max_date": "2026-12-11"
+  },
+  "inventory": {
+    "forward_cohort": 26,
+    "forward_cohort_non_revision": 25,
+    "forward_cohort_revision": 1,
+    "forward_member": 60645,
+    "forward_observation": 218064,
+    "forward_observation_revision": 20670
+  },
+  "dedupe": {
+    "observation_rows": 218064,
+    "observation_distinct_keys": 218064,
+    "member_rows": 60645,
+    "member_distinct_pairs": 54516,
+    "joined_rows_legacy_style": 242580,
+    "fanout_excess_rows": 24516,
+    "fanout_excess_pct": 11.243,
+    "legacy_window_created_before_2026_12_12": {
+      "observation_rows": 201192,
+      "joined_rows": 224620,
+      "diff": 23428,
+      "diff_per_horizon": 5857.0
+    },
+    "observations_without_member": 0,
+    "member_pairs_without_observation": 0
+  },
+  "fanout_sources": {
+    "by_role": [
+      {
+        "role": "control_style",
+        "member_rows": 52378,
+        "fcodes": 2775
+      },
+      {
+        "role": "control_risk",
+        "member_rows": 6129,
+        "fcodes": 873
+      },
+      {
+        "role": "formal",
+        "member_rows": 2138,
+        "fcodes": 329
+      }
+    ],
+    "multi_role_pairs": 4207,
+    "role_combos": [
+      {
+        "roles": "control_style",
+        "pairs": 48171
+      },
+      {
+        "roles": "control_risk,control_style",
+        "pairs": 4207
+      },
+      {
+        "roles": "formal",
+        "pairs": 2138
+      }
+    ],
+    "extra_rows_from_multi_role": 6129,
+    "extra_rows_within_control_risk_matched_to": 1922,
+    "pairs_with_control_risk_multiple_matched_to": 718,
+    "max_member_rows_per_pair": 39,
+    "repeat_histogram": [
+      {
+        "member_rows_per_pair": 1,
+        "pairs": 50309
+      },
+      {
+        "member_rows_per_pair": 2,
+        "pairs": 3489
+      },
+      {
+        "member_rows_per_pair": 3,
+        "pairs": 458
+      },
+      {
+        "member_rows_per_pair": 4,
+        "pairs": 86
+      },
+      {
+        "member_rows_per_pair": 5,
+        "pairs": 51
+      },
+      {
+        "member_rows_per_pair": 6,
+        "pairs": 29
+      },
+      {
+        "member_rows_per_pair": 7,
+        "pairs": 29
+      },
+      {
+        "member_rows_per_pair": 8,
+        "pairs": 13
+      },
+      {
+        "member_rows_per_pair": 9,
+        "pairs": 4
+      },
+      {
+        "member_rows_per_pair": 10,
+        "pairs": 3
+      },
+      {
+        "member_rows_per_pair": 11,
+        "pairs": 8
+      },
+      {
+        "member_rows_per_pair": 12,
+        "pairs": 3
+      },
+      {
+        "member_rows_per_pair": 13,
+        "pairs": 8
+      },
+      {
+        "member_rows_per_pair": 14,
+        "pairs": 1
+      },
+      {
+        "member_rows_per_pair": 15,
+        "pairs": 4
+      },
+      {
+        "member_rows_per_pair": 16,
+        "pairs": 3
+      },
+      {
+        "member_rows_per_pair": 19,
+        "pairs": 2
+      },
+      {
+        "member_rows_per_pair": 21,
+        "pairs": 2
+      },
+      {
+        "member_rows_per_pair": 23,
+        "pairs": 6
+      },
+      {
+        "member_rows_per_pair": 28,
+        "pairs": 2
+      },
+      {
+        "member_rows_per_pair": 29,
+        "pairs": 2
+      },
+      {
+        "member_rows_per_pair": 39,
+        "pairs": 4
+      }
+    ],
+    "top_cohorts_by_excess": [
+      {
+        "cohort_id": "20261101T143258-screen-a4991b",
+        "observation_rows": 9268,
+        "joined_rows": 11796,
+        "excess_rows": 2528
+      },
+      {
+        "cohort_id": "20261101T163244-screen-ac9b26",
+        "observation_rows": 9264,
+        "joined_rows": 11616,
+        "excess_rows": 2352
+      },
+      {
+        "cohort_id": "20261105T073220-screen-0bb3f1",
+        "observation_rows": 8032,
+        "joined_rows": 9512,
+        "excess_rows": 1480
+      },
+      {
+        "cohort_id": "20261110T073216-screen-98a7b9",
+        "observation_rows": 8000,
+        "joined_rows": 9460,
+        "excess_rows": 1460
+      },
+      {
+        "cohort_id": "20261106T073215-screen-42f8d1",
+        "observation_rows": 8024,
+        "joined_rows": 9484,
+        "excess_rows": 1460
+      },
+      {
+        "cohort_id": "20261109T073322-screen-126d6a",
+        "observation_rows": 8012,
+        "joined_rows": 9432,
+        "excess_rows": 1420
+      },
+      {
+        "cohort_id": "20261110T165813-screen-275c43",
+        "observation_rows": 7916,
+        "joined_rows": 9088,
+        "excess_rows": 1172
+      },
+      {
+        "cohort_id": "20261104T073233-screen-e51c22",
+        "observation_rows": 8252,
+        "joined_rows": 9404,
+        "excess_rows": 1152
+      },
+      {
+        "cohort_id": "20261111T073218-screen-e621be",
+        "observation_rows": 8272,
+        "joined_rows": 9244,
+        "excess_rows": 972
+      },
+      {
+        "cohort_id": "20261110T173117-screen-915f20",
+        "observation_rows": 8340,
+        "joined_rows": 9312,
+        "excess_rows": 972
+      },
+      {
+        "cohort_id": "20261113T073226-screen-65c22a",
+        "observation_rows": 8304,
+        "joined_rows": 9200,
+        "excess_rows": 896
+      },
+      {
+        "cohort_id": "20261112T073236-screen-34e360",
+        "observation_rows": 8256,
+        "joined_rows": 9124,
+        "excess_rows": 868
+      },
+      {
+        "cohort_id": "20261120T110846-screen-d62ffd",
+        "observation_rows": 8476,
+        "joined_rows": 9212,
+        "excess_rows": 736
+      },
+      {
+        "cohort_id": "20261116T073231-screen-107e1d",
+        "observation_rows": 8260,
+        "joined_rows": 8980,
+        "excess_rows": 720
+      },
+      {
+        "cohort_id": "20261209T073753-screen-a6bbca",
+        "observation_rows": 8584,
+        "joined_rows": 9256,
+        "excess_rows": 672
+      }
+    ],
+    "top_fcodes_by_excess": [
+      {
+        "fcode": "519137",
+        "observation_rows": 96,
+        "joined_rows": 900,
+        "excess_rows": 804
+      },
+      {
+        "fcode": "009483",
+        "observation_rows": 96,
+        "joined_rows": 856,
+        "excess_rows": 760
+      },
+      {
+        "fcode": "710301",
+        "observation_rows": 56,
+        "joined_rows": 560,
+        "excess_rows": 504
+      },
+      {
+        "fcode": "003037",
+        "observation_rows": 28,
+        "joined_rows": 412,
+        "excess_rows": 384
+      },
+      {
+        "fcode": "710302",
+        "observation_rows": 56,
+        "joined_rows": 368,
+        "excess_rows": 312
+      },
+      {
+        "fcode": "016514",
+        "observation_rows": 104,
+        "joined_rows": 400,
+        "excess_rows": 296
+      },
+      {
+        "fcode": "007828",
+        "observation_rows": 104,
+        "joined_rows": 352,
+        "excess_rows": 248
+      },
+      {
+        "fcode": "001235",
+        "observation_rows": 80,
+        "joined_rows": 312,
+        "excess_rows": 232
+      },
+      {
+        "fcode": "017109",
+        "observation_rows": 8,
+        "joined_rows": 228,
+        "excess_rows": 220
+      },
+      {
+        "fcode": "005931",
+        "observation_rows": 36,
+        "joined_rows": 240,
+        "excess_rows": 204
+      }
+    ]
+  },
+  "maturity": {
+    "by_horizon_status": [
+      {
+        "horizon_days": 30,
+        "status": "matured",
+        "n": 24979
+      },
+      {
+        "horizon_days": 30,
+        "status": "not_ready",
+        "n": 29537
+      },
+      {
+        "horizon_days": 90,
+        "status": "not_ready",
+        "n": 54516
+      },
+      {
+        "horizon_days": 180,
+        "status": "not_ready",
+        "n": 54516
+      },
+      {
+        "horizon_days": 365,
+        "status": "not_ready",
+        "n": 54516
+      }
+    ],
+    "matured_observations_all_roles": 24979,
+    "matured_distinct_cohorts": 12,
+    "matured_formal_observations": 1440,
+    "matured_formal_observations_30d": 1440,
+    "matured_distinct_decision_months": 2,
+    "frontend_semantics": {
+      "cohorts_card": "forward_cohort 非修订数（25 = 26 - 1 个 is_revision=1）",
+      "matured_formal_card": "matured 且 role=formal 的观察数（1,440，全部 30d）",
+      "not_ready_card": "summary.rows[].status_counts.not_ready 之和（每 cohort×horizon 去重后）",
+      "note": "「成熟正式观测 1,440」与「cohort 25」是两个不同集合：前者是观察行，后者是批次；24,979 是所有角色（含对照）的成熟观察。"
+    },
+    "matured_formal_by_cohort": [
+      {
+        "cohort_id": "20261101T143258-screen-a4991b",
+        "n": 219
+      },
+      {
+        "cohort_id": "20261101T163244-screen-ac9b26",
+        "n": 204
+      },
+      {
+        "cohort_id": "20261105T073220-screen-0bb3f1",
+        "n": 125
+      },
+      {
+        "cohort_id": "20261106T073215-screen-42f8d1",
+        "n": 125
+      },
+      {
+        "cohort_id": "20261110T073216-screen-98a7b9",
+        "n": 124
+      },
+      {
+        "cohort_id": "20261109T073322-screen-126d6a",
+        "n": 123
+      },
+      {
+        "cohort_id": "20261110T165813-screen-275c43",
+        "n": 100
+      },
+      {
+        "cohort_id": "20261104T073233-screen-e51c22",
+        "n": 96
+      },
+      {
+        "cohort_id": "20261110T173117-screen-915f20",
+        "n": 84
+      },
+      {
+        "cohort_id": "20261111T073218-screen-e621be",
+        "n": 84
+      },
+      {
+        "cohort_id": "20261113T073226-screen-65c22a",
+        "n": 80
+      },
+      {
+        "cohort_id": "20261112T073236-screen-34e360",
+        "n": 76
+      }
+    ]
+  },
+  "input_hash": {
+    "rows": 218064,
+    "null_rows": 218064,
+    "null_pct": 100.0,
+    "distinct_values": 0,
+    "earliest_computed_at": "2026-11-01T16:37:04+08:00",
+    "latest_computed_at": "2026-12-12T22:59:18+08:00",
+    "last_attempted_range": [
+      "2026-12-11T22:00:14+08:00",
+      "2026-12-12T22:59:19+08:00"
+    ],
+    "revision_new_input_hash_null": 20670,
+    "verdict": "字段存在 ≠ 已接线：0069 只加列，evaluate 直到 0f23e38 才开始写指纹；历史行保持 NULL = unknown，禁止批量回填。"
+  },
+  "research_set": {
+    "definition": "status=matured + total_return_pct 非空 + 非同日修订 cohort，按 (cohort,fcode,horizon) 去重（PK 已保证唯一）",
+    "observations": 24979,
+    "by_horizon": [
+      {
+        "horizon_days": 30,
+        "n": 24979
+      }
+    ],
+    "distinct_funds": 2834,
+    "distinct_cohorts": 12,
+    "decision_months": [
+      "2026-10",
+      "2026-11"
+    ],
+    "formal_observations": 1440,
+    "control_style_observations": 23539,
+    "control_risk_observations": 2631,
+    "caveat": "独立决策月份仅 2 个（2026-10、2026-11），LEVEL_3 门槛（≥12 月且 ≥100 样本）远未达到；该集合只能做研究，不能当策略有效证据。"
+  }
+}

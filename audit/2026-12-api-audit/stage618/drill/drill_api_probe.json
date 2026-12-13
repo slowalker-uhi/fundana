@@ -1,0 +1,137 @@
+{
+  "base": "http://127.0.0.1:18092",
+  "endpoints": [
+    {
+      "path": "/api/v1/healthz",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/publications/current",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/rankings?board=bond_stable&limit=5",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/funds/472007",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/compare?codes=472007,007616",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/meta/boards",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/screen/thresholds",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/strategy/evidence",
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/v1/health/daily",
+      "status": 503,
+      "error": null
+    },
+    {
+      "path": "/api/v1/meta/datasets",
+      "status": 200,
+      "error": null
+    }
+  ],
+  "ok_count": 9,
+  "total": 10,
+  "healthz": {
+    "status": "ok",
+    "tables": 94,
+    "db": "/app/var/db/fundana.db",
+    "code_version": "1.0.30"
+  },
+  "publication": {
+    "generation": 102,
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "coverage_pct": 95.7559,
+    "nav_as_of": "2026-12-11",
+    "metric_as_of": "2026-12-11",
+    "coverage_as_of": "2026-12-11"
+  },
+  "rankings_rows": 5,
+  "rankings_first": {
+    "fcode": "472007",
+    "name": "汇添富利率债",
+    "metric_state": "live_unnsnapshotted",
+    "style_code": "bond_credit",
+    "nav_date": "2026-12-11"
+  },
+  "fund_472007": {
+    "code": null,
+    "name": null,
+    "metric_state": null,
+    "compare_keys": null
+  },
+  "boards": 8,
+  "board_keys": [
+    "board",
+    "cap",
+    "dedupe",
+    "evidence_level",
+    "horizon_days",
+    "label",
+    "note",
+    "objective",
+    "parent",
+    "pool",
+    "risk_position",
+    "sort"
+  ],
+  "thresholds_keys": [
+    "availability",
+    "available",
+    "batch_id",
+    "params",
+    "scopes"
+  ],
+  "strategy_evidence_keys": [
+    "acceptance",
+    "computed",
+    "disclaimer",
+    "evidence_level",
+    "explain",
+    "formula_contract",
+    "limitations",
+    "research",
+    "research_only",
+    "strategy_version",
+    "verdict"
+  ],
+  "datasets_pool": null,
+  "compare_shape": [
+    "days",
+    "end",
+    "items",
+    "metric_snapshot",
+    "start"
+  ],
+  "daily_status": {
+    "http": 503,
+    "status": "fail",
+    "technical": "fail",
+    "business": "warn",
+    "stale_minutes": 45,
+    "note": "隔离副本无 scheduler，心跳是备份时的旧文件 → fail 属预期"
+  }
+}

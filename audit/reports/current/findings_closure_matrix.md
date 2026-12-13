@@ -843,3 +843,38 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-111 的 FIXED 是"告警不再被转成技术失败"，不等于告警本身消失：`dsr_skill` 等 4 条 warning 仍在。
 - F-115/F-116 都是**展示层绑定**，不改变发布事实与指标值。
 
+### Stage 6.18（2026-12-13 — 12-14）缺陷表
+
+| 编号 | 级别 | 描述 | 状态 | 代码 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-103 | P0 | 2027-01-08 到期悬崖 96.17% < 97%，缺 72 只 | **PARTIAL**（D-117B 语义落地，悬崖未解） | ✓ `coverage_policy._attainment` + `BLOCK_DUE_STRICT` | ✓ `test_stage618_coverage` | ✓ 12-11 strict 8,295/8,625 shortfall 72 → blocked（这是预期行为） |
+| F-110 | P1 | 持仓披露深度塌陷无旗标，不足仍进榜 | **PARTIAL** | ✓ `holdings_evidence` 2.1.0 + 0072 + `_holdings_gate` | ✓ `test_stage618_holdings` 20 | ✓ 161 只 L9 → 2 只 qualified；**披露版本表仍 0 行** |
+| F-105 | P1 | forward summary JOIN 未去重（+24,516 行 / 11.243%） | **FIXED** | ✓ `forward.reconcile` 双口径 | ✓ `test_stage618_forward` 8 | ✓ 只读对账 218,064 vs 242,580 |
+| F-106 | P1 | forward evaluate 重复计数 | **FIXED** | ✓ `_evaluate` 按 `(cohort_id,fcode,horizon)` 去重 | ✓ | ✓ |
+| F-107 | P2 | `computed_at` 不随 n_obs/end_date 变 | **FIXED** | ✓ `record_revision` 四时间语义 | ✓ | ⏳ 等下一次 forward 计算 |
+| F-108 | P2 | `revisions.last_computed_at` 同名不同义 | **FIXED** | ✓ 拆 `last_computed_at`/`last_value_changed_at`/`last_attempted_at` | ✓ | ⏳ |
+| F-109 | P2 | 修订表无 formula_contract / config_hash / 输入 hash | **FIXED** | ✓ 0071 三列 + `_input_hash` 全量重算 | ✓ | ⏳ 历史 218,064 行 `input_hash` 保持 NULL（不回填） |
+| F-118 | P2 | `cn_calendar` 无 2027 节假日表，元旦被当交易日 | **PARTIAL** | ✓ `OFFICIAL_YEARS/is_official/coverage()` + `ops_health.calendar` + `calendar-status` | ✓ `test_stage618_calendar` 8 | ✓ missing_years [2027,2028]、missing_days 382（**表本身仍未补**） |
+| F-119 | P1 | 读取端把当前研究口径当发布时点值（009605 等六期"漂移"实为契约差） | **FIXED**（代码/隔离）/ **待发布**（生产） | ✓ `publish/metric_snapshot.py` + 0073 + `/rankings` `metric_state` + 详情 `publication_metric_compare` + UI 徽章 | ✓ `test_stage618_metric_contract` 15 | ⏳ 表 0 行 → 读取端如实降级 `live_unnsnapshotted` |
+| F-120 | P1 | 移动端核心指标不与可申购同屏；CSV 下载无端到端证据 | **FIXED** | ✓ `rankCards`/`rankMetricCell` + CSS；CI browser job `download.saveAs()` | ✓ `test_stage618_ui_mobile` 6 + 11 条浏览器断言 | ✓ 390×844 三卡、scrollWidth 390；云端 CSV 2,124B |
+| F-121 | P2 | 费率档位不可判定（浮点比较造出"8,442 只有缺口"） | **FIXED**（模型）/ **未接线** | ✓ `fees/applicability.py` + 0075；整数天合并 | ✓ `test_stage618_fees` | ✗ `fund_fee_term` 0 行（无采集写入） |
+| F-122 | P2 | 认购/申购两套金额档混用（`stage=None` 默认取申购） | **FIXED** | ✓ `stage_ambiguous`/`stage_absent` 显式未知 | ✓ | ⏳ |
+| F-123 | P2 | 同族多份额重复占榜无识别 | **FIXED**（模型）/ **未接线** | ✓ `fees/share_family.py` | ✓ 11/11 同族 | ✗ `fund_share_family` 0 行 |
+| F-124 | P2 | 短债 Sortino 触顶（577/918 = 62.85%）遮蔽排序差异 | **OPEN**（只诊断） | ✗ 未改口径 | ✓ 分桶后各桶中位仍 10.0 | ✗ 待裁决：缩短评估期 / 换下行指标 / 展示中标注触顶 |
+| F-125 | P2 | CI 断言与制品校验缺陷（列 key 写错、cmp 列不可见、sha256 写全路径） | **FIXED** | ✓ `browser_checks.mjs` 别名映射 + 先展开列；image job `cd dist/image` | ✓ 云端 5 job 全绿 | ✓ `49112424032` |
+| F-126 | P2 | 4 份 PROTECTED 备份被两层包装目录藏住，`prune_old`/`latest` 看不见 | **FIXED** | ✓ `backup.iter_backups()` | ✓ `test_stage618_backup_layout` 8 | ✓ flatten 4 份、删空壳与 0 字节包 |
+| F-127 | — | `healthz.tables=94` 与 `sqlite_master` 96 不一致 | **BY-DESIGN** | — | — | 94 + `sqlite_%` 2 = 96 |
+| F-128 | — | `/healthz` 返回 404（真实路径 `/api/v1/healthz`） | **BY-DESIGN** | — | — | 前端与运维脚本统一用 `/api/v1/healthz` |
+| F-129 | P1 | `db.pending_migrations` 把「读不到台账」当成「一条都没应用」：权限问题伪装成 75 个迁移全 pending，serve 拒绝启动且报错误导 | **OPEN**（本轮演练发现） | ✗ 待改三态返回 | ✓ 复现：10001 打开 root 属主的 WAL 库 → `attempt to write a readonly database` → 全 pending | ✗ 生产未触发（属主正确） |
+| F-130 | P3 | 详情接口 `publication_metric_compare` 在无快照时返回 `null`，与「接口失败」不可区分 | **OPEN**（低） | ✗ 建议返回 `{"state": "no_snapshot"}` | ✓ 恢复实例实测 null | ✗ |
+| F-69 | P1 | 榜单配额硬顶压制合格候选（capacity 与 quality 耦合） | **PARTIAL**（影子已建，生产未解耦） | ✓ `screen/quota.py` + 0074 | ✓ `test_stage618_quota` | ✓ 影子写入下一次筛选；`bond_stable` 潜力 +14 只 |
+| F-117 | P2 | 009605 有 3 个事件无对应净值观测对 | **OPEN**（沿续） | ✗ | ✓ | ✗ |
+| F-111 | P1 | 受控跳过被转成技术失败 | **FIXED**（Stage 6.17 已修，本轮未回归破坏） | — | — | ✓ |
+| F-112 / F-114 | P2 | recovery_point 缺字段 / navgap 队列不可见 | **FIXED**（沿续） | — | — | ✓ |
+
+**计数（Stage 6.18 实际改动）**：FIXED 10（F-105 / F-106 / F-107 / F-108 / F-109 / F-119 / F-120 / F-121 / F-122 / F-123 / F-125 / F-126 —— 其中 F-121/123 只到模型层）+ **PARTIAL 4**（F-103 / F-110 / F-118 / F-69）+ **OPEN 2**（F-124 / F-117）+ **BY-DESIGN 2**（F-127 / F-128）+ **新开 2**（F-129 / F-130）+ 沿续 2（F-111 / F-112 / F-114）。**不宣称 128 项修复率**：F-01…F-104 沿用各轮表格，本轮未逐行复核。
+
+**三态提醒（本轮最容易写错的三处）**：
+- F-103 的 PARTIAL 是"**语义修好了，悬崖还在**"：strict 门禁现在会如实 blocked（shortfall 72），不得写成"覆盖率问题已解决"。
+- F-110 的 PARTIAL 是"**门槛修好了，披露数据链没通**"：`fund_holding_disclosure` 仍 0 行，`version_state` 全 `unversioned`；161→2 只是当前半年报数据的真实结论。
+- F-119/F-121~123 的 FIXED 只在代码与隔离层；`publication_metric_snapshot`、`fund_fee_term`、`fund_share_family` 三张表在生产都是 0 行，**不得**在报告里写成"已在生产生效"。

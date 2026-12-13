@@ -1044,3 +1044,31 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 通过 | run **49100777795**（commit `803e2f8`）`completed/success`，1m10s；backend `Ran 1826 tests in 57.564s / OK (skipped=1)`；frontend success |
 | 边界 | 镜像构建、迁移、部署、回滚仍在本地（AGENTS §2）；Actions 只回答"代码是否通过测试与契约" |
 | README | 徽章更新：tests 1,570 → 1,826、schema 0064 → 0070、新增 ci 徽章指向 slowalker-uhi |
+
+## 32. Stage 6.18 交付与 1.0.30 上线（2026-12-13 19:16 → 23:05）
+
+任务书 `C:/Users/nick/Downloads/Fundana_Stage_6.18_Complete_Codex_Prompt.md`（298 行）。本段只记**生产生效**与**部署动作**，代码/隔离验证细节见 `audit_report.md` §27。
+
+| 项 | 记录 |
+| --- | --- |
+| 版本 | `fundana:1.0.30` = `sha256:bd6c412315363ad7c424d17813d4d58def24d04d5e8c585cb26aa4cda98d8d37`，GIT_SHA `cf7531a`，BUILD_DATE 2026-12-13；镜像由 **GitHub Actions image job** 构建（本地只做 `docker load`），回滚镜像 `fundana:1.0.29` 在场 |
+| 备份 | `backups/20261213T205521-pre-1.0.30`：9,565,038,113B / 1,828.9s / valid / includes_raw / quick_check ok / reports_vs_db true / nav_rows 10,468,775 / funds 9,219 / recovery_point `9bdfef1c823b55d854c0ff6a79e75ef6` / PROTECTED |
+| 迁移 | 0071 forward 修订契约 / 0072 holdings 证据 / 0073 指标快照 / 0074 配额影子 / 0075 费用适用性；risk **high**（恢复点 age 0.08h），ledger_backfill 15/15；schema head `0075_fee_applicability.sql` |
+| 容器 | fundana-api + fundana-scheduler 均 1.0.30 healthy；`/api/v1/healthz` = `{"ok":true,"tables":94,"code_version":"1.0.30"}`；sqlite_master 96 表 = 94 + `sqlite_sequence` + `sqlite_stat1`（F-127 BY-DESIGN） |
+| 发布基线 | 仍 gen102 `414f6da355584fa7be935d61eb20e5ff`（12-12 22:58:33），nav/metric 2026-12-11、coverage 95.7559、basis `active_pilot`；12-13 daily 仅 `no_new_effective_date` skip，未产生新 generation |
+| D-117B 生效 | strict 分母 = due + (grace_new_fund / unknown_lifecycle) 非 due：12-11 覆盖 8,295 / 8,625，需 8,367，**缺 72 → blocked**（due 口径 8,295/8,374 slack 172；full 8,348/8,742 slack 655） |
+| D-118 影子 | gen102：bond_stable cap 50 / 现行 36 / eligible 70 / 影子 50 / gained 14 / held_back_by_cap 20；published_now 48 → if_decoupled 62；**未切线上** |
+| D-120 生效 | holdings 新门：161 只 L9 通过者仅 **2 只 qualified**（009615 74.15%、017509 90.09%），159 只 insufficient；472007 从 10 行 83.46% → 5 行 44.75%（rate 37.76% + unknown 6.99%，credit 0） |
+| D-119 生效 | forward 去重：observation 218,064、旧 JOIN 242,580（虚高 11.243%）、matured 24,979；`FORWARD_CONTRACT=forward-observe-2026.12.2` |
+| D-121 生效 | fee_term 表建好但 0 行（本轮只做适用性分析）；赎回 @7 天 known 6,825 / unknown 1,618；整数天合并后真实缺口仅 291 只 |
+| F-118 生效 | `cn_calendar` 覆盖 2026，缺 2027/2028（382 天），`is_trading_day(2027-01-01)=True`；`ops_health` 顶层 `calendar` 块（不进 blocks，否则把 warn 打成 ok 语义错） |
+| 恢复演练 | 源包同上 → 宿主 `runs/drill618`（非生产卷）：restore ok / **1,916.2s**（bind mount 比 Docker 卷慢 4 倍）/ report_files 9,819 / raw_files 4,810；迁移 0071–0075 应用后 96 表 / 75 迁移 / gen102 / nav 10,468,775；API 端口 18092 **9/10 端点 200**（`/health/daily` 503 属预期，隔离副本无 scheduler）；演练数据已删，宿主可用 385G |
+| F-129（新，P1 OPEN） | 首次以默认用户 10001 起 API，`pending_migrations` 读不到台账（root 属主 + WAL → `attempt to write a readonly database`）→ `except sqlite3.Error: applied = set()` 把 75 个迁移全报 pending；`chown -R 10001:10001` 后正常 |
+| F-130（新，P3 OPEN） | `/funds/{code}` 的 `publication_metric_compare` 无快照时返回 `null`，与失败不可区分 |
+| CI | `.github/workflows/ci.yml` 五 job（backend / frontend-static-verified / browser / image / image-verify）；三次失败（未跟踪 browser_checks.mjs、断言列 key `fcode`、compare-two 列不可见、image-verify sha256 带路径）后 run `49110746162`(d7f2caf, 1m9s)、`49110955705`、`49112424032` 全绿；云端 backend 1,936 tests / 72s（skipped 1） |
+| 回归 | 宿主 1,989 OK / skip 12 / 219.8s；镜像内 1,962 OK / skip 13 / 246.2s（口径差为平台条件跳过项，不是失败） |
+| UI | 本地部署复采 15 张（`audit/ui/stage618/deployed/`）+ 云端 browser 产物 5 份；桌面 36 行 × 36 列（指标口径第 8 列、可申购第 33 列）、移动 390 下 3 张 rank-card、scrollWidth 390；CSV 权威证据取云端 `rankings.csv` 2,124B / 5 行 / 53 字段 / BOM+CRLF |
+| 备份布局 | F-126 修复：4 份 PROTECTED 包被两层包装目录藏住 → `iter_backups()` 兼容嵌套并 flatten；删除唯一垃圾包 `20261213T130405-daily`（4.6GB 无 manifest） |
+| 资源 | 卷 66 → 15、镜像 35 → 23、backups 125G → 118G、移除 playwright 3.32GB 镜像；宿主可用 385G（≥30%） |
+| Git | 12 次提交，HEAD `cf7531a`，push 到 `slowalker-uhi/fundana`；tag 未在本轮新增（v1.0.30 待发布时打） |
+| 自然窗口 | 12-13 不计（仅 skip 轮次）；**连续交易日 0/3**，12-14 / 12-15 / 12-16 待观察 |
