@@ -1225,6 +1225,10 @@ async function route() {
   await ensureLabels();
   await ensureMetrics();
   await loadWatchCodes();
+  /* 空 hash 统一落到 #/rankings：默认首页可复制、可分享，证据里也不再是空串。 */
+  if (!location.hash) {
+    try { history.replaceState(null, "", "#/rankings"); } catch (e) {}
+  }
   const hash = location.hash.replace(/^#\/?/, "") || "rankings";
   const [pathPart, queryPart] = hash.split("?");
   if (queryPart) {
@@ -1706,14 +1710,14 @@ var RANK_COLUMN_SPECS = [
     when: function (ctx) { return ctx.showRank; },
     title: "本轮官方名次：同家族去重后保留真实跳号",
     cell: function (r) { return { html: r.rank == null ? "—" : String(r.rank) }; } },
-  { key: "cmp", label: "比", cls: "num", core: false,
+  { key: "cmp", label: "比", cls: "num", core: false, always: true,
     title: "加入对比（最多 3 只）",
     cell: function (r) {
       var on = state.compareCodes.indexOf(r.fcode) >= 0;
       return { html: '<input type="checkbox" class="cmp" ' + (on ? "checked" : "") +
         ' onclick="event.stopPropagation();toggleCompare(\'' + esc(r.fcode) + '\')" title="加入对比（最多 3 只）">' };
     } },
-  { key: "star", label: "", cls: "", core: false, title: "加入自选",
+  { key: "star", label: "", cls: "", core: false, always: true, title: "加入自选",
     cell: function (r) { return { html: starBtn(r.fcode) }; } },
   { key: "fund", label: "基金", cls: "nm", core: true, sortable: true, sticky: true,
     sortKey: "name",
@@ -1893,10 +1897,11 @@ function rankGroupKeep() {
 function rankVisibleColumns(ctx) {
   var cols = RANK_COLUMN_SPECS.filter(function (c) { return !c.when || c.when(ctx); });
   var keep = rankGroupKeep();
-  if (keep) cols = cols.filter(function (c) { return keep.indexOf(c.key) >= 0; });
+  /* 对比勾选与自选星标是操作列，不属于任何数据列组：任何列组下都必须保留。 */
+  if (keep) cols = cols.filter(function (c) { return c.always || keep.indexOf(c.key) >= 0; });
   if (ctx && ctx.narrow && !state.rankAllCols && (state.rankGroup || "core") === "core") {
     var mkeep = rankMobileCoreKeys();
-    var picked = cols.filter(function (c) { return mkeep.indexOf(c.key) >= 0; });
+    var picked = cols.filter(function (c) { return c.always || mkeep.indexOf(c.key) >= 0; });
     /* 派生结果落在 7–9 列才采用；否则退回全量，不把表格裁空。 */
     if (picked.length >= 7 && picked.length <= 9) cols = picked;
   }

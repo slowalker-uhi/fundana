@@ -219,6 +219,20 @@ class FrontendContractTest(unittest.TestCase):
         self.assertNotIn('rankMetricCell("可申购"', body,
                          "标签与徽章文案重复（可申购 可申购）")
 
+    def test_action_columns_always_visible(self):
+        """对比勾选与自选星标不属于任何数据列组：切列组不得把它们一起隐藏。"""
+        for key in ("cmp", "star"):
+            m = re.search(r'\{ key: "%s",[^\n]*' % key, APP)
+            self.assertTrue(m, key)
+            self.assertIn("always: true", m.group(0), "%s 必须是常显列" % key)
+        body = APP[APP.index("function rankVisibleColumns("):]
+        body = body[:body.index(chr(10) + "function ")]
+        self.assertIn("c.always || keep.indexOf(c.key) >= 0", body)
+
+    def test_empty_hash_rewrites_to_rankings(self):
+        """空 hash 要落成 #/rankings，默认首页可复制、可分享。"""
+        self.assertIn('history.replaceState(null, "", "#/rankings")', APP)
+
     def test_compare_page_chart_first(self):
         body = APP[APP.index("function loadCompare("):]
         body = body[:body.index("\nfunction ")]

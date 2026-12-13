@@ -55,7 +55,7 @@ try {
   /* J2：核心列 = 9 个逻辑列，Sortino/Calmar 不在默认视图。 */
   await s.goto(BASE + "#/rankings?board=bond_stable", 3200);
   await settle(1800);
-  facts.journeys.rankings_core = await s.eval("(() => { const th=[...document.querySelectorAll('#rank-body thead th')]; const cols=th.map(t=>t.dataset.col||''); const sel=document.getElementById('col-group'); return {cols:cols.length, col_keys:cols, has_fund:cols.includes('fund'), has_code:cols.includes('code'), has_name:cols.includes('name'), has_sortino:cols.includes('sortino'), has_calmar:cols.includes('calmar'), has_sharpe:cols.includes('sharpe'), group_value: sel ? sel.value : null, group_options: sel ? [...sel.options].map(o=>o.textContent.trim()) : [], rows: document.querySelectorAll('#rank-body tbody tr').length, cmp: document.querySelectorAll('#rank-body tbody input.cmp').length, star: document.querySelectorAll('#rank-body tbody button.star').length, first_row: (document.querySelector('#rank-body tbody tr')||{}).innerText, toolbar_rows: document.querySelectorAll('.rank-toolbar, .rank-bar').length}; })()");
+  facts.journeys.rankings_core = await s.eval("(() => { const th=[...document.querySelectorAll('#rank-body thead th')]; const cols=th.map(t=>t.dataset.col||''); const sel=document.getElementById('col-group'); return {cols:cols.length, col_keys:cols, has_fund:cols.includes('fund'), has_code:cols.includes('code'), has_name:cols.includes('name'), has_sortino:cols.includes('sortino'), has_calmar:cols.includes('calmar'), has_sharpe:cols.includes('sharpe'), group_value: sel ? sel.value : null, group_options: sel ? [...sel.options].map(o=>o.textContent.trim()) : [], rows: document.querySelectorAll('#rank-body tbody tr').length, cmp: document.querySelectorAll('#rank-body tbody input.cmp').length, star: document.querySelectorAll('#rank-body tbody button.star').length, first_row: (document.querySelector('#rank-body tbody tr')||{}).innerText, has_col_group: !!document.getElementById('col-group'), toolbar_inputs: document.querySelectorAll('#rank-body input, .rank-controls input').length}; })()");
   await shot("j02_rankings_core_9cols", "#/rankings?board=bond_stable", "核心 9 列：代码+名称合并，Sortino/Calmar 不在默认视图");
 
   /* J3：列组切「全部字段」后，Sortino/Calmar 与原始值列必须出现。 */
@@ -66,9 +66,10 @@ try {
   await shot("j03_rankings_allcols", "#/rankings?board=bond_stable&cols=all", "列组=全部字段：Sortino/Calmar 原始值与截断标记可见");
 
   /* J4：研究与系统下拉展开（低频入口收纳，功能不丢）。 */
-  await s.eval("(() => { const g=document.querySelector('#nav .nav-group'); if(!g) return null; const t=g.querySelector('summary, button'); if(t) t.click(); return g.open === undefined ? 'clicked' : g.open; })()");
+  /* 注意：.nav-group 里第一个是包住一级导航的 nav-primary，必须挑含 research 链接的那个分组。 */
+  await s.eval("(() => { const groups=[...document.querySelectorAll('#nav .nav-group')]; const g=groups.find(x=>x.querySelector('a[data-view=research]')) || groups[groups.length-1]; if(!g) return null; const t=g.querySelector('summary, button'); if(t) t.click(); return g.open === undefined ? 'clicked' : g.open; })()");
   await settle(900);
-  facts.journeys.nav_group = await s.eval("(() => { const g=document.querySelector('#nav .nav-group'); const items=[...g.querySelectorAll('a[data-view]')]; return {open: g.open === undefined ? null : g.open, items: items.map(a=>a.dataset.view), visible: g.getBoundingClientRect().height > 0}; })()");
+  facts.journeys.nav_group = await s.eval("(() => { const groups=[...document.querySelectorAll('#nav .nav-group')]; const g=groups.find(x=>x.querySelector('a[data-view=research]')) || groups[groups.length-1]; const items=[...g.querySelectorAll('a[data-view]')]; const all=[...document.querySelectorAll('#nav a[data-view]')]; return {open: g.open === undefined ? null : g.open, items: items.map(a=>a.dataset.view), nav_links: all.length, all_views: all.map(a=>a.dataset.view), visible: g.getBoundingClientRect().height > 0}; })()");
   await shot("j04_nav_research_group", "#/rankings", "研究与系统：15 个视图全部保留在分组里");
 
   /* J5：详情页 hero 紧凑 + facts 折叠。 */
@@ -91,7 +92,8 @@ try {
   const legacy = {};
   for (const v of ["overview", "tracker", "research", "forward", "report", "locked", "diagnostics", "quality", "alerts", "api-health", "runs", "database", "watchlist"]) {
     await s.goto(BASE + "#/" + v, 900);
-    await sleep(700);
+    try { await s.waitFor("!document.querySelector('#main .loading')", 8000, 250); } catch (e) {}
+    await sleep(500);
     legacy[v] = await s.eval("(() => ({hash: location.hash, main_len: (document.querySelector('#main')||{}).innerText.length, loading: !!document.querySelector('#main .loading')}))()");
   }
   facts.journeys.legacy_routes = legacy;
