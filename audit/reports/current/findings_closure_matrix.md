@@ -878,3 +878,40 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-103 的 PARTIAL 是"**语义修好了，悬崖还在**"：strict 门禁现在会如实 blocked（shortfall 72），不得写成"覆盖率问题已解决"。
 - F-110 的 PARTIAL 是"**门槛修好了，披露数据链没通**"：`fund_holding_disclosure` 仍 0 行，`version_state` 全 `unversioned`；161→2 只是当前半年报数据的真实结论。
 - F-119/F-121~123 的 FIXED 只在代码与隔离层；`publication_metric_snapshot`、`fund_fee_term`、`fund_share_family` 三张表在生产都是 0 行，**不得**在报告里写成"已在生产生效"。
+
+## Stage 6.19 更新（2026-12-14 03:40 +08:00，交付镜像 1.0.31 / cff435f）
+
+口径：本轮新增 F-131…F-145（15 项），另将上一轮遗留的 F-110 / F-119 / F-121 / F-123 / F-124 / F-129 / F-130 一并复核。三态仍分列：代码实现 / 隔离验证 / 生产生效。
+
+| ID | 级别 | 缺陷一句话 | 状态 | 代码实现 | 验证证据 | 生产生效 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-131 | P1 | 比率中间量（freq / mar_per / mar_annual / downside_dev_dec）在 `risk.py::compute` 已算出却从未落库，DB 连列都没有 | **FIXED** | ✓ 0076 加四列 + `metrics/engine.py` 按列存在与否条件写 | ✓ `test_stage619` 比率中间量 6 项 | ⏳ 列为 NULL，待下次 metrics 重算填（F-144） |
+| F-132 | P2 | 移动卡片「近1年收益」标签配年化数值（2.97 显示在 2.98 旁边） | **FIXED** | ✓ `rankPeriodCell/rankPeriodLabel` | ✓ 390×844 截图 j09 + 断言 | ✓ 1.0.31 |
+| F-133 | P1 | 前端用 `Math.abs(n) >= cap-1e-9` 反推截断，真实 10.00 与截断 10.00 无法区分 | **FIXED** | ✓ 删 `fmtCap`，改 `fmtSnapRatio(v,cap,hit)` 只认 `hit===1` | ✓ `grep -c fmtCap` = 0；j03 capped_marks 37 | ✓ 1.0.31 |
+| F-134 | P2 | 发布快照不含 raw_* / cap_hit，冻结值无法自证是否截断 | **FIXED** | ✓ `VALUE_COLUMNS` 补 6 列 | ✓ `test_stage619` 快照列 | ⏳ 回填行 provenance=backfill，raw 列按现值重建 |
+| F-135 | P2 | `compare_fund` 无快照返回 `None`，与接口失败不可区分 | **FIXED** | ✓ 四态 `no_table/no_publication/no_snapshot/no_rows` + 中文原因 + 发布身份 | ✓ 472007 `state=same`；恢复实例 `no_snapshot` | ✓ 1.0.31 |
+| F-136 | P1 | strict 分母把 191 只宽限期基金当已到期义务 → 96.17% 假阻断（缺 72） | **FIXED** | ✓ D-122 `STRICT_REASONS=("unknown_lifecycle",)` + `grace_not_due` 分列 | ✓ `coverage_d122_d123.json`：98.35%（8,295/8,434，slack 114） | ✓ 只读实测于生产库 |
+| F-137 | P2 | `cn_calendar` 无 2027 年表却按「到期」计算，日历年表缺失不阻断 | **FIXED** | ✓ D-123 `calendar_state` → `calendar_unknown_year` + `DUE_BASIS_CALENDAR_UNKNOWN` | ✓ `test_stage619` 日历 5 项；health/daily `calendar.missing=[2027,2028]` | ✓ 1.0.31 |
+| F-138 | P1 | 操作列（比 / ★）与列组被两层折叠机制（列组过滤 + `.cols-compact` CSS）同时隐藏，选「＋风险比率」也看不见 | **FIXED** | ✓ `always:true` + 删 `.cols-compact` 折叠 | ✓ 生产截图 j02 目视 + 四组渲染列数 10/20/15/39、hidden 全空 | ✓ 1.0.31（cff435f） |
+| F-139 | P3 | `web/styles.css` 残留 `.cols-compact` 相关死规则 | **OPEN** | ✗ 仅删了生效的 `th.col-extra{display:none}` | — | — |
+| F-140 | — | 镜像内回归比云端少 27 项（2,020 vs 2,047） | **BY-DESIGN** | — | ✓ `.dockerignore` 排除 `.github/` → `test_ci_meta` 28 项模块级 SkipTest | 镜像内 skipped 13 vs 云端 1 |
+| F-141 | P2 | 快照回填只覆盖 221 只入榜基金，其余仍 `no_snapshot` | **OPEN**（D-129 范围限制） | — | ✓ 回填 1,547 行 / 221 只 | 余下基金如实 `no_snapshot` |
+| F-142 | P2 | 无 `alloc` 数据的持仓只能标 `basis=no_alloc`，口径 unknown | **OPEN** | — | ✓ 6 行台账 sum_pct 20.68–51.72 与披露总额不符 | — |
+| F-143 | P2 | `fund_share_family.share_class` 与 `confidence` 全 `unknown`，同族费率差异无法归因 | **OPEN** | — | ✓ 3 行实测 | — |
+| F-144 | P2 | `fund_metric` 中间量四列当前全 NULL（只加列不回填） | **OPEN**（预期） | ✓ 0076 | — | 下次 metrics 重算自动填 |
+| F-145 | P2 | D-127 只覆盖新采集，历史 8,644 只 `fee_meta` 未回填条款 | **OPEN** | — | ✓ 3 只 28 行实测 | — |
+| F-110 | P1 | 持仓披露台账无写入链路（`fund_holding_disclosure` 0 行） | **PARTIAL → 链路通、数据薄** | ✓ `holdings_evidence.record_period` 采集当场写 | ✓ 3 只实采：6 行 / 2 只（016662、472007 各 3 期） | ✓ 但 213907 在 EM 端点无数据、`scope` 全 unknown |
+| F-119 | P1 | 读取端把当前研究口径当发布时点值 | **FIXED** | ✓ 0077 `provenance` + 回填 | ✓ 回填 1,547 行、`skipped_ambiguous 0`；472007 `state=same` 7 期 | ✓ 生产已回填 |
+| F-121 | P2 | 费率档位不可判定（浮点比较） | **FIXED → 已接线** | ✓ `fees/applicability.py` + `fund_fee_term` | ✓ 实采 28 行 / 3 只，band 开闭区间正确 | ✓ 新采集生效，历史未回填（F-145） |
+| F-123 | P2 | 同族多份额重复占榜无识别 | **PARTIAL** | ✓ `fees/share_family.py` + 采集 | ✓ `fund_share_family` 3 行 | ✗ `share_class` 全 unknown（F-143），未参与去重 |
+| F-124 | P2 | 短债 Sortino 触顶（62.85% / 365 天 58.36%）遮蔽排序差异 | **PARTIAL**（已量化标注） | ✓ `reliability=coarse_denominator` + 「≥10（评分截断）」 | ✓ 分风格触顶率：短债 58.36% / 债券指数 35.23% / 中长期纯债 19.47% | ✗ 分母定义未改（D-131 待裁决） |
+| F-129 | P1 | `pending_migrations` 把「读不到台账」当「一条都没应用」 | **OPEN**（沿续） | ✗ | ✓ 恢复演练复现 | 生产未触发 |
+| F-130 | P3 | `publication_metric_compare` 无快照返回 null | **FIXED**（= F-135） | ✓ 四态 | ✓ | ✓ |
+
+**计数（Stage 6.19）**：新增 15 项 → **FIXED 8**（F-131 / F-132 / F-133 / F-134 / F-135 / F-136 / F-137 / F-138）+ **OPEN 6**（F-139 / F-141 / F-142 / F-143 / F-144 / F-145）+ **BY-DESIGN 1**（F-140）；沿续复核 7 项 → F-119/F-121 转 FIXED、F-110 转 PARTIAL（链路通）、F-123/F-124 仍 PARTIAL、F-129 仍 OPEN、F-130 并入 F-135。
+
+**三态提醒（本轮最容易写错的四处）**：
+- F-131 的 FIXED 是「**列与写入路径就位**」，生产四列现在仍是 NULL —— 不得写成「中间量已可查」。
+- F-136 的 98.35% 是**分母纠正后的真实义务覆盖率**，不是「覆盖率提升了」；旧 96.17% 的 72 只缺口里有 191 只根本还没到宽限期。
+- F-110 的 PARTIAL 是「**采集会写台账了，但披露本身很薄**」：3 只里 1 只无数据，且 6 行全部 `scope=unknown`、`basis=no_alloc`。
+- F-124 只到「**如实标注触顶**」，评分公式、cap、权重本轮一个没动（`fundana-risk-2026.12.1` 未变）。

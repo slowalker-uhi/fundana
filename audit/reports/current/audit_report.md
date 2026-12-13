@@ -3163,3 +3163,287 @@ except sqlite3.Error:
 | D-126 | 配额去耦是否上线（影子显示 `bond_stable` +14） | 业务方 |
 | D-127 | 费率/份额族写入链路是否接采集（涉及 `share_class` 维度改造） | 工程 |
 | D-128 | F-129 修复方式：`pending_migrations` 返回三态（ok / unreadable / no_ledger）并让 serve 报明确原因 | 工程 |
+
+## 28. Stage 6.19 执行记录（2026-12-13 23:45 — 2026-12-14 03:40 +08:00）
+
+### 28.1 本轮范围与授权
+
+任务书：@C:\Users\nick\Downloads\Fundana_Stage_6.19_Complete_Codex_Prompt.md（337 行）。四个工作包：
+
+| 包 | 内容 | 本轮结果 |
+| --- | --- | --- |
+| P0 指标 | Sortino/Calmar/Sharpe 原始值、分母、截断、评分、显示全链审计；主界面默认不显示 Sortino/Calmar，Sharpe 进风险列组；专业区显示原始值与「≥10（评分截断）」 | 完成（28.3–28.5） |
+| P0/P1 PC 重构 | 主导航 15 → 3 + 「研究与系统」；默认 #/rankings；默认 7–10 逻辑列；工具栏合一；对比图表优先；详情紧凑；旧 15 路由全保留 | 完成（28.6–28.8） |
+| P0 数据 | F-110 持仓证据、F-119 快照回填（CONDITIONAL）、F-130 no_snapshot、D-127 费用/份额族、D-122 strict 语义、D-123 日历未知阻断 | 代码完成 + 生产真实写入验证（28.9–28.10） |
+| P1 交付 | 云端五 job、image 只构建一个候选、image-verify 对同一候选做镜像内回归、本地只部署与真实数据核验、定向清理、新仓库 Release、五份报告 + ui_screenshots_stage619.zip | 完成（28.11–28.13） |
+
+授权表（本轮已批准，执行时未再请示）：D-122 APPROVED B、D-123 APPROVED、D-124 APPROVED、D-125 APPROVED、D-126 CONDITIONAL、D-127 APPROVED、D-128 APPROVED、D-129 CONDITIONAL、D-130 APPROVED、UI-PC-01、RATIO-01、D-CI-01。
+
+### 28.2 版本、镜像与部署
+
+| 项 | 值 |
+| --- | --- |
+| 版本 | 1.0.31 |
+| 交付镜像 | fundana:1.0.31 = sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e |
+| GIT_SHA | cff435fd3f7c1ec765558bcc03c1d76e79890187（labels org.opencontainers.image.revision） |
+| build version label | sha-cff435f（ci.yml 无 tag 触发器，build_version 走 sha 口径，D-CI-01 已知） |
+| 镜像来源 | GitHub Actions run 49151467626（dispatch + build_image=true）五 job 全 success |
+| schema | 77 迁移 / 96 表（本轮新增 0076、0077） |
+| 容器 | fundana-api / fundana-scheduler，均 1.0.31 healthy |
+| 回滚镜像 | fundana:1.0.30（sha256:bd6c4123…）、1.0.29、1.0.28 |
+
+候选历史（三次构建，前两次作废）：
+
+| 候选 | commit | image id | 结果 |
+| --- | --- | --- | --- |
+| 第 1 次 | 828b71f | sha256:16e7e21d… | 部署后复核发现操作列视觉不可见 → 作废 |
+| 第 2 次 | 651bccc | sha256:eff5ef86… | 核心列修复但「＋风险比率/＋区间收益」仍被 CSS 二次折叠 → 作废 |
+| 第 3 次 | cff435f | sha256:fd280401… | 交付（五 job 全绿，含镜像内回归） |
+
+部署顺序（12-14 03:17）：docker compose stop scheduler → docker compose run --rm --no-deps api python -m fundana migrate（risk none，pending []）→ 改 .env 两行 → docker compose up -d api scheduler。
+
+- 备份：backups/20261214T020833-pre-1.0.31，total_bytes 9,574,722,783，schema 0075、gen 102、point_id c9b26588c294f025792706866751f239、verify ok、已标 PROTECTED。
+- 迁移 0076/0077 在第一次部署时（02:38）应用；本次无新增迁移。
+- 已知坑：api migrate 会得到 exec: migrate: not found（entrypoint 是 exec "$@" 透传），必须写 python -m fundana migrate。
+
+### 28.3 比率全链审计（F-131 / F-133 / F-134）
+
+存储层：fundana/metrics/risk.py 一直计算 freq / mar_per / mar_annual / downside_dev_dec，但 fundana/metrics/engine.py 的 INSERT 列清单从未包含它们，DB 也没有对应列 —— F-131：F-47 声称的「中间量落库」实际只存在于内存。修复：迁移 0076_ratio_intermediate_terms.sql 加四列，engine 按列存在与否条件写入（老库/测试桩自动降级），只加列不回填历史。
+
+语义层：新增 fundana/metrics/reliability.py（纯函数，不改公式）：
+
+- state ∈ observed | capped_upper | capped_lower | undefined，截断判定只读存储的 *_cap_hit，绝不从「值等于 cap」反推；
+- reliability ∈ ok | coarse_denominator | short_span | low_frequency | insufficient_evidence | undefined；
+- text 形如「≥10（评分截断）」；note 说明原因；下行偏差由 (annual − mar) / raw_sortino 反推（与 risk.py 恒等）。
+
+接口层：榜单/详情/对比每行带 ratio 对象，并摊平 ratio_{sharpe|sortino|calmar}_{text|reliability} 给 CSV。CSV 从 51 列增到 60 列（每比率 + 原始值 / 显示口径 / 可靠性）。
+
+快照层：publication_metric_snapshot.VALUE_COLUMNS 补 raw_sharpe / raw_sortino / raw_calmar / *_cap_hit（F-134：此前快照里没有截断证据，无法区分「真实 10.00」与「32.61 被截断」）。
+
+实测触顶（365 天，8,448 只）：
+
+| 比率 | 触顶数 | 触顶率 | 显示去重值 | 原始 P50 |
+| --- | --- | --- | --- | --- |
+| Sharpe（cap 5） | 167 | 1.98% | 7,189 | — |
+| Sortino（cap 10） | 1,597 | 18.90% | 5,599 | 12.093 |
+| Calmar（cap 20） | 544 | 6.44% | 6,650 | 4.512 |
+
+- 7 天窗口：Sharpe 触顶 75.14%、Sortino 25.98%、Calmar 32.87%，raw Sortino P50 27.7 / P99 646.5 —— 短窗口年化比率不可横比，short_span 标注后只在专业区可见。
+- 风格（365 天 Sortino 触顶率）：短债 58.36%（n=999）、债券指数 35.23%、中长期纯债 19.47%（n=3,185）、一级债基 12.57%、信用 8.42%、利率 8.27%、二级债基 0.31%、可转债 0.32%。
+- 分母质量：MDD < 10bp 735 只、< 30bp 1,987 只、= 0 的 174 只。
+- 截断不改变排序：按 raw 与按 display 排序，top50 / top100 / top300 重合度 100%。
+
+前端：删除 fmtCap(n,cap)（用 Math.abs(n) >= cap-1e-9 猜截断，F-133），改为 ratioOf/ratioView/fmtRatio/ratioPro 与 fmtSnapRatio(v,cap,hit)——后者只有 hit===1 才显示 ≥cap*，hit 缺失就显示普通数值。grep -c fmtCap web/app.js = 0。
+
+### 28.4 默认显示语义
+
+| 位置 | 内容 |
+| --- | --- |
+| 榜单默认列组 | 核心 9 个逻辑列：排名、基金（代码+名称合并）、风格、近1年收益、1年最大回撤、Sharpe、费率、可申购、榜单 + 两个操作列（比 / ★，任何列组下都可见） |
+| Sortino / Calmar | 不在默认视图；在「＋风险比率」与「全部字段」里，同时给出 sortino_raw / calmar_raw |
+| Sharpe | 从核心「收益」语义移入风险列组语义（默认仍显示，因为它是低触顶率指标 1.98%） |
+| 截断表达 | ≥10 + sup.cap-mark 星号，tooltip 写明原始值、cap、可靠性原因；不从「等于 cap」反推 |
+| 详情 | hero 侧栏 8 项 → 4 项（累计/年化/近3年年化/最大回撤），成立日/净值区间/费率/申购状态进 details.hero-facts 折叠 |
+| 对比 | 图表优先（cmpChart → cmpAnnual → details.cmp-table 折叠 15 行指标表） |
+
+### 28.5 候选 A/B/C/D（详见 audit/2026-12-api-audit/stage619/ratio_candidates.md）
+
+| 候选 | 结论 | 理由 |
+| --- | --- | --- |
+| A 保留 cap + 语义标注 | 采用 | 零口径风险；排序不变（重合 100%）；触顶事实可解释 |
+| B 抬高/取消 cap | 拒绝 | 会把「分母趋零」的伪优势放大成 30+ 数字；等于改评分契约；违反「不得改 cap 让 10 变少」的动机约束 |
+| C 剔除粗分母样本 | 拒绝 | 短债/超短债几乎全被剔除（365 天 MDD P50 仅 0.20%），样本代表性丧失 → 改为标注 coarse_denominator |
+| D 移出默认视图 | 采用 | 默认视图不再堆叠易误读比率；专业区仍可取 |
+
+评分权重与 cap 本轮未改（fundana-risk-2026.12.1 保持不变）：只改「怎么读」，不改「怎么算」。
+
+### 28.6 PC 三入口重构
+
+- 主导航：15 个平铺入口 → 3 个一级（基金榜单 / 我的自选 / 基金对比）+ 「研究与系统」下拉（研究组：概览/跟踪/研究/前瞻/报告/持有期；系统组：诊断/质量/告警/API健康/运行/数据库）。
+- 15 个 data-view 全部保留，hash 深链不变；route() 默认 rankings，空 hash 走 history.replaceState(null,"","#/rankings")（不新增历史条目）。
+- 工具栏两行合一：搜索 / 风格 / 排序 / 筛选 / 去重 / 导出 CSV + #col-group 列组下拉（核心 9 列 / ＋风险比率 / ＋区间收益 / 全部字段）。
+- 旧深链实测 13 条全部可达（#/overview…#/database），无一 404 或空页。
+
+### 28.7 列组与可见性回归（F-138）
+
+生产截图复核发现：DOM 里 input.cmp / button.star 各 36 个，但视觉上不存在。两层原因：
+
+1. cmp/star 是 core:false，被 rankVisibleColumns 的列组过滤掉；
+2. 渲染层给非 core 列加 col-extra，而 web/styles.css:466-467 的 .table-wrap.cols-compact th.col-extra{display:none} 又隐藏一次 —— 于是「＋风险比率 / ＋区间收益」选了也看不见。
+
+修复：操作列加 always: true（过滤与折叠判据都认 core || always）；彻底移除 .cols-compact 这层 CSS 折叠，列可见性只由列组决定。fixture 与生产实测：
+
+| 列组 | 渲染列数 | 视觉隐藏列 |
+| --- | --- | --- |
+| core | 10 | 无 |
+| risk | 20 | 无 |
+| return | 15 | 无 |
+| all | 39 | 无 |
+
+截图 j02_rankings_core_9cols.png 目视确认「比」「★」列存在；说明文案同步改为「核心 9 列＋操作列」（实际 10 列）。
+
+### 28.8 移动端（F-132）
+
+- 390×844：innerWidth = scrollWidth = 390，36 张卡片、0 张表格，卡片指标 近1年收益+2.97% / 最大回撤0.15% / Sharpe3.04 / 申赎可申购。
+- F-132 修复：卡片原来把「近 1 年收益」标签配「年化」数值（2.97 vs 2.98 错位），改用 rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y) + rankPeriodLabel(ctx,"近1年")，标签与数值同源。
+- 「申赎」标签去重：原来标签「可申购」+ 徽章「可申购」重复成「可申购 可申购」。
+
+### 28.9 数据接线（F-110 / D-127 / F-119 / F-130）
+
+F-110 持仓披露台账（采集当场写，不再依赖手工 CLI）：collect --domain holding --codes 472007,213907,016662 → fund_holding_disclosure 6 行 / 2 只（016662、472007 各 2026Q1–Q3，scope=unknown、basis=no_alloc,rows=5、sum_pct 20.68–51.72、version 1）。213907 的 src_zqcc_holding 为 0 行 —— 该基金在 EM 债券持仓端点没有数据，不是写入失败。
+
+D-127 费用条款 + 份额族：collect --domain fee → fund_fee_term 28 行 / 3 只；472007 实测：manage 0.20%、custody 0.05%、purchase 0.60 / 0.30 / NULL、subscription 0.00%、redeem ≤6 天 1.5% / ≥7 天 0.0%（band_hi_closed 表达开闭区间，幂等靠 0075 表达式唯一索引）。collect --domain profile → fund_share_family 3 行，family_key 形如「汇添富基金::汇添富利率债」，但 share_class 与 confidence 均为 unknown（F-143）。
+
+F-119 / D-129 快照回填（CONDITIONAL）：迁移 0077_metric_snapshot_provenance.sql 加 provenance（历史行标 unknown，不冒充 live）；reconstruct 在「fund_metric 与 fund_metric_invalid 都命中且签名不同」时 skipped_ambiguous 跳过而不猜。生产执行 publish-metric-snapshot --backfill：
+
+    {"run_id": "20261212T225733-screen-d8fcf4", "generation": 102,
+     "result": {"status": "ok", "rows": 1547, "codes": 221, "reconstructed": 1547,
+                "live_used": 0, "skipped_lookahead": 0, "skipped_ambiguous": 0}}
+
+回填后 /api/v1/funds/472007?with=snapshot 的 publication_metric_compare 从 state=no_snapshot 变为 state=same，7 个周期、每期 provenance=backfill。
+
+F-130 三态：compare_fund 不再返回 None，而是 state ∈ no_table | no_publication | no_snapshot | no_rows + 中文原因 + 发布身份（publication_id / run_id / generation / metric_as_of）。前端 publicationSnapshotBlock 按 state 分别说明，并明写「冻结值只来自 publication_metric_snapshot，未写入就没有证据」。
+
+### 28.10 覆盖政策（D-122 / D-123）
+
+D-122 strict 语义纠正：grace_new_fund（成立未满宽限期、从没净值）不再计入 strict 分母 —— 那是「还没到承诺时间」，不是「已违约」。97% 阈值不动、legacy 90% 仍不参与放行。
+
+生产只读实测（2026-12-11）：
+
+| 口径 | 分子/分母 | 比例 | 需要 | 结论 |
+| --- | --- | --- | --- | --- |
+| 旧 strict（含 191 只宽限） | 8,295 / 8,625 | 96.17% | 8,367 | 缺 72 → 12-13 阻断的主因 |
+| 新 strict（真实义务） | 8,295 / 8,434 | 98.35% | 8,181 | slack 114 → qualified |
+
+- grace_not_due.count = 191、unknown_lifecycle 68 只（60 未到期 / 8 到期）、no_nav_never 39 只 due=True。
+- 12-12（周六）分母 185、covered 0；12-13 分母 187、covered 0 —— 非交易日只有周频/irregular 到期，属诊断口径，不影响按有效净值日放行。
+
+D-123 日历未知即阻断：新增 calendar_state(day)，官方年表只到 2026；2027 及以后返回 state=unknown 并追加阻断码 calendar_unknown_year，同时把到期口径标 calendar_unknown（保守计入）。/api/v1/health/daily 的 calendar.warn 现在明确列出 missing: [2027, 2028]。
+
+### 28.11 生产只读核验（1.0.31 / fd280401）
+
+| 端点 | 结果 |
+| --- | --- |
+| /api/v1/healthz | {ok:true, tables:94, code_version:"1.0.31"} |
+| /api/v1/publications/current | gen 102 414f6da3…，nav/metric 2026-12-11，coverage 95.7559，gate warning（无 block） |
+| /api/v1/rankings?board=bond_stable | 每行带 ratio；472007：Sharpe 3.0396 observed/ok；Sortino value 10.0 raw 14.03698 cap_hit true → ≥10（评分截断）、reliability coarse_denominator（downside 21.2bp）；Calmar 19.8429 observed |
+| /api/v1/rankings?board=bond_stable&fmt=csv | text/csv、attachment、60 列、36 行 |
+| /api/v1/funds/472007 | 9 个周期，每期带 ratio；7 天期 Sharpe capped_upper raw 38.54 + short_span，Sortino/Calmar undefined（回撤为 0） |
+| /api/v1/funds/472007?with=snapshot | state=same、7 期、provenance=backfill |
+| /api/v1/health/daily | status/status_effective warn；technical ok（心跳、slots 07:30/22:50）；business blocked consecutive 2，reasons ["no_new_effective_date"]；calendar warn（2027/2028 缺） |
+
+数据库侧：fund_metric 76,032 行；cap_hit 365 天 167/1,597/544；中间量四列当前全为 NULL（0076 只加列不回填，下一次 metrics 重算自动填，F-144）。
+
+### 28.12 UI 证据包
+
+- 10 张生产截图（audit/ui/stage619/deployed/）：j01 默认入口、j02 核心列、j03 全部字段、j04 研究与系统、j05 详情紧凑、j06 对比图表优先、j07 旧深链、j08 CSV 列、j09 移动榜单、j10 移动详情。
+- facts（capture619_facts.json）：meta = 1.0.31 / cff435f / sha256:fd280401… / gen102 / coverage 95.7559 / fundana-risk-2026.12.1 / screen-bond-v11-2026.12.7；j02 cols 10 / hidden_cols [] / cmp 36 / star 36；j03 cols 39 / capped_marks 37；j04 nav_links 15；j07 13 条旧路由全部 loading=false；j08 60 列 36 行。
+- 四个元数据文件：README.md、screenshot_index.json（10 张，含 sha256/bytes/route/viewport）、route_inventory.json（views 16 / primary 3 / groups 2 / default rankings / 覆盖检查全 true）、feature_entry_matrix.json（10 个功能入口全部绑 j01–j10，unverified []）、user_journeys.json。
+- ZIP：audit/ui/stage619/ui_screenshots_stage619.zip，1,113,075 B / 15 entries / testzip ok / missing []。
+
+### 28.13 CI、构建与回归计数
+
+| 位置 | 用例数 | 跳过 | 耗时 | 备注 |
+| --- | --- | --- | --- | --- |
+| 云端 backend（cff435f） | 2,047 | 1 | 81.4s | 权威全量 |
+| 云端 image-verify 镜像内 | 2,020 | 13 | 89.3s | 同一候选 fd280401 |
+| 宿主（版本 bump 前） | 2,043 | 12 | 272.0s | 本轮新增 4 项后未再跑全量 |
+| 宿主定向（UI 契约 5 套件） | 91 | 0 | 11.5s | 全绿 |
+
+27 项差异已查明（不是丢测试）：tests/test_ci_meta.py 的 28 项读 .github/workflows/ci.yml，而 .dockerignore 排除 .github/ → 镜像里模块级 SkipTest。only_cloud 28 / only_img 0（去重后 27 + 1 个模块跳过计入 skipped 13 vs 12）。记为 F-140 BY-DESIGN：镜像内回归覆盖运行时行为，CI 形状由云端 backend 保证。
+
+云端五 job（49151467626）：backend / frontend-static-verified / browser / image / image-verify 全 success；image-verify 依次做 ID/架构/labels 校验、镜像内全量回归、版本自校验（与仓库检出 fundana.__version__ 比较，不再与 sha 口径的 build_version 比）。
+
+### 28.14 缺陷登记
+
+| 编号 | 描述 | 状态 |
+| --- | --- | --- |
+| F-131 | 比率中间量（freq/mar_per/mar_annual/downside_dev_dec）从未落库 | FIXED（0076 + engine 条件写） |
+| F-132 | 移动卡片「近1年收益」标签配年化数值（2.97 vs 2.98） | FIXED |
+| F-133 | 前端从「等于 cap」反推截断（fmtCap） | FIXED（只认 cap_hit） |
+| F-134 | 发布快照缺 raw/cap_hit，无法区分真实值与截断值 | FIXED |
+| F-135 | 无快照与查询失败不可区分（compare_fund 返回 None） | FIXED（四态） |
+| F-136 | strict 分母把宽限期基金当已到期义务（96.17% 假阻断） | FIXED（98.35%） |
+| F-137 | 日历年表缺失仍判到期 | FIXED（unknown → 阻断） |
+| F-138 | 列组切换与操作列被两层折叠机制隐藏 | FIXED（cff435f） |
+| F-139 | .cols-compact 死 CSS 规则残留 | OPEN（P3，纯清理） |
+| F-140 | 镜像内回归缺 28 项 CI 元测试 | BY-DESIGN（已查明原因） |
+| F-141 | 快照回填只覆盖 221 只入榜基金，其余仍 no_snapshot | OPEN（D-129 范围限制） |
+| F-142 | 无 alloc 数据的基金持仓口径只能 unknown（basis no_alloc） | OPEN |
+| F-143 | 份额族 share_class 与 confidence 全 unknown | OPEN |
+| F-144 | fund_metric 中间量四列当前全 NULL（待下次重算） | OPEN（预期） |
+| F-145 | D-127 只覆盖新采集，历史 8,644 只 fee_meta 未回填条款 | OPEN |
+
+### 28.15 33 项能力判定
+
+| # | 能力 | 判定 | 依据 |
+| --- | --- | --- | --- |
+| 1 | Return Reconstruction | PARTIAL | 150 只样本零漂移；return_proxy / basis_quality 已旗标；零补齐仍禁止，未做全量独立复算 |
+| 2 | Risk Metric Accuracy | PARTIAL | 公式恒等与中间量落库（0076）；Sortino 触顶 18.90%、短债 58.36% 的分母问题已量化并标注，未从根上改分母 |
+| 3 | Risk Score Scientific Validity | PARTIAL | cap 与权重未动，截断事实首次可解释；DSR/IC 仍未达验收线（沿用 Stage 6.8 结论） |
+| 4 | Fundamental Risk Coverage | PARTIAL | 持仓台账 6 行/2 只，leverage 与信用暴露仍缺真实披露 |
+| 5 | Fund Classification | PASS | 9 风格 + 家族推断运行中，家族规模与同族去重可用 |
+| 6 | Share-class Integrity | PARTIAL | fund_share_family 3 行但 share_class 全 unknown，跨份额费用差异未落地 |
+| 7 | Holding Cost Accuracy | PARTIAL | fund_fee_term 28 行真实条款（申购/赎回/管理/托管/销售服务）；历史 8,644 只未回填 |
+| 8 | Board Scientific Validity | PARTIAL | 8 榜结构稳定；短债触顶率仍高，sortino 在评分中的权重未按品类分化 |
+| 9 | Decision-chain Reproducibility | PASS | publication → screen_run → 指标快照（provenance 可区分）链路完整 |
+| 10 | Strategy Predictive Evidence | INSUFFICIENT | 未做样本外验证，沿用「工程成功 ≠ 策略有效」 |
+| 11 | Forward Observation Integrity | PASS | 218,064 唯一 forward 行，cohort 冻结不可变 |
+| 12 | Coverage Policy | PASS | strict 98.35%（D-122）、日历未知阻断（D-123）、97% 未降 |
+| 13 | PIT Integrity | PASS | 指标快照带 available_at 与 provenance；回填不冒充 live |
+| 14 | Source Automation | PARTIAL | 三源 3 日内成功；EID 仍 http-only、TX 补不了披露时点缺口 |
+| 15 | Production Safety | PASS | 备份 9.57GB + PROTECTED + 恢复点命中；迁移 risk none；无 force |
+| 16 | Natural Acceptance | PENDING | 12-10 起算的连续交易日窗口本轮无新有效净值日（12-12/12-13 非交易日） |
+| 17 | Production Deployment | PASS | 1.0.31 双容器 healthy，healthz 与 labels 一致 |
+| 18 | Git | PASS | main 已推送 cff435f，工作树仅证据文件待提交 |
+| 19 | Resource Governance | PASS | 单候选构建、临时容器 ≤2、未 prune 生产卷 |
+| 20 | Corporate Action Evidence | PARTIAL | 队列 15 条 detected/inserted；amount_unknown 仍 0 但不代表金额已知 |
+| 21 | Holdings Data Integrity | PARTIAL | 台账真实写入 6 行，但 213907 无数据、scope 全 unknown |
+| 22 | L8R Risk Gate Validity | PASS | 门禁按真实义务算，不再被宽限期污染 |
+| 23 | Actual Forward Research Results | INSUFFICIENT | 未到评估窗口 |
+| 24 | Same-day Publication Idempotency | PASS | F-30 第二层签名生效，gen102 未重复发布 |
+| 25 | Publication Date & Coverage Integrity | PASS | nav/metric/coverage 均 12-11；冻结 full 95.7559 与实时 95.4930 口径分列 |
+| 26 | UI/UX Consistency | PASS | 三入口 + 列组 + 图表优先 + 详情紧凑；10 张截图与 DOM 双证据 |
+| 27 | User-facing Feature Entry Coverage | PASS | 15 视图全有入口，feature_entry_matrix 10/10 绑定 |
+| 28 | User Journey & Responsive Integrity | PASS | 13 条旧深链可达；390/390 无横向溢出 |
+| 29 | UI Screenshot Evidence | PASS | 10 图 + 4 元数据 + ZIP testzip ok |
+| 30 | Resource Cleanup & Backup Retention | PASS | 备份保留 5 保护 + 10 有效；无未核对 prune |
+| 31 | Git Commit Hygiene | PASS | 提交按主题拆分（feat/fix/test/ci/chore） |
+| 32 | Version/Tag/GitHub Release Consistency | PENDING | 镜像已 1.0.31，tag 与 Release 本轮末尾执行 |
+| 33 | README & CHANGELOG Accuracy | PARTIAL | 徽章与 CHANGELOG 已到 1.0.31；schema 徽章仍写 0070（本轮 +0076/0077 待更新） |
+
+### 28.16 八项总裁定
+
+| 项 | 判定 | 说明 |
+| --- | --- | --- |
+| Git | PUSHED（tag/Release 随后） | main = cff435f；五份报告与证据在本节后提交 |
+| Production | DEPLOYED | 1.0.31 fd280401，双容器 healthy，schema 0077 / 96 表 |
+| Date Integrity | PASS | 未证实日期不进正式净值（沿用 6.5）；快照 provenance 可区分 live/backfill |
+| Metric Integrity | PARTIAL | 中间量落库 + 截断可解释；分母问题（短债 58.36%）只标注未根治 |
+| Backup & Restore | PASS | pre-1.0.31 备份 9.57GB 验证通过并 PROTECTED |
+| Source Pilot | PARTIAL | DJ/TX/EID 试点沿用；本轮无新源开关化 |
+| Resource Governance | PASS | 单候选构建、并发 1、无 prune |
+| Natural Window Acceptance | PENDING 0/3 | 12-12、12-13 为非交易日；12-14 起重新计数 |
+
+### 28.17 阻断与待决策
+
+阻断（真实、非技术性）：无。
+
+待决策：
+
+| 编号 | 议题 | 建议 |
+| --- | --- | --- |
+| D-131 | 短债 Sortino 触顶 58.36% 是否改分母定义（同类中位数比 / 下行偏差下限） | 需独立研究轮 + 样本外验证，不在 UI 层解决 |
+| D-132 | F-141 快照回填范围是否扩到全池（8,448 只 × 9 周期） | 建议按榜单单批扩，避免一次写 7 万行 |
+| D-133 | F-143 份额族 share_class 推断规则 | 需真实份额命名/费率差异样本，先观察不合并 |
+| D-134 | F-145 历史 fee_meta 条款回填策略（8,644 只） | 分批采集，不伪造 available_at |
+
+### 28.18 教训（写给下一轮）
+
+1. DOM 有列 ≠ 视觉有列：display:none 只能靠截图或 getBoundingClientRect().width 发现。本轮两次「修好了」都是因为只看了 DOM 数量。
+2. 同一个语义不要有两层开关：列组过滤 + .cols-compact CSS 折叠，两层各对一半，合起来就错。
+3. 断言容器是整份大文件时（assertIn(x, SERVER)）失败输出会刷爆终端，按测试类分开跑。
+4. 测试写错比实现写错更常见：mdd_1y=0.0015（15bp）当然不触发 coarse_denominator（阈值 10bp），是数据写错。
+5. 「表空」要区分三种：没接（fund_fee_term 本轮才接）、没跑（fund_holding_disclosure 需采集）、不该有（publication_metric_snapshot 需发布时写）。
+6. entrypoint 透传：docker compose run api migrate 会找名为 migrate 的可执行文件，必须 python -m fundana migrate。
+7. CI 形状测试依赖仓库文件：镜像里没有 .github/，28 项 test_ci_meta 必然跳过 —— 计数差异先查 .dockerignore，不要怀疑丢测试。

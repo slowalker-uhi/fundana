@@ -1073,3 +1073,32 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | Git | 12 次提交，HEAD `cf7531a`，push 到 `slowalker-uhi/fundana`；tag 未在本轮新增（v1.0.30 待发布时打） |
 | 自然窗口 | 12-13 为周末，不计；**连续交易日 0/3**，12-14 / 12-15 / 12-16 待观察 |
 | 12-13 22:50 窗口（1.0.30 首次） | `20261213T225000-daily-d2b8d1` → `skipped` / 2m05s；`blocked_by = ["due_strict_obligation_below_97", "legacy_pass_not_accepted_in_pilot"]`；effective_date 2026-12-11、effective_coverage 99.14%（eligible 8,420 / universe 8,742）；by_date 覆盖 12-11 95.49% / 12-10 89.49% / 12-09 89.46% / 12-08 89.62% / 12-07 89.44% —— 与 D-117B 预判一致，strict 门禁在部署后第一个窗口即生效并如实阻断 |
+
+## 33. Stage 6.19 交付与 1.0.31 上线（2026-12-13 23:45 → 2026-12-14 03:40）
+
+任务书 `C:/Users/nick/Downloads/Fundana_Stage_6.19_Complete_Codex_Prompt.md`（337 行）。本段只记**生产生效**与**部署动作**，代码/隔离验证细节见 `audit_report.md` §28。
+
+| 项 | 记录 |
+| --- | --- |
+| 版本 | `fundana:1.0.31` = `sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e`，GIT_SHA `cff435fd3f7c1ec765558bcc03c1d76e79890187`，label `sha-cff435f`；由 GitHub Actions run `49151467626`（`build_image=true`）构建，本地只做 `docker load`；回滚镜像 1.0.30 / 1.0.29 / 1.0.28 在场 |
+| 备份 | `backups/20261214T020833-pre-1.0.31`：9,574,722,783B / valid / includes_raw / quick_check ok / reports_vs_db true / schema 0075 / gen102 / recovery_point `c9b26588c294f025792706866751f239` / 已标 PROTECTED |
+| 迁移 | 0076 `ratio_intermediate_terms`、0077 `metric_snapshot_provenance`；首次部署（02:38）应用，risk 未触发阻断；schema head 77 迁移 / 96 表 |
+| 容器 | fundana-api + fundana-scheduler 均 1.0.31 healthy；`/api/v1/healthz` = `{"ok":true,"tables":94,"code_version":"1.0.31"}` |
+| 发布基线 | 仍 gen102 `414f6da355584fa7be935d61eb20e5ff`（12-12 22:58:33），nav/metric 2026-12-11、coverage 95.7559；12-12 / 12-13 为非交易日，未产生新 generation |
+| D-122 生效 | strict 分母剔除 `grace_new_fund`：12-11 覆盖 8,295 / 8,434 = **98.35%**（门槛 97%，needed 8,181，slack 114）→ **qualified**；grace_not_due 191 只单列；旧口径 96.17%（缺 72）不再是阻断源 |
+| D-123 生效 | 日历年表缺失 → `calendar_unknown_year` 阻断码 + 到期口径 `calendar_unknown`；`/health/daily` 的 `calendar.missing` = [2027, 2028] |
+| F-131 生效 | `fund_metric` 增 `freq / mar_per / mar_annual / downside_dev_dec` 四列；engine 条件写入；**当前四列仍为 NULL**（只加列不回填，待下次 metrics 重算，F-144） |
+| F-133 生效 | 前端不再从「值等于 cap」反推截断；生产 472007 显示「≥10（评分截断）」+ `coarse_denominator`（downside 21.2bp），raw 14.03698 |
+| F-136 生效 | 覆盖率门禁按真实义务算；`/publications/current` gate 仍 warning（无 block），12-13 的 `due_strict_obligation_below_97` 阻断不再复现 |
+| F-110 接线 | `collect --domain holding --codes 472007,213907,016662` → `fund_holding_disclosure` **6 行 / 2 只**（016662、472007 各 2026Q1–Q3；`scope=unknown`、`basis=no_alloc,rows=5`、sum_pct 20.68–51.72、version 1）；213907 在 EM 债券持仓端点无数据（非写入失败） |
+| D-127 接线 | `collect --domain fee` → `fund_fee_term` **28 行 / 3 只**（472007：manage 0.20 / custody 0.05 / purchase 0.60·0.30·NULL / subscription 0.00 / redeem ≤6 天 1.5·≥7 天 0.0）；`collect --domain profile` → `fund_share_family` **3 行**，`share_class` 全 unknown（F-143） |
+| F-119 回填 | `publish-metric-snapshot --backfill` → `{"status":"ok","rows":1547,"codes":221,"reconstructed":1547,"live_used":0,"skipped_lookahead":0,"skipped_ambiguous":0}`；472007 `?with=snapshot` 从 `no_snapshot` → `state=same`、7 期、`provenance=backfill` |
+| F-135 生效 | `compare_fund` 四态（`no_table / no_publication / no_snapshot / no_rows`）+ 中文原因 + 发布身份；前端分态说明，不再显示 `null` |
+| UI 重构生效 | 主导航 15 → 3 + 「研究与系统」两组；默认 `#/rankings`；默认 10 列（核心 9 + 操作列），四列组渲染 10 / 20 / 15 / 39、视觉隐藏列全空；对比页图表优先；详情 hero 4 项 + 折叠事实 |
+| UI 证据 | `capture619.mjs` → `{"ok":true,"shots":10}`；`ui_screenshots_stage619.zip` 1,113,075B / 15 entries / testzip ok；facts：j02 cols 10 / hidden [] / cmp 36 / star 36、j03 cols 39 / capped_marks 37、j07 13 条旧深链全可达、j08 60 列 |
+| CSV | `/api/v1/rankings?board=bond_stable&fmt=csv` → text/csv / attachment / **60 列** / 36 行（每比率 + 原始值 / 显示口径 / 可靠性） |
+| 回归 | 云端 backend **2,047**（skip 1）/ 81.4s；image-verify 镜像内 **2,020**（skip 13）/ 89.3s；宿主定向 UI 五套件 91 / 11.5s。27 项计数差 = `.dockerignore` 排除 `.github/` 导致 `test_ci_meta` 28 项模块级跳过（F-140 BY-DESIGN） |
+| CI | `49151467626` 五 job 全 success（backend / frontend-static-verified / browser / image / image-verify）；image-verify 做 ID / 架构 / labels / 镜像内全量回归 / 版本自校验 |
+| 资源 | 本轮单候选构建（前两次作废候选 16e7e21d / eff5ef86 未部署）；临时容器 ≤2；未 prune 生产卷；宿主可用磁盘 ≥30% |
+| 自然窗口 | 12-12 / 12-13 为非交易日不计；**连续交易日 0/3**，12-14 起重新计数 |
+| 待决 | D-131 短债 Sortino 分母、D-132 快照回填范围、D-133 份额族推断、D-134 历史费率回填 |

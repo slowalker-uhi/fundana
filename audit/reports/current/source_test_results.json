@@ -30867,5 +30867,960 @@
     }
    ]
   }
+ },
+ "stage619": {
+  "generated_at": "2026-12-14T03:50:00+08:00",
+  "task_book": "C:/Users/nick/Downloads/Fundana_Stage_6.19_Complete_Codex_Prompt.md (337 lines)",
+  "release": {
+   "version": "1.0.31",
+   "image": "sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e",
+   "git_sha": "cff435fd3f7c1ec765558bcc03c1d76e79890187",
+   "build_version_label": "sha-cff435f",
+   "built_by": "github-actions run 49151467626 (dispatch build_image=true)",
+   "schema": {
+    "migrations": 77,
+    "head": "0077_metric_snapshot_provenance.sql",
+    "tables": 96,
+    "healthz_tables": 94
+   },
+   "superseded_candidates": [
+    {
+     "commit": "828b71f",
+     "image": "sha256:16e7e21d...",
+     "reason": "action columns present in DOM but visually hidden"
+    },
+    {
+     "commit": "651bccc",
+     "image": "sha256:eff5ef86...",
+     "reason": "column groups still collapsed by .cols-compact CSS"
+    }
+   ]
+  },
+  "deploy": {
+   "at": "2026-12-14T03:17:00+08:00",
+   "order": [
+    "docker compose stop scheduler",
+    "python -m fundana migrate (no new pending)",
+    "update .env image",
+    "docker compose up -d api scheduler"
+   ],
+   "backup": {
+    "path": "backups/20261214T020833-pre-1.0.31",
+    "bytes": 9574722783,
+    "valid": true,
+    "includes_raw": true,
+    "schema": "0075",
+    "generation": 102,
+    "recovery_point": "c9b26588c294f025792706866751f239",
+    "protected": true
+   },
+   "containers": [
+    "fundana-api (healthy)",
+    "fundana-scheduler (healthy)"
+   ],
+   "migrations_applied_at": "2026-12-14T02:38:00+08:00",
+   "rollback_images": [
+    "fundana:1.0.30",
+    "fundana:1.0.29",
+    "fundana:1.0.28"
+   ]
+  },
+  "ratio_audit": {
+   "source": "production fundana.db (mode=ro)",
+   "contract": "fundana-risk-2026.12.1",
+   "style_definition": {
+    "styles_from": "fund_style.style_code",
+    "classifier": "style-2026.11.3"
+   },
+   "period_365": {
+    "n": 8448,
+    "sh_hit": 167,
+    "so_hit": 1597,
+    "c_hit": 544,
+    "so_at_cap": 1597,
+    "c_at_cap": 544,
+    "so_distinct": 5599,
+    "c_distinct": 6650,
+    "sh_distinct": 7189,
+    "not_estimable": 1063,
+    "so_null": 1237,
+    "c_null": 1237,
+    "sh_null": 1075,
+    "cap_rate_pct": {
+     "sharpe": 1.98,
+     "sortino": 18.9,
+     "calmar": 6.44
+    }
+   },
+   "period_7": {
+    "n": 8448,
+    "sh_hit": 6348,
+    "so_hit": 2195,
+    "c_hit": 2777,
+    "so_at_cap": 2129,
+    "c_at_cap": 2503,
+    "cap_rate_pct": {
+     "sharpe": 75.14,
+     "sortino": 25.98,
+     "calmar": 32.87
+    }
+   },
+   "raw_stats_365": {
+    "sortino": {
+     "n": 7211,
+     "p1": -1.6030943850450605,
+     "p5": -0.7936948486875615,
+     "p25": 1.830288390861313,
+     "p50": 6.2078570496162415,
+     "p75": 9.336160294527406,
+     "p90": 15.985073975810034,
+     "p95": 24.903660403361904,
+     "p99": 69.24004851409713,
+     "max": 248.03275859121305,
+     "min": -2.6303428573671677
+    },
+    "calmar": {
+     "n": 7211,
+     "p1": -0.674724171343475,
+     "p5": -0.40209444077526796,
+     "p25": 1.3579488704436433,
+     "p50": 5.117266234797942,
+     "p75": 8.734368472536769,
+     "p90": 16.221447690334056,
+     "p95": 29.862039821208484,
+     "p99": 104.54283098798032,
+     "max": 246.1031661337921,
+     "min": -0.9845522380751577
+    },
+    "sharpe": {
+     "n": 7373,
+     "p1": -5.573064856296653,
+     "p5": -1.6463098853194442,
+     "p25": -0.2035703077262388,
+     "p50": 1.1201493213626341,
+     "p75": 2.0073698446813037,
+     "p90": 2.590803321004317,
+     "p95": 3.072239723408271,
+     "p99": 5.2686853775973805,
+     "max": 26.208339865289496,
+     "min": -28.221517341845562
+    }
+   },
+   "by_style_365": {
+    "bond_pure": {
+     "n": 3185,
+     "sortino_cap_hit": 620,
+     "pct": 19.47
+    },
+    "bond_secondary_enhanced": {
+     "n": 1603,
+     "sortino_cap_hit": 5,
+     "pct": 0.31
+    },
+    "bond_short": {
+     "n": 999,
+     "sortino_cap_hit": 583,
+     "pct": 58.36
+    },
+    "bond_index": {
+     "n": 721,
+     "sortino_cap_hit": 254,
+     "pct": 35.23
+    },
+    "bond_convertible": {
+     "n": 622,
+     "sortino_cap_hit": 2,
+     "pct": 0.32
+    },
+    "bond_primary_enhanced": {
+     "n": 541,
+     "sortino_cap_hit": 68,
+     "pct": 12.57
+    },
+    "bond_credit": {
+     "n": 499,
+     "sortino_cap_hit": 42,
+     "pct": 8.42
+    },
+    "bond_rate": {
+     "n": 278,
+     "sortino_cap_hit": 23,
+     "pct": 8.27
+    }
+   },
+   "reliability_365": {
+    "estimable_reasons": [
+     {
+      "reason": "(none)",
+      "n": 6929
+     },
+     {
+      "reason": "insufficient_observations",
+      "n": 1063
+     },
+     {
+      "reason": "dropped_obs_1",
+      "n": 82
+     },
+     {
+      "reason": "low_freq_7.1d",
+      "n": 49
+     },
+     {
+      "reason": "low_freq_5.5d",
+      "n": 41
+     },
+     {
+      "reason": "low_freq_5.4d",
+      "n": 25
+     },
+     {
+      "reason": "low_freq_6.6d",
+      "n": 22
+     },
+     {
+      "reason": "low_freq_6.5d",
+      "n": 16
+     },
+     {
+      "reason": "low_freq_4.4d",
+      "n": 14
+     },
+     {
+      "reason": "low_freq_6.2d",
+      "n": 12
+     },
+     {
+      "reason": "low_freq_6.3d",
+      "n": 11
+     },
+     {
+      "reason": "low_freq_5.3d",
+      "n": 11
+     },
+     {
+      "reason": "low_freq_7.0d",
+      "n": 10
+     },
+     {
+      "reason": "low_freq_6.9d",
+      "n": 9
+     },
+     {
+      "reason": "low_freq_5.1d",
+      "n": 9
+     },
+     {
+      "reason": "low_freq_5.6d",
+      "n": 8
+     },
+     {
+      "reason": "low_freq_4.5d",
+      "n": 8
+     },
+     {
+      "reason": "low_freq_6.0d",
+      "n": 7
+     },
+     {
+      "reason": "low_freq_5.2d",
+      "n": 7
+     },
+     {
+      "reason": "low_freq_4.8d",
+      "n": 7
+     },
+     {
+      "reason": "low_freq_4.2d",
+      "n": 7
+     },
+     {
+      "reason": "low_freq_3.7d",
+      "n": 7
+     },
+     {
+      "reason": "low_freq_6.4d",
+      "n": 6
+     },
+     {
+      "reason": "low_freq_4.9d",
+      "n": 6
+     },
+     {
+      "reason": "low_freq_3.6d",
+      "n": 6
+     },
+     {
+      "reason": "dropped_obs_4",
+      "n": 6
+     },
+     {
+      "reason": "low_freq_6.7d",
+      "n": 5
+     },
+     {
+      "reason": "low_freq_6.1d",
+      "n": 5
+     },
+     {
+      "reason": "low_freq_5.9d",
+      "n": 5
+     },
+     {
+      "reason": "low_freq_5.7d",
+      "n": 5
+     },
+     {
+      "reason": "low_freq_4.0d",
+      "n": 5
+     },
+     {
+      "reason": "low_freq_5.8d",
+      "n": 4
+     },
+     {
+      "reason": "low_freq_4.6d",
+      "n": 4
+     },
+     {
+      "reason": "low_freq_4.3d",
+      "n": 4
+     },
+     {
+      "reason": "dropped_obs_2",
+      "n": 4
+     },
+     {
+      "reason": "low_freq_5.0d",
+      "n": 3
+     },
+     {
+      "reason": "low_freq_3.9d",
+      "n": 3
+     },
+     {
+      "reason": "low_freq_2.9d",
+      "n": 3
+     },
+     {
+      "reason": "low_freq_7.3d",
+      "n": 2
+     },
+     {
+      "reason": "low_freq_4.1d",
+      "n": 2
+     },
+     {
+      "reason": "low_freq_2.8d",
+      "n": 2
+     },
+     {
+      "reason": "dropped_obs_9",
+      "n": 2
+     },
+     {
+      "reason": "dropped_obs_7",
+      "n": 2
+     },
+     {
+      "reason": "dropped_obs_6",
+      "n": 2
+     },
+     {
+      "reason": "dropped_obs_5",
+      "n": 2
+     },
+     {
+      "reason": "low_freq_4.7d",
+      "n": 1
+     },
+     {
+      "reason": "low_freq_3.8d",
+      "n": 1
+     },
+     {
+      "reason": "dropped_obs_3",
+      "n": 1
+     },
+     {
+      "reason": "dropped_obs_2+low_freq_5.5d",
+      "n": 1
+     },
+     {
+      "reason": "dropped_obs_1+low_freq_5.4d",
+      "n": 1
+     },
+     {
+      "reason": "dropped_obs_1+low_freq_4.1d",
+      "n": 1
+     }
+    ],
+    "mdd_zero": 174,
+    "mdd_lt_10bp": 735,
+    "mdd_lt_30bp": 1987,
+    "nobs_stats": {
+     "n": 8448,
+     "p1": 3.0,
+     "p5": 9.0,
+     "p25": 241.0,
+     "p50": 241.0,
+     "p75": 241.0,
+     "p90": 241.0,
+     "p95": 241.0,
+     "p99": 242.0,
+     "max": 265,
+     "min": 0
+    },
+    "maxgap_stats": {
+     "n": 8448,
+     "p1": 3.0,
+     "p5": 7.0,
+     "p25": 11.0,
+     "p50": 11.0,
+     "p75": 11.0,
+     "p90": 11.0,
+     "p95": 11.0,
+     "p99": 14.0,
+     "max": 3614.0,
+     "min": 0.0
+    }
+   },
+   "rank_impact": {
+    "top50_overlap": 50,
+    "top100_overlap": 100,
+    "top300_overlap": 300
+   },
+   "candidates": {
+    "A_keep_cap_and_label": "ADOPTED - zero contract risk, ordering identical (100% overlap), truncation now explainable",
+    "B_raise_or_remove_cap": "REJECTED - would amplify near-zero-denominator artefacts; changes scoring contract",
+    "C_drop_coarse_denominator": "REJECTED - would delete most short-duration funds (MDD P50 0.20%)",
+    "D_move_out_of_default_view": "ADOPTED - Sortino/Calmar only in risk/return/all column groups"
+   }
+  },
+  "coverage_policy": {
+   "d122_strict_reasons": null,
+   "days": {
+    "2026-12-11": {
+     "qualified": true,
+     "blocked_by": [],
+     "due_strict": {
+      "covered": 8295,
+      "denominator": 8434,
+      "threshold_pct": 97.0,
+      "needed": 8181,
+      "shortfall": 0,
+      "slack": 114,
+      "pass": true
+     },
+     "grace_not_due": {
+      "count": 191,
+      "reason": "grace_new_fund",
+      "note": "成立未满宽限期且从没净值：今天不欠净值，按 D-122 不进 strict 分母，只在此报数"
+     },
+     "calendar": {
+      "date": "2026-12-11",
+      "official": true,
+      "state": "official",
+      "reason": null
+     }
+    },
+    "2026-12-12": {
+     "qualified": false,
+     "blocked_by": [
+      "full_coverage_below_88",
+      "due_coverage_below_97",
+      "due_strict_obligation_below_97"
+     ],
+     "due_strict": {
+      "covered": 0,
+      "denominator": 185,
+      "threshold_pct": 97.0,
+      "needed": 180,
+      "shortfall": 180,
+      "slack": 0,
+      "pass": false
+     },
+     "grace_not_due": {
+      "count": 191,
+      "reason": "grace_new_fund",
+      "note": "成立未满宽限期且从没净值：今天不欠净值，按 D-122 不进 strict 分母，只在此报数"
+     },
+     "calendar": {
+      "date": "2026-12-12",
+      "official": true,
+      "state": "official",
+      "reason": null
+     }
+    },
+    "2026-12-13": {
+     "qualified": false,
+     "blocked_by": [
+      "full_coverage_below_88",
+      "due_coverage_below_97",
+      "due_strict_obligation_below_97"
+     ],
+     "due_strict": {
+      "covered": 0,
+      "denominator": 187,
+      "threshold_pct": 97.0,
+      "needed": 182,
+      "shortfall": 182,
+      "slack": 0,
+      "pass": false
+     },
+     "grace_not_due": {
+      "count": 191,
+      "reason": "grace_new_fund",
+      "note": "成立未满宽限期且从没净值：今天不欠净值，按 D-122 不进 strict 分母，只在此报数"
+     },
+     "calendar": {
+      "date": "2026-12-13",
+      "official": true,
+      "state": "official",
+      "reason": null
+     }
+    }
+   },
+   "d123_calendar": {
+    "official_years": [
+     2026
+    ],
+    "missing_years": [
+     2027,
+     2028
+    ],
+    "missing_days": 383,
+    "effect": "unknown year -> calendar_unknown_year blocking code, due basis calendar_unknown"
+   }
+  },
+  "wiring": {
+   "holdings_disclosure": {
+    "rows": 6,
+    "funds": [
+     "016662",
+     "472007"
+    ],
+    "sample": [
+     {
+      "fcode": "016662",
+      "report_period": "2026Q1",
+      "scope": "unknown",
+      "basis": "no_alloc,rows=5",
+      "n_holdings": 5,
+      "sum_pct": 29.41,
+      "version": 1,
+      "source": "em_zqcc",
+      "observed_at": "2026-12-14T03:24:55+08:00"
+     },
+     {
+      "fcode": "016662",
+      "report_period": "2026Q2",
+      "scope": "unknown",
+      "basis": "no_alloc,rows=5",
+      "n_holdings": 5,
+      "sum_pct": 26.68,
+      "version": 1,
+      "source": "em_zqcc",
+      "observed_at": "2026-12-14T03:24:55+08:00"
+     },
+     {
+      "fcode": "016662",
+      "report_period": "2026Q3",
+      "scope": "unknown",
+      "basis": "no_alloc,rows=5",
+      "n_holdings": 5,
+      "sum_pct": 20.68,
+      "version": 1,
+      "source": "em_zqcc",
+      "observed_at": "2026-12-14T03:24:55+08:00"
+     }
+    ],
+    "note": "213907 has 0 rows in src_zqcc_holding (EM endpoint empty, not a write failure)"
+   },
+   "fee_term": {
+    "rows": 28,
+    "funds": 3,
+    "sample": [
+     {
+      "fcode": "472007",
+      "fee_kind": "custody",
+      "stage": null,
+      "band_low_days": null,
+      "band_high_days": null,
+      "rate_pct": 0.05,
+      "share_class": null,
+      "confidence": "derived",
+      "available_at": "2026-12-14T03:25:13+08:00"
+     },
+     {
+      "fcode": "472007",
+      "fee_kind": "manage",
+      "stage": null,
+      "band_low_days": null,
+      "band_high_days": null,
+      "rate_pct": 0.2,
+      "share_class": null,
+      "confidence": "derived",
+      "available_at": "2026-12-14T03:25:13+08:00"
+     },
+     {
+      "fcode": "472007",
+      "fee_kind": "purchase",
+      "stage": "purchase",
+      "band_low_days": null,
+      "band_high_days": null,
+      "rate_pct": 0.6,
+      "share_class": null,
+      "confidence": "derived",
+      "available_at": "2026-12-14T03:25:13+08:00"
+     },
+     {
+      "fcode": "472007",
+      "fee_kind": "purchase",
+      "stage": "purchase",
+      "band_low_days": null,
+      "band_high_days": null,
+      "rate_pct": 0.3,
+      "share_class": null,
+      "confidence": "derived",
+      "available_at": "2026-12-14T03:25:13+08:00"
+     },
+     {
+      "fcode": "472007",
+      "fee_kind": "purchase",
+      "stage": "purchase",
+      "band_low_days": null,
+      "band_high_days": null,
+      "rate_pct": null,
+      "share_class": null,
+      "confidence": "derived",
+      "available_at": "2026-12-14T03:25:13+08:00"
+     },
+     {
+      "fcode": "472007",
+      "fee_kind": "purchase",
+      "stage": "subscription",
+      "band_low_days": null,
+      "band_high_days": null,
+      "rate_pct": 0.0,
+      "share_class": null,
+      "confidence": "derived",
+      "available_at": "2026-12-14T03:25:13+08:00"
+     }
+    ]
+   },
+   "share_family": {
+    "rows": 3,
+    "share_class": "all unknown",
+    "confidence": "all unknown"
+   },
+   "snapshot_backfill": {
+    "status": "ok",
+    "rows": 1547,
+    "codes": 221,
+    "reconstructed": 1547,
+    "live_used": 0,
+    "skipped_lookahead": 0,
+    "skipped_ambiguous": 0,
+    "provenance": "backfill",
+    "verify": "472007 with=snapshot -> state=same, 7 periods"
+   },
+   "metric_intermediate_columns": {
+    "fund_metric_rows": 76032,
+    "freq_filled": 0,
+    "mar_filled": 0,
+    "downside_filled": 0,
+    "note": "F-144: 0076 adds columns only; filled on next metrics recompute"
+   }
+  },
+  "api_checks": {
+   "healthz": {
+    "status": 200,
+    "data": {
+     "status": "ok",
+     "tables": 94,
+     "db": "/app/var/db/fundana.db",
+     "code_version": "1.0.31"
+    }
+   },
+   "publication_current": {
+    "status": 200,
+    "keys": [
+     "schema_version",
+     "publication_id",
+     "gate",
+     "run_id",
+     "generated_at",
+     "formula_contract",
+     "screen_contract",
+     "profile",
+     "counts",
+     "files",
+     "generation",
+     "committed_at",
+     "nav_as_of",
+     "metric_as_of",
+     "coverage_as_of",
+     "coverage_pct"
+    ],
+    "generation": 102,
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "nav_as_of": "2026-12-11",
+    "metric_as_of": "2026-12-11",
+    "coverage_pct": 95.7559,
+    "committed_at": "2026-12-12T22:58:33+08:00"
+   },
+   "rankings": {
+    "status": 200,
+    "count": 3,
+    "type": "list",
+    "keys": null,
+    "first": {
+     "fcode": "472007",
+     "name": "汇添富利率债",
+     "sharpe": null,
+     "sortino": 10.0,
+     "calmar": 19.84289095705644,
+     "annual_1y": 0.02975401492002594,
+     "mdd_1y": 0.0014994798381152696,
+     "fee_pct_1y": null,
+     "ratio": {
+      "sharpe": {
+       "value": 3.039614292695366,
+       "raw": 3.039614292695366,
+       "cap": 5.0,
+       "cap_hit": false,
+       "mdd_bp": 14.99,
+       "downside_bp": null,
+       "period_days": 365,
+       "n_obs": 241,
+       "state": "observed",
+       "reliability": "ok",
+       "note": "定义完整；未使用原因：growth_reconstructed:2",
+       "text": "3.04"
+      },
+      "sortino": {
+       "value": 10.0,
+       "raw": 14.036981446292419,
+       "cap": 10.0,
+       "cap_hit": true,
+       "mdd_bp": 14.99,
+       "downside_bp": 21.2,
+       "period_days": 365,
+       "n_obs": 241,
+       "state": "capped_upper",
+       "reliability": "coarse_denominator",
+       "note": "年化下行偏差仅 21bp，接近报价噪声",
+       "text": "≥10（评分截断）"
+      },
+      "calmar": {
+       "value": 19.84289095705644,
+       "raw": 19.84289095705644,
+       "cap": 20.0,
+       "cap_hit": false,
+       "mdd_bp": 14.99,
+       "downside_bp": null,
+       "period_days": 365,
+       "n_obs": 241,
+       "state": "observed",
+       "reliability": "ok",
+       "note": "定义完整；未使用原因：growth_reconstructed:2",
+       "text": "19.84"
+      },
+      "mdd_bp": 14.99,
+      "n_obs": 241,
+      "period_days": 365,
+      "risk_estimable": 1,
+      "risk_estimable_reason": null
+     },
+     "flat": {
+      "ratio_sharpe_text": "3.04",
+      "ratio_sharpe_reliability": "ok",
+      "ratio_sortino_text": "≥10（评分截断）",
+      "ratio_sortino_reliability": "coarse_denominator",
+      "ratio_calmar_text": "19.84",
+      "ratio_calmar_reliability": "ok"
+     }
+    }
+   },
+   "csv": {
+    "status": 200,
+    "content_type": "text/csv; charset=utf-8",
+    "rows": 36,
+    "columns": 60,
+    "header_head": [
+     "排名",
+     "基金代码",
+     "基金名称",
+     "风格",
+     "正式分",
+     "排序分",
+     "数据质量分",
+     "净值日期"
+    ]
+   },
+   "fund_snapshot": {
+    "status": 200,
+    "state": "same",
+    "periods": 7,
+    "provenance": [
+     "backfill"
+    ]
+   },
+   "fund_detail": {
+    "status": 200,
+    "keys": [
+     "fund",
+     "forward",
+     "managers",
+     "manager_tenure",
+     "profile",
+     "style",
+     "metrics",
+     "publication_metric_compare",
+     "metric_comparability",
+     "factors",
+     "quality_profile",
+     "decision",
+     "pick",
+     "holdings"
+    ]
+   },
+   "health_daily": {
+    "status": "warn",
+    "status_effective": "warn",
+    "technical": "ok",
+    "business": null,
+    "blocked_consecutive": 2,
+    "reasons": [
+     "no_new_effective_date"
+    ],
+    "calendar": {
+     "start": "2026-12-14",
+     "end": "2028-01-18",
+     "official_years": [
+      2026
+     ],
+     "missing_years": [
+      2027,
+      2028
+     ],
+     "missing_days": 383,
+     "first_missing": "2027-01-01",
+     "status": "warn",
+     "detail": "节假日表未登记 2027、2028：这些日期按“工作日即交易日”回退，会在法定节假日空跑，属于已知精度损失（需国务院发布后补表）",
+     "kind": "calendar",
+     "hint": "节假日表只影响调度时点，不影响净值/指标口径；补表后 next_run_at 才不会落在休市日。"
+    }
+   }
+  },
+  "ui": {
+   "shots": 10,
+   "zip": {
+    "path": "audit/ui/stage619/ui_screenshots_stage619.zip",
+    "bytes": 1113075,
+    "entries": 15,
+    "testzip": "ok"
+   },
+   "meta": {
+    "code_version": "1.0.31",
+    "tables": 94,
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "generation": 102,
+    "coverage_pct": 95.7559,
+    "as_of": {
+     "nav": "2026-12-11",
+     "metric": "2026-12-11",
+     "coverage": "2026-12-11"
+    },
+    "committed_at": "2026-12-12T22:58:33+08:00",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "git_sha": "cff435fd3f7c1ec765558bcc03c1d76e79890187",
+    "image": "fundana:1.0.31 sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e",
+    "frontend": "STATIC_ASSET_VERIFIED（无打包器：web/app.js + web/styles.css 直接下发）"
+   },
+   "index_entries": 0,
+   "facts": {}
+  },
+  "tests": {
+   "cloud_backend": {
+    "ran": 2047,
+    "skipped": 1,
+    "seconds": 81.4,
+    "commit": "cff435f"
+   },
+   "cloud_image_verify": {
+    "ran": 2020,
+    "skipped": 13,
+    "seconds": 89.3,
+    "image": "sha256:fd280401..."
+   },
+   "host_full_pre_bump": {
+    "ran": 2043,
+    "skipped": 12,
+    "seconds": 272.0
+   },
+   "host_ui_directed": {
+    "ran": 91,
+    "skipped": 0,
+    "seconds": 11.5
+   },
+   "count_gap_explained": {
+    "delta": 27,
+    "cause": ".dockerignore excludes .github/ -> tests/test_ci_meta.py 28 items module-level SkipTest",
+    "id": "F-140",
+    "status": "BY-DESIGN"
+   }
+  },
+  "findings": {
+   "FIXED": [
+    "F-131",
+    "F-132",
+    "F-133",
+    "F-134",
+    "F-135",
+    "F-136",
+    "F-137",
+    "F-138"
+   ],
+   "OPEN": [
+    "F-139",
+    "F-141",
+    "F-142",
+    "F-143",
+    "F-144",
+    "F-145"
+   ],
+   "BY_DESIGN": [
+    "F-140"
+   ],
+   "carried_over": {
+    "F-110": "PARTIAL (pipeline wired, disclosure thin)",
+    "F-119": "FIXED",
+    "F-121": "FIXED (new collection only)",
+    "F-123": "PARTIAL",
+    "F-124": "PARTIAL (labelled only)",
+    "F-129": "OPEN",
+    "F-130": "FIXED (=F-135)"
+   }
+  },
+  "judgments": {
+   "git": "PUSHED",
+   "production": "DEPLOYED",
+   "date_integrity": "PASS",
+   "metric_integrity": "PARTIAL",
+   "backup_restore": "PASS",
+   "source_pilot": "PARTIAL",
+   "resource_governance": "PASS",
+   "natural_window": "PENDING 0/3"
+  },
+  "decisions_pending": [
+   "D-131 short-duration Sortino denominator",
+   "D-132 snapshot backfill scope",
+   "D-133 share_class inference",
+   "D-134 historical fee terms backfill"
+  ]
  }
 }
