@@ -37,6 +37,7 @@
 """
 from __future__ import annotations
 
+import math
 from datetime import date, timedelta
 from typing import Any, Iterable
 
@@ -73,6 +74,7 @@ EVIDENCE_PROVEN = ("change", "prev_pair", "provider_dated")
 EVIDENCE_UNPROVEN = ("flat_unproven", "unproven_no_reference")
 EVIDENCE_LEGACY = ("legacy",)
 
+BLOCK_DUE_STRICT = "due_strict_obligation_below_97"
 BLOCK_FULL = "full_coverage_below_88"
 BLOCK_DUE = "due_coverage_below_97"
 BLOCK_DATE = "date_anomaly_above_5pct"
@@ -597,9 +599,47 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
             int(round(float(date_anomaly_pct) * 100000)), 100000, DATE_ANOMALY_MAX):
         blocked.append(BLOCK_DATE)
 
+    # D-117（§8，决策 B）：到期义务按真实义务入分母，达不到就如实阻断。
+    # 这里把"差多少只"算成可复核的数字，避免用全量分母的缺口冒充到期缺口
+    # （报告里曾把 97% 套到全量分母上，得出"缺 132"，实际到期缺口是另一回事）。
+    def _attainment(num: int, den: int, threshold: float) -> dict[str, Any]:
+        needed = int(math.ceil(threshold * den)) if den else 0
+        return {"covered": num, "denominator": den, "threshold_pct": round(100.0 * threshold, 2),
+                "needed": needed, "shortfall": max(0, needed - num),
+                "slack": max(0, num - needed),
+                "pass": bool(_pass_at_least(num, den, threshold))}
+
+    due_attain = _attainment(due_cov, due_n, DUE_MIN)
+    full_attain = _attainment(covered, pool_n, FULL_MIN)
+
+    # D-117（决策 B）：宽限期不是"无需披露"的许可证。宽限期满仍无净值的新基金
+    # （grace_new_fund）与生命周期不明（unknown_lifecycle）都是**真实到期义务**，
+    # 必须按义务入分母；达不到 97% 就如实阻断，不做"兄弟份额成立日顺延"这类放宽。
+    # 未来成立日且未核验（estab_future_unverified）单独计数，不并入 strict 义务：
+    # 它的义务日期本身还没被证实，混进来会把"未知"算成"今天欠着"。
+    STRICT_REASONS = ("grace_new_fund", "unknown_lifecycle")
+    strict_extra = [r for r in pool_rows
+                    if not r["due"] and r.get("pool_reason") in STRICT_REASONS]
+    strict_n = due_n + len(strict_extra)
+    strict_cov = due_cov + sum(1 for r in strict_extra
+                               if r["nav_on_date"] and r["evidence_kind"] != "unproven")
+    strict_attain = _attainment(strict_cov, strict_n, DUE_MIN)
+    if not strict_attain["pass"]:
+        blocked.append(BLOCK_DUE_STRICT)
+    # 到期分母的义务构成：宽限期外仍应披露的按真实义务计；宽限/新发现不计入但可见。
+    due_obligation_mix: dict[str, int] = {}
+    for r in due_rows:
+        key = str(r.get("pool_reason") or "due")
+        due_obligation_mix[key] = due_obligation_mix.get(key, 0) + 1
+
     p = dict(params or {})
     p.update({
         "policy_version": POLICY_VERSION,
+        "due_attainment": due_attain,
+        "full_attainment": full_attain,
+        "due_obligation_mix": due_obligation_mix,
+        "due_strict": strict_attain,
+        "due_strict_reasons": list(STRICT_REASONS),
         "due_min": DUE_MIN, "full_min": FULL_MIN, "date_anomaly_max": DATE_ANOMALY_MAX,
         "legacy_min": LEGACY_MIN,
         "due_definition": ("due = daily/weekly 按日历命中 + irregular/unknown 保守计入；"
@@ -633,7 +673,12 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
                                "pass": _pass_at_least(covered, pool_n, LEGACY_MIN)},
         "due_threshold": DUE_MIN,
         "full_threshold": FULL_MIN,
+        "due_attainment": due_attain,
+        "full_attainment": full_attain,
+        "due_obligation_mix": due_obligation_mix,
+        "due_strict": strict_attain,
         "due_pass": bool(_pass_at_least(due_cov, due_n, DUE_MIN)),
+        "due_strict_pass": strict_attain["pass"],
         "full_pass": bool(_pass_at_least(covered, pool_n, FULL_MIN)),
         "qualified": not blocked,
         "blocked_by": blocked,

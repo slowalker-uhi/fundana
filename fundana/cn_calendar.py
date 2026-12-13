@@ -40,6 +40,51 @@ def is_holiday(day: date) -> bool:
     return day.isoformat() in HOLIDAYS.get(day.year, frozenset())
 
 
+# ── 节假日表覆盖度（F-118）─────────────────────────────────────────────
+# 未登记年份目前按"工作日即交易日"回退：不会漏跑，但会在法定节假日空跑一次，
+# 也会让 next_run_at 指向休市日。把这件事变成可见状态，而不是静默假设。
+OFFICIAL_YEARS: frozenset[int] = frozenset(HOLIDAYS)
+
+
+def is_official(day: date) -> bool:
+    """该日所在年份是否有官方节假日表。False = 结果来自回退规则。"""
+    return day.year in OFFICIAL_YEARS
+
+
+def coverage(start: date | None = None, days: int = 400) -> dict:
+    """未来窗口内节假日表的登记覆盖情况（供 ops_health / CLI 使用）。
+
+    返回 {"start","end","official_years","missing_years","missing_days",
+          "first_missing","status","detail"}。
+    """
+    from datetime import timedelta
+
+    begin = start or date.today()
+    end = begin + timedelta(days=max(0, int(days)))
+    years = list(range(begin.year, end.year + 1))
+    missing = [y for y in years if y not in OFFICIAL_YEARS]
+    first_missing = None
+    cur = begin
+    while cur <= end:
+        if not is_official(cur):
+            first_missing = cur
+            break
+        cur += timedelta(days=1)
+    return {
+        "start": begin.isoformat(),
+        "end": end.isoformat(),
+        "official_years": sorted(y for y in years if y in OFFICIAL_YEARS),
+        "missing_years": missing,
+        "missing_days": None if first_missing is None else (end - first_missing).days + 1,
+        "first_missing": None if first_missing is None else first_missing.isoformat(),
+        "status": "ok" if not missing else "warn",
+        "detail": ("节假日表覆盖至 %s" % end.isoformat() if not missing else
+                   "节假日表未登记 %s：这些日期按“工作日即交易日”回退，"
+                   "会在法定节假日空跑，属于已知精度损失（需国务院发布后补表）"
+                   % "、".join(str(y) for y in missing)),
+    }
+
+
 def is_trading_day(day: date) -> bool:
     """周一至周五且非休市日。周末调休上班仍然返回 False。"""
     return day.weekday() < 5 and not is_holiday(day)

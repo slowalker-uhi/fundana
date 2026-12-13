@@ -1306,6 +1306,21 @@ def _business_block(conn, cfg, now: datetime) -> dict[str, Any]:
     }
 
 
+def _calendar_block(now: datetime, *, days: int = 400) -> dict[str, Any]:
+    """F-118：节假日表是否覆盖到未来窗口。未登记年份是已知精度损失，必须可见。"""
+    from . import cn_calendar
+    try:
+        cov = cn_calendar.coverage(start=now.date(), days=days)
+    except Exception as exc:                              # noqa: BLE001
+        return {"status": "unknown", "detail": "交易日历不可用：%s" % exc}
+    out = dict(cov)
+    out["kind"] = "calendar"
+    if cov["missing_years"]:
+        out["hint"] = ("节假日表只影响调度时点，不影响净值/指标口径；"
+                       "补表后 next_run_at 才不会落在休市日。")
+    return out
+
+
 def snapshot(conn, cfg, *, now: datetime | None = None,
              reap_first: bool = False) -> dict[str, Any]:
     """日更健康总览。reap_first=True 时先回收僵尸 run 再出快照。"""
@@ -1390,4 +1405,7 @@ def snapshot(conn, cfg, *, now: datetime | None = None,
         "technical": technical,
         "business": business,
         "checks": blocks,
+        # F-118：节假日表覆盖度是**已知精度损失**，不是故障。放顶层而不是 checks，
+        # 以免"日历没补表"把技术健康从 unknown 抬成 warn，掩盖真正的问题。
+        "calendar": _calendar_block(now),
     }
