@@ -321,7 +321,9 @@ jobs:
         run: |
           set -euo pipefail
           IMAGE_TAG=$(python3 -c "import json;print(json.load(open('dist/image/meta.json'))['tag'])")
-          EXPECTED=$(python3 -c "import json;print(json.load(open('dist/image/meta.json'))['build_version'])")
+          # 与**仓库检出**的版本比，而不是与 BUILD_VERSION 比：
+          # BUILD_VERSION 在非 tag 触发时是 sha-xxxx，本来就不等于包版本。
+          EXPECTED=$(python3 -c "import fundana;print(fundana.__version__)")
           GOT=$(docker run --rm --entrypoint python -w /app "${IMAGE_TAG}" -c "import fundana;print(fundana.__version__)")
-          echo "meta=${EXPECTED} image=${GOT}"
+          echo "repo=${EXPECTED} image=${GOT}"
           test "${EXPECTED}" = "${GOT}"

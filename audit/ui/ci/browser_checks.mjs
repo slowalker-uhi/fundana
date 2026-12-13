@@ -244,8 +244,19 @@ async function main() {
     await step("compare-two", async () => {
       await openRankings(page);
       // 「比」列不在核心视图（cmp 非 core），必须先展开「全部字段」才有点选入口。
+      // 6.19 起展开控件由 #col-toggle 按钮改为 #col-group 下拉（四档：core/risk/return/all）。
       const toggle = await page.$("#col-toggle");
-      if (toggle && (await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+      if (toggle) {
+        if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+      } else {
+        const group = await page.$("#col-group");
+        assert(group, "既没有 #col-toggle 也没有 #col-group，无法展开非核心列");
+        await group.selectOption("all");
+        await page.waitForFunction(() => {
+          const sel = document.getElementById("col-group");
+          return !!sel && sel.value === "all";
+        }, null, { timeout: 10000 });
+      }
       await page.waitForFunction(() => document.querySelectorAll("#rank-body tbody input.cmp").length > 0,
         null, { timeout: 15000 });
       await page.click('tr[data-fcode="007001"] input.cmp');
