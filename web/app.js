@@ -1996,13 +1996,14 @@ function rankTable(rows, start, showRank, opts) {
     if (c.sortable) return sortTh(c.sortKey || c.key, label,
       c.cls == null ? null : c.cls, c.core, c.key);
     var title = typeof c.title === "function" ? c.title(ctx) : c.title;
-    return '<th data-col="' + c.key + '" class="' + (c.cls || "") + (c.core ? "" : " col-extra") + '"' +
+    /* core 决定是否属于默认数据列组；always 是操作列（对比/自选），任何列组下都不折叠。 */
+    return '<th data-col="' + c.key + '" class="' + (c.cls || "") + (c.core || c.always ? "" : " col-extra") + '"' +
       (title ? ' title="' + esc(title) + '"' : "") + ">" + label + "</th>";
   }
   function bodyCell(c, r, i) {
     var spec = c.cell ? c.cell(r, i, ctx) : {};
     var cls = spec.cls != null ? spec.cls : (c.cls || "");
-    if (!c.core) cls = (cls ? cls + " " : "") + "col-extra";
+    if (!c.core && !c.always) cls = (cls ? cls + " " : "") + "col-extra";
     return '<td data-col="' + c.key + '" class="' + cls + '"' +
       (spec.title ? ' title="' + esc(spec.title) + '"' : "") + ">" +
       (spec.html == null ? "—" : spec.html) + "</td>";
@@ -2016,7 +2017,7 @@ function rankTable(rows, start, showRank, opts) {
   var modeCn = ctx.annual ? "年化" : "区间收益";
   var caption = "当前视图显示 " + counts.visible + " / 共 " + counts.total + " 列" +
     (state.rankAllCols ? "（全部字段）" :
-      "（" + ({ core: "核心 9 列", risk: "核心＋风险比率", return: "核心＋区间收益" }[state.rankGroup || "core"] || "核心列") +
+      "（" + ({ core: "核心 9 列＋操作列", risk: "核心＋风险比率", return: "核心＋区间收益" }[state.rankGroup || "core"] || "核心列") +
       "；其余列用「列」下拉展开，不删除任何列）") +
     (ctx.narrow && !state.rankAllCols
       ? "（移动端窄屏精简为核心 " + counts.visible + " 列，列集合由 RANK_CORE_KEYS 派生）" : "") +
@@ -2031,7 +2032,9 @@ function rankTable(rows, start, showRank, opts) {
     "；“不可比”指摊余成本定开、零风险净值、稀疏或过期净值，这类曲线不参与分位排序" +
     "；“风险”来自独立风险门，拦截表示已退出正式榜，关注/未知只提示、不改变收益分。";
   syncRankColsButton(counts.visible, counts.total);
-  return '<div class="table-wrap' + (state.rankAllCols ? "" : " cols-compact") + '"><table>' +
+  /* 列可见性只由列组（rankVisibleColumns）决定：不再叠一层 .cols-compact 的 CSS 折叠，
+     否则「＋风险比率 / ＋区间收益」选了也看不见。 */
+  return '<div class="table-wrap"><table>' +
     head + "<tbody>" + body + "</tbody></table></div>" +
     '<p class="muted small rank-caption">' + caption + "</p>";
 }

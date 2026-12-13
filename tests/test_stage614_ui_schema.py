@@ -79,8 +79,9 @@ class RankColumnSchemaTest(unittest.TestCase):
         self.assertNotIn('td("', body)
         self.assertIn("cols.map(headCell)", body)
         self.assertIn("cols.map(function (c) { return bodyCell(c, r, i); })", body)
-        self.assertEqual(body.count('c.core ? "" : " col-extra"'), 1)
-        self.assertEqual(body.count("if (!c.core) cls"), 1)
+        # 操作列（对比/自选）用 always 标记，任何列组下都不折叠 —— 所以折叠判据必须同时看 core 与 always。
+        self.assertEqual(body.count('(c.core || c.always ? "" : " col-extra")'), 1)
+        self.assertEqual(body.count("if (!c.core && !c.always) cls"), 1)
 
     def test_column_count_is_derived(self):
         body = _rank_table_body()

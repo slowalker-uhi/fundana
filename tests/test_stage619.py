@@ -228,6 +228,9 @@ class FrontendContractTest(unittest.TestCase):
         body = APP[APP.index("function rankVisibleColumns("):]
         body = body[:body.index(chr(10) + "function ")]
         self.assertIn("c.always || keep.indexOf(c.key) >= 0", body)
+        # 渲染层：col-extra 是「折叠」标记，操作列不得带它，否则 DOM 有列但视觉被隐藏。
+        self.assertIn('(c.core || c.always ? "" : " col-extra")', APP)
+        self.assertIn("if (!c.core && !c.always) cls", APP)
 
     def test_empty_hash_rewrites_to_rankings(self):
         """空 hash 要落成 #/rankings，默认首页可复制、可分享。"""
