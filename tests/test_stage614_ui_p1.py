@@ -88,13 +88,21 @@ class NavGroupingTest(unittest.TestCase):
         self.assertIn('aria-expanded="false"', INDEX)
         self.assertIn('aria-controls="nav-more"', INDEX)
         self.assertIn('id="nav-more"', INDEX)
-        self.assertIn("aria-label=\"更多视图", INDEX)
+        # Stage 6.19 / UI-PC-01：低频入口由「更多视图」改名为「研究与系统」，
+        # aria-label 仍然枚举全部 12 个被收纳的视图。
+        self.assertIn("aria-label=\"研究与系统", INDEX)
 
     def test_more_menu_has_grouped_sections(self):
         panel = INDEX[INDEX.index('id="nav-more"'):INDEX.index("</nav>")]
-        self.assertGreaterEqual(panel.count('class="nav-group"'), 3, "「更多」里应至少分 3 组")
-        for label in ("我的基金", "研究输出", "专业"):
+        # Stage 6.19 / UI-PC-01：一级入口只有 3 个任务（榜单/自选/对比），
+        # 「研究与系统」面板内分 2 组（研究 6 项 + 系统 6 项）。
+        self.assertGreaterEqual(panel.count('class="nav-group'), 2, "「研究与系统」里应至少分 2 组")
+        for label in ("研究与观察", "系统与运维"):
             self.assertIn('aria-label="%s"' % label, panel)
+        primary = INDEX[INDEX.index('class="nav-group nav-primary"'):INDEX.index('id="nav-more-btn"')]
+        self.assertEqual(primary.count("data-view="), 3, "一级导航必须恰好 3 个任务入口")
+        for view in ("rankings", "watchlist", "compare"):
+            self.assertIn('data-view="%s"' % view, primary, "一级入口缺 %s" % view)
 
     def test_all_fifteen_routes_preserved(self):
         views = set(re.findall(r'data-view="([a-z-]+)"', INDEX))

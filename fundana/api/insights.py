@@ -228,9 +228,14 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS) -> 
                                " FROM fund_profile WHERE fcode=?", (code, code)).fetchone()
         style = conn.execute("SELECT style_code, confidence FROM fund_style WHERE fcode=?",
                              (code,)).fetchone()
+        # D-124：对比页同样要能区分"原始值"与"评分截断值"，raw_*/cap_hit 一并取。
         metric = conn.execute(
             "SELECT annual_dec, total_return_pct, sharpe, sortino, calmar_dec, mdd_dec,"
-            " vol_dec, positive_ratio_pct, n_obs FROM fund_metric"
+            " vol_dec, positive_ratio_pct, n_obs,"
+            " raw_sharpe, raw_sortino, raw_calmar,"
+            " sharpe_cap_hit, sortino_cap_hit, calmar_cap_hit,"
+            " risk_estimable, risk_estimable_reason, max_gap_days, obs_freq_days,"
+            " undefined_reasons_json FROM fund_metric"
             " WHERE fcode=? AND period_days=365 AND formula_contract=?",
             (code, contract)).fetchone()
         tail = conn.execute("SELECT mdd_dec FROM fund_tail_metric WHERE fcode=?"

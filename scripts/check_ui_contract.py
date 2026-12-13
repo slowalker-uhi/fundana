@@ -134,6 +134,12 @@ INTERNAL_COLUMNS = {
         # F-94（Stage 6.17）：真实公司行为（分红/拆分）接入收益链的证据列。
         "event_rows": "窗口内命中的公司行为事件数（分红/拆分金额与日期来自公告）",
         "events_applied": "其中被实际用于收益还原的事件数（未命中的计 events_orphan）",
+        # F-131（Stage 6.19）：risk.py 一直在算、engine 从未落库的四个中间量。
+        # 它们是 Sortino/Calmar 的分母证据，专业区必须能查到"这个比率是怎么算出来的"。
+        "freq": "年化频率：n/years（日频≈252、周频≈52），波动与下行偏差的 √freq 因子来源",
+        "mar_per": "每期最低可接受收益 (1+MAR)^(1/freq)-1（复利换算，不是 mar/freq 单利）",
+        "mar_annual": "年化 MAR 输入值（配置 risk.mar，当前 0.0）",
+        "downside_dev_dec": "年化下行偏差 = sqrt(mean(min(r-mar_per,0)^2))×√freq，Sortino 的分母",
     },
     "fund_tail_metric": {
         "fcode": "主键", "window_days": "窗口", "formula_contract": "口径版本",

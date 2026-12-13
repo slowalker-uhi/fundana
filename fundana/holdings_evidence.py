@@ -304,6 +304,44 @@ def rows_hash(rows) -> str:
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
+def record_period(conn, fcode: str, report_period: str, *, observed_at=None,
+                  raw_sha256=None, bond_alloc_pct=None, now=None,
+                  source="em_zqcc") -> dict:
+    """F-110：把 src 侧某一期真实持仓行记成一条披露证据。
+
+    只读 src_zqcc_holding（采集刚落盘的行），按行数与占净比分类范围，
+    内容指纹用 bond_code|bond_name|pct(6dp) 排序哈希 —— 同一期被重灌且内容
+    未变时 record_disclosure 会判 unchanged，不造版本；内容变了才追加版本。
+    """
+    if not _has_table(conn, "src_zqcc_holding"):
+        return {"written": False, "reason": "no_src_table"}
+    if not _has_table(conn, "fund_holding_disclosure"):
+        return {"written": False, "reason": "no_ledger_table"}
+    rows = conn.execute(
+        "SELECT bond_code, bond_name, pct_nav, raw_sha256 FROM src_zqcc_holding"
+        " WHERE code=? AND report_period=?", (fcode, report_period)).fetchall()
+    if not rows:
+        return {"written": False, "reason": "no_rows"}
+    n = len(rows)
+    vals = [float(r[2]) for r in rows if r[2] is not None]
+    sum_pct = round(sum(vals), 4) if vals else None
+    sha = raw_sha256 or next((r[3] for r in rows if r[3]), None)
+    scope, basis = classify_scope(n, sum_pct, bond_alloc_pct)
+    lines = sorted("%s|%s|%.6f" % (r[0] or "", r[1] or "", float(r[2] or 0.0))
+                   for r in rows)
+    digest = hashlib.sha256(chr(10).join(lines).encode("utf-8")).hexdigest()
+    out = record_disclosure(
+        conn, fcode, report_period, scope=scope, n_holdings=n, sum_pct=sum_pct,
+        bond_alloc_pct=bond_alloc_pct, observed_at=observed_at or _src_observed_at(
+            conn, fcode, report_period), raw_sha256=sha, basis=basis, now=now,
+        content_hash=digest, source=source)
+    out["scope"] = scope
+    out["basis"] = basis
+    out["n_holdings"] = n
+    out["sum_pct"] = sum_pct
+    return out
+
+
 # ── 债券身份 ─────────────────────────────────────────────────
 def _name_anchor(name):
     """名称里的确定性关键词 → 类别；没有关键词返回 None（不许兜底成信用债）。"""

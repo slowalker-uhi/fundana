@@ -42,9 +42,9 @@ from datetime import date, timedelta
 from typing import Any, Iterable
 
 try:                                            # 作为包导入（gate / daily）
-    from fundana import navcadence, universe
+    from fundana import cn_calendar, navcadence, universe
 except ImportError:                             # 单文件执行（回放脚本内联）
-    from . import navcadence, universe            # type: ignore[no-redef]
+    from . import cn_calendar, navcadence, universe   # type: ignore[no-redef]
 
 POLICY_VERSION = "coverage-policy-2026.12.1"
 DUE_MIN = 0.97
@@ -79,6 +79,12 @@ BLOCK_FULL = "full_coverage_below_88"
 BLOCK_DUE = "due_coverage_below_97"
 BLOCK_DATE = "date_anomaly_above_5pct"
 BLOCK_EMPTY = "empty_universe"
+# D-123（Stage 6.19）：日历未知即阻断。到期判定建立在"今天是不是应披露日"上，
+# 而应披露日来自交易所日历。某年没有官方节假日表时，cn_calendar 会按"工作日即
+# 交易日"回退 —— 那是排程用的近似，不能拿来给覆盖率门禁做判据：春节/国庆这类
+# 整周休市会被算成"应披露却没披露"，门禁数字随假期漂移。
+# 所以只要业务日的年份不在官方表里，一律阻断，让人去补表，而不是让门禁自己猜。
+BLOCK_CALENDAR_UNKNOWN = "calendar_unknown_year"
 
 # 政策模式（Stage 6.10 §8.4）：三档必须能被显式区分，任何一档都不能靠"另一档
 # 恰好通过"静默放行。
@@ -266,7 +272,12 @@ DUE_BASIS_WEEKLY_NO_CADENCE = "weekly_no_cadence"
 DUE_BASIS_CONSERVATIVE = "conservative_class"
 DUE_BASIS_LIFECYCLE = "lifecycle_pending"
 DUE_BASIS_NOT_DUE = "not_due_calendar"
+DUE_BASIS_CALENDAR_UNKNOWN = "calendar_unknown"   # 日历未登记年份：保守计入到期
 WEEKLY_STALE_TD = 30             # 周频基金超过这么多交易日没净值就单独计数
+
+# D-122（Stage 6.19）：strict 分母只装真实到期义务（见 summarize 内注释）。
+STRICT_REASONS = ("unknown_lifecycle",)
+GRACE_PENDING_REASON = "grace_new_fund"
 
 
 def _due_basis(cls: str, expected: bool, *, cadence_missing: bool,
@@ -289,7 +300,8 @@ def _due_basis(cls: str, expected: bool, *, cadence_missing: bool,
 
 def _is_due(cls: str, basis: str) -> bool:
     if basis in (DUE_BASIS_CALENDAR, DUE_BASIS_CARRYOVER,
-                 DUE_BASIS_WEEKLY_NO_CADENCE, DUE_BASIS_CONSERVATIVE):
+                 DUE_BASIS_WEEKLY_NO_CADENCE, DUE_BASIS_CONSERVATIVE,
+                 DUE_BASIS_CALENDAR_UNKNOWN):
         return True
     return False
 
@@ -464,13 +476,41 @@ def classify_funds(conn, cfg, business_date: str, as_of: str | None = None, *,
                               evidence, grace_days=grace_days,
                               new_fund_days=new_fund_days,
                               overdue_window_days=overdue_window_days))
+    # D-123：业务日所在年份没有官方节假日表时，"今天是不是应披露日"本身是未知的。
+    # 不能拿回退规则（工作日=交易日）去判"不该披露"——那会把春节/国庆算成欠披露。
+    # 保守做法：daily/weekly 一律按到期计入（宁可多试一次），并打独立 basis，
+    # 同时由 summarize 的 BLOCK_CALENDAR_UNKNOWN 阻断发布。
+    cal = calendar_state(business_date)
+    for r in rows:
+        r["calendar_official"] = cal["official"]
+        if not cal["official"] and r["schedule_class"] in (DAILY, WEEKLY) and r["in_pool"]:
+            r["expected_on_date"] = True
+            r["due"] = True
+            r["due_basis"] = DUE_BASIS_CALENDAR_UNKNOWN
     return rows
+
+
+def calendar_state(day: str | date | None) -> dict[str, Any]:
+    """业务日的日历证据状态（D-123）。
+
+    official = 该年份有官方节假日表，应披露日判定可用；
+    unknown  = 没有官方表，只能按"工作日即交易日"回退 —— 此时到期门禁必须阻断。
+    """
+    d = day if isinstance(day, date) else _d(str(day or ""))
+    if d is None:
+        return {"date": None, "official": False, "state": "unknown",
+                "reason": "business_date_unparsable"}
+    ok = bool(cn_calendar.is_official(d))
+    return {"date": d.isoformat(), "official": ok,
+            "state": "official" if ok else "unknown",
+            "reason": None if ok else "no_official_holiday_table_for_%d" % d.year}
 
 
 def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
               date_anomaly_pct: float | None = None,
               date_anomaly_num: int | None = None,
               date_anomaly_den: int | None = None,
+              calendar_official: bool | None = None,
               params: dict[str, Any] | None = None) -> dict[str, Any]:
     """把逐基金行聚合成固定结构的双门禁结论（纯函数，不碰数据库）。
 
@@ -598,6 +638,14 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     if date_anomaly_pct is not None and not _at_most(
             int(round(float(date_anomaly_pct) * 100000)), 100000, DATE_ANOMALY_MAX):
         blocked.append(BLOCK_DATE)
+    # D-123：日历未知不得静默通过。None = 调用方没提供证据，同样按未知处理
+    # （"没查"与"查了没有"都不能当作"有"）。
+    cal = calendar_state(business_date) if calendar_official is None else {
+        "date": business_date, "official": bool(calendar_official),
+        "state": "official" if calendar_official else "unknown",
+        "reason": None if calendar_official else "caller_reported_unknown"}
+    if not cal["official"]:
+        blocked.append(BLOCK_CALENDAR_UNKNOWN)
 
     # D-117（§8，决策 B）：到期义务按真实义务入分母，达不到就如实阻断。
     # 这里把"差多少只"算成可复核的数字，避免用全量分母的缺口冒充到期缺口
@@ -612,17 +660,27 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     due_attain = _attainment(due_cov, due_n, DUE_MIN)
     full_attain = _attainment(covered, pool_n, FULL_MIN)
 
-    # D-117（决策 B）：宽限期不是"无需披露"的许可证。宽限期满仍无净值的新基金
-    # （grace_new_fund）与生命周期不明（unknown_lifecycle）都是**真实到期义务**，
-    # 必须按义务入分母；达不到 97% 就如实阻断，不做"兄弟份额成立日顺延"这类放宽。
-    # 未来成立日且未核验（estab_future_unverified）单独计数，不并入 strict 义务：
-    # 它的义务日期本身还没被证实，混进来会把"未知"算成"今天欠着"。
-    STRICT_REASONS = ("grace_new_fund", "unknown_lifecycle")
+    # D-117（决策 B）+ D-122（Stage 6.19 语义纠正）：strict 分母只装**真实到期义务**。
+    #
+    #   unknown_lifecycle        成立日缺失、从没净值 —— 义务日不确定，但它在池里，
+    #                            按保守口径当作"今天欠着"，必须进分母（保留）。
+    #   grace_new_fund           成立未满宽限期、从没净值 —— **宽限还没到期**，
+    #                            它今天不欠净值。旧实现把它并进 strict 分母，等于
+    #                            把"还没到承诺时间"算成"已经违约"，分母被撑大、
+    #                            覆盖率被压低，然后用这个假缺口去解释门禁不达标。
+    #                            D-122 明确：grace 未到期不得当已到期，改为单列
+    #                            grace_not_due（可见、可数、不进分母）。
+    #   estab_future_unverified  未来成立日未核验 —— 义务日本身没证实，同样不进分母。
+    #
+    # 注意这不是"降门禁"：97% 阈值不动、legacy 90% 不参与放行、也不改任何一只
+    # 基金的分类。改的只是分母里该不该放一只"今天根本不欠"的基金。
     strict_extra = [r for r in pool_rows
                     if not r["due"] and r.get("pool_reason") in STRICT_REASONS]
     strict_n = due_n + len(strict_extra)
     strict_cov = due_cov + sum(1 for r in strict_extra
                                if r["nav_on_date"] and r["evidence_kind"] != "unproven")
+    grace_pending = [r for r in pool_rows
+                     if not r["due"] and r.get("pool_reason") == GRACE_PENDING_REASON]
     strict_attain = _attainment(strict_cov, strict_n, DUE_MIN)
     if not strict_attain["pass"]:
         blocked.append(BLOCK_DUE_STRICT)
@@ -640,6 +698,11 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "due_obligation_mix": due_obligation_mix,
         "due_strict": strict_attain,
         "due_strict_reasons": list(STRICT_REASONS),
+        "grace_not_due": {"count": len(grace_pending),
+                          "reason": GRACE_PENDING_REASON,
+                          "note": ("成立未满宽限期且从没净值：今天不欠净值，"
+                                   "按 D-122 不进 strict 分母，只在此报数")},
+        "calendar": cal,
         "due_min": DUE_MIN, "full_min": FULL_MIN, "date_anomaly_max": DATE_ANOMALY_MAX,
         "legacy_min": LEGACY_MIN,
         "due_definition": ("due = daily/weekly 按日历命中 + irregular/unknown 保守计入；"
@@ -677,6 +740,8 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "full_attainment": full_attain,
         "due_obligation_mix": due_obligation_mix,
         "due_strict": strict_attain,
+        "grace_not_due": p["grace_not_due"],
+        "calendar": cal,
         "due_pass": bool(_pass_at_least(due_cov, due_n, DUE_MIN)),
         "due_strict_pass": strict_attain["pass"],
         "full_pass": bool(_pass_at_least(covered, pool_n, FULL_MIN)),
@@ -721,6 +786,7 @@ def evaluate_day(conn, cfg, business_date: str, *, as_of: str | None = None,
                     date_anomaly_pct=date_anomaly_pct,
                     date_anomaly_num=date_anomaly_num,
                     date_anomaly_den=date_anomaly_den,
+                    calendar_official=calendar_state(business_date)["official"],
                     params={"lookback_days": lookback_days,
                             "grace_days": grace_days,
                             "new_fund_days": new_fund_days,
@@ -900,6 +966,7 @@ def explain_difference(conn, cfg, business_date: str, *, as_of: str | None = Non
                           new_fund_days=new_fund_days,
                           overdue_window_days=overdue_window_days, pools=pools)
     out = summarize(rows, business_date, as_of,
+                    calendar_official=calendar_state(business_date)["official"],
                     params={"lookback_days": lookback_days, "grace_days": grace_days,
                             "new_fund_days": new_fund_days})
     full = out["legacy_coverage_90"]

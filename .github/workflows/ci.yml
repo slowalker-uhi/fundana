@@ -270,11 +270,11 @@ jobs:
           retention-days: 3
 
   image-verify:
-    name: image-verify · 回灌校验（ID / labels / 架构）
+    name: image-verify · 回灌校验（ID / labels / 架构 / 镜像内回归）
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_image == 'true'
     needs: image
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     concurrency:
       group: ci-image-verify-${{ github.ref }}
       cancel-in-progress: false
@@ -305,3 +305,23 @@ jobs:
             --meta dist/image/meta.json \
             --expected-sha "${GITHUB_SHA}" \
             --expected-arch linux/amd64
+
+      # 同一候选必须自己跑一遍全量回归：artifact 校验只证明"字节没坏"，
+      # 不证明镜像里的代码能跑通测试（依赖缺失、__pycache__ 污染、路径写死都会漏）。
+      - name: 镜像内全量回归（对同一候选，不重建）
+        run: |
+          set -euo pipefail
+          IMAGE_TAG=$(python3 -c "import json;print(json.load(open('dist/image/meta.json'))['tag'])")
+          echo "候选镜像：${IMAGE_TAG}"
+          docker image inspect "${IMAGE_TAG}" --format '{{.Id}}'
+          docker run --rm -e TZ=Asia/Shanghai -e PYTHONIOENCODING=utf-8 \
+            --entrypoint python -w /app "${IMAGE_TAG}" -m unittest discover -s tests -t . 2>&1 | tail -20
+
+      - name: 镜像内自报版本与 meta 一致
+        run: |
+          set -euo pipefail
+          IMAGE_TAG=$(python3 -c "import json;print(json.load(open('dist/image/meta.json'))['tag'])")
+          EXPECTED=$(python3 -c "import json;print(json.load(open('dist/image/meta.json'))['build_version'])")
+          GOT=$(docker run --rm --entrypoint python -w /app "${IMAGE_TAG}" -c "import fundana;print(fundana.__version__)")
+          echo "meta=${EXPECTED} image=${GOT}"
+          test "${EXPECTED}" = "${GOT}"

@@ -37,6 +37,11 @@ VALUE_COLUMNS = (
     "vol_dec", "mdd_dec", "sharpe", "sortino", "calmar_dec", "positive_ratio_pct",
     "flat_ratio_pct", "non_negative_ratio_pct", "return_basis", "basis_quality",
     "mdd_observed_only", "risk_estimable", "min_points_used", "median_gap_days",
+    # D-124 / RATIO-01（Stage 6.19）：截断证据必须一起冻结。少了这三对
+    # (raw_*, *_cap_hit)，快照里就只剩显示值，"10.00" 到底是真实 10.00 还是
+    # 32.61 被截断到 10 无从分辨 —— 正是 F-131 报的那个问题。
+    "raw_sharpe", "raw_sortino", "raw_calmar",
+    "sharpe_cap_hit", "sortino_cap_hit", "calmar_cap_hit",
 )
 
 STATE_SNAPSHOT = "publication_snapshot"
@@ -97,7 +102,19 @@ def _values(row, cols: set) -> dict[str, Any]:
 
 
 def _upsert(conn, run_id: str, fcode: str, period: int, contract: str,
-            values: dict[str, Any], at: str) -> None:
+            values: dict[str, Any], at: str, *, provenance: str = "live") -> None:
+    cols = _cols(conn, "publication_metric_snapshot")
+    if "provenance" in cols:
+        conn.execute(
+            "INSERT INTO publication_metric_snapshot"
+            "(run_id, fcode, period_days, formula_contract, end_date, values_json,"
+            " snapshot_at, provenance) VALUES(?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(run_id, fcode, period_days, formula_contract) DO UPDATE SET"
+            " end_date=excluded.end_date, values_json=excluded.values_json,"
+            " snapshot_at=excluded.snapshot_at, provenance=excluded.provenance",
+            (run_id, fcode, int(period), contract, values.get("end_date"),
+             json.dumps(values, ensure_ascii=False, default=str), at, provenance))
+        return
     conn.execute(
         "INSERT INTO publication_metric_snapshot"
         "(run_id, fcode, period_days, formula_contract, end_date, values_json, snapshot_at)"
@@ -140,7 +157,8 @@ def write_snapshot(conn, run_id: str, *, formula_contract: str,
             if row is None:
                 continue
             values = _values(row, mcols)
-            _upsert(conn, run_id, fcode, period, formula_contract, values, at)
+            _upsert(conn, run_id, fcode, period, formula_contract, values, at,
+                    provenance=source)
             written[fcode] = written.get(fcode, 0) + 1
     out["rows"] = sum(written.values())
     out["codes"] = len(written)
@@ -153,7 +171,9 @@ def read_snapshot(conn, run_id: str, *, period: int | None = None) -> dict[tuple
     """{(fcode, period): values}；表不存在或没有行时返回空 dict。"""
     if not available(conn):
         return {}
+    has_prov = "provenance" in _cols(conn, "publication_metric_snapshot")
     sql = ("SELECT fcode, period_days, values_json, snapshot_at, end_date"
+           + (", provenance" if has_prov else "") +
            " FROM publication_metric_snapshot WHERE run_id=?")
     args: list = [run_id]
     if period is not None:
@@ -169,6 +189,8 @@ def read_snapshot(conn, run_id: str, *, period: int | None = None) -> dict[tuple
             continue
         values.setdefault("end_date", r["end_date"])
         values["_snapshot_at"] = r["snapshot_at"]
+        if has_prov:
+            values["_provenance"] = r["provenance"]
         out[(str(r["fcode"]), int(r["period_days"]))] = values
     return out
 
@@ -334,21 +356,43 @@ def codes_state(conn, codes: Iterable[str], *, formula_contract: str,
     return out
 
 
-def compare_fund(conn, fcode: str, *, formula_contract: str) -> dict | None:
+# F-130（Stage 6.19）：无快照必须是一个**状态**，不是 None。
+# 旧实现三处 return None 把"没有快照表 / 没有已提交发布 / 这次发布没快照"
+# 全塌成 null，前端无法区分"查询失败"和"本来就该没有"，只能统一显示"—"。
+NO_TABLE = "no_table"
+NO_PUBLICATION = "no_publication"
+NO_SNAPSHOT = "no_snapshot"
+NO_ROWS = "no_rows"
+
+_STATE_REASON = {
+    NO_TABLE: "本库没有 publication_metric_snapshot 表（未跑 0073 迁移），无法提供发布时冻结值",
+    NO_PUBLICATION: "没有 status=committed 的发布，尚无冻结口径可比",
+    NO_SNAPSHOT: "这次发布没有写指标快照（历史发布或快照失败），只能用当前实时值",
+    NO_ROWS: "该基金不在这条发布的快照里（未入榜或当时无指标行）",
+}
+
+
+def compare_fund(conn, fcode: str, *, formula_contract: str) -> dict:
     """单只基金的「已发布快照 vs 当前实时指标」。
 
     详情页/研究接口用：让读者一眼看出这个数是不是发布时那个数，以及差在哪。
+    **总是返回 dict**：没有快照时 state 给出具体原因（F-130），periods 为空列表。
     """
     if not available(conn):
-        return None
+        return {"state": NO_TABLE, "reason": _STATE_REASON[NO_TABLE], "periods": []}
     row = conn.execute(
         "SELECT publication_id, run_id, generation, nav_as_of, metric_as_of, created_at"
         " FROM publication WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
     if row is None:
-        return None
+        return {"state": NO_PUBLICATION, "reason": _STATE_REASON[NO_PUBLICATION],
+                "periods": []}
     snap = read_snapshot(conn, row["run_id"])
     if not snap:
-        return None
+        return {"state": NO_SNAPSHOT, "reason": _STATE_REASON[NO_SNAPSHOT],
+                "publication_id": row["publication_id"], "run_id": row["run_id"],
+                "generation": row["generation"], "metric_as_of": row["metric_as_of"],
+                "nav_as_of": row["nav_as_of"], "published_at": row["created_at"],
+                "periods": []}
     live = _live_map(conn, [fcode], formula_contract, row["metric_as_of"])
     periods: list[dict] = []
     for period in PERIODS:
@@ -365,12 +409,21 @@ def compare_fund(conn, fcode: str, *, formula_contract: str) -> dict | None:
                               "current": cur[column]})
         periods.append({"period_days": period,
                         "state": "revised_after_publication" if diffs else "same",
+                        "provenance": published.get("_provenance"),
                         "published": {k: v for k, v in published.items()
                                       if not str(k).startswith("_")},
                         "current": cur or None, "diffs": diffs})
+    if not periods:
+        return {"state": NO_ROWS, "reason": _STATE_REASON[NO_ROWS],
+                "publication_id": row["publication_id"], "run_id": row["run_id"],
+                "generation": row["generation"], "metric_as_of": row["metric_as_of"],
+                "nav_as_of": row["nav_as_of"], "published_at": row["created_at"],
+                "periods": []}
+    provs = {p.get("provenance") for p in periods if p.get("provenance")}
     return {"publication_id": row["publication_id"], "run_id": row["run_id"],
             "generation": row["generation"], "metric_as_of": row["metric_as_of"],
-            "published_at": row["created_at"],
+            "nav_as_of": row["nav_as_of"], "published_at": row["created_at"],
+            "provenance": (provs.pop() if len(provs) == 1 else ("mixed" if provs else None)),
             "state": ("revised_after_publication" if any(d["state"] != "same" for d in periods)
                       else "same"),
             "periods": periods}
@@ -408,7 +461,8 @@ def reconstruct(conn, run_id: str, *, published_at: str, formula_contract: str,
     发布后才算出来的值一律不取 —— 那正是要隔离的"新数"。
     """
     out: dict[str, Any] = {"status": "ok", "rows": 0, "codes": 0, "reconstructed": 0,
-                           "live_used": 0, "skipped_lookahead": 0, "published_at": published_at}
+                           "live_used": 0, "skipped_lookahead": 0,
+                           "skipped_ambiguous": 0, "published_at": published_at}
     if not available(conn):
         out["status"] = "no_table"
         return out
@@ -416,11 +470,21 @@ def reconstruct(conn, run_id: str, *, published_at: str, formula_contract: str,
     written: set[str] = set()
     for fcode in fcodes:
         for period in PERIODS:
-            cand = None
+            found = []
             for table in ("fund_metric", "fund_metric_invalid"):
                 c = _candidate(conn, table, fcode, period, formula_contract, published_at)
-                if c is None:
+                if c is not None:
+                    found.append(c)
+            # D-129 CONDITIONAL：来源必须唯一。两张表都能给出"发布当时可见"的值且
+            # 数值不一致时，说明无法证明哪个是发布当刻的口径 —— 不猜，跳过并计数。
+            if len(found) > 1:
+                sigs = {tuple((k, str(c.get(k))) for k in sorted(VALUE_COLUMNS) if k in c)
+                        for c in found}
+                if len(sigs) > 1:
+                    out["skipped_ambiguous"] += 1
                     continue
+            cand = None
+            for c in found:
                 if cand is None or str(c.get("_computed_at") or "") > str(cand.get("_computed_at") or ""):
                     cand = c
             if cand is None:
@@ -432,7 +496,7 @@ def reconstruct(conn, run_id: str, *, published_at: str, formula_contract: str,
                 continue
             clean = {k: v for k, v in cand.items() if not str(k).startswith("_")}
             _upsert(conn, run_id, fcode, period, formula_contract, clean,
-                    str(cand.get("_computed_at") or published_at))
+                    str(cand.get("_computed_at") or published_at), provenance="backfill")
             written.add(fcode)
             out["rows"] += 1
             if cand.get("_source") == "fund_metric_invalid":

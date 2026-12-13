@@ -71,6 +71,12 @@ ROW_SQL = (
     " w4.total_return_pct AS ret_6m_pct, w4.annual_dec AS annual_6m_dec,"
     " m.total_return_pct AS ret_1y_pct, m.annual_dec AS annual_1y,"
     " m.sharpe AS sharpe_1y, m.sortino, m.calmar_dec AS calmar,"
+    # D-124/RATIO-01：屏幕上的比率是**评分截断值**，raw_* 与 cap_hit 必须一起出，
+    # 否则前端只能靠"等于 10/20"反推截断（禁止），也无法给出"≥10（评分截断）"。
+    " m.raw_sharpe AS raw_sharpe_1y, m.raw_sortino, m.raw_calmar,"
+    " m.sharpe_cap_hit, m.sortino_cap_hit, m.calmar_cap_hit,"
+    " m.n_obs AS n_obs, m.undefined_reasons_json,"
+    " m.risk_estimable, m.risk_estimable_reason, m.max_gap_days, m.obs_freq_days,"
     " m.positive_ratio_pct AS positive, m.flat_ratio_pct AS flat,"
     " m.non_negative_ratio_pct AS non_negative, m.mdd_dec AS mdd_1y,"
     " m3.annual_dec AS annual_3y, m3.mdd_dec AS fund_mdd_3y,"

@@ -138,6 +138,9 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     has_risk_cols = _has_columns(conn, "fund_metric",
                                  ("mdd_observed_only", "max_gap_days", "obs_freq_days",
                                   "risk_estimable", "risk_estimable_reason"))
+    # 迁移 0076 的比率中间量列（F-131）：没有就降级写入，不阻断指标计算。
+    has_ratio_cols = _has_columns(conn, "fund_metric",
+                                  ("freq", "mar_per", "mar_annual", "downside_dev_dec"))
     fee_pct = None
     if daily_ok:
         try:
@@ -262,6 +265,10 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
                          "risk_estimable", "risk_estimable_reason")
             cols += list(risk_cols)
             vals += [metrics.get(k) for k in risk_cols]
+        if has_ratio_cols:
+            ratio_cols = ("freq", "mar_per", "mar_annual", "downside_dev_dec")
+            cols += list(ratio_cols)
+            vals += [metrics.get(k) for k in ratio_cols]
         sql = ("INSERT INTO fund_metric(%s) VALUES(%s)"
                " ON CONFLICT(fcode, period_days, formula_contract) DO UPDATE SET %s"
                % (",".join(cols), ",".join("?" * len(cols)),

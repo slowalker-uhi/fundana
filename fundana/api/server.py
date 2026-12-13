@@ -66,6 +66,7 @@ from . import csv_export
 from . import watchlist as watchlist_mod
 from ..fees import model as fee_model
 from ..metrics.tail import TAIL_CONTRACT, TAIL_WINDOW_DAYS
+from ..metrics import reliability as reliability_mod
 
 JSON_TYPE = "application/json; charset=utf-8"
 
@@ -1128,6 +1129,16 @@ class Handler(BaseHTTPRequestHandler):
                                         and str(metric_end) < str(metric_as_of))
             item["nav_stale"] = bool(item.get("nav_date") and nav_as_of
                                      and str(item["nav_date"]) < str(nav_as_of))
+            # D-124：比率的三态（原始/截断/不可估计）+ 分母可靠性随行下发。
+            # 前端不得再从"值等于 cap"反推截断，也不能把截断值当真实值展示。
+            item["ratio"] = reliability_mod.view(
+                item, mar=float(self.cfg.get("risk", "mar", default=0.0)))
+            # CSV 与列表共用同一份判定：导出表也必须能区分原始值与截断值，
+            # 否则"屏幕上 ≥10、导出里 10.00"就是两套口径。
+            for _rk in ("sharpe", "sortino", "calmar"):
+                _rv = item["ratio"].get(_rk) or {}
+                item["ratio_%s_text" % _rk] = _rv.get("text")
+                item["ratio_%s_reliability" % _rk] = _rv.get("reliability")
             # P0-3：独立风险门结果。risk 是完整明细，risk_status/risk_flags 是列表页
             # 与 CSV 用的摘要；旧库没有该列时保持 None，不伪造“无风险”。
             raw_risk = item.pop("risk_json", None)
@@ -1441,8 +1452,11 @@ class Handler(BaseHTTPRequestHandler):
         states = metric_snapshot.codes_state(
             conn, [str(i.get("fcode")) for i in data.get("items") or []
                    if i.get("fcode")], formula_contract=self._contract())
+        mar = float(self.cfg.get("risk", "mar", default=0.0))
         for item in data.get("items") or []:
             item["metric_state"] = (states.get("states") or {}).get(str(item.get("fcode")))
+            item["ratio"] = reliability_mod.view(item.get("metrics") or {},
+                                                 mar=mar, period_days=365)
         data["metric_snapshot"] = states
         self._json(200, True, data, meta={"max": insights_mod.MAX_COMPARE})
 
@@ -1639,9 +1653,17 @@ class Handler(BaseHTTPRequestHandler):
             " positive_ratio_pct, flat_ratio_pct, non_negative_ratio_pct,"
             " total_return_pct, n_obs, median_gap_days, p75_gap_days,"
             " min_points_used,"
+            " raw_sharpe, raw_sortino, raw_calmar,"
+            " sharpe_cap_hit, sortino_cap_hit, calmar_cap_hit,"
+            " risk_estimable, risk_estimable_reason, max_gap_days, obs_freq_days,"
             " undefined_reasons_json"
             " FROM fund_metric WHERE fcode=? AND formula_contract=?"
             " ORDER BY period_days", (fcode, self._contract()))]
+        # 每个周期自带 ratio：详情页按周期分别显示"原始值 / 截断 / 不可估计"，
+        # 不能拿 1 年的状态去描述 3 年那一行。
+        mar_value = float(self.cfg.get("risk", "mar", default=0.0))
+        for row in metrics:
+            row["ratio"] = reliability_mod.view(row, mar=mar_value)
         decision = conn.execute(
             "SELECT * FROM screen_decision WHERE fcode=? ORDER BY run_id DESC LIMIT 1",
             (fcode,)).fetchone()

@@ -625,6 +625,9 @@ def terms_from_db(conn: sqlite3.Connection, fcode: str, *,
     share_class 用于给 tier 行打份额标签：生产 fund_fee_tier 没有份额列，
     只能继承基金的 class_letter；这是推断，confidence 标 inferred。
     """
+    stored = terms_from_fee_term(conn, fcode, share_class=share_class)
+    if stored:
+        return stored
     terms: list[FeeTerm] = []
     try:
         meta = conn.execute(
@@ -681,6 +684,53 @@ def terms_from_db(conn: sqlite3.Connection, fcode: str, *,
             stage=str(row["kind"]) if fee_kind == "purchase" else None,
             tier_no=int(row["tier_no"]) if row["tier_no"] is not None else None,
             raw={"kind": row["kind"], "raw_label": row["raw_label"]},
+        ))
+    return terms
+
+
+def terms_from_fee_term(conn: sqlite3.Connection, fcode: str, *,
+                        as_of: str | None = None,
+                        share_class: str | None = None) -> list[FeeTerm]:
+    """D-127：从 fund_fee_term 读可定位条款（PIT：available_at <= as_of）。
+
+    与 terms_from_db 的区别是语义更细：区间开闭、认购/申购 stage、份额标签、
+    confidence 都来自持久化行本身，不再靠调用方猜。
+    """
+    try:
+        rows = conn.execute(
+            "SELECT fee_kind, band_low_days, band_high_days, band_hi_closed,"
+            " amount_low_cny, amount_high_cny, rate_pct, fixed_cny, discount_pct,"
+            " share_class, stage, tier_no, source, available_at, effective_from,"
+            " effective_to, confidence, raw_json"
+            " FROM fund_fee_term WHERE fcode=? ORDER BY fee_kind, tier_no", (fcode,)).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    terms: list[FeeTerm] = []
+    for row in rows:
+        available = row["available_at"]
+        if as_of and available and str(available)[:10] > str(as_of)[:10]:
+            continue                      # 该条款在 as_of 之后才可观测，回测不能用
+        day_band = None
+        if row["band_low_days"] is not None or row["band_high_days"] is not None:
+            day_band = Band(row["band_low_days"], row["band_high_days"],
+                            True, bool(row["band_hi_closed"]), "days")
+        amount_band = None
+        if row["amount_low_cny"] is not None or row["amount_high_cny"] is not None:
+            amount_band = Band(row["amount_low_cny"], row["amount_high_cny"],
+                               True, False, "amount")
+        terms.append(FeeTerm(
+            fcode=fcode, fee_kind=str(row["fee_kind"]),
+            rate_pct=_as_float(row["rate_pct"]),
+            day_band=day_band, amount_band=amount_band,
+            share_class=row["share_class"] or share_class,
+            source=str(row["source"]) if row["source"] else "fund_fee_term",
+            available_at=str(available) if available else None,
+            effective_from=row["effective_from"], effective_to=row["effective_to"],
+            confidence=str(row["confidence"] or "unknown"),
+            fixed_cny=_as_float(row["fixed_cny"]),
+            discount_pct=_as_float(row["discount_pct"]),
+            stage=row["stage"], tier_no=row["tier_no"],
+            raw={"raw_json": row["raw_json"]},
         ))
     return terms
 

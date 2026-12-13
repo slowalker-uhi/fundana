@@ -661,3 +661,24 @@ nav { position: relative; }
   #rank-body .table-wrap th, #rank-body .table-wrap td { padding-top: 5px; padding-bottom: 5px; }
 }
 \n/* ── Stage 6.18 §11：移动端榜单卡片（≤760px，未开「全部字段」时生效） ── */\n.rank-cards { display: grid; gap: 8px; }\n.rank-cards .rc { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;\n  background: var(--panel); }\n.rank-cards .rc-top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }\n.rank-cards .rc-rank { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }\n.rank-cards .rc-name { font-weight: 600; color: inherit; text-decoration: none; }\n.rank-cards .rc-code { font-family: var(--mono); font-size: 12px; color: var(--muted); }\n.rank-cards .rc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px 14px; margin-top: 8px; }\n.rank-cards .rc-metrics > div { display: flex; justify-content: space-between; gap: 8px;\n  font-size: 12.5px; font-variant-numeric: tabular-nums; }\n.rank-cards .rc-metrics i { color: var(--muted); font-style: normal; }\n.rank-cards .rc-metrics b { font-weight: 600; }\n.rank-cards .rc-actions { display: flex; justify-content: space-between; align-items: center;\n  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }\n@media (max-width: 380px) { .rank-cards .rc-metrics { grid-template-columns: 1fr; } }\n
+/* ── Stage 6.19（D-124 / RATIO-01 / UI-PC-01）────────────────────────────
+   1) 比率截断标记：≥10 后面的 * 必须看起来像"注释"而不是"数值单位"；
+   2) 对比页图表优先：SVG 自适应宽度，指标表折叠后不再挤压首屏；
+   3) 详情 hero 压缩：8 个 kv 减到 4 个，其余进一行折叠事实。 */
+sup.cap-mark { color: var(--warn); font-size: 9px; margin-left: 1px; vertical-align: super; cursor: help; }
+td.num .muted { font-variant-numeric: tabular-nums; }
+.badge.warn.mini { font-size: 10px; padding: 0 4px; }
+.cmp-chart { padding: 4px 6px; }
+.cmp-chart svg { width: 100%; height: auto; display: block; }
+details.cmp-table { margin: 14px 0 6px; }
+details.cmp-table > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+details.cmp-table .table-wrap { margin-top: 8px; max-height: 420px; }
+.hero-facts { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.hero-facts > summary { cursor: pointer; line-height: 1.7; }
+.hero-facts-body { margin-top: 6px; line-height: 1.7; }
+.hero-facts-body code { background: var(--panel-2); padding: 0 3px; border-radius: 4px; font-size: 11.5px; }
+@media (max-width: 720px) {
+  .hero-facts > summary { white-space: normal; }
+  .cmp-chart { padding: 2px; }
+}
+

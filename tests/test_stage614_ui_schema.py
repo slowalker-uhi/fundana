@@ -61,7 +61,10 @@ class RankColumnSchemaTest(unittest.TestCase):
 
     def test_core_keys_exist_in_specs(self):
         keys, core = _spec_keys(), _core_keys()
-        self.assertGreaterEqual(len(core), 12, core)
+        # Stage 6.19 / UI-PC-01：默认视图从 12 列收敛到 9 个逻辑列（7–10 是任务书区间）。
+        # 列没有删，只是默认不显示；全部字段仍有 40+ 列。
+        self.assertGreaterEqual(len(core), 7, core)
+        self.assertLessEqual(len(core), 10, core)
         flagged = {k for k, v in _core_flags().items() if v}
         self.assertEqual(flagged, set(core), "core:true 的列集合必须等于 RANK_CORE_KEYS")
         for k in core:

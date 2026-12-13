@@ -421,6 +421,14 @@ def collect_jbgk_one(fetcher: Fetcher, code: str, business_date: str) -> dict[st
          parsed["mgr_fee_pct"], parsed["trust_fee_pct"], parsed["sales_fee_pct"],
          parsed["benchmark_text"], parsed["tracking_text"], parsed["max_sub_fee_pct"],
          parsed["max_red_fee_pct"], res.raw_sha256))
+    # D-127：族键随画像一起写，推断置信度原样保留（不当官方身份）。
+    try:
+        from .fees import store as _fee_store
+        _fee_store.write_share_family(
+            fetcher.conn, code, parsed["full_name"], parsed["company_name"],
+            estab_date=parsed["estab_date"])
+    except Exception:
+        pass          # 族推断失败不得影响画像采集本身
     fetcher.conn.commit()
     return {"ok": True, "status": "ok", "code": code, "from_cache": res.from_cache,
             "estab_date": parsed["estab_date"], "scale_text": parsed["asset_scale_text"]}
@@ -445,6 +453,12 @@ def _write_zqcc_blocks(conn, code: str, blocks: list[dict[str, Any]], observed: 
             " pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)"
             " ON CONFLICT(code, report_period, bond_code) DO UPDATE SET pct_nav=excluded.pct_nav,"
             " market_value_wan=excluded.market_value_wan, raw_sha256=excluded.raw_sha256", payload)
+        # F-110：采集当场就把"这期披露到什么程度"记进台账，不再依赖事后手工 CLI。
+        from . import holdings_evidence as _hscope
+        now = _now()
+        for period in sorted({b.get("period") or "unknown" for b in blocks}):
+            _hscope.record_period(conn, code, period, observed_at=observed,
+                                  raw_sha256=raw_sha256, now=now, source="em_zqcc")
     return len(payload)
 
 
@@ -508,9 +522,12 @@ def collect_fee_one(fetcher: Fetcher, code: str) -> dict[str, Any]:
     conn = fetcher.conn
     written = fee_store.write_fee_tiers(conn, code, parsed, observed, res.raw_sha256)
     meta = fee_store.write_fee_meta(conn, code, parsed, observed, res.raw_sha256)
+    # D-127：同一次官方响应同时落可定位条款（fund_fee_term），不另开第二个费率引擎。
+    terms = fee_store.write_fee_terms(conn, code, parsed, observed, res.raw_sha256)
     conn.commit()
     return {"ok": True, "status": "ok", "code": code, "tiers": written["tiers"],
-            "schedule": written["schedule"], "purchase": len(parsed["purchase"]),
+            "schedule": written["schedule"], "terms": terms["terms"],
+            "purchase": len(parsed["purchase"]),
             "redemption": len(parsed["redemption"]), **meta,
             "from_cache": res.from_cache}
 

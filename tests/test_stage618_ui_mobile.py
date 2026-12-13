@@ -4,7 +4,9 @@
 可申购列用户根本读不到。本测试锁定三件事：
 1. 窄屏（≤760px 且未开「全部字段」）走卡片布局，不再输出 <table>；
 2. 卡片里 1 年年化 / 最大回撤 / Sharpe / 可申购 四项都在；
-3. 卡片复用既有格式化与状态（fmtPct / fmtCap / state.compareCodes），不另造一套。
+3. 卡片复用既有格式化与状态（fmtPct / fmtRatio / rankPeriodCell / state.compareCodes），
+   不另造一套；Stage 6.19（D-124）起比率显示改由后端 ratio 三态决定，
+   卡片与桌面表格共用同一收益口径函数（F-132：472007 的 2.97 vs 2.98 错位）。
 """
 import pathlib
 import re
@@ -33,7 +35,7 @@ class MobileCardLayoutTest(unittest.TestCase):
 
     def test_cards_cover_core_metrics(self):
         body = _fn("rankCard")
-        for label in ("1年年化", "最大回撤", "Sharpe", "可申购"):
+        for label in ("近1年", "最大回撤", "Sharpe", "可申购"):
             self.assertIn(label, body, "卡片必须显示 %s" % label)
         self.assertIn("buyableInner(r)", body, "可申购必须复用 buyableInner，不能另写判断")
         # buyableInner 返回 {html,title}；误把它当字符串拼进模板会显示 [object Object]
@@ -41,8 +43,11 @@ class MobileCardLayoutTest(unittest.TestCase):
         self.assertIn('typeof spec === "object"', helper, "rankMetricCell 必须识别 {html,title} 对象")
         self.assertNotIn('+ html + "</b>"', helper.replace('spec.html : spec', ''), "不得直接拼未解包的对象")
         self.assertIn("fmtPct(r.mdd_1y)", body, "回撤按既有小数→百分比口径渲染")
-        self.assertIn("fmtCap(r.sharpe_1y, 5)", body, "Sharpe 必须沿用封顶标记")
-        self.assertIn("signPctDec(r.annual_1y)", body, "年化沿用带符号小数口径")
+        self.assertIn('fmtRatio(r, "sharpe")', body, "Sharpe 必须走 ratio 三态，不得自己猜截断")
+        self.assertNotIn("fmtCap", body, "旧 fmtCap 用 |v|>=cap 反推截断，已废弃")
+        self.assertIn("rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y)", body,
+                      "卡片收益必须与桌面表格同一口径（F-132）")
+        self.assertIn("rankPeriodLabel(ctx,", body, "卡片标签必须跟随收益口径")
 
     def test_cards_reuse_compare_state(self):
         body = _fn("rankCard")
