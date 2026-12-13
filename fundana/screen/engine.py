@@ -30,7 +30,10 @@ from . import pool as pool_mod
 from . import relief as relief_mod
 from .. import fundtypes
 from .. import risk_gate
+from .. import holdings_evidence
 from . import pit, scoring, thresholds as T
+from . import quota as quota_mod
+from .. import board_catalog
 
 PERIOD_KEYS = {30: "m1", 90: "m3", 180: "m6", 365: "y1", 730: "y2", 1095: "y3", 1825: "y5"}
 
@@ -635,6 +638,55 @@ def manager_gate(cand: Candidate, min_days: int = T.MANAGER_CAREER_MIN_DAYS,
         blocked = True
         reasons.append("manager_tenure_below_%dd:%dd" % (min_tenure, tenure))
     return blocked, reasons
+
+
+def _holdings_limits(style: str) -> dict[str, float]:
+    """持仓证据里"未知身份可能翻转哪个硬门"的阈值，与 risk_gate.assess 同口径。
+
+    利率/指数类只查集中度，credit/convertible 不参与判定 —— 身份未知不可能翻转
+    结论，因此用 inf 关掉最坏情况推断，而不是把利率基金一律判成证据不足。
+    """
+    inf = float("inf")
+    if style in risk_gate.RATE_LIKE_STYLES:
+        return {"convertible_block": inf, "credit_issuer_block": inf,
+                "credit_top3_block": inf,
+                "top1_block": risk_gate.RATE_TOP1_BLOCK,
+                "top10_block": risk_gate.RATE_TOP10_BLOCK}
+    if style in T.ENHANCED_STYLES:
+        return {"convertible_block": risk_gate.ENH_CONVERTIBLE_BLOCK,
+                "credit_issuer_block": risk_gate.ENH_CREDIT_ISSUER_BLOCK,
+                "credit_top3_block": inf,
+                "top1_block": risk_gate.ENH_TOP1_BLOCK,
+                "top10_block": risk_gate.ENH_TOP10_BLOCK}
+    return {"convertible_block": risk_gate.PURE_CONVERTIBLE_BLOCK,
+            "credit_issuer_block": risk_gate.PURE_CREDIT_ISSUER_BLOCK,
+            "credit_top3_block": risk_gate.PURE_CREDIT_TOP3_BLOCK,
+            "top1_block": risk_gate.PURE_TOP1_BLOCK,
+            "top10_block": risk_gate.PURE_TOP10_BLOCK}
+
+
+def _holdings_gate(conn, code: str, style: str, as_of: str, risk: dict) -> tuple[dict, bool]:
+    """持仓证据门：把证据质量压成资格结论，并回填到 risk 明细。
+
+    F-110/D-120：季报只披露前五/前十、同一报告期被重灌、债券身份未闭环时，
+    "没有风险信号"不能当作通过证据（016662 从 14 行/71.40% 变 5 行/20.68% 后
+    硬门由拦转放）。证据不足即隔离资格，返回 blocked=True，由调用方决定是
+    淘汰（正式榜 L8H）还是只标注（观察榜）。
+    """
+    elig = holdings_evidence.eligibility(
+        conn, code, as_of, kind=risk_gate.bond_kind, limits=_holdings_limits(style))
+    risk["holdings_eligibility"] = elig
+    risk["summary"].update({
+        "holdings_scope": elig["holdings_scope"],
+        "holdings_coverage_pct": elig["holdings_coverage_pct"],
+        "holdings_identity_state": elig["holdings_identity_state"],
+        "holdings_evidence_quality": elig["holdings_evidence_quality"],
+        "holdings_eligible": elig["qualified"],
+    })
+    blocked = not elig["qualified"]
+    if blocked:
+        risk["summary"]["holdings_block"] = True
+    return elig, blocked
 
 
 def enhanced_checks(cand: Candidate, style: str, period_days: int = 365) -> dict[str, dict[str, Any]]:
@@ -1745,17 +1797,26 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         # 因此单独记 L8R，保留风险明细供复盘。
         risk = None
         risk_block = False
+        hold_elig = None
+        hold_block = False
         if passed:
             risk = risk_gate.assess(conn, code, c["style_code"], as_of,
                                     name=c.get("name"))
+            # F-110/D-120：持仓证据不足要隔离资格，不是只挂一个 warn。
+            hold_elig, hold_block = _holdings_gate(conn, code, c["style_code"], as_of, risk)
             if risk["summary"]["blocked"]:
                 reasons.extend("risk:%s" % f for f in risk["summary"]["blocked_flags"])
                 passed = 0
                 risk_block = True
+            if hold_block:
+                reasons.extend("holdings:%s" % r for r in hold_elig["reasons"])
+                passed = 0
         if passed:
             layer_reached = "L9"
         elif risk_block:
             layer_reached = "L8R"
+        elif hold_block:
+            layer_reached = "L8H"
         elif mgr_block:
             layer_reached = "L8"
         elif path == "enhanced_admission":
@@ -1826,7 +1887,13 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
                              incumbent=code in incumbents, strict_min=strict_min)
         risk = risk_gate.assess(conn, code, c["style_code"], as_of,
                                 name=c.get("name"))
+        # 观察榜/受限榜也要留持仓证据四件套：它们不是正式推荐，证据不足不淘汰，
+        # 但必须能看见"为什么只能观察"（披露口径/覆盖/身份/证据质量）。
+        hold_elig, hold_block = _holdings_gate(conn, code, c["style_code"], as_of, risk)
         d["risk"] = risk
+        if hold_block:
+            d["reasons"] = list(d.get("reasons") or []) + [
+                "holdings:%s" % r for r in hold_elig["reasons"]]
         # 观察榜/受限榜不是正式推荐：风险门 block 只记录风险原因，不把基金从
         # 观察榜里删掉。否则一只基金因缺最新持仓就被藏起来，用户看不到“它为什么
         # 被风险门拦住”；正式榜的 block 已在 L8R 单独执行，不在这里重复淘汰。
@@ -1875,6 +1942,9 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
              base_pass=len(mother), business_date=business_date,
              batch_id=batch_id, diff_path=diff_path, pcts=pcts, pcts_all=pcts_all,
              freshness_info=fresh)
+    # D-118 影子配额：正式榜已落库（_persist 内已 commit）之后再算、再写，
+    # 用自己的事务，失败只记录不阻断发布。
+    quota_summary, quota_write = _run_quota_shadow(conn, run_id, picks, decisions, cands)
     pool_rows = pool_mod.build_pool(
         conn, run_id, mother, scores, decisions,
         pool_min=int(screen_cfg.get("research_pool_min", 24)),
@@ -1895,6 +1965,8 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         "core10": len(picks.get(T.BOARD_CORE10, [])),
         "long": len(picks.get(T.BOARD_LONG, [])),
         "boards": {b: len(v) for b, v in picks.items() if not b.startswith("_")},
+        "board_quota_shadow": quota_summary,
+        "board_quota_shadow_write": quota_write,
         "batch_id": batch_id, "batch_frozen": frozen, "board_diff": diff_path,
         "dynamic_binding": dynamic_binding, "dynamic_binding_path": binding_path,
         "pit": pit_meta,
@@ -2501,6 +2573,156 @@ def _rank(decisions: dict[str, dict[str, Any]], scores: dict[str, dict[str, Any]
     boards["_turnover"] = turn_meta
     return boards
 
+
+# ── D-118：展示配额影子（只算不决，不改任何正式成员） ───────────────────
+# 正式榜名额与"小榜至少占 25%"共用一个容量约束（_formal_board_counts），于是
+# 稳健榜规模由增强榜数量决定：gen102 增强榜只有 12 只合格，稳健榜被压到 36，
+# 另有 34 只合格候选仅因配额比例出局（formal_target_trim）。这不是基金变差，
+# 是展示配额与质量判定被绑在一起。
+#
+# 这里只算"若各榜有独立展示上限会展示谁"，写进 board_quota_shadow 留证，
+# 不参与 screen_pick / screen_decision / publication 的任何决定。
+#
+# 合格窗口的重建：正式榜被配额截断时是前缀截取（boards[board] = items[:n]），
+# 尾部整段进 _dropped，因此
+#     eligible = picks[board] + [被本榜配额截断的尾部]
+# 可以原样还原顺序。榜自身的风格/相关性选样规则（core/core10/long/rookie 的
+# 风格上限、core10 相关性剔除、enhanced 的每风格/总量配额）属选样规则而非
+# 展示配额，影子里不展开，只按原因为它们记 held_back 归因——绝不放宽。
+_QUOTA_TRIM_REASONS: dict[str, tuple[str, ...]] = {
+    T.BOARD_STABLE: ("formal_target_trim",),
+    T.BOARD_ENHANCED: ("formal_target_trim",),
+    T.BOARD_WATCH: ("watch_quota",),
+    T.BOARD_LOCKED: ("locked_quota",),
+}
+
+
+def _quota_candidate(code: str, *, selected: bool, reason: str | None,
+                     by_code: dict[str, Candidate],
+                     decisions: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    c = by_code.get(code) or {}
+    d = decisions.get(code) or {}
+    return {
+        "fcode": code,
+        # 仅供 detail 参考；eligible_codes 已给定顺序，排序不使用这个分数。
+        "score": (d.get("scores") or {}).get("rank_score"),
+        "family_id": c.get("family_id"),
+        "company_name": c.get("company_name"),
+        "style_code": c.get("style_code") or d.get("style_code"),
+        # qualified=True 只表示"它已经过了本榜的全部门，是被规则/配额挡住的"，
+        # 未过门的候选根本不进 _rank 的池子，这里也不补造。
+        "qualified": True,
+        "selected": selected,
+        "excluded_reason": reason,
+    }
+
+
+def _quota_shadow_rows(run_id: str, picks: dict[str, list[dict[str, Any]]],
+                       decisions: dict[str, dict[str, Any]],
+                       cands: list[Candidate]) -> list[dict[str, Any]]:
+    """逐榜算影子配额。纯计算：只读 picks/decisions/cands，不改其中任何对象。"""
+    by_code = {c["fcode"]: c for c in cands}
+    dropped = picks.get("_dropped") or []
+    rows: list[dict[str, Any]] = []
+    for board, cap in board_catalog.DISPLAY_CAPS.items():
+        items = picks.get(board) or []
+        trim_reasons = _QUOTA_TRIM_REASONS.get(board, ())
+        board_drops = [d for d in dropped if d.get("board") == board]
+        tail = [d for d in board_drops if d.get("reason") in trim_reasons]
+        other = [d for d in board_drops if d.get("reason") not in trim_reasons]
+        formal_codes = [it["fcode"] for it in items]
+        eligible_codes = formal_codes + [d["fcode"] for d in tail if d.get("fcode")]
+        cand_rows: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for code in formal_codes:
+            if code in seen:
+                continue
+            seen.add(code)
+            cand_rows.append(_quota_candidate(code, selected=True, reason=None,
+                                              by_code=by_code, decisions=decisions))
+        for d in tail + other:
+            code = d.get("fcode")
+            if not code or code in seen:
+                continue
+            seen.add(code)
+            cand_rows.append(_quota_candidate(code, selected=False,
+                                              reason=d.get("reason"),
+                                              by_code=by_code, decisions=decisions))
+        binding = sorted({str(d.get("reason")) for d in other if d.get("reason")})
+        rules = {
+            "eligible_codes": eligible_codes,
+            "formal_selected": formal_codes,
+            # truncation_tail=榜尾被配额截断、可完整还原；picks_only=只看得见
+            # 正式成员（风格/相关性选样规则绑定，未展开）。
+            "window": "truncation_tail" if trim_reasons else "picks_only",
+            "binding_limits": binding,
+            "run_id": run_id,
+        }
+        rows.append(quota_mod.compute_board_quota(
+            board, cand_rows, cap, board_catalog.dedupe_policy(board), rules))
+    return rows
+
+
+def _persist_quota_shadow(conn, run_id: str,
+                          rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """写 board_quota_shadow。任何异常只记录，不阻断发布。
+
+    失败时再尝试一次"只写失败标记"的写入（blocked_reason=shadow_failed + 错误详情）；
+    连这次也失败就只把原因返回给调用方，正式发布照常。
+    """
+    sql = ("INSERT INTO board_quota_shadow(run_id, board, cap, selected, shadow_selected,"
+           " blocked_reason, detail_json, created_at) VALUES(?,?,?,?,?,?,?,?)"
+           " ON CONFLICT(run_id, board) DO UPDATE SET cap=excluded.cap,"
+           " selected=excluded.selected, shadow_selected=excluded.shadow_selected,"
+           " blocked_reason=excluded.blocked_reason, detail_json=excluded.detail_json,"
+           " created_at=excluded.created_at")
+
+    def _payload(blocked: str | None, override=None) -> list[tuple]:
+        now = db.now_iso()
+        out = []
+        for r in rows:
+            detail = override if override is not None else r.get("detail")
+            out.append((run_id, r["board"], int(r["cap"]), int(r["selected"]),
+                        int(r["shadow_selected"]),
+                        blocked if blocked is not None else r.get("blocked_reason"),
+                        json.dumps(detail, ensure_ascii=False, default=str), now))
+        return out
+
+    try:
+        if not _has_table(conn, "board_quota_shadow"):
+            raise RuntimeError("board_quota_shadow 不存在（0074 未应用）")
+        conn.executemany(sql, _payload(None))
+        conn.commit()
+        return {"written": True, "boards": len(rows), "reason": None}
+    except Exception as exc:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        reason = ("%s: %s" % (type(exc).__name__, exc))[:300]
+        try:
+            conn.executemany(sql, _payload("shadow_failed", {"error": reason}))
+            conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        return {"written": False, "boards": 0, "reason": reason}
+
+
+def _run_quota_shadow(conn, run_id: str, picks: dict[str, list[dict[str, Any]]],
+                      decisions: dict[str, dict[str, Any]],
+                      cands: list[Candidate]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """影子入口：算 + 写，两段各自兜错，永不抛给发布链路。"""
+    try:
+        rows = _quota_shadow_rows(run_id, picks, decisions, cands)
+    except Exception as exc:
+        reason = ("%s: %s" % (type(exc).__name__, exc))[:300]
+        return ({"error": reason}, {"written": False, "boards": 0,
+                                    "reason": "compute_failed: " + reason})
+    summary = quota_mod.summarize(rows)
+    return summary, _persist_quota_shadow(conn, run_id, rows)
 
 def _persist(conn, cfg, run_id: str, decisions: dict[str, dict[str, Any]],
              picks: dict[str, list[dict[str, Any]]], cands: list[Candidate],

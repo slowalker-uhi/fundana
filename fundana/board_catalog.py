@@ -120,7 +120,92 @@ BOARDS: list[dict[str, Any]] = [
         "note": "短样本，不确定性高，明确标注为观察性质",
     },
 ]
+# ── D-118：展示配额口径 ────────────────────────────────────────────
+# 问题：正式榜的名额与"小榜至少占 25%"共用一个容量约束，于是稳健榜规模被
+# 增强榜的数量牵着走（gen102：enhanced 只有 12 只 → stable 被压到 36 只）。
+# 这里把每个榜"最多展示多少、按什么口径去重"单独写清，与质量判定解耦：
+# cap 是**上限**不是目标数，合格候选不足时宁可榜单变短，也不放宽任何门。
+#
+# 取值依据：
+#   stable / enhanced  = DEFAULT_DISPLAY_CAP(50)：D-118 要解耦的就是这两个榜，
+#                        给同一个上限才谈得上"各自独立"，也避免又一次互相牵制；
+#   其余榜沿用 thresholds 里已有的配额常量，不改口径，避免影子实现顺带改业务。
+DISPLAY_CAPS: dict[str, int] = {
+    T.BOARD_STABLE: 50,
+    T.BOARD_ENHANCED: 50,
+    T.BOARD_CORE: T.CORE_QUOTA,
+    T.BOARD_CORE10: T.CORE10_QUOTA,
+    T.BOARD_LONG: T.LONG_QUOTA,
+    T.BOARD_WATCH: T.WATCH_QUOTA,
+    T.BOARD_LOCKED: T.LOCKED_QUOTA,
+    T.BOARD_ROOKIE: T.ROOKIE_QUOTA,
+}
 
+# dedupe：该榜在"配额截断之前"要执行的去重口径。键含义与 screen/quota.py 一致：
+#   family_cap / company_cap  同一基金多份额、同一公司的最多只数
+#   style_caps                按 style_code 的风格上限（None 表示不限制）
+#   enhanced_cap              增强/二级债类上限（0 表示该榜不收，None 不限制）
+#   convertible_cap           可转债上限（同上）
+#   quota_per_style/quota_total  增强榜的每风格与总量配额（选样规则，不是质量门）
+NO_DEDUPE: dict[str, Any] = {}
+
+DEDUPE_POLICIES: dict[str, dict[str, Any]] = {
+    # 稳健/增强：只做家族折叠 + 公司上限，与 engine._rank 对正式榜的处理一致
+    T.BOARD_STABLE: {"family_cap": T.FAMILY_CAP, "company_cap": T.COMPANY_CAP},
+    T.BOARD_ENHANCED: {
+        "family_cap": T.FAMILY_CAP,
+        "company_cap": T.COMPANY_CAP,
+        # 风格/总量配额属"选样规则"（ENHANCED_RELATIVE），不是质量判定；
+        # 影子把它记为 held_back 的 style_cap / cap，不放宽也不重算。
+        "quota_per_style": T.ENHANCED_RELATIVE.get("quota_per_style"),
+        "quota_total": T.ENHANCED_RELATIVE.get("quota_total"),
+    },
+    # core / long：跨风格精选，风格上限 + 家族 + 公司
+    T.BOARD_CORE: {
+        "family_cap": T.FAMILY_CAP, "company_cap": T.COMPANY_CAP,
+        "style_caps": dict(T.CORE_STYLE_CAPS),
+        "enhanced_cap": 0, "convertible_cap": 0,
+    },
+    T.BOARD_CORE10: {
+        "family_cap": T.FAMILY_CAP, "company_cap": T.COMPANY_CAP,
+        "style_caps": dict(T.CORE10_STYLE_CAPS),
+        "enhanced_cap": 0, "convertible_cap": 0,
+    },
+    T.BOARD_LONG: {
+        "family_cap": T.FAMILY_CAP, "company_cap": T.COMPANY_CAP,
+        "style_caps": dict(T.CORE_STYLE_CAPS),
+    },
+    # 观察/受限：只做展示，不做家族/公司去重（它们是"解释为什么没进正式榜"的榜，
+    # 折叠掉同公司第 3 只反而丢掉解释力）
+    T.BOARD_WATCH: dict(NO_DEDUPE),
+    T.BOARD_LOCKED: dict(NO_DEDUPE),
+    # 新锐：与正式榜同一套家族/公司口径
+    T.BOARD_ROOKIE: {"family_cap": T.FAMILY_CAP, "company_cap": T.COMPANY_CAP},
+}
+
+# 把 cap / dedupe 挂到每条契约上（catalog() 返回 dict(row)，API 自动带出）。
+# 只增键，不删不改既有键，保持 API 输出结构兼容。
+_MISSING = [r["board"] for r in BOARDS
+            if r["board"] not in DISPLAY_CAPS or r["board"] not in DEDUPE_POLICIES]
+if _MISSING:  # 新增榜时必须同时声明配额口径，否则在这里炸掉而不是静默给 0
+    raise ValueError("board_catalog: 缺少配额口径 %s" % ",".join(_MISSING))
+for _row in BOARDS:
+    _row["cap"] = DISPLAY_CAPS[_row["board"]]
+    _row["dedupe"] = dict(DEDUPE_POLICIES[_row["board"]])
+
+
+def display_cap(board: str) -> int:
+    """该榜的展示上限；未知榜返回 0（不猜）。"""
+    return int(DISPLAY_CAPS.get(board, 0))
+
+
+def dedupe_policy(board: str) -> dict[str, Any]:
+    """该榜的去重口径（副本，调用方可随意修改）；未知榜返回空口径。"""
+    return dict(DEDUPE_POLICIES.get(board, NO_DEDUPE))
+
+
+def caps() -> dict[str, int]:
+    return dict(DISPLAY_CAPS)
 
 def catalog(board: str | None = None) -> dict[str, Any] | list[dict[str, Any]]:
     """返回榜单契约；指定 board 时返回单条，未知 board 返回空 dict。"""
