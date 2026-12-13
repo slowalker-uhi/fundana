@@ -60,8 +60,10 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.0.29`（`sha256:fa52fe24f9761d189abc893572bcb018d0ca2f4e324499efe57c26622a868941`，GIT_SHA `4e277cd`），schema 0070，双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.28`（`6a7888ff…`）。
-- 发布基线：gen102 `414f6da355584fa7be935d61eb20e5ff`（nav/metric 2026-12-11，全量覆盖 95.7559%、到期口径 99.0566%、证据 `qualified`）；12-13 无新有效净值日，未产生新 generation。
+- 生产镜像：`fundana:1.0.30`（`sha256:bd6c412315363ad7c424d17813d4d58def24d04d5e8c585cb26aa4cda98d8d37`，GIT_SHA `cf7531a`，由 GitHub Actions image job 构建），schema 0075（75 迁移 / 96 表），双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.29`（`fa52fe24…`）。
+- 发布基线：gen102 `414f6da355584fa7be935d61eb20e5ff`（nav/metric 2026-12-11，全量 95.49%、到期 99.06%、strict 8,295/8,625 缺 72 → blocked）；12-13 无新有效净值日，未产生新 generation。
+- 覆盖率口径（D-117B，2026-12-13 起）：strict 分母 = 真实到期 + 宽限/未知生命周期，门槛 97%；`due`/`full` 口径只作诊断，不得用于放行。strict 不达标时如实 `controlled_skip`，禁止调阈值或 `--force`。
+- CI：`.github/workflows/ci.yml` 五 job（backend / frontend-static-verified / browser / image / image-verify），镜像构建走 Actions，本地只做部署与恢复演练（见 §2）。
 - 备份目录以只读方式挂进 `fundana-api`（`./backups:/backup:ro`），否则写守卫无法在台账路径上确认恢复点存在（F-98）。
 - 数据卷：`fundana-var`（库 `/app/var/db/fundana.db`）、`fundana-reports`（发布产物）。
 - 备份：宿主 `backups/`（含 raw），失败包标记无效且不占保留位；重大变更前状态包标 PROTECTED。
