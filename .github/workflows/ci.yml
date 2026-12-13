@@ -1,30 +1,50 @@
 name: ci
 
-# 只做"验证"，不做部署：生产发布仍由 compose 的 api/scheduler 负责。
+# 只做"验证"，不做部署：生产发布仍由 compose 的 api/scheduler 负责（AGENTS.md §2）。
+# 四个验证 job（backend / frontend-static-verified / browser / image）+ 一个回灌校验 job。
+#
+# 前端是原生 HTML/JS，没有打包器（无 package.json / vite / rollup）——CI 不引入 React/Vite，
+# 只做「静态资产判定 + 语法 + 契约 + 真浏览器端到端」。
+#
+# 镜像构建默认关闭，只在手动 workflow_dispatch 且 build_image=true 时跑（省额度）。
+
 on:
   push:
     branches: [main]
+    # 只忽略"不可能影响测试结果"的纯文档改动；代码/依赖/CI/Dockerfile/前端/契约一律触发。
+    paths-ignore:
+      - "**.md"
+      - "audit/reports/**"
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "audit/reports/**"
   workflow_dispatch:
+    inputs:
+      build_image:
+        description: "构建候选镜像并回灌校验（默认关闭；约 6-9 分钟）"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   TZ: Asia/Shanghai
   PYTHONIOENCODING: utf-8
   PYTHONUTF8: "1"
+  PLAYWRIGHT_VERSION: "1.66.0"
+  FIXTURE_PORT: "18091"
 
 jobs:
   backend:
-    name: 后端全量测试
+    name: backend · 后端全量测试
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: ci-backend-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
@@ -51,10 +71,16 @@ jobs:
       - name: 前后端契约
         run: python scripts/check_ui_contract.py
 
-  frontend:
-    name: 前端静态检查
+      - name: Docker 构建上下文检查（.dockerignore 不漂移）
+        run: python scripts/ci/docker_context_check.py
+
+  frontend-static-verified:
+    name: frontend-static-verified · 前端静态资产
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: ci-frontend-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
@@ -62,11 +88,20 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 语法检查
+      - name: 语法检查（web/app.js + 全部 .mjs 驱动）
         run: |
           set -euo pipefail
           node --check web/app.js
-          for f in audit/ui/*/_tools/*.mjs; do node --check "$f"; done
+          shopt -s nullglob
+          files=(audit/ui/*/_tools/*.mjs audit/ui/ci/*.mjs)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "没有找到 .mjs 驱动，检查 audit/ui 目录是否被误删" >&2
+            exit 1
+          fi
+          printf '检查 %d 个 .mjs：%s\n' "${#files[@]}" "${files[*]}"
+          for f in "${files[@]}"; do
+            node --check "$f"
+          done
 
       - uses: actions/setup-python@v5
         with:
@@ -78,5 +113,193 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: 静态资产判定（STATIC_ASSET_VERIFIED）
+        run: python scripts/ci/static_assets.py
+
       - name: UI 契约（字段/DOM 对应）
         run: python scripts/check_ui_contract.py
+
+  browser:
+    name: browser · 隔离浏览器端到端（fixture + Playwright）
+    # 独立自足：不 needs backend，也不碰生产实例 127.0.0.1:8091。
+    # fixture 库 + 真实 fundana.api.server + 同源 web/ 全在本 job 里现搭现拆。
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: ci-browser-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: 安装 Python 依赖（fixture 服务要起真实 api）
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装 Playwright ${{ env.PLAYWRIGHT_VERSION }}（pin 版本 + chromium）
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+          # ESM 不认 NODE_PATH，从脚本位置向上找 node_modules，所以软链到仓库根。
+          ln -sfn "$RUNNER_TEMP/pw/node_modules" "$GITHUB_WORKSPACE/node_modules"
+
+      - name: 起隔离 fixture 服务并跑断言
+        run: |
+          set -euo pipefail
+          mkdir -p build/ci-fixture
+          python scripts/ci/browser_job.py --port "${FIXTURE_PORT}" --rebuild 2>&1 \
+            | tee build/ci-fixture/browser-job.log
+
+      - name: 上传浏览器产物（截图 / facts.json / 日志）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-artifacts
+          path: |
+            audit-artifacts/browser/**
+            build/ci-fixture/browser-job.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  image:
+    name: image · 候选镜像构建（手动触发，默认关闭）
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_image == 'true'
+    needs: [backend, frontend-static-verified]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # 镜像构建不取消：中途打断会留下半截 artifact，重跑比排队更贵。
+    concurrency:
+      group: ci-image-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      IMAGE_TAG: fundana:ci-${{ github.sha }}
+      BASE_IMAGE: python:3.12-slim
+      BASE_DIGEST: sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+      PIP_INDEX_URL: https://pypi.org/simple
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建上下文检查（.dockerignore / 保留名 / 必需文件）
+        run: python3 scripts/ci/docker_context_check.py
+
+      - name: 固定基础镜像 digest（python:3.12-slim）
+        run: |
+          set -euo pipefail
+          docker pull "${BASE_IMAGE}@${BASE_DIGEST}"
+          docker tag "${BASE_IMAGE}@${BASE_DIGEST}" "${BASE_IMAGE}"
+
+      - name: 版本号（tag 优先，否则 sha-<short>）
+        id: ver
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            version="${GITHUB_REF_NAME}"
+          else
+            version="sha-${GITHUB_SHA::7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "BUILD_VERSION=$version"
+
+      - name: docker build（--pull=false，基础镜像已按 digest 固定）
+        env:
+          DOCKER_BUILDKIT: "0"
+        run: |
+          set -euo pipefail
+          docker build \
+            --pull=false \
+            -f deploy/docker/Dockerfile \
+            --build-arg GIT_SHA="${GITHUB_SHA}" \
+            --build-arg BUILD_VERSION="${{ steps.ver.outputs.version }}" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --build-arg PIP_INDEX_URL="${PIP_INDEX_URL}" \
+            -t "${IMAGE_TAG}" .
+
+      - name: docker save | gzip + 写出 meta.json
+        run: |
+          set -euo pipefail
+          mkdir -p dist/image
+          docker save "${IMAGE_TAG}" | gzip -9 > dist/image/fundana-image.tar.gz
+          python3 - <<'PY'
+          import json, os, subprocess
+          tag = os.environ["IMAGE_TAG"]
+          image_id = subprocess.run(["docker", "image", "inspect", tag, "--format", "{{.Id}}"],
+                                    capture_output=True, text=True, check=True).stdout.strip()
+          arch = subprocess.run(["docker", "image", "inspect", tag, "--format", "{{.Os}}/{{.Architecture}}"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+          size = subprocess.run(["docker", "image", "inspect", tag, "--format", "{{.Size}}"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+          meta = {
+              "tag": tag,
+              "image_id": image_id,
+              "git_sha": os.environ["GITHUB_SHA"],
+              "build_version": os.environ["BUILD_VERSION"],
+              "arch": arch,
+              "size_bytes": int(size),
+          }
+          with open("dist/image/meta.json", "w", encoding="utf-8") as fh:
+              json.dump(meta, fh, ensure_ascii=False, indent=2)
+          print(json.dumps(meta, ensure_ascii=False))
+          PY
+          sha256sum dist/image/fundana-image.tar.gz | tee dist/image/fundana-image.tar.gz.sha256
+          du -h dist/image/fundana-image.tar.gz
+        env:
+          BUILD_VERSION: ${{ steps.ver.outputs.version }}
+
+      - name: 上传镜像 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fundana-image
+          path: dist/image/*
+          retention-days: 3
+
+  image-verify:
+    name: image-verify · 回灌校验（ID / labels / 架构）
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_image == 'true'
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ci-image-verify-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fundana-image
+          path: dist/image
+
+      - name: 校验 artifact 完整性（sha256）
+        run: |
+          set -euo pipefail
+          cd dist/image
+          sha256sum -c fundana-image.tar.gz.sha256
+          ls -l
+
+      - name: docker load（回灌到干净 runner）
+        run: |
+          set -euo pipefail
+          gunzip -c dist/image/fundana-image.tar.gz | docker load
+
+      - name: 核对 image ID / labels(GIT_SHA,BUILD_VERSION) / 架构
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/verify_image.py \
+            --meta dist/image/meta.json \
+            --expected-sha "${GITHUB_SHA}" \
+            --expected-arch linux/amd64

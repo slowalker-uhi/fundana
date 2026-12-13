@@ -49,3 +49,9 @@ tmp_p*.py
 *.zst
 *.gz
 *.db
+
+# CI 产物（D-CI-01）：fixture 库、浏览器截图、node_modules 都不属于镜像
+build/
+.ci/
+audit-artifacts/
+node_modules/
