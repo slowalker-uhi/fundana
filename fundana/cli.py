@@ -706,6 +706,63 @@ def cmd_prune_contracts(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_publish_metric_snapshot(args: argparse.Namespace) -> int:
+    """发布指标快照：把入榜基金在发布瞬间的指标值冻结/还原（Stage 6.18 §5.3）。
+
+    --backfill 用于已有发布：从 fund_metric_invalid 的真实归档按
+    computed_at <= 发布时刻 < invalid_at 还原当时可见值，不重算、不补造。
+    """
+    from .publish import metric_snapshot
+    cfg = load_config()
+    conn = db.connect(cfg)
+    guards.ensure_schema(conn)
+    if not metric_snapshot.available(conn):
+        print("[FAIL] 缺 publication_metric_snapshot（先应用 0073 迁移）")
+        return 3
+    if args.run_id:
+        pub = conn.execute(
+            "SELECT publication_id, run_id, generation, created_at, metric_as_of,"
+            " formula_contract FROM publication WHERE run_id=?"
+            " ORDER BY generation DESC LIMIT 1", (args.run_id,)).fetchone()
+        run_id = args.run_id
+    else:
+        pub = conn.execute(
+            "SELECT publication_id, run_id, generation, created_at, metric_as_of,"
+            " formula_contract FROM publication WHERE status='committed'"
+            " ORDER BY generation DESC LIMIT 1").fetchone()
+        run_id = pub["run_id"] if pub else None
+    if not run_id:
+        print("[FAIL] 找不到发布记录")
+        return 2
+    run = conn.execute("SELECT * FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
+    contract = (pub["formula_contract"] if pub else None) or (run["formula_contract"] if run else None)
+    metric_as_of = (pub["metric_as_of"] if pub else None) or (run["metric_as_of"] if run else None)
+    published_at = pub["created_at"] if pub else None
+    if args.dry_run:
+        print(json.dumps({"run_id": run_id, "contract": contract,
+                          "metric_as_of": metric_as_of, "published_at": published_at,
+                          "mode": "backfill" if args.backfill else "live"}, ensure_ascii=False))
+        return 0
+    if _guard_write(conn, "publish-metric-snapshot") is None:
+        return 4
+    if args.backfill:
+        if not published_at:
+            print("[FAIL] --backfill 需要 publication.created_at")
+            return 2
+        res = metric_snapshot.reconstruct(
+            conn, run_id, published_at=str(published_at), formula_contract=contract or "",
+            metric_as_of=metric_as_of)
+    else:
+        res = metric_snapshot.write_snapshot(
+            conn, run_id, formula_contract=contract or "", metric_as_of=metric_as_of)
+    conn.commit()
+    print(json.dumps({"run_id": run_id, "generation": pub["generation"] if pub else None,
+                      "publication_id": pub["publication_id"] if pub else None,
+                      "result": res}, ensure_ascii=False, default=str))
+    return 0
+
+
 def cmd_replay_screen(args: argparse.Namespace) -> int:
     """P0-1：按 screen_run_input 重放 base_gate 与评分，不写库。"""
     from .screen import pit
@@ -1237,6 +1294,17 @@ def cmd_coverage_project(args: argparse.Namespace) -> int:
         return 0 if not res.get("failed") else 1
     finally:
         conn.close()
+
+
+def cmd_calendar_status(args: argparse.Namespace) -> int:
+    """F-118：节假日表覆盖度。未登记年份是已知精度损失，必须能一眼看到。"""
+    from datetime import date as _date
+
+    from . import cn_calendar
+    start = _date.fromisoformat(args.start) if args.start else _date.today()
+    cov = cn_calendar.coverage(start=start, days=args.days)
+    print(json.dumps(cov, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_estab_verify(args: argparse.Namespace) -> int:
@@ -2741,6 +2809,11 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--dry-run", action="store_true")
     cp.set_defaults(func=cmd_coverage_project)
 
+    cal = sub.add_parser("calendar-status", help="F-118：节假日表覆盖度")
+    cal.add_argument("--start", default=None, help="窗口起点 YYYY-MM-DD（默认今天）")
+    cal.add_argument("--days", type=int, default=400, help="窗口天数（默认 400）")
+    cal.set_defaults(func=cmd_calendar_status)
+
     ev = sub.add_parser("estab-verify", help="F-83/F-103：成立日核验登记")
     ev.add_argument("--list", action="store_true", help="列出未来成立但未核验的基金")
     ev.add_argument("--code", default=None)
@@ -2771,6 +2844,14 @@ def build_parser() -> argparse.ArgumentParser:
     nr.add_argument("--as-of", default=None)
     nr.add_argument("--no-sweep", action="store_true", help="只归档不重算指标")
     nr.set_defaults(func=cmd_nav_retract)
+
+    pms = sub.add_parser("publish-metric-snapshot",
+                         help="§5.3：冻结/还原发布瞬间的指标值（--backfill 用真实归档还原历史）")
+    pms.add_argument("--run-id", default=None, help="默认最近一次已提交发布")
+    pms.add_argument("--backfill", action="store_true",
+                     help="历史发布：按 computed_at<=发布时刻<invalid_at 还原")
+    pms.add_argument("--dry-run", action="store_true")
+    pms.set_defaults(func=cmd_publish_metric_snapshot)
 
     nfe = sub.add_parser("nav-fusion-events", help="最近的融合/撤源事件")
     nfe.add_argument("--limit", type=int, default=20)

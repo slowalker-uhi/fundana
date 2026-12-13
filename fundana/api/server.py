@@ -47,6 +47,7 @@ from .. import (db, factors as factors_mod, freshness, fundtypes, quality as qua
 from ..audit import exposure as exposure_mod
 from ..publish.verify import verify as verify_publication
 from ..publish import PublicationError, current_revision
+from ..publish import metric_snapshot
 from ..screen import thresholds as screen_thresholds
 from . import api_health as api_health_mod
 from . import decision as decision_mod
@@ -970,6 +971,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, True, cached)
             return
         view = decision_mod.view(conn, fcode, run_id, prev_run=prev_run)
+        if view is not None:
+            # §5.3：决策记录里的指标同样是当前口径；标注发布快照状态，
+            # 让"这条决策当时基于的数"和"现在库里的数"能区分。
+            view["metric_snapshot"] = metric_snapshot.codes_state(
+                conn, [fcode], formula_contract=self._contract())
         if view is None:
             self._json(404, False, error={"code": "no_decision",
                                           "message": "该基金还没有决策记录"})
@@ -1157,6 +1163,12 @@ class Handler(BaseHTTPRequestHandler):
         # 榜单页把「可申购」作为核心列，之前这一列永远是「未提供」——数据在库里，
         # 只是没有 join 进来，等于让用户以为系统不知道能不能买。
         self._attach_buyable(conn, out)
+        # Stage 6.18 §5.3：指标值必须回放到发布快照。fund_metric 原地覆盖，
+        # 发布后任何一次 repair 都会让"当前指标"与"当时分数"错配；这里把
+        # 展示值换成快照值，并逐行标 metric_state（行里已带，CSV 同步可见）。
+        metric_snapshot_meta = metric_snapshot.apply_ranking_rows(
+            conn, run["run_id"], out, formula_contract=contract,
+            metric_as_of=metric_as_of)
         if fmt == "csv":
             body = csv_export.build(csv_export.RANKING_COLUMNS, out)
             self._send(200, body, "text/csv; charset=utf-8",
@@ -1190,6 +1202,7 @@ class Handler(BaseHTTPRequestHandler):
                                             "指标/画像越完整），不参与排序，不代表收益概率",
                          "sort": sort_key, "order": order,
                          "sort_spec": [{"key": k, "order": o} for k, o in spec],
+                         "metric_snapshot": metric_snapshot_meta,
                          "strategy": strategy_evidence.snapshot(
                              conn, formula_contract=contract)})
 
@@ -1423,6 +1436,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         conn = db.connect(self.cfg)
         data = insights_mod.compare(conn, codes, self._contract())
+        # §5.3：对比页拿到的是**当前**指标（研究口径），必须逐只标注它与最近一次
+        # 发布快照的关系，否则"新数配旧分"在对比页上完全没有痕迹。
+        states = metric_snapshot.codes_state(
+            conn, [str(i.get("fcode")) for i in data.get("items") or []
+                   if i.get("fcode")], formula_contract=self._contract())
+        for item in data.get("items") or []:
+            item["metric_state"] = (states.get("states") or {}).get(str(item.get("fcode")))
+        data["metric_snapshot"] = states
         self._json(200, True, data, meta={"max": insights_mod.MAX_COMPARE})
 
     def _validation(self) -> None:
@@ -1704,6 +1725,11 @@ class Handler(BaseHTTPRequestHandler):
                                "profile": dict(profile) if profile else None,
                                "style": dict(style) if style else None,
                                "metrics": metrics,
+                               # §5.3：这里的 metrics 是**当前**指标（研究口径）；
+                               # publication_metric_compare 给出发布快照与当前值的差异，
+                               # 让读者能分辨"发布时看见的数"和"后来重算的数"。
+                               "publication_metric_compare": metric_snapshot.compare_fund(
+                                   conn, fcode, formula_contract=self._contract()),
                                "metric_comparability": comparability,
                                "factors": factors_mod.latest(conn, fcode),
                                "quality_profile": quality_mod.profile(conn, self.cfg, fcode),

@@ -29,6 +29,7 @@ audit/**/*.db-shm
 audit/**/evidence/
 audit/**/evidence*/
 audit/**/*.tar.gz
+audit/**/*.json.gz
 audit/**/bk_conc/
 audit/**/reports-prod.tar.gz
 audit/**/_raw/

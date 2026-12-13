@@ -465,6 +465,20 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
         conn, dict(run, run_id=run_id), cov, source="commit",
         provenance={"publication_id": built["revision_id"], "run_id": run_id,
                     "generation": generation})
+    # Stage 6.18 §5.3：发布瞬间把入榜基金的指标值冻结。fund_metric 没有 as_of，
+    # 事后重算会原地改写数值，读端只看 end_date<=metric_as_of 就会把"新数"配上
+    # "旧分"。快照落在同一个事务里：发布成功但快照失败 = 下一次读端无法区分
+    # 已发布值和修订值，所以失败必须显式记录，不能静默当没发生。
+    from . import metric_snapshot
+    try:
+        metric_snapshot_state = metric_snapshot.write_snapshot(
+            conn, run_id,
+            formula_contract=run.get("formula_contract") or "",
+            metric_as_of=run.get("metric_as_of"),
+            at=state["committed_at"])
+    except Exception as exc:                             # noqa: BLE001 - 不能阻断发布
+        metric_snapshot_state = {"status": "failed", "error": "%s: %s"
+                                 % (type(exc).__name__, exc)}
     conn.commit()
     return {"pointer": str(pointer), "pointer_kind": pointer_kind,
             "coverage": dict(cov["verify"], basis=cov.get("basis"),
@@ -477,6 +491,7 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
             "generation_source": generation_source,
             "generation_gap": generation_gap,
             "state_generation_gap": db_gen > state_gen,
+            "metric_snapshot": metric_snapshot_state,
             "revision": ({"reason": rev_reason, "supersedes": supersedes}
                          if has_rev and supersedes else None)}
 

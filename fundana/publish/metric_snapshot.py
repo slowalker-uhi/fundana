@@ -1,0 +1,443 @@
+"""发布时的指标值快照（Stage 6.18 §5.3：新数配旧分 / 已发布快照 vs 最新修订）。
+
+问题：`fund_metric` 的主键是 (fcode, period_days, formula_contract)，**没有 as_of**。
+一次事后重算（repair / basis reset / 契约升级）会原地改写同一 end_date 的数值；
+而榜单行的 formal_score / rank_score / layer_reached 是发布当时算出来的。
+`ROW_SQL` 只按 `m.end_date <= metric_as_of` 取值 —— 两件事对不上：发布后重算一次，
+页面立刻变成"新数配旧分"，而且没有任何字段能说明它变过。`metrics/pit.py` 早已
+记录同一事实：end_date 是窗口末日，不是计算日。
+
+做法：
+* `commit()` 把入榜基金 7 个周期的指标值冻结进 `publication_metric_snapshot`；
+* 读端优先用快照值，并逐行写 `metric_state`：
+
+    publication_snapshot   值来自发布快照，且与库内实时值一致
+    snapshot_live_revised  值来自发布快照，库内实时值已被改写（发布后修订）
+    live_unnsnapshotted    该次发布没有快照（历史发布），只能用实时值，明确标降级
+
+* 历史发布用 `reconstruct()`：从 `fund_metric_invalid` 归档里按
+
+      computed_at <= 发布时刻 < invalid_at
+
+  取当时真实可见的值 —— 是真实归档行，不是重算、不是补造。
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Iterable
+
+from .. import db
+
+SNAPSHOT_TABLE = "publication_metric_snapshot"
+PERIODS = (7, 30, 90, 180, 365, 1095, 1825)
+
+# 参与比较与回放的指标列（存在才取；不同契约版本列集合不同）
+VALUE_COLUMNS = (
+    "start_date", "end_date", "n_obs", "years", "total_return_pct", "annual_dec",
+    "vol_dec", "mdd_dec", "sharpe", "sortino", "calmar_dec", "positive_ratio_pct",
+    "flat_ratio_pct", "non_negative_ratio_pct", "return_basis", "basis_quality",
+    "mdd_observed_only", "risk_estimable", "min_points_used", "median_gap_days",
+)
+
+STATE_SNAPSHOT = "publication_snapshot"
+STATE_REVISED = "snapshot_live_revised"
+STATE_LIVE = "live_unnsnapshotted"
+STATE_PARTIAL = "snapshot_partial"
+
+# 榜单行字段 ← fund_metric 列（与 api/rankings.py::ROW_SQL 的别名一一对应）
+RANK_FIELDS: dict[int, dict[str, str]] = {
+    7: {"ret_1w_pct": "total_return_pct", "annual_1w_dec": "annual_dec"},
+    30: {"ret_1m_pct": "total_return_pct", "annual_1m_dec": "annual_dec"},
+    90: {"ret_3m_pct": "total_return_pct", "annual_3m_dec": "annual_dec"},
+    180: {"ret_6m_pct": "total_return_pct", "annual_6m_dec": "annual_dec"},
+    365: {"ret_1y_pct": "total_return_pct", "annual_1y": "annual_dec",
+          "sharpe_1y": "sharpe", "sortino": "sortino", "calmar": "calmar_dec",
+          "positive": "positive_ratio_pct", "flat": "flat_ratio_pct",
+          "non_negative": "non_negative_ratio_pct", "mdd_1y": "mdd_dec",
+          "metric_end_date": "end_date"},
+    1095: {"annual_3y": "annual_dec", "fund_mdd_3y": "mdd_dec", "vol_3y": "vol_dec",
+           "sharpe_3y": "sharpe", "calmar_3y": "calmar_dec",
+           "effective_years_3y": "years", "n_obs_3y": "n_obs"},
+    1825: {"annual_5y": "annual_dec", "fund_mdd_5y": "mdd_dec", "vol_5y": "vol_dec",
+           "sharpe_5y": "sharpe", "calmar_5y": "calmar_dec",
+           "effective_years_5y": "years", "n_obs_5y": "n_obs"},
+}
+
+
+def _table_exists(conn, name: str) -> bool:
+    try:
+        return conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+    except Exception:                                    # noqa: BLE001 - 旧库/只读
+        return False
+
+
+def _cols(conn, table: str) -> set:
+    try:
+        return {r[1] for r in conn.execute("PRAGMA table_info(%s)" % table)}
+    except Exception:                                    # noqa: BLE001
+        return set()
+
+
+def available(conn) -> bool:
+    """快照表是否存在（旧库没跑 0073 时读端要能优雅降级）。"""
+    return _table_exists(conn, SNAPSHOT_TABLE)
+
+
+def _codes_for_run(conn, run_id: str) -> list[str]:
+    try:
+        return [str(r[0]) for r in conn.execute(
+            "SELECT DISTINCT fcode FROM screen_pick WHERE run_id=?", (run_id,))]
+    except Exception:                                    # noqa: BLE001
+        return []
+
+
+def _values(row, cols: set) -> dict[str, Any]:
+    return {c: row[c] for c in VALUE_COLUMNS if c in cols}
+
+
+def _upsert(conn, run_id: str, fcode: str, period: int, contract: str,
+            values: dict[str, Any], at: str) -> None:
+    conn.execute(
+        "INSERT INTO publication_metric_snapshot"
+        "(run_id, fcode, period_days, formula_contract, end_date, values_json, snapshot_at)"
+        " VALUES(?,?,?,?,?,?,?)"
+        " ON CONFLICT(run_id, fcode, period_days, formula_contract) DO UPDATE SET"
+        " end_date=excluded.end_date, values_json=excluded.values_json,"
+        " snapshot_at=excluded.snapshot_at",
+        (run_id, fcode, int(period), contract, values.get("end_date"),
+         json.dumps(values, ensure_ascii=False, default=str), at))
+
+
+def write_snapshot(conn, run_id: str, *, formula_contract: str,
+                   metric_as_of: str | None = None, codes: Iterable[str] | None = None,
+                   at: str | None = None, source: str = "live") -> dict[str, Any]:
+    """把入榜基金的指标值冻结成快照（commit 时调用，与发布同事务）。
+
+    `metric_as_of` 给出时只收 end_date <= 该日的行 —— 与 ROW_SQL 同一条口径，
+    否则快照会带进发布日之后才可见的指标（前视）。
+    """
+    out: dict[str, Any] = {"status": "ok", "source": source, "rows": 0, "codes": 0}
+    if not available(conn):
+        out["status"] = "no_table"
+        return out
+    fcodes = [str(c) for c in codes] if codes is not None else _codes_for_run(conn, run_id)
+    at = at or db.now_iso()
+    mcols = _cols(conn, "fund_metric")
+    if not mcols:
+        out["status"] = "no_metric_table"
+        return out
+    written: dict[str, int] = {}
+    for fcode in fcodes:
+        for period in PERIODS:
+            sql = ("SELECT * FROM fund_metric WHERE fcode=? AND period_days=?"
+                   " AND formula_contract=?")
+            args: list = [fcode, int(period), formula_contract]
+            if metric_as_of:
+                sql += " AND (end_date IS NULL OR end_date<=?)"
+                args.append(metric_as_of)
+            row = conn.execute(sql, args).fetchone()
+            if row is None:
+                continue
+            values = _values(row, mcols)
+            _upsert(conn, run_id, fcode, period, formula_contract, values, at)
+            written[fcode] = written.get(fcode, 0) + 1
+    out["rows"] = sum(written.values())
+    out["codes"] = len(written)
+    out["snapshot_at"] = at
+    out["missing_codes"] = len(fcodes) - len(written)
+    return out
+
+
+def read_snapshot(conn, run_id: str, *, period: int | None = None) -> dict[tuple, dict]:
+    """{(fcode, period): values}；表不存在或没有行时返回空 dict。"""
+    if not available(conn):
+        return {}
+    sql = ("SELECT fcode, period_days, values_json, snapshot_at, end_date"
+           " FROM publication_metric_snapshot WHERE run_id=?")
+    args: list = [run_id]
+    if period is not None:
+        sql += " AND period_days=?"
+        args.append(int(period))
+    out: dict[tuple, dict] = {}
+    for r in conn.execute(sql, args):
+        try:
+            values = json.loads(r["values_json"] or "{}")
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+        if not isinstance(values, dict):
+            continue
+        values.setdefault("end_date", r["end_date"])
+        values["_snapshot_at"] = r["snapshot_at"]
+        out[(str(r["fcode"]), int(r["period_days"]))] = values
+    return out
+
+
+def _live_map(conn, codes: list[str], contract: str, metric_as_of: str | None) -> dict[tuple, dict]:
+    if not codes:
+        return {}
+    mcols = _cols(conn, "fund_metric")
+    marks = ",".join("?" for _ in codes)
+    sql = ("SELECT * FROM fund_metric WHERE formula_contract=? AND fcode IN (%s)" % marks)
+    args: list = [contract] + codes
+    if metric_as_of:
+        sql += " AND (end_date IS NULL OR end_date<=?)"
+        args.append(metric_as_of)
+    out: dict[tuple, dict] = {}
+    for r in conn.execute(sql, args):
+        out[(str(r["fcode"]), int(r["period_days"]))] = _values(r, mcols)
+    return out
+
+
+def _same(a, b) -> bool:
+    if a is None and b is None:
+        return True
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(float(a) - float(b)) <= max(1e-9, abs(float(a)) * 1e-9)
+    return str(a) == str(b)
+
+
+def apply_ranking_rows(conn, run_id: str, rows: list[dict], *,
+                       formula_contract: str,
+                       metric_as_of: str | None = None) -> dict[str, Any]:
+    """把榜单行里的指标值换成发布快照值，并逐行标注 metric_state。
+
+    快照存在 → 值一律来自快照（发布当时看见的数就是现在看见的数）；
+    实时值与之不同只影响标记，不影响展示 —— 绝不把发布后重算的数冒充发布值。
+    没有快照（历史发布）→ 保留实时值，逐行标 live_unnsnapshotted。
+    """
+    state: dict[str, Any] = {"status": "ok", "rows": len(rows or []),
+                             "snapshot_rows": 0, "snapshot_codes": 0,
+                             "revised_codes": 0, "live_fallback_rows": 0,
+                             "partial_rows": 0, "source": "none"}
+    if not rows:
+        return state
+    if not available(conn):
+        state["status"] = "no_table"
+        for r in rows:
+            r["metric_state"] = STATE_LIVE
+        state["live_fallback_rows"] = len(rows)
+        return state
+    snap = read_snapshot(conn, run_id)
+    if not snap:
+        state["status"] = "no_snapshot"
+        state["source"] = "live"
+        for r in rows:
+            r["metric_state"] = STATE_LIVE
+        state["live_fallback_rows"] = len(rows)
+        return state
+    codes = [str(r.get("fcode")) for r in rows if r.get("fcode")]
+    live = _live_map(conn, codes, formula_contract, metric_as_of)
+    state["snapshot_rows"] = len(snap)
+    state["snapshot_codes"] = len({k[0] for k in snap})
+    state["source"] = "publication_snapshot"
+    revised_codes: set[str] = set()
+    for r in rows:
+        fcode = str(r.get("fcode"))
+        applied = 0
+        total = 0
+        revised = False
+        for period in PERIODS:
+            values = snap.get((fcode, period))
+            mapping = RANK_FIELDS.get(period) or {}
+            if values is None:
+                total += len(mapping)
+                continue
+            for field, column in mapping.items():
+                total += 1
+                if column not in values:
+                    continue
+                r[field] = values[column]
+                applied += 1
+                cur = (live.get((fcode, period)) or {}).get(column)
+                if column in (live.get((fcode, period)) or {}) and not _same(values[column], cur):
+                    revised = True
+        if applied == 0:
+            r["metric_state"] = STATE_LIVE
+            state["live_fallback_rows"] += 1
+        elif applied < total:
+            r["metric_state"] = STATE_PARTIAL
+            state["partial_rows"] += 1
+        else:
+            r["metric_state"] = STATE_SNAPSHOT
+        if revised:
+            revised_codes.add(fcode)
+            if r.get("metric_state") == STATE_SNAPSHOT:
+                r["metric_state"] = STATE_REVISED
+    state["revised_codes"] = len(revised_codes)
+    state["metric_as_of"] = metric_as_of
+    return state
+
+
+def codes_state(conn, codes: Iterable[str], *, formula_contract: str,
+                metric_as_of: str | None = None) -> dict[str, Any]:
+    """逐只基金的 metric_state（对比页/决策页用，不做值回放，只标口径）。
+
+    返回 {"status": ..., "source": ..., "states": {fcode: STATE_*},
+          "publication_id": ..., "run_id": ..., "generation": ...,
+          "metric_as_of": ..., "note": ...}
+
+    * 没有快照表 / 最新发布没有快照 → 全部 live_unnsnapshotted（明确降级）
+    * 有快照 → 与 apply_ranking_rows 同一判据：365 期任一字段与库内实时值不同
+      即 snapshot_live_revised，否则 publication_snapshot。
+    """
+    codes = [str(c) for c in codes if c]
+    out: dict[str, Any] = {"status": "ok", "source": "none", "states": {},
+                           "publication_id": None, "run_id": None, "generation": None,
+                           "metric_as_of": metric_as_of,
+                           "note": "值来自 fund_metric（当前/研究口径）"}
+    if not codes:
+        return out
+    if not available(conn):
+        out["status"] = "no_table"
+        out["states"] = {c: STATE_LIVE for c in codes}
+        return out
+    row = conn.execute(
+        "SELECT publication_id, run_id, generation, metric_as_of"
+        " FROM publication WHERE status='committed' ORDER BY generation DESC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        out["status"] = "no_publication"
+        out["states"] = {c: STATE_LIVE for c in codes}
+        return out
+    out["publication_id"] = row["publication_id"]
+    out["run_id"] = row["run_id"]
+    out["generation"] = row["generation"]
+    snap = read_snapshot(conn, row["run_id"])
+    if not snap:
+        out["status"] = "no_snapshot"
+        out["states"] = {c: STATE_LIVE for c in codes}
+        return out
+    live = _live_map(conn, codes, formula_contract, metric_as_of or row["metric_as_of"])
+    out["status"] = "snapshot"
+    out["source"] = "publication_snapshot"
+    out["note"] = ("metrics 是当前研究口径；状态为 snapshot_live_revised 表示发布时"
+                   "看见的值与现在不同，页面展示的是当前值，不是发布快照")
+    for c in codes:
+        applied = 0
+        revised = False
+        for period in (365,):
+            values = snap.get((c, period))
+            if values is None:
+                continue
+            for column in VALUE_COLUMNS:
+                if column not in values:
+                    continue
+                applied += 1
+                cur = live.get((c, period)) or {}
+                if column in cur and not _same(values[column], cur[column]):
+                    revised = True
+        if applied == 0:
+            out["states"][c] = STATE_LIVE
+        else:
+            out["states"][c] = STATE_REVISED if revised else STATE_SNAPSHOT
+    return out
+
+
+def compare_fund(conn, fcode: str, *, formula_contract: str) -> dict | None:
+    """单只基金的「已发布快照 vs 当前实时指标」。
+
+    详情页/研究接口用：让读者一眼看出这个数是不是发布时那个数，以及差在哪。
+    """
+    if not available(conn):
+        return None
+    row = conn.execute(
+        "SELECT publication_id, run_id, generation, nav_as_of, metric_as_of, created_at"
+        " FROM publication WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
+    if row is None:
+        return None
+    snap = read_snapshot(conn, row["run_id"])
+    if not snap:
+        return None
+    live = _live_map(conn, [fcode], formula_contract, row["metric_as_of"])
+    periods: list[dict] = []
+    for period in PERIODS:
+        published = snap.get((fcode, period))
+        if published is None:
+            continue
+        cur = live.get((fcode, period)) or {}
+        diffs = []
+        for column in VALUE_COLUMNS:
+            if column not in published:
+                continue
+            if column in cur and not _same(published[column], cur[column]):
+                diffs.append({"field": column, "published": published[column],
+                              "current": cur[column]})
+        periods.append({"period_days": period,
+                        "state": "revised_after_publication" if diffs else "same",
+                        "published": {k: v for k, v in published.items()
+                                      if not str(k).startswith("_")},
+                        "current": cur or None, "diffs": diffs})
+    return {"publication_id": row["publication_id"], "run_id": row["run_id"],
+            "generation": row["generation"], "metric_as_of": row["metric_as_of"],
+            "published_at": row["created_at"],
+            "state": ("revised_after_publication" if any(d["state"] != "same" for d in periods)
+                      else "same"),
+            "periods": periods}
+
+
+def _candidate(conn, table: str, fcode: str, period: int, contract: str,
+               published_at: str) -> dict | None:
+    cols = _cols(conn, table)
+    if not cols:
+        return None
+    if table == "fund_metric_invalid":
+        sql = ("SELECT * FROM fund_metric_invalid WHERE fcode=? AND period_days=?"
+               " AND formula_contract=? AND computed_at<=? AND invalid_at>?"
+               " ORDER BY computed_at DESC LIMIT 1")
+        args = (fcode, int(period), contract, published_at, published_at)
+    else:
+        sql = ("SELECT * FROM fund_metric WHERE fcode=? AND period_days=?"
+               " AND formula_contract=? AND computed_at<=? LIMIT 1")
+        args = (fcode, int(period), contract, published_at)
+    r = conn.execute(sql, args).fetchone()
+    if r is None:
+        return None
+    values = _values(r, cols)
+    values["_source"] = table
+    values["_computed_at"] = r["computed_at"] if "computed_at" in cols else None
+    return values
+
+
+def reconstruct(conn, run_id: str, *, published_at: str, formula_contract: str,
+                metric_as_of: str | None = None,
+                codes: Iterable[str] | None = None) -> dict[str, Any]:
+    """历史发布补快照：只接受"发布当时可见"的真实归档值。
+
+    判据：computed_at <= published_at 且（仍在 fund_metric 中 或 invalid_at > published_at）。
+    发布后才算出来的值一律不取 —— 那正是要隔离的"新数"。
+    """
+    out: dict[str, Any] = {"status": "ok", "rows": 0, "codes": 0, "reconstructed": 0,
+                           "live_used": 0, "skipped_lookahead": 0, "published_at": published_at}
+    if not available(conn):
+        out["status"] = "no_table"
+        return out
+    fcodes = [str(c) for c in codes] if codes is not None else _codes_for_run(conn, run_id)
+    written: set[str] = set()
+    for fcode in fcodes:
+        for period in PERIODS:
+            cand = None
+            for table in ("fund_metric", "fund_metric_invalid"):
+                c = _candidate(conn, table, fcode, period, formula_contract, published_at)
+                if c is None:
+                    continue
+                if cand is None or str(c.get("_computed_at") or "") > str(cand.get("_computed_at") or ""):
+                    cand = c
+            if cand is None:
+                out["skipped_lookahead"] += 1
+                continue
+            end = cand.get("end_date")
+            if metric_as_of and end and str(end) > str(metric_as_of):
+                out["skipped_lookahead"] += 1
+                continue
+            clean = {k: v for k, v in cand.items() if not str(k).startswith("_")}
+            _upsert(conn, run_id, fcode, period, formula_contract, clean,
+                    str(cand.get("_computed_at") or published_at))
+            written.add(fcode)
+            out["rows"] += 1
+            if cand.get("_source") == "fund_metric_invalid":
+                out["reconstructed"] += 1
+            else:
+                out["live_used"] += 1
+    out["codes"] = len(written)
+    return out
