@@ -47,9 +47,11 @@ Stage 6.19（RATIO-01 / UI-PC-01 / F-110 / F-119 / F-130 / D-122 / D-123 / D-127
 - `image-verify` 对同一候选追加**镜像内全量回归**与版本自校验，artifact 校验不再只证明"字节没坏"。
 
 ### 验证
-- 宿主全量：2,043 tests / skipped 12 / OK。
-- 镜像内全量：见 Actions `image-verify` 运行记录。
-- 迁移 0076 / 0077 在状态包恢复库上演练通过；生产部署记录见 `production_acceptance_log.md`。
+- 宿主全量（版本 bump 前）：2,043 tests / skipped 12 / OK / 272.0s。
+- 云端 backend（commit cff435f，run 49151467626）：**2,047 tests / skipped 1 / OK / 81.4s**。
+- 镜像内全量（image-verify，同一候选 fd280401）：**2,020 tests / skipped 13 / OK / 89.3s**；
+  27 项差异来自 `.dockerignore` 排除 `.github/` 导致 `test_ci_meta` 模块级跳过（F-140 BY-DESIGN）。
+- 迁移 0076 / 0077 在状态包恢复库上演练通过；生产部署记录见 `production_acceptance_log.md` §33。
 
 ### 追溯
 Stage 6.19；决策 RATIO-01 / UI-PC-01 / D-122 / D-123 / D-124 / D-125 / D-127 / D-128 / D-129 / D-130 / D-CI-01。
