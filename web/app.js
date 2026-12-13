@@ -1960,7 +1960,7 @@ function rankCard(r, i, ctx) {
       rankMetricCell(rankPeriodLabel(ctx, "近1年"), annual, periodCell.cls) +
       rankMetricCell("最大回撤", mdd, "down") +
       rankMetricCell("Sharpe", sharpe, "") +
-      rankMetricCell("可申购", buyableInner(r), "") +
+      rankMetricCell("申赎", buyableInner(r), "") +
     "</div>" +
     '<div class="rc-actions">' +
       '<label class="chk"><input type="checkbox" class="cmp" data-code="' + esc(r.fcode) + '"' +

@@ -272,7 +272,22 @@ async function main() {
         return !!el && el.innerText.replace(/\s+/g, "").length > 40;
       }, null, { timeout: 30000 });
       const body = await page.$eval("#cmp-body", (el) => el.innerText);
-      assert(body.indexOf("007001") >= 0 && body.indexOf("007002") >= 0, "#cmp-body 未渲染两只基金");
+      /* 6.19 起对比页「图表优先」：指标对照表折进 <details>，收起时 innerText 里
+         只有基金名称没有代码。代码是权威标识，必须在 <details> 的 textContent 里。 */
+      const detailText = await page.$eval("#cmp-body", (el) => {
+        const d = el.querySelector("details.cmp-table");
+        return d ? d.textContent : "";
+      });
+      const joined = body + " " + detailText;
+      assert(joined.indexOf("007001") >= 0 && joined.indexOf("007002") >= 0,
+        "#cmp-body 未渲染两只基金（图表+对照表都没有 007001/007002）：" + body.slice(0, 120));
+      const chartFirst = await page.$eval("#cmp-body", (el) => {
+        const chart = el.querySelector(".cmp-chart");
+        const table = el.querySelector("details.cmp-table");
+        if (!chart || !table) return null;
+        return !!(chart.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      assert(chartFirst === true, "对比页未做到图表优先（图表应在指标表之前）");
       observations.compare = body.slice(0, 200);
       return body.replace(/\s+/g, " ").slice(0, 120);
     });

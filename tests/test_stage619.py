@@ -212,6 +212,22 @@ class FrontendContractTest(unittest.TestCase):
         self.assertIn("rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y)", body)
         self.assertIn('fmtRatio(r, "sharpe")', body)
 
+    def test_mobile_card_buyable_label_not_duplicated(self):
+        body = APP[APP.index("function rankCard("):]
+        body = body[:body.index("\nfunction ")]
+        self.assertIn('rankMetricCell("申赎"', body)
+        self.assertNotIn('rankMetricCell("可申购"', body,
+                         "标签与徽章文案重复（可申购 可申购）")
+
+    def test_compare_page_chart_first(self):
+        body = APP[APP.index("function loadCompare("):]
+        body = body[:body.index("\nfunction ")]
+        self.assertIn("cmp-chart", body)
+        self.assertLess(body.index("cmp-chart"), body.index("cmp-table"),
+                        "对比页必须图表在前、指标表在后")
+        self.assertIn('details class="inline-help cmp-table"', body,
+                      "指标对照表必须折叠，避免把图表挤到首屏之外")
+
 
 class SnapshotEvidenceTest(unittest.TestCase):
     """D-124 / F-130：快照必须带截断证据；无快照必须是可读状态，不是 None。"""
