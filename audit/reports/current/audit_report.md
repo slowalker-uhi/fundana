@@ -3124,7 +3124,7 @@ except sqlite3.Error:
 2. 决策 B 生效后 strict 门禁 shortfall 72 → 下一次真实发布将被 **blocked**，这是设计选择，需业务方确认接受。
 3. `fund_holding_disclosure` / `fund_fee_term` / `fund_share_family` 三条写入链路未接，相关能力只在模型层。
 4. F-124 短债 Sortino 触顶未裁决，展示层仍把 62.85% 的短债压成同一个 10.0。
-5. 自然窗口 0/3：12-14 / 12-15 / 12-16 三个交易日尚未发生，1.0.30 的连续窗口验收要等。
+5. 自然窗口 0/3：12-14 / 12-15 / 12-16 三个交易日尚未发生，1.0.30 的连续窗口验收要等。12-13 22:50 窗口已在 1.0.30 上运行并被如实拦截（`blocked_by = due_strict_obligation_below_97 + legacy_pass_not_accepted_in_pilot`，effective 12-11 覆盖 99.14%），验证了 D-117B 的生产行为，也确认"下一个交易日仍会 blocked"不是假设。
 
 ### 27.14 提交链与交付物
 

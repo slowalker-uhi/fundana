@@ -1071,4 +1071,5 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 备份布局 | F-126 修复：4 份 PROTECTED 包被两层包装目录藏住 → `iter_backups()` 兼容嵌套并 flatten；删除唯一垃圾包 `20261213T130405-daily`（4.6GB 无 manifest） |
 | 资源 | 卷 66 → 15、镜像 35 → 23、backups 125G → 118G、移除 playwright 3.32GB 镜像；宿主可用 385G（≥30%） |
 | Git | 12 次提交，HEAD `cf7531a`，push 到 `slowalker-uhi/fundana`；tag 未在本轮新增（v1.0.30 待发布时打） |
-| 自然窗口 | 12-13 不计（仅 skip 轮次）；**连续交易日 0/3**，12-14 / 12-15 / 12-16 待观察 |
+| 自然窗口 | 12-13 为周末，不计；**连续交易日 0/3**，12-14 / 12-15 / 12-16 待观察 |
+| 12-13 22:50 窗口（1.0.30 首次） | `20261213T225000-daily-d2b8d1` → `skipped` / 2m05s；`blocked_by = ["due_strict_obligation_below_97", "legacy_pass_not_accepted_in_pilot"]`；effective_date 2026-12-11、effective_coverage 99.14%（eligible 8,420 / universe 8,742）；by_date 覆盖 12-11 95.49% / 12-10 89.49% / 12-09 89.46% / 12-08 89.62% / 12-07 89.44% —— 与 D-117B 预判一致，strict 门禁在部署后第一个窗口即生效并如实阻断 |

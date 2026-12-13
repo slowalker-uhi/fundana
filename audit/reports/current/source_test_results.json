@@ -30831,6 +30831,41 @@
    "F-117 OPEN",
    "F-129 OPEN",
    "F-130 OPEN"
-  ]
+  ],
+  "natural_window": {
+   "counted_trading_days": "0/3",
+   "as_of": "2026-12-13T23:15:00+08:00",
+   "note": "12-12/12-13 为周末不计；12-14/15/16 待观察",
+   "runs": [
+    {
+     "run_id": "20261213T073000-daily-c3709f",
+     "code_version": "1.0.28",
+     "status": "skipped",
+     "reason": "no_new_effective_date",
+     "seconds": 150
+    },
+    {
+     "run_id": "20261213T225000-daily-d2b8d1",
+     "code_version": "1.0.30",
+     "status": "skipped",
+     "seconds": 125,
+     "blocked_by": [
+      "due_strict_obligation_below_97",
+      "legacy_pass_not_accepted_in_pilot"
+     ],
+     "effective_date": "2026-12-11",
+     "effective_coverage_pct": 99.14,
+     "eligible": 8420,
+     "universe": 8742,
+     "by_date": {
+      "2026-12-11": 95.49,
+      "2026-12-10": 89.49,
+      "2026-12-09": 89.46,
+      "2026-12-08": 89.62,
+      "2026-12-07": 89.44
+     }
+    }
+   ]
+  }
  }
 }
