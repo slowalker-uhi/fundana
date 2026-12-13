@@ -56,7 +56,7 @@
 | 发布 | 覆盖率 ≥ 90%（全量池），门禁 warning 可接受、blocking 0 |
 | 指标 | 重建后与独立复算偏差 < 1e-9（年化类 < 1e-7），事件链 0 伪反例 |
 | 备份 | 下一轮做一次 retention dry-run + INTERRUPTED 标记；backups 从 123GB 降到达标区间 |
-| Git | 网络恢复后立即 push 本地 6 个提交 + tag `v1.0.29`（annotated，指向 `4e277cd`）+ Release |
+| Git | 已 push 并迁移到 `slowalker-uhi/fundana`（`main` + v1.0.24…v1.0.29 全部 tag）；tag `v1.0.29`→`4e277cd`、Release 已建；**CI 改由 GitHub Actions 跑**（`ci.yml`：后端全量 1,826 + 前端静态检查），本地只保留镜像内回归与部署 |
 | 资源 | 宿主可用 ≥ 300GB；镜像 ≤ 30；卷可回收 ≤ 10GB；Build Cache 专项清理一次 |
 
 ## 4. 风险与不做的事

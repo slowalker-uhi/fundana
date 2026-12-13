@@ -1026,5 +1026,21 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 回归 | 宿主 1,826 OK / skip 12 / 197.2s；镜像 1,826 OK / skip 12 / 204.9s |
 | 回滚可用性 | fundana:1.0.28（`6a7888ff…`）在场；0068–0070 只加列加表，未演练回滚 |
 | 资源 | 宿主可用 394GB/953GB（41% 余量）；backups 123GB；镜像 34 / 卷 66 / Build Cache 33.99GB；本轮未 prune |
-| Git | 本地 HEAD `4e277cd`，push BLOCKED（github.com→198.19.221.96，TLS SEC_E_INVALID_TOKEN；ssh.github.com→198.19.246.39 close）；tag v1.0.29 未创建 |
+| Git | 18:34 网络恢复后 push 成功（`8d37ec3..a6341e8`）；tag `v1.0.29`（annotated→`4e277cd`）+ Release 已建；18:47 起仓库迁移到 `slowalker-uhi/fundana`，`main` 与 v1.0.24…v1.0.29 全部 tag 已推新库 |
 
+
+## 31. 仓库迁移与 CI 落地（2026-12-13 18:41 → 18:57）
+
+用户 m25603 指令：仓库迁到 `https://github.com/slowalker-uhi/fundana.git`，后续全量测试与前端构建尽量走 GitHub Actions，减少本地主机重型构建。
+
+| 项 | 记录 |
+| --- | --- |
+| 仓库 | `origin` 改为 `slowalker-uhi/fundana`；`main` 新分支 + v1.0.24…v1.0.29 全部 tag 推送成功；旧 `lebond2021/fundana` 降为历史只读镜像 |
+| 账号 | 本机默认凭据是 `lebond2021`（对新库 403）→ `gh auth switch --user slowalker-uhi` 后用其 token 推送；`gh api .../actions/permissions` = enabled / allowed_actions=all |
+| 政策 | `AGENTS.md` §1 改仓库地址；§2 由「禁止 Actions」改为「仅做验证」：允许测试/契约/前端静态检查，禁止部署、采集、写生产库、存 secrets、恢复 daily.yml；§8 同步 1.0.29 / schema 0070 / gen102 |
+| 工作流 | `.github/workflows/ci.yml`：`backend`（py3.12，pip -r requirements.txt -r requirements-ci.txt，compileall，`unittest discover -s tests -t . -v`，`check_ui_contract`）+ `frontend`（node 22 `node --check web/app.js` 与 `audit/ui/*/_tools/*.mjs`，再跑 `check_ui_contract`）；env TZ=Asia/Shanghai、PYTHONIOENCODING/PYTHONUTF8=utf-8；push/PR/dispatch 触发 |
+| 首跑失败 1 | run 49100165954：`test_launchers.test_launchers_are_executable` 3 项失败（serve.sh / scheduler.sh / install-autostart.sh）—— Windows 无文件模式位，index 里是 100644，Linux 上 `os.access(X_OK)` 为假。修法：`git update-index --chmod=+x scripts/*.sh`，并设本地 `core.fileMode=false` 防回弹 |
+| 首跑失败 2 | run 49100453659：后端全绿，`frontend` 的 `check_ui_contract.py` 报 `ModuleNotFoundError: requests`（脚本 import fundana.collect）。修法：frontend job 增加 `pip install -r requirements.txt` |
+| 通过 | run **49100777795**（commit `803e2f8`）`completed/success`，1m10s；backend `Ran 1826 tests in 57.564s / OK (skipped=1)`；frontend success |
+| 边界 | 镜像构建、迁移、部署、回滚仍在本地（AGENTS §2）；Actions 只回答"代码是否通过测试与契约" |
+| README | 徽章更新：tests 1,570 → 1,826、schema 0064 → 0070、新增 ci 徽章指向 slowalker-uhi |

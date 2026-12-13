@@ -2549,6 +2549,7 @@ delta_pp=0.27；drift={frozen:8718,current:8742,added_n:24,removed_n:0,reason_co
 - 构建参数：`DOCKER_BUILDKIT=0`（BuildKit 在仓库根 `CON` 设备名上永久卡 load build context）、`--build-arg GIT_SHA=4e277cd --build-arg BUILD_VERSION=1.0.29`、`PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`。官方 PyPI 与 files.pythonhosted.org 在本机链路读超时（pip 报 `from versions: none`，看起来像包不存在），加 `--timeout 120 --retries 5` 也不够，最后改用清华镜像（容器内探测 0.2s/200）。
 - 回归：宿主 **1,826 tests OK / skipped 12 / 197.2s**；镜像同数 **204.9s**。基线（Stage 6.16 交付）1,770；本轮新增 56 项（F-94 7、F-111 17、F-115 2、F-116 5、F-103/其他探针 25）。
 - 镜像与工作树一致性：150 个 `.py` 逐个比对 sha256，diff 0。
+- **推送状态**：写本节时 push 仍被网络阻断；18:34 已成功推送，18:47 起迁移到 `slowalker-uhi/fundana`，tag/Release/CI 见 **§26.18**（本节"本地"字样仅描述当时状态）。
 
 ### 26.3 部署与迁移
 
@@ -2801,3 +2802,43 @@ ZIP：`audit/ui/stage617/ui_screenshots_stage617.zip` **1,554,267B / 19 entries 
 6. **只读挂载是写守卫的前提**：ad-hoc 容器不挂 `./backups:/backup:ro` 就会被 `recovery_point_missing` 拦住 —— 这是守卫在正确工作，不是 bug。
 7. **不要用"看起来一致"代替 diff**：healthz 报 89 张表、DB 实际 91 张，两个口径都对，混用就会得出"迁移少了两张表"的错误结论。
 
+
+### 26.18 Git 迁移与 CI 落地（18:41 → 18:57，修正 26.2 / 26.15 / 26.16 的 Git 判定）
+
+§26 主体在 18:35 写就，当时 push 仍 BLOCKED。18:34 网络恢复后已推送成功，18:47 起按用户 m25603 指令把仓库迁到新账号，因此原"Git BLOCKED / 无 tag / 无 Release"三条判定全部作废，以本节为准。
+
+**① 推送与迁移**
+
+| 项 | 事实 |
+| --- | --- |
+| 旧库推送 | `8d37ec3..a6341e8` → `lebond2021/fundana`，6 个提交全部落地（网络恢复后一次成功，非凭据问题） |
+| tag | `v1.0.29` annotated → `4e277cd`（代码提交，不是文档提交） |
+| Release | https://github.com/lebond2021/fundana/releases/tag/v1.0.29 （prerelease，notes 入库 `audit/reports/archive/releases/v1.0.29.md`） |
+| 新库 | `origin` → `https://github.com/slowalker-uhi/fundana.git`；`main` 新分支 + v1.0.24…v1.0.29 全部 tag 推送成功；旧库降为历史只读镜像 |
+| 账号 | 本机默认凭据是 `lebond2021`，对新库 403；`gh auth switch --user slowalker-uhi` 后推送成功。**这不是权限缺口，是活动账号选错** |
+| Actions | `gh api repos/slowalker-uhi/fundana/actions/permissions` = `enabled: true, allowed_actions: all` |
+
+**② 政策调整（AGENTS.md）**
+
+- §1 正式仓库改为 slowalker-uhi，旧地址标注废弃。
+- §2 整节由「禁止 GitHub Actions」改为「Actions 仅做验证」：允许跑全量测试、语法编译、前后端契约、前端静态检查；**仍禁止**部署、发布、采集、写生产库、存 secrets、恢复 `daily.yml`；镜像构建/迁移/部署/回滚仍在本地。
+- §8 生产事实同步为 1.0.29 / schema 0070 / gen102。
+
+**③ 工作流与三次运行**
+
+`.github/workflows/ci.yml`：`backend`（py3.12；`pip install -r requirements.txt -r requirements-ci.txt`；`compileall`；`unittest discover -s tests -t . -v`；`check_ui_contract`）+ `frontend`（node 22 `node --check web/app.js` 与 `audit/ui/*/_tools/*.mjs`；再跑契约）；env `TZ=Asia/Shanghai`、`PYTHONIOENCODING/PYTHONUTF8=utf-8`；仅 push/PR/dispatch。
+
+| 运行 | 结果 | 根因与修法 |
+| --- | --- | --- |
+| 49100165954 | failure（57s） | `test_launchers` 3 项：`serve.sh`/`scheduler.sh`/`install-autostart.sh` 在 index 里是 100644。Windows 无文件模式位，本地 `os.access(X_OK)` 恒真，Linux 上为假 → `git update-index --chmod=+x scripts/*.sh` + 本地 `core.fileMode=false` |
+| 49100453659 | failure（1m14s） | 后端全绿；`frontend` 的 `check_ui_contract.py` 报 `ModuleNotFoundError: requests` → 该 job 补 `pip install -r requirements.txt` |
+| **49100777795** | **success（1m10s）** | commit `803e2f8`；backend `Ran 1826 tests in 57.564s / OK (skipped=1)`；frontend success |
+
+**④ 与本地回归的口径差**
+
+- 本地宿主/镜像：1,826 OK / **skipped 12**；Actions（Linux）：1,826 / **skipped 1** —— 差异来自 `test_launchers` 的 bash 探测（Linux 有 `/bin/bash`，Windows 上跳过）与少数平台分支，不是测试缺失。
+- Actions 上单测 57.6s（Linux、无 Windows Defender 干扰），本地 197.2s；两边数字都记录，不互相替代。
+
+**⑤ README 同步**
+
+徽章 tests 1,570 → 1,826、schema 0064 → 0070，并新增 `ci` 徽章指向 `slowalker-uhi/fundana/actions/workflows/ci.yml`；image 徽章本就是 1.0.29。
