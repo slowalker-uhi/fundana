@@ -91,6 +91,8 @@ async function tableRows(page) {
       tr.querySelectorAll("td[data-col]").forEach((td) => {
         cells[td.dataset.col] = (td.innerText || "").trim();
       });
+      // 列 key 是 code，行属性是 fcode —— 统一成 fcode 供断言使用。
+      if (cells.code && !cells.fcode) cells.fcode = cells.code;
       return { fcode: tr.dataset.fcode, cells };
     }));
 }
@@ -142,7 +144,8 @@ async function main() {
       assert(byCol.annual_1y && byCol.annual_1y.indexOf("近1年") === 0, "近1年表头缺失：" + JSON.stringify(byCol.annual_1y));
       assert(byCol.mdd.indexOf("1年最大回撤") === 0, "回撤表头不符：" + JSON.stringify(byCol.mdd));
       assert(byCol.buyable.indexOf("可申购") === 0, "可申购表头不符：" + JSON.stringify(byCol.buyable));
-      assert(byCol.fcode && byCol.name, "代码/名称列缺失");
+      const codeHead = byCol.fcode || byCol.code;
+      assert(codeHead && byCol.name, "代码/名称列缺失：" + JSON.stringify(Object.keys(byCol)));
       observations.headers = Object.keys(byCol).length;
       return { annual_1y: byCol.annual_1y, mdd: byCol.mdd, buyable: byCol.buyable, columns: Object.keys(byCol).length };
     });

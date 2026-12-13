@@ -5,9 +5,9 @@
 > 本系统**不预测收益、不构成投资建议**。所有榜单都带证据等级与数据可信度，未通过前瞻验证的策略只标为研究/观察。
 
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-1,826%20passed-brightgreen)](#测试与验证)
+[![tests](https://img.shields.io/badge/tests-1,981%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0070-blue)](#架构与目录)
-[![image](https://img.shields.io/badge/image-fundana%3A1.0.29-informational)](#维护升级与恢复)
+[![image](https://img.shields.io/badge/image-fundana%3A1.0.30-informational)](#维护升级与恢复)
 
 ---
 

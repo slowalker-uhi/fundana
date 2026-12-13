@@ -6,6 +6,51 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.30] - 2026-12-13
+
+Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软件载体。
+判据与证据见 `audit/reports/current/` 五份报告与 `audit/2026-12-api-audit/stage618/`。
+
+### Added
+- **发布指标快照**（§5.3）：迁移 0073 `publication_metric_snapshot`，commit 时冻结 7 个窗口的
+  指标向量（含 365 期榜单字段）；榜单 CSV、详情、对比、决策按 `metric_state` 标出
+  `publication_snapshot` / `snapshot_live_revised` / `live_unnsnapshotted` / `snapshot_partial`，
+  不再让发布后重算的数值静默顶替冻结值。历史发布可用 `fund_metric_invalid` 归档还原
+  （只取 `computed_at<=published_at<invalid_at`）。
+- **持仓证据门 L8H**（D-120）：迁移 0072，披露范围 full/top10/top5/partial_deep/unknown、
+  版本 `available_at`、`content_hash` 建模；债券身份按「显式登记 > 名称锚 > unknown」解析；
+  证据不足按 `insufficient` / `insufficient_identity` 隔离资格，而不是加一条 warn 后放行。
+- **展示配额影子**（D-118）：迁移 0074 `board_quota_shadow`，Stable 容量与 Enhanced 数量解耦，
+  只在已通过全部门禁的候选里扩到上限（默认 50），不足时记 `insufficient_qualified`，不补造。
+- **到期义务 strict 口径**（D-117 决策 B）：`coverage_policy` 新增 `due_strict`——应披露行
+  加上 `grace_new_fund`/`unknown_lifecycle` 的未到期行都进分母，单独 97% 门禁
+  （`due_strict_obligation_below_97`）；`coverage_evidence` 输出 `due_strict_97`。
+- **日历覆盖度**（F-118）：`cn_calendar.coverage()` + `calendar-status` 子命令 + health 顶层
+  `calendar` 块；2027/2028 未登记年份显式标 warn。
+- **费用适用性研究**（D-121）：`fundana/fees/`（`applicability`/`share_family`/`short_bond`）
+  与迁移 0075，按持有期与份额实体判断费用是否真实适用；推断带 confidence，未知仍记 unknown。
+- `GET /api/v1/health/daily` 之外新增只读入口：`calendar-status`、`publish-metric-snapshot`
+  （回填/演练）。
+
+### Fixed
+- **前瞻观测重复计数**（D-119 / F-105~F-109）：`forward.evaluate` 不再用 observation⋈member
+  放大合法多角色成员，改按 (cohort, fcode, horizon) 单次计数并单独输出
+  `fanout_excess_rows`；新增 `last_attempted_at`/`last_computed_at`/`last_value_changed_at`
+  与 `input_hash`（只对新计算写入，历史 NULL 不回填），修订链经 0071 保留 prev/new/reason。
+- **窄屏榜单信息缺失**（§11）：390px 下改为每只基金一张卡片，1 年年化、最大回撤、Sharpe、
+  可申购进首屏；桌面端仍保留 35 列表格与全字段开关。
+- **指标口径可见性**（§5.3）：榜单新增「指标口径」列，详情概览新增「发布快照 vs 当前指标」
+  对照卡，对比页与决策卡标注是否被修订。
+
+### Changed
+- 覆盖率门禁语义：全量池 90%（legacy）与 88%（pilot）之外，到期义务另有 97% strict 门禁；
+  生产 2026-12-11 为 8295/8625（缺 72），因此仍会如实阻断，不放宽。
+
+### Verified
+- 宿主全量回归 1,936 tests（skipped 12）；对应代码见提交 321eb2b…639d7c6。
+- GitHub Actions：backend / frontend-static-verified / browser / image / image-verify 五 job
+  （云端首跑结论见 `audit/reports/current/audit_report.md` §27）。
+
 ## [1.0.29] - 2026-12-13
 
 ### Fixed
