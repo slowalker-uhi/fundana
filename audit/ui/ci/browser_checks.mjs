@@ -123,6 +123,22 @@ async function openRankings(page) {
   );
 }
 
+/* 列组展开：6.19 起是 #col-group 下拉（core/risk/return/all），旧 #col-toggle 按钮保留兼容。 */
+async function expandAllColumns(page) {
+  const toggle = await page.$("#col-toggle");
+  if (toggle) {
+    if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+    return;
+  }
+  const group = await page.$("#col-group");
+  assert(group, "既没有 #col-toggle 也没有 #col-group，无法展开非核心列");
+  await group.selectOption("all");
+  await page.waitForFunction(() => {
+    const sel = document.getElementById("col-group");
+    return !!sel && sel.value === "all";
+  }, null, { timeout: 10000 });
+}
+
 async function ensureFiltersOpen(page) {
   const open = await page.$eval("details.rank-filters", (d) => d.open).catch(() => true);
   if (!open) await page.click("details.rank-filters > summary");
@@ -245,18 +261,7 @@ async function main() {
       await openRankings(page);
       // 「比」列不在核心视图（cmp 非 core），必须先展开「全部字段」才有点选入口。
       // 6.19 起展开控件由 #col-toggle 按钮改为 #col-group 下拉（四档：core/risk/return/all）。
-      const toggle = await page.$("#col-toggle");
-      if (toggle) {
-        if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
-      } else {
-        const group = await page.$("#col-group");
-        assert(group, "既没有 #col-toggle 也没有 #col-group，无法展开非核心列");
-        await group.selectOption("all");
-        await page.waitForFunction(() => {
-          const sel = document.getElementById("col-group");
-          return !!sel && sel.value === "all";
-        }, null, { timeout: 10000 });
-      }
+      await expandAllColumns(page);
       await page.waitForFunction(() => document.querySelectorAll("#rank-body tbody input.cmp").length > 0,
         null, { timeout: 15000 });
       await page.click('tr[data-fcode="007001"] input.cmp');
@@ -363,7 +368,10 @@ async function main() {
         return out;
       });
       const inView = (r) => r && r.left >= -1 && r.right <= metrics.innerWidth + 1 && r.top >= -1 && r.bottom <= metrics.innerHeight + 1;
-      for (const label of ["1年年化", "最大回撤"]) {
+      /* 6.19 起卡片首项标签由 rankPeriodLabel 决定：区间累计=「近1年收益」，年化=「近1年年化」。 */
+      const periodKey = Object.keys(first.metrics).find((k) => k.indexOf("近1年") === 0);
+      assert(periodKey, "移动端卡片缺少「近1年」收益项：" + JSON.stringify(Object.keys(first.metrics)));
+      for (const label of [periodKey, "最大回撤"]) {
         const cell = first.metrics[label];
         assert(cell, "移动端卡片缺少「" + label + "」：" + JSON.stringify(Object.keys(first.metrics)));
         assert(cell.visible, "移动端卡片「" + label + "」被隐藏");
@@ -377,8 +385,8 @@ async function main() {
         const body = await res.json();
         return (body.data.buyable || []).map((x) => x.label);
       });
-      const buy = first.metrics["可申购"];
-      assert(buy, "移动端卡片缺少「可申购」");
+      const buy = first.metrics["申赎"];
+      assert(buy, "移动端卡片缺少「申赎」");
       assert(buy.text.indexOf("[object") < 0,
         "移动端卡片「可申购」渲染成 " + JSON.stringify(buy.text) +
         "（web/app.js:1805 rankCard 把 buyableInner(r) 的对象直接拼进 rankMetricCell，应取 .html）");
@@ -395,7 +403,7 @@ async function main() {
       // 产品行为：窄屏核心视图把「可申购」裁掉（RANK_CORE_KEYS 前 8 列）；切「全部字段」应能看到，
       // 且横向滚动发生在 .table-wrap 内部，页面级不溢出。
       await ensureFiltersOpen(mpage);
-      await mpage.click("#col-toggle");
+      await expandAllColumns(mpage);
       await mpage.waitForFunction(() => {
         const th = document.querySelector('#rank-body thead th[data-col="buyable"]');
         return !!th && th.offsetParent !== null;

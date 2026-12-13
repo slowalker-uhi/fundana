@@ -3,7 +3,7 @@
 任务书 §10/§11 的原始问题：窄屏只裁列不换布局，七列数字表仍被挤出 390px 视口，
 可申购列用户根本读不到。本测试锁定三件事：
 1. 窄屏（≤760px 且未开「全部字段」）走卡片布局，不再输出 <table>；
-2. 卡片里 1 年年化 / 最大回撤 / Sharpe / 可申购 四项都在；
+2. 卡片里 1 年收益 / 最大回撤 / Sharpe / 申赎 四项都在（申赎标签见 Stage 6.19：
 3. 卡片复用既有格式化与状态（fmtPct / fmtRatio / rankPeriodCell / state.compareCodes），
    不另造一套；Stage 6.19（D-124）起比率显示改由后端 ratio 三态决定，
    卡片与桌面表格共用同一收益口径函数（F-132：472007 的 2.97 vs 2.98 错位）。
@@ -35,7 +35,7 @@ class MobileCardLayoutTest(unittest.TestCase):
 
     def test_cards_cover_core_metrics(self):
         body = _fn("rankCard")
-        for label in ("近1年", "最大回撤", "Sharpe", "可申购"):
+        for label in ("近1年", "最大回撤", "Sharpe", "申赎"):
             self.assertIn(label, body, "卡片必须显示 %s" % label)
         self.assertIn("buyableInner(r)", body, "可申购必须复用 buyableInner，不能另写判断")
         # buyableInner 返回 {html,title}；误把它当字符串拼进模板会显示 [object Object]
