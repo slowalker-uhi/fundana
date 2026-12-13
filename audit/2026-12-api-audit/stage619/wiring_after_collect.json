@@ -1,0 +1,167 @@
+{
+ "holdings_disclosure": [
+  {
+   "fcode": "016662",
+   "report_period": "2026Q1",
+   "scope": "unknown",
+   "basis": "no_alloc,rows=5",
+   "n_holdings": 5,
+   "sum_pct": 29.41,
+   "version": 1,
+   "source": "em_zqcc",
+   "observed_at": "2026-12-14T03:24:55+08:00"
+  },
+  {
+   "fcode": "016662",
+   "report_period": "2026Q2",
+   "scope": "unknown",
+   "basis": "no_alloc,rows=5",
+   "n_holdings": 5,
+   "sum_pct": 26.68,
+   "version": 1,
+   "source": "em_zqcc",
+   "observed_at": "2026-12-14T03:24:55+08:00"
+  },
+  {
+   "fcode": "016662",
+   "report_period": "2026Q3",
+   "scope": "unknown",
+   "basis": "no_alloc,rows=5",
+   "n_holdings": 5,
+   "sum_pct": 20.68,
+   "version": 1,
+   "source": "em_zqcc",
+   "observed_at": "2026-12-14T03:24:55+08:00"
+  },
+  {
+   "fcode": "472007",
+   "report_period": "2026Q1",
+   "scope": "unknown",
+   "basis": "no_alloc,rows=5",
+   "n_holdings": 5,
+   "sum_pct": 36.77,
+   "version": 1,
+   "source": "em_zqcc",
+   "observed_at": "2026-12-14T03:24:56+08:00"
+  },
+  {
+   "fcode": "472007",
+   "report_period": "2026Q2",
+   "scope": "unknown",
+   "basis": "no_alloc,rows=5",
+   "n_holdings": 5,
+   "sum_pct": 51.72,
+   "version": 1,
+   "source": "em_zqcc",
+   "observed_at": "2026-12-14T03:24:56+08:00"
+  },
+  {
+   "fcode": "472007",
+   "report_period": "2026Q3",
+   "scope": "unknown",
+   "basis": "no_alloc,rows=5",
+   "n_holdings": 5,
+   "sum_pct": 44.75,
+   "version": 1,
+   "source": "em_zqcc",
+   "observed_at": "2026-12-14T03:24:56+08:00"
+  }
+ ],
+ "fee_term_count": [
+  {
+   "n": 28,
+   "funds": 3
+  }
+ ],
+ "fee_term_sample": [
+  {
+   "fcode": "472007",
+   "fee_kind": "custody",
+   "stage": null,
+   "band_low_days": null,
+   "band_high_days": null,
+   "rate_pct": 0.05,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "manage",
+   "stage": null,
+   "band_low_days": null,
+   "band_high_days": null,
+   "rate_pct": 0.2,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "purchase",
+   "stage": "purchase",
+   "band_low_days": null,
+   "band_high_days": null,
+   "rate_pct": 0.6,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "purchase",
+   "stage": "purchase",
+   "band_low_days": null,
+   "band_high_days": null,
+   "rate_pct": 0.3,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "purchase",
+   "stage": "purchase",
+   "band_low_days": null,
+   "band_high_days": null,
+   "rate_pct": null,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "purchase",
+   "stage": "subscription",
+   "band_low_days": null,
+   "band_high_days": null,
+   "rate_pct": 0.0,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "redeem",
+   "stage": null,
+   "band_low_days": null,
+   "band_high_days": 6.0,
+   "rate_pct": 1.5,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  },
+  {
+   "fcode": "472007",
+   "fee_kind": "redeem",
+   "stage": null,
+   "band_low_days": 7.0,
+   "band_high_days": null,
+   "rate_pct": 0.0,
+   "share_class": null,
+   "confidence": "derived",
+   "available_at": "2026-12-14T03:25:13+08:00"
+  }
+ ],
+ "share_family": []
+}

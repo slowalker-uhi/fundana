@@ -1,0 +1,70 @@
+{
+ "tables_migr": [
+  "schema_migration"
+ ],
+ "fee_term": {
+  "n": 0,
+  "funds": 0,
+  "first_at": null,
+  "last_at": null
+ },
+ "fee_term_kinds": [],
+ "share_family": {
+  "n": 0,
+  "high": null
+ },
+ "holdings_disclosure": {
+  "n": 0,
+  "funds": 0,
+  "last_obs": null,
+  "multi_version": null
+ },
+ "snapshot_prov": [],
+ "metric_rows": {
+  "n": 76032
+ },
+ "ratio_cols_filled": {
+  "freq": 0,
+  "dd": 0,
+  "mar": 0
+ },
+ "cap_hit_365": {
+  "sh": 167,
+  "so": 1597,
+  "c": 544,
+  "n": 8448
+ },
+ "tables": {
+  "n": 96
+ },
+ "pub": {
+  "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+  "generation": 102,
+  "nav_as_of": "2026-12-11",
+  "metric_as_of": "2026-12-11",
+  "coverage_pct": 95.7559
+ },
+ "runs": [
+  {
+   "run_id": "20261213T225000-daily-d2b8d1",
+   "mode": "daily",
+   "status": "skipped",
+   "started_at": "2026-12-13T22:50:00+08:00",
+   "code_version": "1.0.30"
+  },
+  {
+   "run_id": "20261213T073000-daily-c3709f",
+   "mode": "daily",
+   "status": "skipped",
+   "started_at": "2026-12-13T07:30:00+08:00",
+   "code_version": "1.0.28"
+  },
+  {
+   "run_id": "20261212T225733-screen-d8fcf4",
+   "mode": "screen",
+   "status": "success",
+   "started_at": "2026-12-12T22:57:33+08:00",
+   "code_version": "1.0.27"
+  }
+ ]
+}

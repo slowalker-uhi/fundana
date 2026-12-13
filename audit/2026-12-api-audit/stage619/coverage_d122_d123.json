@@ -1,0 +1,104 @@
+{
+ "code_version": "1.0.31",
+ "db": "/app/var/db/fundana.db",
+ "days": {
+  "2026-12-11": {
+   "calendar": {
+    "date": "2026-12-11",
+    "official": true,
+    "state": "official",
+    "reason": null
+   },
+   "full_universe_size": 8742,
+   "due_n": null,
+   "due_cov": null,
+   "due_pct": null,
+   "due_strict": {
+    "covered": 8295,
+    "denominator": 8434,
+    "threshold_pct": 97.0,
+    "needed": 8181,
+    "shortfall": 0,
+    "slack": 114,
+    "pass": true
+   },
+   "strict_reasons": null,
+   "grace_not_due": {
+    "count": 191,
+    "reason": "grace_new_fund",
+    "note": "成立未满宽限期且从没净值：今天不欠净值，按 D-122 不进 strict 分母，只在此报数"
+   },
+   "full": null,
+   "qualified": true,
+   "blocked_by": []
+  },
+  "2026-12-12": {
+   "calendar": {
+    "date": "2026-12-12",
+    "official": true,
+    "state": "official",
+    "reason": null
+   },
+   "full_universe_size": 8742,
+   "due_n": null,
+   "due_cov": null,
+   "due_pct": null,
+   "due_strict": {
+    "covered": 0,
+    "denominator": 185,
+    "threshold_pct": 97.0,
+    "needed": 180,
+    "shortfall": 180,
+    "slack": 0,
+    "pass": false
+   },
+   "strict_reasons": null,
+   "grace_not_due": {
+    "count": 191,
+    "reason": "grace_new_fund",
+    "note": "成立未满宽限期且从没净值：今天不欠净值，按 D-122 不进 strict 分母，只在此报数"
+   },
+   "full": null,
+   "qualified": false,
+   "blocked_by": [
+    "full_coverage_below_88",
+    "due_coverage_below_97",
+    "due_strict_obligation_below_97"
+   ]
+  },
+  "2026-12-13": {
+   "calendar": {
+    "date": "2026-12-13",
+    "official": true,
+    "state": "official",
+    "reason": null
+   },
+   "full_universe_size": 8746,
+   "due_n": null,
+   "due_cov": null,
+   "due_pct": null,
+   "due_strict": {
+    "covered": 0,
+    "denominator": 187,
+    "threshold_pct": 97.0,
+    "needed": 182,
+    "shortfall": 182,
+    "slack": 0,
+    "pass": false
+   },
+   "strict_reasons": null,
+   "grace_not_due": {
+    "count": 191,
+    "reason": "grace_new_fund",
+    "note": "成立未满宽限期且从没净值：今天不欠净值，按 D-122 不进 strict 分母，只在此报数"
+   },
+   "full": null,
+   "qualified": false,
+   "blocked_by": [
+    "full_coverage_below_88",
+    "due_coverage_below_97",
+    "due_strict_obligation_below_97"
+   ]
+  }
+ }
+}

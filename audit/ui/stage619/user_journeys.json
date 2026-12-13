@@ -1,0 +1,381 @@
+{
+  "stage": "6.19",
+  "captured_at": "2026-12-13T19:29:19.061Z",
+  "base": "http://127.0.0.1:8091/",
+  "meta": {
+    "code_version": "1.0.31",
+    "tables": 94,
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "generation": 102,
+    "coverage_pct": 95.7559,
+    "as_of": {
+      "nav": "2026-12-11",
+      "metric": "2026-12-11",
+      "coverage": "2026-12-11"
+    },
+    "committed_at": "2026-12-12T22:58:33+08:00",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "git_sha": "cff435fd3f7c1ec765558bcc03c1d76e79890187",
+    "image": "fundana:1.0.31 sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e",
+    "frontend": "STATIC_ASSET_VERIFIED（无打包器：web/app.js + web/styles.css 直接下发）"
+  },
+  "journeys": [
+    {
+      "id": "j01",
+      "key": "default_entry",
+      "title": "默认入口落到榜单",
+      "expectation": "空 hash 打开首页 → #/rankings；一级导航恰好 3 项（榜单/自选/对比），研究与系统为分组",
+      "route": "(空 hash → #/rankings)",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j01_default_entry.png",
+      "observed": {
+        "hash": "#/rankings",
+        "top_views": [
+          "rankings",
+          "watchlist",
+          "compare"
+        ],
+        "top_labels": [
+          "基金榜单",
+          "我的自选",
+          "基金对比"
+        ],
+        "groups": 3,
+        "group_labels": [
+          "基金榜单\n        我的自选\n  ",
+          "研究\n          概览\n    ",
+          "系统\n          诊断\n    "
+        ],
+        "has_rank_table": true
+      }
+    },
+    {
+      "id": "j02",
+      "key": "rankings_core",
+      "title": "核心 9 列＋操作列，不含 Sortino/Calmar",
+      "expectation": "榜单默认视图：代码+名称合并为「基金」列，Sharpe 在风险列组，Sortino/Calmar 不出现；对比/自选两个操作列在任何列组下都可见",
+      "route": "#/rankings?board=bond_stable",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j02_rankings_core_9cols.png",
+      "observed": {
+        "cols": 10,
+        "col_keys": [
+          "idx",
+          "cmp",
+          "star",
+          "fund",
+          "style",
+          "annual_1y",
+          "mdd",
+          "sharpe",
+          "fee",
+          "buyable"
+        ],
+        "has_fund": true,
+        "has_code": false,
+        "has_name": false,
+        "has_sortino": false,
+        "has_calmar": false,
+        "has_sharpe": true,
+        "group_value": "core",
+        "group_options": [
+          "核心 9 列",
+          "＋风险比率",
+          "＋区间收益",
+          "全部字段"
+        ],
+        "rows": 36,
+        "cmp": 36,
+        "star": 36,
+        "first_row": "1\t\t★\t472007 汇添富利率债\t信用债\t+2.97%\t0.15%\t3.04\t0.31 / 0.27 / 0.26\t可申购",
+        "hidden_cols": [],
+        "has_col_group": true,
+        "toolbar_inputs": 36
+      }
+    },
+    {
+      "id": "j03",
+      "key": "rankings_all",
+      "title": "列组=全部字段时原始值与截断标记可见",
+      "expectation": "切到 all：出现 sortino/calmar 及 sortino_raw/calmar_raw；触顶行带 sup.cap-mark（只由 cap_hit=1 决定）",
+      "route": "#/rankings?board=bond_stable&cols=all",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j03_rankings_allcols.png",
+      "observed": {
+        "switch": "all",
+        "cols": 39,
+        "has_sortino": true,
+        "has_calmar": true,
+        "has_sortino_raw": true,
+        "has_calmar_raw": true,
+        "capped_marks": 37,
+        "sample_head": [
+          "#",
+          "比",
+          "",
+          "基金",
+          "代码",
+          "名称",
+          "净值日期i",
+          "指标日",
+          "指标口径",
+          "日涨跌i",
+          "正式分i",
+          "排序分i",
+          "长期分i",
+          "风格",
+          "近1周收益i",
+          "近1月收益i"
+        ]
+      }
+    },
+    {
+      "id": "j04",
+      "key": "nav_group",
+      "title": "低频视图收进「研究与系统」",
+      "expectation": "15 个旧视图全部保留在分组里，深链不变",
+      "route": "#/rankings",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j04_nav_research_group.png",
+      "observed": {
+        "open": null,
+        "items": [
+          "overview",
+          "tracker",
+          "research",
+          "forward",
+          "report",
+          "locked"
+        ],
+        "nav_links": 15,
+        "all_views": [
+          "rankings",
+          "watchlist",
+          "compare",
+          "overview",
+          "tracker",
+          "research",
+          "forward",
+          "report",
+          "locked",
+          "diagnostics",
+          "quality",
+          "alerts",
+          "api-health",
+          "runs",
+          "database"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "id": "j05",
+      "key": "fund_detail",
+      "title": "详情页 hero 紧凑",
+      "expectation": "hero 侧栏 4 项，成立日/净值区间/费率/申购状态收进 details.hero-facts",
+      "route": "#/fund/472007",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j05_fund_detail_compact.png",
+      "observed": {
+        "hash": "#/fund/472007",
+        "kv_count": 1,
+        "hero_facts": true,
+        "hero_facts_open": false,
+        "hero_height": 237,
+        "text": "债券型 · —\n信用债\n结构化证据确认\n可申购\n纯债稳健榜 #1\n☆\n1.0836\n最新净值 2026-12-11 · +0.08%\n+2.97%\n近一年累计（未年化）\n0.15%\n近一年最大回撤\n7.70\n家族规模（亿元）\n成立日 未提供 · 净值 2019-12-27→2026-12-11 · 费率 0.25 % · 开放申购\n近 1 年累计\n+2.97%\nmetrics[365].total_return_pct · 区间累计，未年化\n近 1 年年化\n+2.98%\nmetrics[365].annual_dec · 按 365 天外推，短窗口会被放大\n近 3 年年化\n+3.31%\nmetrics[1095].annual_dec · 按 365 天外推\n近 1 年最大回撤\n0.15%\nmetrics[365].mdd_dec\n概览\n决策\n业绩与净值\n风险与因子\n持仓与费用\n经理与档案"
+      }
+    },
+    {
+      "id": "j06",
+      "key": "compare",
+      "title": "对比页图表优先",
+      "expectation": "图表与年度收益在前，15 行指标表折叠进 details.cmp-table",
+      "route": "#/compare",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j06_compare_chart_first.png",
+      "observed": {
+        "hash": "#/compare?codes=472007,013492",
+        "order": "chart_first",
+        "chart": true,
+        "table_in_details": true,
+        "details_open": false,
+        "text": "基金对比\n\n最多 3 只；净值曲线归一化到区间起点 = 100，跨风格也能直观比较波动。\n\n对比\n也可以先在榜单勾选再点「去对比」\n● 汇添富利率债 +2.33%\n● 景顺长城30天滚动持有短债A +7.05%\n94.9\n101.3\n107.6\n2023-12-12\n2025-06-18\n2026-12-11\n年度收益\n年度\t汇添富利率债\t景顺长城30天滚动持有短债A\n2021 年\t+4.12%\t—\n2022 年\t+2.28%\t+1.90% 未结束\n2023 年\t+4.12%\t+2.97%\n2024 年\t+5.26%\t+3.14%\n2025 年\t+1.06%\t+1.86%\n2026 年\t+2."
+      }
+    },
+    {
+      "id": "j07",
+      "key": "legacy_routes",
+      "title": "旧深链全部可达",
+      "expectation": "逐个访问旧 hash 路由，视图渲染成功",
+      "route": "#/quality",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j07_legacy_quality.png",
+      "observed": {
+        "overview": {
+          "hash": "#/overview",
+          "main_len": 5490,
+          "loading": false
+        },
+        "tracker": {
+          "hash": "#/tracker",
+          "main_len": 4315,
+          "loading": false
+        },
+        "research": {
+          "hash": "#/research",
+          "main_len": 10664,
+          "loading": false
+        },
+        "forward": {
+          "hash": "#/forward",
+          "main_len": 11383,
+          "loading": false
+        },
+        "report": {
+          "hash": "#/report",
+          "main_len": 7959,
+          "loading": false
+        },
+        "locked": {
+          "hash": "#/locked",
+          "main_len": 2058,
+          "loading": false
+        },
+        "diagnostics": {
+          "hash": "#/diagnostics",
+          "main_len": 456,
+          "loading": false
+        },
+        "quality": {
+          "hash": "#/quality",
+          "main_len": 3375,
+          "loading": false
+        },
+        "alerts": {
+          "hash": "#/alerts",
+          "main_len": 1136,
+          "loading": false
+        },
+        "api-health": {
+          "hash": "#/api-health",
+          "main_len": 5736,
+          "loading": false
+        },
+        "runs": {
+          "hash": "#/runs",
+          "main_len": 4131,
+          "loading": false
+        },
+        "database": {
+          "hash": "#/database",
+          "main_len": 561,
+          "loading": false
+        },
+        "watchlist": {
+          "hash": "#/watchlist",
+          "main_len": 473,
+          "loading": false
+        }
+      }
+    },
+    {
+      "id": "j08",
+      "key": "csv",
+      "title": "CSV 与屏幕同口径",
+      "expectation": "每个比率后追加「原始值/显示口径/可靠性」三列，导出列数与表头一致",
+      "route": "#/rankings?board=bond_stable",
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "j08_rankings_csv_cols.png",
+      "observed": {
+        "status": 200,
+        "ct": "text/csv; charset=utf-8",
+        "rows": 36,
+        "cols": 60,
+        "has_ratio_raw": true,
+        "head_sample": [
+          "排名",
+          "基金代码",
+          "基金名称",
+          "风格",
+          "正式分",
+          "排序分",
+          "数据质量分",
+          "净值日期",
+          "指标截止日",
+          "指标落后有效净值日",
+          "指标口径",
+          "最新日涨跌(%)"
+        ]
+      }
+    },
+    {
+      "id": "j09",
+      "key": "mobile_rankings",
+      "title": "移动端只防回归",
+      "expectation": "390×844：卡片含收益/最大回撤/Sharpe/申赎，无横向溢出，表格横向滚动限制在容器内",
+      "route": "#/rankings?board=bond_stable",
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "j09_mobile_rankings_390.png",
+      "observed": {
+        "w": 390,
+        "scrollWidth": 390,
+        "cards": 36,
+        "tables": 0,
+        "metrics": [
+          "近1年收益+2.97%",
+          "最大回撤0.15%",
+          "Sharpe3.04",
+          "申赎可申购"
+        ],
+        "max_right": 376,
+        "first_row": "#1汇添富利率债472007纯债稳健榜 | 近1年收益+2.97% | 最大回撤0.15% | Sharpe3.04 | 申赎可申购 | 对比详情 →"
+      }
+    },
+    {
+      "id": "j10",
+      "key": "mobile_detail",
+      "title": "移动详情不溢出",
+      "expectation": "390×844 详情页 scrollWidth == innerWidth",
+      "route": "#/fund/472007",
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "j10_mobile_detail_390.png",
+      "observed": {
+        "w": 390,
+        "scrollWidth": 390,
+        "text": "债券型 · —\n信用债\n结构化证据确认\n可申购\n纯债稳健榜 #1\n☆\n1.0836\n最新净值 2026-12-11 · +0.08%\n+2.97%\n近一年累计（未年化）\n0.15%\n近一年最大回撤\n7.70\n家族规模（亿元）\n成立日 未提供 · 净值 2019-12-27→2026-12-11 · 费率 0.25 % · 开放申购\n近 1 年累计\n+2.97%\nmetrics[365].total_return_pct · 区间累计，未年化\n近 1 年年化\n+2.98%\nmetrics[365].annual_de"
+      }
+    }
+  ],
+  "count": 10
+}

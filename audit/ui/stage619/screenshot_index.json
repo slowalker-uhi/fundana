@@ -1,0 +1,149 @@
+{
+  "stage": "6.19",
+  "captured_at": "2026-12-13T19:29:19.061Z",
+  "base": "http://127.0.0.1:8091/",
+  "meta": {
+    "code_version": "1.0.31",
+    "tables": 94,
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "generation": 102,
+    "coverage_pct": 95.7559,
+    "as_of": {
+      "nav": "2026-12-11",
+      "metric": "2026-12-11",
+      "coverage": "2026-12-11"
+    },
+    "committed_at": "2026-12-12T22:58:33+08:00",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "git_sha": "cff435fd3f7c1ec765558bcc03c1d76e79890187",
+    "image": "fundana:1.0.31 sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e",
+    "frontend": "STATIC_ASSET_VERIFIED（无打包器：web/app.js + web/styles.css 直接下发）"
+  },
+  "screenshots": [
+    {
+      "file": "j01_default_entry.png",
+      "bytes": 135281,
+      "sha256": "3eb7c5519b8c3fdab963e4802b488d19aa6e3379806972943c776f9dc5f0cfad",
+      "route": "(空 hash → #/rankings)",
+      "note": "默认入口：空 hash 落到榜单，主导航 3 项",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j02_rankings_core_9cols.png",
+      "bytes": 135281,
+      "sha256": "3eb7c5519b8c3fdab963e4802b488d19aa6e3379806972943c776f9dc5f0cfad",
+      "route": "#/rankings?board=bond_stable",
+      "note": "核心 9 列＋操作列（比/★）：代码+名称合并，Sortino/Calmar 不在默认视图",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j03_rankings_allcols.png",
+      "bytes": 125648,
+      "sha256": "32c0ecb23c0e0176110a10155afa3f7b2d71309444be412dd382f178313ad047",
+      "route": "#/rankings?board=bond_stable&cols=all",
+      "note": "列组=全部字段：Sortino/Calmar 原始值与截断标记可见",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j04_nav_research_group.png",
+      "bytes": 125648,
+      "sha256": "32c0ecb23c0e0176110a10155afa3f7b2d71309444be412dd382f178313ad047",
+      "route": "#/rankings",
+      "note": "研究与系统：15 个视图全部保留在分组里",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j05_fund_detail_compact.png",
+      "bytes": 179855,
+      "sha256": "78938e48855ccea200a6d83b8beaeea1a829380d1fd7dbc25fc28a7047fb3b40",
+      "route": "#/fund/472007",
+      "note": "详情：hero 侧栏 4 项，成立日/费率收进折叠 facts",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j06_compare_chart_first.png",
+      "bytes": 74473,
+      "sha256": "708c3cb1af64e2bde669492219246a944e5d39460386e4f373373135f29f0dd7",
+      "route": "#/compare",
+      "note": "对比：图表与年度收益在前，指标表折叠",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j07_legacy_quality.png",
+      "bytes": 103076,
+      "sha256": "62afc7991de96fb97fa4b8800f7e92e6337f6b02cc0e9ffc5db8cbf360b80899",
+      "route": "#/quality",
+      "note": "旧深链直达：质量视图（15 路由全部保留）",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j08_rankings_csv_cols.png",
+      "bytes": 122445,
+      "sha256": "23f2296bec2ffa98b9056fe44f60c5b690e52765493873b1ac8fd82b6df6f991",
+      "route": "#/rankings?board=bond_stable",
+      "note": "CSV：每个比率后追加原始值/显示口径/可靠性",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "j09_mobile_rankings_390.png",
+      "bytes": 73991,
+      "sha256": "28d0c5f4295e4a9e040510ee077572f2116aa46fcbd8a5613c57080d7df96483",
+      "route": "#/rankings?board=bond_stable",
+      "note": "移动 390×844：卡片收益/回撤/可申购同屏，无横向溢出",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "j10_mobile_detail_390.png",
+      "bytes": 95617,
+      "sha256": "470f3588cb786fa7068f4433761f24818fcb877a2d90e8f20d447d17d6b415f3",
+      "route": "#/fund/472007",
+      "note": "移动详情 390×844",
+      "viewport": [
+        390,
+        844
+      ]
+    }
+  ],
+  "count": 10,
+  "expected": [
+    "j01",
+    "j02",
+    "j03",
+    "j04",
+    "j05",
+    "j06",
+    "j07",
+    "j08",
+    "j09",
+    "j10"
+  ],
+  "missing": []
+}

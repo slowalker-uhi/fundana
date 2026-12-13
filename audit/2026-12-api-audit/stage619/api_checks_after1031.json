@@ -1,0 +1,182 @@
+{
+ "healthz": {
+  "status": 200,
+  "data": {
+   "status": "ok",
+   "tables": 94,
+   "db": "/app/var/db/fundana.db",
+   "code_version": "1.0.31"
+  }
+ },
+ "publication_current": {
+  "status": 200,
+  "keys": [
+   "schema_version",
+   "publication_id",
+   "gate",
+   "run_id",
+   "generated_at",
+   "formula_contract",
+   "screen_contract",
+   "profile",
+   "counts",
+   "files",
+   "generation",
+   "committed_at",
+   "nav_as_of",
+   "metric_as_of",
+   "coverage_as_of",
+   "coverage_pct"
+  ],
+  "generation": 102,
+  "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+  "run_id": "20261212T225733-screen-d8fcf4",
+  "nav_as_of": "2026-12-11",
+  "metric_as_of": "2026-12-11",
+  "coverage_pct": 95.7559,
+  "committed_at": "2026-12-12T22:58:33+08:00"
+ },
+ "rankings": {
+  "status": 200,
+  "count": 3,
+  "type": "list",
+  "keys": null,
+  "first": {
+   "fcode": "472007",
+   "name": "汇添富利率债",
+   "sharpe": null,
+   "sortino": 10.0,
+   "calmar": 19.84289095705644,
+   "annual_1y": 0.02975401492002594,
+   "mdd_1y": 0.0014994798381152696,
+   "fee_pct_1y": null,
+   "ratio": {
+    "sharpe": {
+     "value": 3.039614292695366,
+     "raw": 3.039614292695366,
+     "cap": 5.0,
+     "cap_hit": false,
+     "mdd_bp": 14.99,
+     "downside_bp": null,
+     "period_days": 365,
+     "n_obs": 241,
+     "state": "observed",
+     "reliability": "ok",
+     "note": "定义完整；未使用原因：growth_reconstructed:2",
+     "text": "3.04"
+    },
+    "sortino": {
+     "value": 10.0,
+     "raw": 14.036981446292419,
+     "cap": 10.0,
+     "cap_hit": true,
+     "mdd_bp": 14.99,
+     "downside_bp": 21.2,
+     "period_days": 365,
+     "n_obs": 241,
+     "state": "capped_upper",
+     "reliability": "coarse_denominator",
+     "note": "年化下行偏差仅 21bp，接近报价噪声",
+     "text": "≥10（评分截断）"
+    },
+    "calmar": {
+     "value": 19.84289095705644,
+     "raw": 19.84289095705644,
+     "cap": 20.0,
+     "cap_hit": false,
+     "mdd_bp": 14.99,
+     "downside_bp": null,
+     "period_days": 365,
+     "n_obs": 241,
+     "state": "observed",
+     "reliability": "ok",
+     "note": "定义完整；未使用原因：growth_reconstructed:2",
+     "text": "19.84"
+    },
+    "mdd_bp": 14.99,
+    "n_obs": 241,
+    "period_days": 365,
+    "risk_estimable": 1,
+    "risk_estimable_reason": null
+   },
+   "flat": {
+    "ratio_sharpe_text": "3.04",
+    "ratio_sharpe_reliability": "ok",
+    "ratio_sortino_text": "≥10（评分截断）",
+    "ratio_sortino_reliability": "coarse_denominator",
+    "ratio_calmar_text": "19.84",
+    "ratio_calmar_reliability": "ok"
+   }
+  }
+ },
+ "csv": {
+  "status": 200,
+  "content_type": "text/csv; charset=utf-8",
+  "rows": 36,
+  "columns": 60,
+  "header_head": [
+   "排名",
+   "基金代码",
+   "基金名称",
+   "风格",
+   "正式分",
+   "排序分",
+   "数据质量分",
+   "净值日期"
+  ]
+ },
+ "fund_snapshot": {
+  "status": 200,
+  "state": "same",
+  "periods": 7,
+  "provenance": [
+   "backfill"
+  ]
+ },
+ "fund_detail": {
+  "status": 200,
+  "keys": [
+   "fund",
+   "forward",
+   "managers",
+   "manager_tenure",
+   "profile",
+   "style",
+   "metrics",
+   "publication_metric_compare",
+   "metric_comparability",
+   "factors",
+   "quality_profile",
+   "decision",
+   "pick",
+   "holdings"
+  ]
+ },
+ "health_daily": {
+  "status": "warn",
+  "status_effective": "warn",
+  "technical": "ok",
+  "business": null,
+  "blocked_consecutive": 2,
+  "reasons": [
+   "no_new_effective_date"
+  ],
+  "calendar": {
+   "start": "2026-12-14",
+   "end": "2028-01-18",
+   "official_years": [
+    2026
+   ],
+   "missing_years": [
+    2027,
+    2028
+   ],
+   "missing_days": 383,
+   "first_missing": "2027-01-01",
+   "status": "warn",
+   "detail": "节假日表未登记 2027、2028：这些日期按“工作日即交易日”回退，会在法定节假日空跑，属于已知精度损失（需国务院发布后补表）",
+   "kind": "calendar",
+   "hint": "节假日表只影响调度时点，不影响净值/指标口径；补表后 next_run_at 才不会落在休市日。"
+  }
+ }
+}
