@@ -4,16 +4,22 @@
 
 ## 1. 仓库与分支
 
-- 正式仓库：**https://github.com/lebond2021/fundana.git**（唯一推送目标，旧地址 `DaDaDa12138/fund-lite` 已废弃）。
+- 正式仓库：**https://github.com/slowalker-uhi/fundana.git**（2026-12-13 迁移，唯一推送目标；旧地址 `lebond2021/fundana` 与 `DaDaDa12138/fund-lite` 均已废弃，保留为只读镜像/历史）。
 - 默认分支：`main`。日常提交直接进 `main`，不开长期并行分支。
 - 推送前确认 `git remote -v` 的 fetch 与 push 都是上述地址；不得存在 URL 重写或旧 pushurl。
 
-## 2. 禁止 GitHub Actions
+## 2. GitHub Actions（2026-12-13 起启用，仅做验证）
 
-- 本仓库**不使用 GitHub Actions**：不调用 `gh workflow run`、不触发 `workflow_dispatch`/`repository_dispatch`、不通过 API 启动 workflow。
-- 不新建、不启用 workflow，不配置 runner，不把 CI/构建/发布/部署依赖 Actions。
-- `.github/workflows/` 保持为空；历史工作流留在 `.github/workflows-disabled/` 仅作参考。
-- 测试、构建、验证全部在开发机本地与既有 Docker 环境完成：
+用户于 2026-12-13 明确要求：全量测试与前端构建尽量走 GitHub Actions，减少本地主机重型构建。据此调整如下（原"禁用 Actions"条款作废）：
+
+- **允许**：`.github/workflows/ci.yml`（push/PR/manual）跑全量单元测试、语法编译、前后端契约、前端静态检查。
+- **仍禁止**：
+  - 用 Actions 做生产部署、发布、数据采集、写生产库或访问生产凭据；
+  - 在 workflow 里存放任何真实 Token/密钥/证书；不使用 `secrets` 做业务调用；
+  - 恢复 `daily.yml` 这类定时采集/建站工作流 —— 定时采集仍由 `compose.yaml` 的 `scheduler` 负责。
+- **职责边界**：Actions 只回答"代码是否通过测试与契约"；镜像构建、迁移、部署、回滚仍在开发机与既有 Docker 环境执行，版本标签以实际部署镜像为准。
+- 重型验证（镜像内全量回归、恢复演练）按需在本地执行，不放进 Actions 以免占用额度。
+- 本地仍保留同样的入口，便于离线复现：
   - 全量测试：`PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m unittest discover -s tests -t .`
   - 镜像内测试：`docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app <image> -m unittest discover -s tests -t .`
   - 语法/契约：`bash scripts/ci.sh`
@@ -54,8 +60,8 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.0.27`（`sha256:be7f54628e59…`，GIT_SHA `bc842e2`），schema 0066，双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.26`。
-- 发布基线：gen101 `fa61297bca14475db0201776d3327dfa`（nav/metric 2026-12-11，12-11 覆盖 94.85%、到期口径 98.41%、证据 `qualified`）。
+- 生产镜像：`fundana:1.0.29`（`sha256:fa52fe24f9761d189abc893572bcb018d0ca2f4e324499efe57c26622a868941`，GIT_SHA `4e277cd`），schema 0070，双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.28`（`6a7888ff…`）。
+- 发布基线：gen102 `414f6da355584fa7be935d61eb20e5ff`（nav/metric 2026-12-11，全量覆盖 95.7559%、到期口径 99.0566%、证据 `qualified`）；12-13 无新有效净值日，未产生新 generation。
 - 备份目录以只读方式挂进 `fundana-api`（`./backups:/backup:ro`），否则写守卫无法在台账路径上确认恢复点存在（F-98）。
 - 数据卷：`fundana-var`（库 `/app/var/db/fundana.db`）、`fundana-reports`（发布产物）。
 - 备份：宿主 `backups/`（含 raw），失败包标记无效且不占保留位；重大变更前状态包标 PROTECTED。

@@ -7,7 +7,7 @@ echo "[1/3] 语法编译"
 python3 -m compileall -q fundana
 
 echo "[2/3] 单元测试"
-python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests -t .
 
 echo "[3/3] 前后端契约"
 python3 scripts/check_ui_contract.py
