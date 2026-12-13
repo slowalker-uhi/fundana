@@ -1,0 +1,4048 @@
+{
+  "generated_by": "audit/2026-12-api-audit/stage618/fees/analyze_snapshot.py",
+  "source": {
+    "db": "/app/var/db/fundana.db",
+    "access": "sqlite3 uri=True mode=ro（只读）",
+    "snapshot_rows": {
+      "fund": 9219,
+      "share": 9219,
+      "meta": 8644,
+      "tier": 58137,
+      "profile": 9219,
+      "style": 9219,
+      "style_short_ev": 1053,
+      "metric_latest": 76032,
+      "pick": 42929,
+      "threshold": 2527
+    },
+    "note": "快照在容器内只读导出，本脚本在临时库上复算，跑完删除临时库"
+  },
+  "fees": {
+    "funds": 9219,
+    "fee_meta_rows": 8644,
+    "coverage_pct": 93.76,
+    "funds_without_fee_meta": 776,
+    "dual_redemption_value": {
+      "count": 6943,
+      "pct": 80.32
+    },
+    "any_redemption_value": 6943,
+    "tier_kinds": [
+      {
+        "kind": "purchase",
+        "n": 20459,
+        "funds": 8501
+      },
+      {
+        "kind": "redemption",
+        "n": 20031,
+        "funds": 8559
+      },
+      {
+        "kind": "subscription",
+        "n": 17647,
+        "funds": 6984
+      }
+    ],
+    "redemption_band_top": [
+      {
+        "days_lo": null,
+        "days_hi": 6.0,
+        "n": 6655
+      },
+      {
+        "days_lo": 7.0,
+        "days_hi": null,
+        "n": 3677
+      },
+      {
+        "days_lo": 7.0,
+        "days_hi": 29.0,
+        "n": 2508
+      },
+      {
+        "days_lo": null,
+        "days_hi": null,
+        "n": 2211
+      },
+      {
+        "days_lo": 30.0,
+        "days_hi": null,
+        "n": 2124
+      },
+      {
+        "days_lo": 730.0,
+        "days_hi": null,
+        "n": 277
+      },
+      {
+        "days_lo": 365.0,
+        "days_hi": 729.0,
+        "n": 276
+      },
+      {
+        "days_lo": 180.0,
+        "days_hi": null,
+        "n": 269
+      },
+      {
+        "days_lo": 7.0,
+        "days_hi": 364.0,
+        "n": 232
+      },
+      {
+        "days_lo": 90.0,
+        "days_hi": null,
+        "n": 192
+      },
+      {
+        "days_lo": 30.0,
+        "days_hi": 179.0,
+        "n": 187
+      },
+      {
+        "days_lo": 365.0,
+        "days_hi": null,
+        "n": 171
+      }
+    ],
+    "tier_rate_null_rows": 8921,
+    "tier_fixed_fee_rows": 8921,
+    "purchase_rate_null_with_fixed": 8921,
+    "discount_rows": 15281,
+    "fee_meta_orphans": {
+      "count": 201,
+      "tier_rows": 1398,
+      "samples": [
+        {
+          "fcode": "000017",
+          "source": "em_jjfl",
+          "observed_at": "2026-10-31T18:17:49+08:00"
+        },
+        {
+          "fcode": "000507",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:38:56+08:00"
+        },
+        {
+          "fcode": "000508",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:39:09+08:00"
+        },
+        {
+          "fcode": "001115",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:39:31+08:00"
+        },
+        {
+          "fcode": "001189",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:38:44+08:00"
+        },
+        {
+          "fcode": "001358",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:40:07+08:00"
+        },
+        {
+          "fcode": "001547",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:40:27+08:00"
+        },
+        {
+          "fcode": "002227",
+          "source": "em_jjfl",
+          "observed_at": "2026-11-03T08:41:12+08:00"
+        }
+      ]
+    }
+  },
+  "applicability": {
+    "funds_with_fee_meta": 8443,
+    "redeem_at_7d": {
+      "known": 6825,
+      "unknown": 1618,
+      "reasons": [
+        [
+          "not_day_addressable",
+          1528
+        ],
+        [
+          "no_term",
+          85
+        ],
+        [
+          "band_ambiguous",
+          3
+        ],
+        [
+          "no_band_covers",
+          2
+        ]
+      ]
+    },
+    "redeem_at_365d": {
+      "known": 6834,
+      "unknown": 1609,
+      "reasons": [
+        [
+          "not_day_addressable",
+          1522
+        ],
+        [
+          "no_term",
+          85
+        ],
+        [
+          "band_ambiguous",
+          2
+        ]
+      ]
+    },
+    "band_health": {
+      "funds_with_no_redeem_band": 1574,
+      "funds_gap_from_zero": 254,
+      "funds_with_interior_gap": 37,
+      "funds_with_tail_gap": 33,
+      "funds_with_gap": 291,
+      "gap_instances": 291,
+      "funds_with_overlap": 6,
+      "overlap_instances": 7,
+      "funds_with_unaddressable_redemption_tier": 1763
+    },
+    "annual_total": {
+      "all_known": 7010,
+      "missing_kind_counts": [
+        [
+          "service",
+          1431
+        ],
+        [
+          "manage",
+          562
+        ],
+        [
+          "custody",
+          560
+        ]
+      ]
+    },
+    "purchase_at_10000_stage": "purchase(申购费率表)",
+    "purchase_at_10000": {
+      "known": 8294,
+      "unknown": 149,
+      "reasons": [
+        [
+          "no_term",
+          71
+        ],
+        [
+          "stage_absent",
+          71
+        ],
+        [
+          "no_band_covers",
+          7
+        ]
+      ]
+    },
+    "samples": [
+      {
+        "fcode": "000015",
+        "share_class": "A",
+        "share_class_source": "production_fund_share_class",
+        "holding_days": 365,
+        "amount_cny": 10000.0,
+        "terms": [
+          {
+            "fcode": "000015",
+            "fee_kind": "manage",
+            "rate_pct": 0.3,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "custody",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "service",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "rate_pct": 0.8,
+            "fixed_cny": null,
+            "discount_pct": 0.08,
+            "day_band": null,
+            "amount_band": {
+              "lo": 0.0,
+              "hi": 500000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[0, 500000)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 1
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "rate_pct": 0.6,
+            "fixed_cny": null,
+            "discount_pct": 0.06,
+            "day_band": null,
+            "amount_band": {
+              "lo": 500000.0,
+              "hi": 2000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[500000, 2e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 2
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "rate_pct": 0.4,
+            "fixed_cny": null,
+            "discount_pct": 0.04,
+            "day_band": null,
+            "amount_band": {
+              "lo": 2000000.0,
+              "hi": 5000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[2e+06, 5e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 3
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "rate_pct": null,
+            "fixed_cny": 1000.0,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": {
+              "lo": 5000000.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[5e+06, +inf)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 4
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "redeem",
+            "rate_pct": 1.5,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 0.0,
+              "hi": 6.0,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[0, 6]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 1
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "redeem",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 7.0,
+              "hi": 29.0,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[7, 29]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 2
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "redeem",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 30.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[30, +inf)"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 3
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "rate_pct": 0.6,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": {
+              "lo": 0.0,
+              "hi": 500000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[0, 500000)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 1
+          },
+          {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "rate_pct": 0.4,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": {
+              "lo": 500000.0,
+              "hi": 2000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[500000, 2e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:38:47+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 2
+          }
+        ],
+        "resolutions": {
+          "purchase": {
+            "fcode": "000015",
+            "fee_kind": "purchase",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.8,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": {
+              "lo": 0.0,
+              "hi": 500000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[0, 500000)"
+            },
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 1,
+                "rate_pct": 0.8,
+                "fixed_cny": null,
+                "stage": "purchase",
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": null
+              }
+            ]
+          },
+          "redeem": {
+            "fcode": "000015",
+            "fee_kind": "redeem",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": {
+              "lo": 30.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[30, +inf)"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 3,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[30, +inf)"
+              }
+            ]
+          },
+          "manage": {
+            "fcode": "000015",
+            "fee_kind": "manage",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.3,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.3,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "custody": {
+            "fcode": "000015",
+            "fee_kind": "custody",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.1,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "service": {
+            "fcode": "000015",
+            "fee_kind": "service",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "sales": {
+            "fcode": "000015",
+            "fee_kind": "sales",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          }
+        },
+        "annual_total_pct": 0.4,
+        "annual_missing_kinds": [],
+        "unknowns": [
+          {
+            "fee_kind": "sales",
+            "reasons": [
+              "no_term"
+            ]
+          }
+        ],
+        "redeem_band_health": {
+          "n_bands": 3,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": true,
+          "has_unbounded": true
+        },
+        "purchase_band_health": {
+          "n_bands": 8,
+          "gaps": [
+            "(500000, 500000)",
+            "(2e+06, 2e+06)",
+            "(5e+06, 5e+06)"
+          ],
+          "gap_count": 3,
+          "gap_from_zero": false,
+          "interior_gap_count": 3,
+          "tail_gap": false,
+          "overlaps": [
+            {
+              "a": "[0, 500000)",
+              "b": "[0, 500000)"
+            },
+            {
+              "a": "[500000, 2e+06)",
+              "b": "[500000, 2e+06)"
+            },
+            {
+              "a": "[2e+06, 5e+06)",
+              "b": "[2e+06, 5e+06)"
+            },
+            {
+              "a": "[5e+06, +inf)",
+              "b": "[5e+06, +inf)"
+            }
+          ],
+          "overlap_count": 4,
+          "covers_zero": true,
+          "has_unbounded": true
+        },
+        "confidence": "unknown",
+        "notes": [
+          "sales_fee_pct 语义为销售服务费（service），不是前端销售费（sales）",
+          "fund_fee_tier 无份额列，份额标签继承自 fund_share_class（inferred）",
+          "days_lo/days_hi 为闭区间；(None,None) 的赎回档视为 not_day_addressable",
+          "purchase 默认按申购（stage=purchase，来源申购费率表）取值；认购（stage=subscription，来源认购费率表）费率不同，需显式传 stage"
+        ]
+      },
+      {
+        "fcode": "000016",
+        "share_class": "C",
+        "share_class_source": "production_fund_share_class",
+        "holding_days": 365,
+        "amount_cny": 10000.0,
+        "terms": [
+          {
+            "fcode": "000016",
+            "fee_kind": "manage",
+            "rate_pct": 0.3,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "em_jjfl",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "custody",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "em_jjfl",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "service",
+            "rate_pct": 0.4,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "em_jjfl",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "purchase",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 1
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "redeem",
+            "rate_pct": 1.5,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 0.0,
+              "hi": 6.0,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[0, 6]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 1
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "redeem",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 7.0,
+              "hi": 29.0,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[7, 29]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 2
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "redeem",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 30.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[30, +inf)"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 3
+          },
+          {
+            "fcode": "000016",
+            "fee_kind": "purchase",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:17:49+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 1
+          }
+        ],
+        "resolutions": {
+          "purchase": {
+            "fcode": "000016",
+            "fee_kind": "purchase",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 1,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": "purchase",
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": null
+              }
+            ]
+          },
+          "redeem": {
+            "fcode": "000016",
+            "fee_kind": "redeem",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": {
+              "lo": 30.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[30, +inf)"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 3,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[30, +inf)"
+              }
+            ]
+          },
+          "manage": {
+            "fcode": "000016",
+            "fee_kind": "manage",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.3,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.3,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "custody": {
+            "fcode": "000016",
+            "fee_kind": "custody",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.1,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "service": {
+            "fcode": "000016",
+            "fee_kind": "service",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.4,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.4,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "sales": {
+            "fcode": "000016",
+            "fee_kind": "sales",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          }
+        },
+        "annual_total_pct": 0.8,
+        "annual_missing_kinds": [],
+        "unknowns": [
+          {
+            "fee_kind": "sales",
+            "reasons": [
+              "no_term"
+            ]
+          }
+        ],
+        "redeem_band_health": {
+          "n_bands": 3,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": true,
+          "has_unbounded": true
+        },
+        "purchase_band_health": {
+          "n_bands": 0,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": false,
+          "has_unbounded": false
+        },
+        "confidence": "unknown",
+        "notes": [
+          "sales_fee_pct 语义为销售服务费（service），不是前端销售费（sales）",
+          "fund_fee_tier 无份额列，份额标签继承自 fund_share_class（inferred）",
+          "days_lo/days_hi 为闭区间；(None,None) 的赎回档视为 not_day_addressable",
+          "purchase 默认按申购（stage=purchase，来源申购费率表）取值；认购（stage=subscription，来源认购费率表）费率不同，需显式传 stage"
+        ]
+      },
+      {
+        "fcode": "001001",
+        "share_class": "B",
+        "share_class_source": "production_fund_share_class",
+        "holding_days": 365,
+        "amount_cny": 10000.0,
+        "terms": [
+          {
+            "fcode": "001001",
+            "fee_kind": "manage",
+            "rate_pct": 0.6,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "B",
+            "source": "em_jjfl",
+            "available_at": "2026-10-31T18:01:06+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "001001",
+            "fee_kind": "custody",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "B",
+            "source": "em_jjfl",
+            "available_at": "2026-10-31T18:01:06+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "001001",
+            "fee_kind": "service",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "B",
+            "source": "em_jjfl",
+            "available_at": "2026-10-31T18:01:06+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "001001",
+            "fee_kind": "redeem",
+            "rate_pct": 1.5,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 0.0,
+              "hi": 6.0,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[0, 6]"
+            },
+            "amount_band": null,
+            "share_class": "B",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:01:06+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 1
+          },
+          {
+            "fcode": "001001",
+            "fee_kind": "redeem",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 7.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[7, +inf)"
+            },
+            "amount_band": null,
+            "share_class": "B",
+            "source": "fund_fee_tier",
+            "available_at": "2026-10-31T18:01:06+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 2
+          }
+        ],
+        "resolutions": {
+          "purchase": {
+            "fcode": "001001",
+            "fee_kind": "purchase",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "B",
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          },
+          "redeem": {
+            "fcode": "001001",
+            "fee_kind": "redeem",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": {
+              "lo": 7.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[7, +inf)"
+            },
+            "amount_band": null,
+            "share_class": "B",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 2,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "B",
+                "confidence": "confirmed",
+                "band": "[7, +inf)"
+              }
+            ]
+          },
+          "manage": {
+            "fcode": "001001",
+            "fee_kind": "manage",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.6,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "B",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.6,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "B",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "custody": {
+            "fcode": "001001",
+            "fee_kind": "custody",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "B",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.2,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "B",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "service": {
+            "fcode": "001001",
+            "fee_kind": "service",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "B",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "B",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "sales": {
+            "fcode": "001001",
+            "fee_kind": "sales",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "B",
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          }
+        },
+        "annual_total_pct": 0.8,
+        "annual_missing_kinds": [],
+        "unknowns": [
+          {
+            "fee_kind": "purchase",
+            "reasons": [
+              "no_term"
+            ]
+          },
+          {
+            "fee_kind": "sales",
+            "reasons": [
+              "no_term"
+            ]
+          }
+        ],
+        "redeem_band_health": {
+          "n_bands": 2,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": true,
+          "has_unbounded": true
+        },
+        "purchase_band_health": {
+          "n_bands": 0,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": false,
+          "has_unbounded": false
+        },
+        "confidence": "unknown",
+        "notes": [
+          "sales_fee_pct 语义为销售服务费（service），不是前端销售费（sales）",
+          "fund_fee_tier 无份额列，份额标签继承自 fund_share_class（inferred）",
+          "days_lo/days_hi 为闭区间；(None,None) 的赎回档视为 not_day_addressable",
+          "purchase 默认按申购（stage=purchase，来源申购费率表）取值；认购（stage=subscription，来源认购费率表）费率不同，需显式传 stage"
+        ]
+      },
+      {
+        "fcode": "001002",
+        "share_class": null,
+        "share_class_source": "unknown",
+        "holding_days": 365,
+        "amount_cny": 10000.0,
+        "terms": [
+          {
+            "fcode": "001002",
+            "fee_kind": "manage",
+            "rate_pct": 0.6,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": null,
+            "source": "em_jjfl",
+            "available_at": "2026-11-01T21:21:22+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "001002",
+            "fee_kind": "custody",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": null,
+            "source": "em_jjfl",
+            "available_at": "2026-11-01T21:21:22+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "001002",
+            "fee_kind": "service",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": null,
+            "source": "em_jjfl",
+            "available_at": "2026-11-01T21:21:22+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "001002",
+            "fee_kind": "redeem",
+            "rate_pct": 1.5,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 0.0,
+              "hi": 6.0,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[0, 6]"
+            },
+            "amount_band": null,
+            "share_class": null,
+            "source": "fund_fee_tier",
+            "available_at": "2026-11-01T21:21:22+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 1
+          },
+          {
+            "fcode": "001002",
+            "fee_kind": "redeem",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": 7.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[7, +inf)"
+            },
+            "amount_band": null,
+            "share_class": null,
+            "source": "fund_fee_tier",
+            "available_at": "2026-11-01T21:21:22+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 2
+          }
+        ],
+        "resolutions": {
+          "purchase": {
+            "fcode": "001002",
+            "fee_kind": "purchase",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": null,
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          },
+          "redeem": {
+            "fcode": "001002",
+            "fee_kind": "redeem",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": {
+              "lo": 7.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "days",
+              "label": "[7, +inf)"
+            },
+            "amount_band": null,
+            "share_class": null,
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 2,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": null,
+                "confidence": "confirmed",
+                "band": "[7, +inf)"
+              }
+            ]
+          },
+          "manage": {
+            "fcode": "001002",
+            "fee_kind": "manage",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.6,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": null,
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.6,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": null,
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "custody": {
+            "fcode": "001002",
+            "fee_kind": "custody",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": null,
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.2,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": null,
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "service": {
+            "fcode": "001002",
+            "fee_kind": "service",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": null,
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": null,
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "sales": {
+            "fcode": "001002",
+            "fee_kind": "sales",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": null,
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          }
+        },
+        "annual_total_pct": 0.8,
+        "annual_missing_kinds": [],
+        "unknowns": [
+          {
+            "fee_kind": "purchase",
+            "reasons": [
+              "no_term"
+            ]
+          },
+          {
+            "fee_kind": "sales",
+            "reasons": [
+              "no_term"
+            ]
+          }
+        ],
+        "redeem_band_health": {
+          "n_bands": 2,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": true,
+          "has_unbounded": true
+        },
+        "purchase_band_health": {
+          "n_bands": 0,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": false,
+          "has_unbounded": false
+        },
+        "confidence": "unknown",
+        "notes": [
+          "sales_fee_pct 语义为销售服务费（service），不是前端销售费（sales）",
+          "fund_fee_tier 无份额列，份额标签继承自 fund_share_class（inferred）",
+          "days_lo/days_hi 为闭区间；(None,None) 的赎回档视为 not_day_addressable",
+          "purchase 默认按申购（stage=purchase，来源申购费率表）取值；认购（stage=subscription，来源认购费率表）费率不同，需显式传 stage"
+        ]
+      },
+      {
+        "fcode": "015815",
+        "share_class": "A",
+        "share_class_source": "production_fund_share_class",
+        "holding_days": 365,
+        "amount_cny": 10000.0,
+        "terms": [
+          {
+            "fcode": "015815",
+            "fee_kind": "manage",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "custody",
+            "rate_pct": 0.05,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "service",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "A",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": 0.4,
+            "fixed_cny": null,
+            "discount_pct": 0.04,
+            "day_band": null,
+            "amount_band": {
+              "lo": 0.0,
+              "hi": 1000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[0, 1e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 1
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "discount_pct": 0.02,
+            "day_band": null,
+            "amount_band": {
+              "lo": 1000000.0,
+              "hi": 3000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[1e+06, 3e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 2
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "discount_pct": 0.01,
+            "day_band": null,
+            "amount_band": {
+              "lo": 3000000.0,
+              "hi": 5000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[3e+06, 5e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 3
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": null,
+            "fixed_cny": 500.0,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": {
+              "lo": 5000000.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[5e+06, +inf)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 4
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "redeem",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 1
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": 0.3,
+            "fixed_cny": null,
+            "discount_pct": 0.03,
+            "day_band": null,
+            "amount_band": {
+              "lo": 0.0,
+              "hi": 1000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[0, 1e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 1
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": 0.15,
+            "fixed_cny": null,
+            "discount_pct": 0.015,
+            "day_band": null,
+            "amount_band": {
+              "lo": 1000000.0,
+              "hi": 3000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[1e+06, 3e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 2
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": 0.1,
+            "fixed_cny": null,
+            "discount_pct": 0.01,
+            "day_band": null,
+            "amount_band": {
+              "lo": 3000000.0,
+              "hi": 5000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[3e+06, 5e+06)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 3
+          },
+          {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "rate_pct": null,
+            "fixed_cny": 500.0,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": {
+              "lo": 5000000.0,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[5e+06, +inf)"
+            },
+            "share_class": "A",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 4
+          }
+        ],
+        "resolutions": {
+          "purchase": {
+            "fcode": "015815",
+            "fee_kind": "purchase",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.4,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": {
+              "lo": 0.0,
+              "hi": 1000000.0,
+              "lo_closed": true,
+              "hi_closed": false,
+              "unit": "cny",
+              "label": "[0, 1e+06)"
+            },
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 1,
+                "rate_pct": 0.4,
+                "fixed_cny": null,
+                "stage": "purchase",
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": null
+              }
+            ]
+          },
+          "redeem": {
+            "fcode": "015815",
+            "fee_kind": "redeem",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "unknown",
+            "reasons": [
+              "not_day_addressable"
+            ],
+            "candidates": [
+              {
+                "tier_no": 1,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": null
+              }
+            ]
+          },
+          "manage": {
+            "fcode": "015815",
+            "fee_kind": "manage",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.2,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "custody": {
+            "fcode": "015815",
+            "fee_kind": "custody",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.05,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.05,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "service": {
+            "fcode": "015815",
+            "fee_kind": "service",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "A",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "sales": {
+            "fcode": "015815",
+            "fee_kind": "sales",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "A",
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          }
+        },
+        "annual_total_pct": 0.25,
+        "annual_missing_kinds": [],
+        "unknowns": [
+          {
+            "fee_kind": "redeem",
+            "reasons": [
+              "not_day_addressable"
+            ]
+          },
+          {
+            "fee_kind": "sales",
+            "reasons": [
+              "no_term"
+            ]
+          }
+        ],
+        "redeem_band_health": {
+          "n_bands": 0,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": false,
+          "has_unbounded": false
+        },
+        "purchase_band_health": {
+          "n_bands": 8,
+          "gaps": [
+            "(1e+06, 1e+06)",
+            "(3e+06, 3e+06)",
+            "(5e+06, 5e+06)"
+          ],
+          "gap_count": 3,
+          "gap_from_zero": false,
+          "interior_gap_count": 3,
+          "tail_gap": false,
+          "overlaps": [
+            {
+              "a": "[0, 1e+06)",
+              "b": "[0, 1e+06)"
+            },
+            {
+              "a": "[1e+06, 3e+06)",
+              "b": "[1e+06, 3e+06)"
+            },
+            {
+              "a": "[3e+06, 5e+06)",
+              "b": "[3e+06, 5e+06)"
+            },
+            {
+              "a": "[5e+06, +inf)",
+              "b": "[5e+06, +inf)"
+            }
+          ],
+          "overlap_count": 4,
+          "covers_zero": true,
+          "has_unbounded": true
+        },
+        "confidence": "unknown",
+        "notes": [
+          "sales_fee_pct 语义为销售服务费（service），不是前端销售费（sales）",
+          "fund_fee_tier 无份额列，份额标签继承自 fund_share_class（inferred）",
+          "days_lo/days_hi 为闭区间；(None,None) 的赎回档视为 not_day_addressable",
+          "purchase 默认按申购（stage=purchase，来源申购费率表）取值；认购（stage=subscription，来源认购费率表）费率不同，需显式传 stage"
+        ]
+      },
+      {
+        "fcode": "015816",
+        "share_class": "C",
+        "share_class_source": "production_fund_share_class",
+        "holding_days": 365,
+        "amount_cny": 10000.0,
+        "terms": [
+          {
+            "fcode": "015816",
+            "fee_kind": "manage",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "015816",
+            "fee_kind": "custody",
+            "rate_pct": 0.05,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "015816",
+            "fee_kind": "service",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": {
+              "lo": null,
+              "hi": null,
+              "lo_closed": true,
+              "hi_closed": true,
+              "unit": "days",
+              "label": "[-inf, +inf]"
+            },
+            "amount_band": null,
+            "share_class": "C",
+            "source": "em_jjfl",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": null
+          },
+          {
+            "fcode": "015816",
+            "fee_kind": "purchase",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "purchase",
+            "tier_no": 1
+          },
+          {
+            "fcode": "015816",
+            "fee_kind": "redeem",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": null,
+            "tier_no": 1
+          },
+          {
+            "fcode": "015816",
+            "fee_kind": "purchase",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "discount_pct": null,
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "source": "fund_fee_tier",
+            "available_at": "2026-12-11T07:40:11+08:00",
+            "effective_from": null,
+            "effective_to": null,
+            "confidence": "confirmed",
+            "stage": "subscription",
+            "tier_no": 1
+          }
+        ],
+        "resolutions": {
+          "purchase": {
+            "fcode": "015816",
+            "fee_kind": "purchase",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.0,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": 1,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": "purchase",
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": null
+              }
+            ]
+          },
+          "redeem": {
+            "fcode": "015816",
+            "fee_kind": "redeem",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "one_off",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "unknown",
+            "reasons": [
+              "not_day_addressable"
+            ],
+            "candidates": [
+              {
+                "tier_no": 1,
+                "rate_pct": 0.0,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": null
+              }
+            ]
+          },
+          "manage": {
+            "fcode": "015816",
+            "fee_kind": "manage",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.2,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "custody": {
+            "fcode": "015816",
+            "fee_kind": "custody",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.05,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.05,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "service": {
+            "fcode": "015816",
+            "fee_kind": "service",
+            "state": "known",
+            "basis": "rate_pct",
+            "rate_pct": 0.2,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "confirmed",
+            "reasons": [],
+            "candidates": [
+              {
+                "tier_no": null,
+                "rate_pct": 0.2,
+                "fixed_cny": null,
+                "stage": null,
+                "share_class": "C",
+                "confidence": "confirmed",
+                "band": "[-inf, +inf]"
+              }
+            ]
+          },
+          "sales": {
+            "fcode": "015816",
+            "fee_kind": "sales",
+            "state": "unknown",
+            "basis": "none",
+            "rate_pct": null,
+            "fixed_cny": null,
+            "unit": "annual",
+            "day_band": null,
+            "amount_band": null,
+            "share_class": "C",
+            "confidence": "unknown",
+            "reasons": [
+              "no_term"
+            ],
+            "candidates": []
+          }
+        },
+        "annual_total_pct": 0.45,
+        "annual_missing_kinds": [],
+        "unknowns": [
+          {
+            "fee_kind": "redeem",
+            "reasons": [
+              "not_day_addressable"
+            ]
+          },
+          {
+            "fee_kind": "sales",
+            "reasons": [
+              "no_term"
+            ]
+          }
+        ],
+        "redeem_band_health": {
+          "n_bands": 0,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": false,
+          "has_unbounded": false
+        },
+        "purchase_band_health": {
+          "n_bands": 0,
+          "gaps": [],
+          "gap_count": 0,
+          "gap_from_zero": false,
+          "interior_gap_count": 0,
+          "tail_gap": false,
+          "overlaps": [],
+          "overlap_count": 0,
+          "covers_zero": false,
+          "has_unbounded": false
+        },
+        "confidence": "unknown",
+        "notes": [
+          "sales_fee_pct 语义为销售服务费（service），不是前端销售费（sales）",
+          "fund_fee_tier 无份额列，份额标签继承自 fund_share_class（inferred）",
+          "days_lo/days_hi 为闭区间；(None,None) 的赎回档视为 not_day_addressable",
+          "purchase 默认按申购（stage=purchase，来源申购费率表）取值；认购（stage=subscription，来源认购费率表）费率不同，需显式传 stage"
+        ]
+      }
+    ]
+  },
+  "share_class": {
+    "total": 9219,
+    "null_letter": 1153,
+    "numeric_letter": 445,
+    "numeric_letter_samples": [
+      {
+        "fcode": "000087",
+        "name": "嘉实中证金边中期国债交易型开放式指数证券投资基金联接基金",
+        "class_letter": "7",
+        "family_id": "000087"
+      },
+      {
+        "fcode": "000113",
+        "name": "嘉实如意宝定期开放债券型证券投资基金",
+        "class_letter": "3",
+        "family_id": "000113"
+      },
+      {
+        "fcode": "000202",
+        "name": "富国目标收益两年期纯债债券型证券投资基金",
+        "class_letter": "2",
+        "family_id": "000202"
+      },
+      {
+        "fcode": "000225",
+        "name": "长盛年年收益定期开放债券型证券投资基金",
+        "class_letter": "5",
+        "family_id": "000225"
+      },
+      {
+        "fcode": "000237",
+        "name": "国投瑞银岁添利一年期定期开放债券型证券投资基金",
+        "class_letter": "7",
+        "family_id": "000237"
+      },
+      {
+        "fcode": "000246",
+        "name": "博时月月薪定期支付债券型证券投资基金",
+        "class_letter": "6",
+        "family_id": "000246"
+      },
+      {
+        "fcode": "000247",
+        "name": "方正富邦互利定期开放债券型证券投资基金",
+        "class_letter": "7",
+        "family_id": "000247"
+      },
+      {
+        "fcode": "000269",
+        "name": "嘉实合润双债两年期定期开放债券型证券投资基金",
+        "class_letter": "9",
+        "family_id": "000269"
+      },
+      {
+        "fcode": "000316",
+        "name": "中海瑞利六个月定期开放债券型证券投资基金",
+        "class_letter": "6",
+        "family_id": "000316"
+      },
+      {
+        "fcode": "000400",
+        "name": "中融增鑫一年定期开放债券型证券投资基金",
+        "class_letter": "0",
+        "family_id": "000400"
+      }
+    ],
+    "class_histogram": {
+      "A": 3064,
+      "C": 2978,
+      "T": 555,
+      "E": 405,
+      "D": 402,
+      "B": 138,
+      "8": 53,
+      "6": 49,
+      "0": 49,
+      "3": 47,
+      "2": 45,
+      "4": 44,
+      "F": 42,
+      "7": 42,
+      "5": 42,
+      "1": 38,
+      "9": 36,
+      "I": 17,
+      "Y": 15,
+      "H": 3,
+      "Z": 1,
+      "R": 1
+    },
+    "singleton_families": 445,
+    "multi_member_families": 3065,
+    "families_with_duplicate_letter": 0,
+    "duplicate_letter_samples": [],
+    "registry_vs_inferred_mismatch": 21,
+    "registry_vs_inferred_samples": [
+      {
+        "fcode": "000107",
+        "name": "富国稳健增强债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "000139",
+        "name": "富国国有企业债债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "000191",
+        "name": "富国信用债债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "001001",
+        "name": "华夏债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "002342",
+        "name": "融通增益债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "050011",
+        "name": "博时信用债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "050016",
+        "name": "博时宏观回报债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "090002",
+        "name": "大成债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "100035",
+        "name": "富国优化增强债券A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      },
+      {
+        "fcode": "100066",
+        "name": "富国纯债债券发起式A/B",
+        "registry": "B",
+        "inferred": "A/B"
+      }
+    ]
+  },
+  "share_registry_compare": {
+    "total": 9219,
+    "unknown_confidence": 1917,
+    "registry_multi_member_families": 3065,
+    "split_by_inference": 0,
+    "split_samples": [],
+    "merged_by_inference": 33,
+    "merged_samples": [
+      {
+        "inferred_key": "富国基金::富国稳健增强债券",
+        "members": [
+          "000107",
+          "000108",
+          "000109",
+          "018965",
+          "029379"
+        ],
+        "registry_families": [
+          "富国基金::富国稳健增强债券",
+          "富国基金::富国稳健增强债券A/",
+          "富国基金::富国稳健增强债券A/B(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国国有企业债债券",
+        "members": [
+          "000139",
+          "000140",
+          "000141",
+          "006683"
+        ],
+        "registry_families": [
+          "富国基金::富国国有企业债债券",
+          "富国基金::富国国有企业债债券A/",
+          "富国基金::富国国有企业债债券A/B(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国强回报定开债",
+        "members": [
+          "000160",
+          "100072",
+          "100073"
+        ],
+        "registry_families": [
+          "富国基金::富国强回报定开债",
+          "富国基金::富国强回报定开债A/",
+          "富国基金::富国强回报定开债A/B(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国信用债债券",
+        "members": [
+          "000191",
+          "000192",
+          "000582",
+          "006684"
+        ],
+        "registry_families": [
+          "富国基金::富国信用债债券",
+          "富国基金::富国信用债债券A/",
+          "富国基金::富国信用债债券A/B(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国目标齐利一年期纯债债券",
+        "members": [
+          "000469",
+          "000470"
+        ],
+        "registry_families": [
+          "富国基金::富国目标齐利一年期纯债债券",
+          "富国基金::富国目标齐利一年期纯债债券(后端)"
+        ]
+      },
+      {
+        "inferred_key": "华夏基金::华夏债券",
+        "members": [
+          "001001",
+          "001002",
+          "001003"
+        ],
+        "registry_families": [
+          "华夏基金::华夏债券",
+          "华夏基金::华夏债券A/",
+          "华夏基金::华夏债券A/B(后端)"
+        ]
+      },
+      {
+        "inferred_key": "融通基金::融通增益债券",
+        "members": [
+          "002342",
+          "002343",
+          "002344",
+          "021096"
+        ],
+        "registry_families": [
+          "融通基金::融通增益债券",
+          "融通基金::融通增益债券A/",
+          "融通基金::融通增益债券A/B(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国产业债债券",
+        "members": [
+          "007075",
+          "019149",
+          "100058",
+          "100059"
+        ],
+        "registry_families": [
+          "富国基金::富国产业债债券",
+          "富国基金::富国产业债债券A(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国可转债",
+        "members": [
+          "009758",
+          "100051",
+          "100052"
+        ],
+        "registry_families": [
+          "富国基金::富国可转债",
+          "富国基金::富国可转债A(后端)"
+        ]
+      },
+      {
+        "inferred_key": "富国基金::富国天利增长债券",
+        "members": [
+          "017534",
+          "100018",
+          "100019"
+        ],
+        "registry_families": [
+          "富国基金::富国天利增长债券",
+          "富国基金::富国天利增长债券A(后端)"
+        ]
+      }
+    ],
+    "singleton_registry_with_inferred_sibling": 0,
+    "singleton_samples": []
+  },
+  "duplicate_boards": {
+    "20261212T225733-screen-d8fcf4": [
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_locked",
+        "family_key": "建信基金::建信鑫弘180天持有期债券",
+        "members": [
+          {
+            "fcode": "018192",
+            "rank": 6,
+            "class_letter": "A",
+            "name": "建信鑫弘180天持有期债券A"
+          },
+          {
+            "fcode": "018193",
+            "rank": 8,
+            "class_letter": "C",
+            "name": "建信鑫弘180天持有期债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 8,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_locked",
+        "family_key": "兴业基金::兴业180天持有期债券",
+        "members": [
+          {
+            "fcode": "016301",
+            "rank": 7,
+            "class_letter": "A",
+            "name": "兴业180天持有期债券A"
+          },
+          {
+            "fcode": "016302",
+            "rank": 9,
+            "class_letter": "C",
+            "name": "兴业180天持有期债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 9,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "广发基金::广发民玉纯债",
+        "members": [
+          {
+            "fcode": "007598",
+            "rank": 8,
+            "class_letter": "A",
+            "name": "广发民玉纯债A"
+          },
+          {
+            "fcode": "019515",
+            "rank": 9,
+            "class_letter": "C",
+            "name": "广发民玉纯债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 9,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_locked",
+        "family_key": "浦银基金::浦银稳鑫120天滚动持有中短债",
+        "members": [
+          {
+            "fcode": "015815",
+            "rank": 5,
+            "class_letter": "A",
+            "name": "浦银稳鑫120天滚动持有中短债A"
+          },
+          {
+            "fcode": "015816",
+            "rank": 11,
+            "class_letter": "C",
+            "name": "浦银稳鑫120天滚动持有中短债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 11,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_locked",
+        "family_key": "兴证全球基金::兴全恒悦180天持有债券",
+        "members": [
+          {
+            "fcode": "014086",
+            "rank": 12,
+            "class_letter": "A",
+            "name": "兴全恒悦180天持有债券A"
+          },
+          {
+            "fcode": "014087",
+            "rank": 13,
+            "class_letter": "C",
+            "name": "兴全恒悦180天持有债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 13,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "鹏华基金::鹏华丰泰定开债",
+        "members": [
+          {
+            "fcode": "000289",
+            "rank": 13,
+            "class_letter": "A",
+            "name": "鹏华丰泰定开债A"
+          },
+          {
+            "fcode": "001950",
+            "rank": 16,
+            "class_letter": "B",
+            "name": "鹏华丰泰定开债B"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 16,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国投资级信用债债券型",
+        "members": [
+          {
+            "fcode": "007618",
+            "rank": 41,
+            "class_letter": "D",
+            "name": "富国投资级信用债债券型D"
+          },
+          {
+            "fcode": "007617",
+            "rank": 43,
+            "class_letter": "C",
+            "name": "富国投资级信用债债券型C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 43,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "鹏扬基金::鹏扬浦利中短债",
+        "members": [
+          {
+            "fcode": "008497",
+            "rank": 37,
+            "class_letter": "A",
+            "name": "鹏扬浦利中短债A"
+          },
+          {
+            "fcode": "008498",
+            "rank": 59,
+            "class_letter": "C",
+            "name": "鹏扬浦利中短债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 59,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "兴业基金::兴业纯债6个月定开债",
+        "members": [
+          {
+            "fcode": "005988",
+            "rank": 33,
+            "class_letter": "A",
+            "name": "兴业纯债6个月定开债A"
+          },
+          {
+            "fcode": "005989",
+            "rank": 63,
+            "class_letter": "C",
+            "name": "兴业纯债6个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 63,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "泰康基金::泰康长江经济带债券",
+        "members": [
+          {
+            "fcode": "019074",
+            "rank": 55,
+            "class_letter": "D",
+            "name": "泰康长江经济带债券D"
+          },
+          {
+            "fcode": "009343",
+            "rank": 82,
+            "class_letter": "A",
+            "name": "泰康长江经济带债券A"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 82,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国汇享三个月定开债",
+        "members": [
+          {
+            "fcode": "015315",
+            "rank": 54,
+            "class_letter": "A",
+            "name": "富国汇享三个月定开债A"
+          },
+          {
+            "fcode": "015316",
+            "rank": 84,
+            "class_letter": "C",
+            "name": "富国汇享三个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 84,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国祥利一年期定期开放债券型",
+        "members": [
+          {
+            "fcode": "000516",
+            "rank": 46,
+            "class_letter": "A",
+            "name": "富国祥利一年期定期开放债券型A"
+          },
+          {
+            "fcode": "000517",
+            "rank": 86,
+            "class_letter": "C",
+            "name": "富国祥利一年期定期开放债券型C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 86,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T225733-screen-d8fcf4",
+        "board": "bond_watch",
+        "family_key": "蜂巢基金::蜂巢丰泰三个月定开债",
+        "members": [
+          {
+            "fcode": "015487",
+            "rank": 57,
+            "class_letter": "A",
+            "name": "蜂巢丰泰三个月定开债A"
+          },
+          {
+            "fcode": "015488",
+            "rank": 91,
+            "class_letter": "C",
+            "name": "蜂巢丰泰三个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 91,
+        "confidence": "derived"
+      }
+    ],
+    "20261212T130215-screen-5606b7": [
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_locked",
+        "family_key": "建信基金::建信鑫弘180天持有期债券",
+        "members": [
+          {
+            "fcode": "018192",
+            "rank": 6,
+            "class_letter": "A",
+            "name": "建信鑫弘180天持有期债券A"
+          },
+          {
+            "fcode": "018193",
+            "rank": 8,
+            "class_letter": "C",
+            "name": "建信鑫弘180天持有期债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 8,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_locked",
+        "family_key": "兴业基金::兴业180天持有期债券",
+        "members": [
+          {
+            "fcode": "016301",
+            "rank": 7,
+            "class_letter": "A",
+            "name": "兴业180天持有期债券A"
+          },
+          {
+            "fcode": "016302",
+            "rank": 9,
+            "class_letter": "C",
+            "name": "兴业180天持有期债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 9,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "广发基金::广发民玉纯债",
+        "members": [
+          {
+            "fcode": "007598",
+            "rank": 8,
+            "class_letter": "A",
+            "name": "广发民玉纯债A"
+          },
+          {
+            "fcode": "019515",
+            "rank": 9,
+            "class_letter": "C",
+            "name": "广发民玉纯债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 9,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_locked",
+        "family_key": "浦银基金::浦银稳鑫120天滚动持有中短债",
+        "members": [
+          {
+            "fcode": "015815",
+            "rank": 5,
+            "class_letter": "A",
+            "name": "浦银稳鑫120天滚动持有中短债A"
+          },
+          {
+            "fcode": "015816",
+            "rank": 11,
+            "class_letter": "C",
+            "name": "浦银稳鑫120天滚动持有中短债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 11,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_locked",
+        "family_key": "兴证全球基金::兴全恒悦180天持有债券",
+        "members": [
+          {
+            "fcode": "014086",
+            "rank": 12,
+            "class_letter": "A",
+            "name": "兴全恒悦180天持有债券A"
+          },
+          {
+            "fcode": "014087",
+            "rank": 13,
+            "class_letter": "C",
+            "name": "兴全恒悦180天持有债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 13,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "鹏华基金::鹏华丰泰定开债",
+        "members": [
+          {
+            "fcode": "000289",
+            "rank": 13,
+            "class_letter": "A",
+            "name": "鹏华丰泰定开债A"
+          },
+          {
+            "fcode": "001950",
+            "rank": 16,
+            "class_letter": "B",
+            "name": "鹏华丰泰定开债B"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 16,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国投资级信用债债券型",
+        "members": [
+          {
+            "fcode": "007618",
+            "rank": 41,
+            "class_letter": "D",
+            "name": "富国投资级信用债债券型D"
+          },
+          {
+            "fcode": "007617",
+            "rank": 43,
+            "class_letter": "C",
+            "name": "富国投资级信用债债券型C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 43,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "鹏扬基金::鹏扬浦利中短债",
+        "members": [
+          {
+            "fcode": "008497",
+            "rank": 37,
+            "class_letter": "A",
+            "name": "鹏扬浦利中短债A"
+          },
+          {
+            "fcode": "008498",
+            "rank": 59,
+            "class_letter": "C",
+            "name": "鹏扬浦利中短债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 59,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "兴业基金::兴业纯债6个月定开债",
+        "members": [
+          {
+            "fcode": "005988",
+            "rank": 33,
+            "class_letter": "A",
+            "name": "兴业纯债6个月定开债A"
+          },
+          {
+            "fcode": "005989",
+            "rank": 63,
+            "class_letter": "C",
+            "name": "兴业纯债6个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 63,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "泰康基金::泰康长江经济带债券",
+        "members": [
+          {
+            "fcode": "019074",
+            "rank": 55,
+            "class_letter": "D",
+            "name": "泰康长江经济带债券D"
+          },
+          {
+            "fcode": "009343",
+            "rank": 82,
+            "class_letter": "A",
+            "name": "泰康长江经济带债券A"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 82,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国汇享三个月定开债",
+        "members": [
+          {
+            "fcode": "015315",
+            "rank": 54,
+            "class_letter": "A",
+            "name": "富国汇享三个月定开债A"
+          },
+          {
+            "fcode": "015316",
+            "rank": 84,
+            "class_letter": "C",
+            "name": "富国汇享三个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 84,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国祥利一年期定期开放债券型",
+        "members": [
+          {
+            "fcode": "000516",
+            "rank": 46,
+            "class_letter": "A",
+            "name": "富国祥利一年期定期开放债券型A"
+          },
+          {
+            "fcode": "000517",
+            "rank": 85,
+            "class_letter": "C",
+            "name": "富国祥利一年期定期开放债券型C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 85,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261212T130215-screen-5606b7",
+        "board": "bond_watch",
+        "family_key": "蜂巢基金::蜂巢丰泰三个月定开债",
+        "members": [
+          {
+            "fcode": "015487",
+            "rank": 57,
+            "class_letter": "A",
+            "name": "蜂巢丰泰三个月定开债A"
+          },
+          {
+            "fcode": "015488",
+            "rank": 91,
+            "class_letter": "C",
+            "name": "蜂巢丰泰三个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 91,
+        "confidence": "derived"
+      }
+    ],
+    "20261211T073802-screen-2e8975": [
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_locked",
+        "family_key": "建信基金::建信鑫弘180天持有期债券",
+        "members": [
+          {
+            "fcode": "018192",
+            "rank": 4,
+            "class_letter": "A",
+            "name": "建信鑫弘180天持有期债券A"
+          },
+          {
+            "fcode": "018193",
+            "rank": 6,
+            "class_letter": "C",
+            "name": "建信鑫弘180天持有期债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 6,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_locked",
+        "family_key": "兴业基金::兴业180天持有期债券",
+        "members": [
+          {
+            "fcode": "016301",
+            "rank": 5,
+            "class_letter": "A",
+            "name": "兴业180天持有期债券A"
+          },
+          {
+            "fcode": "016302",
+            "rank": 7,
+            "class_letter": "C",
+            "name": "兴业180天持有期债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 7,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_locked",
+        "family_key": "浦银基金::浦银稳鑫120天滚动持有中短债",
+        "members": [
+          {
+            "fcode": "015815",
+            "rank": 3,
+            "class_letter": "A",
+            "name": "浦银稳鑫120天滚动持有中短债A"
+          },
+          {
+            "fcode": "015816",
+            "rank": 9,
+            "class_letter": "C",
+            "name": "浦银稳鑫120天滚动持有中短债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 9,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "广发基金::广发民玉纯债",
+        "members": [
+          {
+            "fcode": "007598",
+            "rank": 8,
+            "class_letter": "A",
+            "name": "广发民玉纯债A"
+          },
+          {
+            "fcode": "019515",
+            "rank": 9,
+            "class_letter": "C",
+            "name": "广发民玉纯债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 9,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_locked",
+        "family_key": "建信基金::建信安心回报债券",
+        "members": [
+          {
+            "fcode": "000105",
+            "rank": 11,
+            "class_letter": "A",
+            "name": "建信安心回报债券A"
+          },
+          {
+            "fcode": "000106",
+            "rank": 12,
+            "class_letter": "C",
+            "name": "建信安心回报债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 12,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_locked",
+        "family_key": "兴证全球基金::兴全恒悦180天持有债券",
+        "members": [
+          {
+            "fcode": "014086",
+            "rank": 10,
+            "class_letter": "A",
+            "name": "兴全恒悦180天持有债券A"
+          },
+          {
+            "fcode": "014087",
+            "rank": 14,
+            "class_letter": "C",
+            "name": "兴全恒悦180天持有债券C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 14,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "鹏华基金::鹏华丰泰定开债",
+        "members": [
+          {
+            "fcode": "000289",
+            "rank": 12,
+            "class_letter": "A",
+            "name": "鹏华丰泰定开债A"
+          },
+          {
+            "fcode": "001950",
+            "rank": 17,
+            "class_letter": "B",
+            "name": "鹏华丰泰定开债B"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 17,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国投资级信用债债券型",
+        "members": [
+          {
+            "fcode": "007618",
+            "rank": 42,
+            "class_letter": "D",
+            "name": "富国投资级信用债债券型D"
+          },
+          {
+            "fcode": "007617",
+            "rank": 46,
+            "class_letter": "C",
+            "name": "富国投资级信用债债券型C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 46,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "兴业基金::兴业纯债6个月定开债",
+        "members": [
+          {
+            "fcode": "005988",
+            "rank": 30,
+            "class_letter": "A",
+            "name": "兴业纯债6个月定开债A"
+          },
+          {
+            "fcode": "005989",
+            "rank": 64,
+            "class_letter": "C",
+            "name": "兴业纯债6个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 64,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "鹏扬基金::鹏扬浦利中短债",
+        "members": [
+          {
+            "fcode": "008497",
+            "rank": 44,
+            "class_letter": "A",
+            "name": "鹏扬浦利中短债A"
+          },
+          {
+            "fcode": "008498",
+            "rank": 71,
+            "class_letter": "C",
+            "name": "鹏扬浦利中短债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 71,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国汇享三个月定开债",
+        "members": [
+          {
+            "fcode": "015315",
+            "rank": 56,
+            "class_letter": "A",
+            "name": "富国汇享三个月定开债A"
+          },
+          {
+            "fcode": "015316",
+            "rank": 81,
+            "class_letter": "C",
+            "name": "富国汇享三个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 81,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "富国基金::富国祥利一年期定期开放债券型",
+        "members": [
+          {
+            "fcode": "000516",
+            "rank": 47,
+            "class_letter": "A",
+            "name": "富国祥利一年期定期开放债券型A"
+          },
+          {
+            "fcode": "000517",
+            "rank": 86,
+            "class_letter": "C",
+            "name": "富国祥利一年期定期开放债券型C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 86,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "蜂巢基金::蜂巢丰泰三个月定开债",
+        "members": [
+          {
+            "fcode": "015487",
+            "rank": 55,
+            "class_letter": "A",
+            "name": "蜂巢丰泰三个月定开债A"
+          },
+          {
+            "fcode": "015488",
+            "rank": 91,
+            "class_letter": "C",
+            "name": "蜂巢丰泰三个月定开债C"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 91,
+        "confidence": "derived"
+      },
+      {
+        "run_id": "20261211T073802-screen-2e8975",
+        "board": "bond_watch",
+        "family_key": "泰康基金::泰康长江经济带债券",
+        "members": [
+          {
+            "fcode": "019074",
+            "rank": 73,
+            "class_letter": "D",
+            "name": "泰康长江经济带债券D"
+          },
+          {
+            "fcode": "009343",
+            "rank": 92,
+            "class_letter": "A",
+            "name": "泰康长江经济带债券A"
+          }
+        ],
+        "count": 2,
+        "worst_rank": 92,
+        "confidence": "derived"
+      }
+    ]
+  },
+  "short_bond": {
+    "analyze": {
+      "style": "bond_short",
+      "sample": {
+        "n": 918,
+        "period_days": 365,
+        "min_obs": 180,
+        "sortino_cap": 10.0
+      },
+      "cap": {
+        "n": 918,
+        "capped": 577,
+        "cap_pct": 62.85,
+        "cap": 10.0,
+        "saturation": "saturated",
+        "display_quantiles": {
+          "p1": 1.0976,
+          "p5": 4.1166,
+          "p10": 5.6345,
+          "p25": 8.5069,
+          "p50": 10.0,
+          "p75": 10.0,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0
+        },
+        "raw_quantiles": {
+          "p1": 1.0976,
+          "p5": 4.1166,
+          "p10": 5.6345,
+          "p25": 8.5069,
+          "p50": 12.093,
+          "p75": 17.5752,
+          "p90": 26.673,
+          "p95": 35.5695,
+          "p99": 61.9164
+        },
+        "capped_raw_quantiles": {
+          "p1": 10.0395,
+          "p5": 10.3563,
+          "p10": 10.8911,
+          "p25": 12.6478,
+          "p50": 15.7722,
+          "p75": 21.0261,
+          "p90": 32.1291,
+          "p95": 43.1406,
+          "p99": 69.8863
+        },
+        "uncapped_raw_quantiles": {
+          "p1": 0.5163,
+          "p5": 1.7401,
+          "p10": 3.3774,
+          "p25": 5.437,
+          "p50": 7.5004,
+          "p75": 8.8105,
+          "p90": 9.534,
+          "p95": 9.7088,
+          "p99": 9.9397
+        },
+        "uncapped_display_max": 9.9954,
+        "cap_collapses_information": true
+      },
+      "by_duration": {
+        "0-0.3": {
+          "n": 57,
+          "scored": 57,
+          "capped": 44,
+          "cap_pct": 77.19,
+          "display_median": 10.0,
+          "raw_median": 17.3756
+        },
+        "0.3-0.6": {
+          "n": 433,
+          "scored": 433,
+          "capped": 298,
+          "cap_pct": 68.82,
+          "display_median": 10.0,
+          "raw_median": 13.9219
+        },
+        "0.6-1.0": {
+          "n": 417,
+          "scored": 417,
+          "capped": 228,
+          "cap_pct": 54.68,
+          "display_median": 10.0,
+          "raw_median": 10.3444
+        },
+        "unknown": {
+          "n": 11,
+          "scored": 11,
+          "capped": 7,
+          "cap_pct": 63.64,
+          "display_median": 10.0,
+          "raw_median": 24.0826
+        }
+      },
+      "by_scale": {
+        "10-50亿": {
+          "n": 381,
+          "scored": 381,
+          "capped": 222,
+          "cap_pct": 58.27,
+          "display_median": 10.0,
+          "raw_median": 10.9942
+        },
+        "2-10亿": {
+          "n": 215,
+          "scored": 215,
+          "capped": 145,
+          "cap_pct": 67.44,
+          "display_median": 10.0,
+          "raw_median": 12.8223
+        },
+        "<2亿": {
+          "n": 147,
+          "scored": 147,
+          "capped": 99,
+          "cap_pct": 67.35,
+          "display_median": 10.0,
+          "raw_median": 14.3869
+        },
+        ">=50亿": {
+          "n": 175,
+          "scored": 175,
+          "capped": 111,
+          "cap_pct": 63.43,
+          "display_median": 10.0,
+          "raw_median": 12.4508
+        }
+      },
+      "availability": {
+        "beta_duration": 909,
+        "duration_bucket_label": 909,
+        "asset_scale_billion": 918,
+        "credit_exposure_pct": 918,
+        "rate_exposure_pct": 918,
+        "leverage": 0,
+        "credit_scope": "top5_holdings_partial",
+        "leverage_scope": "unavailable_in_schema"
+      },
+      "partition": {
+        "verdict": "cap_saturates_every_bucket",
+        "note": "每个桶的展示中位数都等于封顶值，分桶不能恢复区分度",
+        "min_cap_pct": 54.68,
+        "max_cap_pct": 77.19,
+        "all_bucket_medians_at_cap": true
+      },
+      "notes": [
+        "封顶来自契约 CAPS['sortino']，指标公式未改动",
+        "分桶只做诊断；阈值是否分区由上层决策，本模块不改 screen_threshold",
+        "杠杆字段在 schema 中不存在，不得用持仓占比反推",
+        "信用暴露仅前五大持仓，partial，不能当作全组合久期/信用敞口"
+      ]
+    },
+    "by_style": [
+      {
+        "style_code": "bond_pure",
+        "n": 2620,
+        "capped": 585,
+        "cap_pct": 22.33
+      },
+      {
+        "style_code": "bond_secondary_enhanced",
+        "n": 1080,
+        "capped": 5,
+        "cap_pct": 0.46
+      },
+      {
+        "style_code": "bond_short",
+        "n": 918,
+        "capped": 577,
+        "cap_pct": 62.85
+      },
+      {
+        "style_code": "bond_index",
+        "n": 650,
+        "capped": 254,
+        "cap_pct": 39.08
+      },
+      {
+        "style_code": "bond_convertible",
+        "n": 577,
+        "capped": 2,
+        "cap_pct": 0.35
+      },
+      {
+        "style_code": "bond_primary_enhanced",
+        "n": 417,
+        "capped": 61,
+        "cap_pct": 14.63
+      },
+      {
+        "style_code": "bond_credit",
+        "n": 417,
+        "capped": 38,
+        "cap_pct": 9.11
+      },
+      {
+        "style_code": "bond_rate",
+        "n": 254,
+        "capped": 21,
+        "cap_pct": 8.27
+      }
+    ],
+    "by_period": [
+      {
+        "period_days": 365,
+        "n": 918,
+        "capped": 577,
+        "cap_pct": 62.85
+      },
+      {
+        "period_days": 730,
+        "n": 863,
+        "capped": 463,
+        "cap_pct": 53.65
+      },
+      {
+        "period_days": 1095,
+        "n": 745,
+        "capped": 453,
+        "cap_pct": 60.81
+      },
+      {
+        "period_days": 1460,
+        "n": 658,
+        "capped": 476,
+        "cap_pct": 72.34
+      },
+      {
+        "period_days": 1825,
+        "n": 438,
+        "capped": 276,
+        "cap_pct": 63.01
+      }
+    ]
+  }
+}
