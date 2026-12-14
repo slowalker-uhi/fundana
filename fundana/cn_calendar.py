@@ -1,11 +1,20 @@
-"""中国交易日历（仅用于调度，不参与净值/指标口径）。
+"""中国交易日历（官方表 + 三态判定）。
 
-规则：周一至周五且不在法定节假日休市日。调休上班的周末不开市——基金公司
-不会因为调休而在周六披露净值。节假日表来自中国政府网 2025-11-04 发布的
-《国务院办公厅关于2026年部分节假日安排的通知》。
+口径（D-123，Stage 6.19/6.20）：
+  官方年份  trading = 周一至周五且不在法定节假日休市日；周末调休上班不开市。
+  closed    官方年份里的周末/休市日。
+  unknown   **该年没有官方节假日表**——应披露日是"证不出来的"，不是"按工作日
+            推断出来的"（trading_day_state 返回 "unknown"）。
 
-每年国务院发布下一年安排后必须补表；未登记年份按“工作日即交易日”回退，
-并在 next_run_at 的行为上表现为可能多在节假日空跑一次（不会漏跑）。
+调用方分工（这一点必须分清，混用就是 D-123 要修的那种错）：
+  * 覆盖率/到期/发布门禁：只认 official 年份；拿到 unknown 一律沿用
+    coverage_policy.BLOCK_CALENDAR_UNKNOWN 阻断放行，禁止用工作日近似给
+    春节/国庆整周休市算"应披露却没披露"。
+  * 调度（scheduler / next_run_at / 缺口扫描）：为了不漏跑，unknown 年份仍按
+    工作日近似执行——这是**排程近似**，不是交易事实，也不得回灌进门禁。
+
+节假日表来自中国政府网 2025-11-04 发布的《国务院办公厅关于2026年部分节假日
+安排的通知》；每年国务院发布下一年安排后必须补表，补表前该年份门禁按 unknown 阻断。
 """
 from __future__ import annotations
 
@@ -40,9 +49,10 @@ def is_holiday(day: date) -> bool:
     return day.isoformat() in HOLIDAYS.get(day.year, frozenset())
 
 
-# ── 节假日表覆盖度（F-118）─────────────────────────────────────────────
-# 未登记年份目前按"工作日即交易日"回退：不会漏跑，但会在法定节假日空跑一次，
-# 也会让 next_run_at 指向休市日。把这件事变成可见状态，而不是静默假设。
+# ── 节假日表覆盖度（F-118 / D-123）────────────────────────────────────
+# 未登记年份**不做交易日推断**：trading_day_state 返回 "unknown"，覆盖率/到期/
+# 发布门禁按 calendar_unknown_year 阻断（不得默认"是交易日"，也不得按工作日近
+# 似放行）。只调度为了不漏跑仍按工作日近似执行，并在状态里如实标出来。
 OFFICIAL_YEARS: frozenset[int] = frozenset(HOLIDAYS)
 
 
@@ -79,15 +89,40 @@ def coverage(start: date | None = None, days: int = 400) -> dict:
         "first_missing": None if first_missing is None else first_missing.isoformat(),
         "status": "ok" if not missing else "warn",
         "detail": ("节假日表覆盖至 %s" % end.isoformat() if not missing else
-                   "节假日表未登记 %s：这些日期按“工作日即交易日”回退，"
-                   "会在法定节假日空跑，属于已知精度损失（需国务院发布后补表）"
+                   "节假日表未登记 %s：这些年份的应披露日无法证实，到期/发布门禁按"
+                   " calendar_unknown_year 阻断（D-123，禁止按工作日推断放行）；"
+                   "调度仍按工作日近似运行，需国务院发布后补表"
                    % "、".join(str(y) for y in missing)),
     }
 
 
+TRADING = "trading"
+CLOSED = "closed"
+UNKNOWN = "unknown"
+STATES = (TRADING, CLOSED, UNKNOWN)
+
+
+def trading_day_state(day: date) -> str:
+    """三态交易日判定（门禁与健康页只认这个）。
+
+    "trading" / "closed" 只在该年份有官方表时给出；没有官方表返回 "unknown"，
+    不按工作日猜——未知就是未知，放行由 coverage_policy 阻断。
+    """
+    if not is_official(day):
+        return UNKNOWN
+    return TRADING if (day.weekday() < 5 and not is_holiday(day)) else CLOSED
+
+
 def is_trading_day(day: date) -> bool:
-    """周一至周五且非休市日。周末调休上班仍然返回 False。"""
-    return day.weekday() < 5 and not is_holiday(day)
+    """**仅供调度**的布尔近似：官方年份 = 周一至周五且非休市日（调休上班仍 False）；
+    未登记年份按工作日近似返回，只为不漏跑，不代表当天真的开市，也不得用于
+    覆盖率/到期/发布判定（那边请用 trading_day_state，unknown 一律阻断）。"""
+    state = trading_day_state(day)
+    if state == CLOSED:
+        return False
+    if state == TRADING:
+        return True
+    return day.weekday() < 5
 
 
 def next_trading_day(day: date) -> date:

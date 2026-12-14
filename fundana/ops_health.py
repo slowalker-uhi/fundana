@@ -568,7 +568,9 @@ def discover_gaps(conn, cfg, business_date: str, *, as_of: str | None = None,
 
     out = {"as_of": as_of, "business_date": business_date,
            "missing_on_as_of": 0, "historical_gap": 0, "never_nav": 0,
-           "enqueued": 0, "skipped_over_limit": False}
+           "enqueued": 0, "skipped_over_limit": False,
+           # 缺口扫描里遇到"无官方年表"的天数（按工作日近似扫过，仅调度近似）
+           "historical_gap_unknown_calendar_days": 0}
     today_missing = missing_on(as_of)
     hot = [c for c in today_missing if c in base_pass]
     cold = [c for c in today_missing if c not in base_pass]
@@ -583,10 +585,18 @@ def discover_gaps(conn, cfg, business_date: str, *, as_of: str | None = None,
     # 历史单日缺口：只回看最近几个交易日，且只取"之后有净值"的基金（说明它活着）。
     end_d = db.parse_ts(as_of)
     if end_d is not None:
+        from . import cn_calendar
         day = end_d.date() - timedelta(days=1)
         checked = 0
         while checked < max(1, int(lookback_days)) and (end_d.date() - day).days <= 21:
-            if day.weekday() < 5:
+            # D-123：缺口扫描按三态日历走。unknown 年份不把工作日当交易日，但为了
+            # 不漏补数据，工作日仍扫，并单独计数——它是排程近似，不是交易事实。
+            state = cn_calendar.trading_day_state(day)
+            scan = (state == cn_calendar.TRADING
+                    or (state == cn_calendar.UNKNOWN and day.weekday() < 5))
+            if state == cn_calendar.UNKNOWN and day.weekday() < 5:
+                out["historical_gap_unknown_calendar_days"] += 1
+            if scan:
                 # 前后都要有净值才算"单日缺口"：只有后面有净值的是新基金首次披露，
                 # 只有前面有净值的是清盘/停更，两类都不能当历史缺口灌进队列。
                 codes = [r[0] for r in conn.execute(
@@ -665,12 +675,36 @@ def consume_gaps(conn, fetch_one, *, limit: int = 200, max_attempts: int = 5,
     return stats
 
 # ── 3. 日更健康快照 ─────────────────────────────────────────
-def _last_weekday(today: date) -> date:
-    """上一工作日（不含今天）。中国节假日不建模，只做粗粒度滞后判据。"""
+def _expected_business_day(today: date) -> dict[str, Any]:
+    """上一交易日（不含今天）——只在官方日历年份给日期，未知年份返回 None。
+
+    D-123：旧实现固定跳周末并把它写成"上一工作日"，等于把工作日当交易日。
+    现在按 cn_calendar.trading_day_state 三态判定：
+      trading → 就是这个日期；
+      closed  → 继续往前找（官方表里的休市日/周末）；
+      unknown → 该年没有官方节假日表，日期不可证实，返回 None + calendar_unknown_year，
+                调用方不得再拿工作日近似去说"落后 N 天"。
+    """
+    from . import cn_calendar, coverage_policy
+
     day = today - timedelta(days=1)
-    while day.weekday() >= 5:
+    for _ in range(14):
+        state = cn_calendar.trading_day_state(day)
+        if state == cn_calendar.TRADING:
+            return {"date": day, "state": "official", "code": None,
+                    "reason": None, "detail": None}
+        if state == cn_calendar.UNKNOWN:
+            return {"date": None, "state": "unknown",
+                    "code": coverage_policy.BLOCK_CALENDAR_UNKNOWN,
+                    "reason": "no_official_holiday_table_for_%d" % day.year,
+                    "detail": ("%d 年没有官方节假日表：上一交易日无法证实，"
+                               "按 calendar_unknown_year 处理（不以工作日推断，D-123）"
+                               % day.year)}
         day -= timedelta(days=1)
-    return day
+    return {"date": None, "state": "unknown",
+            "code": coverage_policy.BLOCK_CALENDAR_UNKNOWN,
+            "reason": "no_trading_day_within_14_days",
+            "detail": "官方表里最近 14 天都是休市日：上一交易日无法确定"}
 
 
 def _run_block(conn, now: datetime, minutes: int, cfg=None) -> dict[str, Any]:
@@ -808,6 +842,27 @@ def _pool_drift(conn, ctx, scope: dict) -> dict:
                reason_counts=counts)
     return out
 
+def _coverage_semantics() -> dict[str, Any]:
+    """覆盖率口径说明（D-122）：放行看 strict 到期 97%，其余口径只作诊断。
+
+    只把口径写清楚，不改任何阈值或计算（阈值仍是 coverage_policy.DUE_MIN 等常量）。
+    """
+    from . import coverage_policy
+
+    return {
+        "gate_basis": "due_strict",
+        "gate_threshold_pct": round(100.0 * coverage_policy.DUE_MIN, 2),
+        "strict_denominator": ("真实到期义务（due）+ unknown_lifecycle；"
+                               "不含 grace_new_fund（成立未满宽限期、从未有净值）"),
+        "strict_reasons": list(coverage_policy.STRICT_REASONS),
+        "grace_excluded_reason": coverage_policy.GRACE_PENDING_REASON,
+        "diagnostic_only": ["due_attainment", "full_attainment", "legacy_coverage_90"],
+        "note": ("放行看 strict 到期覆盖 97%（D-122）；旧 90% 全量选日与 legacy 读数"
+                 "只作诊断，不是放行资格；due/full 读数用于解释缺口，不得替代 strict；"
+                 "阈值 97% 与分母口径不得为达标而调整"),
+    }
+
+
 def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
     """净值健康：三口径同时给出，主口径 = 应披露池（F-04 / F-16）。
 
@@ -823,7 +878,8 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
 
     types = cfg.get("universe", "types") or None
     ctx = runcontext.latest_published(conn) or runcontext.latest(conn)
-    # 没有运行快照时按"库里最新的净值日"评估，取不到再退上一工作日。
+    # 没有运行快照时按"库里最新的净值日"评估；库里也没有日期证据时不再退
+    # "上一工作日"（D-123），而是让 _expected_business_day 给出 unknown 并如实返回。
     # 用 now.date() 会让周一永远差一天；用"昨天"又会在当天数据已入库时错判。
     business_date = (ctx or {}).get("business_date")
     if not business_date:
@@ -832,7 +888,21 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
                 "SELECT MAX(nav_date) FROM fund_nav_daily").fetchone()[0]
         except Exception:                        # noqa: BLE001 - 空库/缺表
             business_date = None
-    business_date = str(business_date or _last_weekday(now.date()).isoformat())[:10]
+    exp = _expected_business_day(now.date())
+    if not business_date and exp["date"] is not None:
+        business_date = exp["date"].isoformat()
+    if not business_date:
+        # D-123：日历未知且库里没有日期证据时，不拿工作日编一个业务日出来。
+        return {"status": "unknown",
+                "detail": "业务日无法确定：%s" % (exp.get("detail") or "缺少日期证据"),
+                "expected_business_date": None,
+                "lag_days": None,
+                "source": "none",
+                "calendar": {"state": exp["state"], "code": exp.get("code"),
+                             "reason": exp.get("reason"),
+                             "detail": exp.get("detail")},
+                "coverage_semantics": _coverage_semantics()}
+    business_date = str(business_date)[:10]
     try:
         # 池只算一次：coverage_report 接受 pools 入参，健康页再用同一份算成员漂移，
         # 免得同一请求里两套分母（F-100 的一半根因就是两处各算一套）。
@@ -841,11 +911,11 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
                                               pools=scope)
     except Exception as exc:                      # noqa: BLE001 - 健康页不能因口径异常 500
         return {"status": "unknown", "detail": "净值覆盖率计算失败: %s" % exc}
-    expected = _last_weekday(now.date())
+    expected = exp["date"]
     frozen_eff = (ctx or {}).get("nav_as_of")
     eff = frozen_eff or report["should_disclose"]["effective_date"]
     lag = None
-    if eff:
+    if eff and expected:
         try:
             lag = (expected - date.fromisoformat(str(eff)[:10])).days
         except ValueError:
@@ -855,10 +925,12 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
     status = "ok"
     detail = "有效净值日 %s" % (eff or "缺失")
     if not eff:
-        status, detail = "fail", "没有任何日期达到覆盖率门槛"
+        # 这里的"门槛"是旧 90% 全量选日读数，不是放行资格（D-122：放行看 strict 到期 97%）。
+        status = "fail"
+        detail = "没有任何日期达到旧 90% 全量选日读数（仅诊断；放行看 strict 到期 97%）"
     elif lag is not None and lag > int(warn_days):
         status = "warn"
-        detail = "有效净值日 %s 落后上一工作日 %d 天" % (eff, lag)
+        detail = "有效净值日 %s 落后上一交易日 %d 天" % (eff, lag)
     # §十一：连续无新有效净值日是"数据停了"的强信号，超过 fail 阈值必须冒头，
     # 不能靠日常 warn 混在噪音里——那正是第四阶段停摆 4 天没人发现的原因。
     fail_days = cfg.get("ops", "nav_stale_fail_days", default=DEFAULT_NAV_STALE_FAIL_DAYS)
@@ -869,6 +941,13 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
     detail += "（池口径 %d 只，覆盖 %s%%；筛选池 %d 只；未知生命周期 %d 只）" % (
         sd.get("size") or 0, "%.2f" % cov_pct if cov_pct is not None else "-",
         report["screening"]["size"], report["excluded"]["unknown_lifecycle"])
+    # D-122/D-123：覆盖读数与放行口径必须一句话说清，避免 90% 被读成发布资格。
+    detail += "；放行看 strict 到期覆盖 97%%（分母=真实到期义务+未知生命周期，不含 grace）"
+    if exp["state"] != "official":
+        # 上一交易日不可证实时不升级成故障，但也绝不显示 ok 装作已经算过。
+        if status == "ok":
+            status = "unknown"
+        detail += "；%s" % (exp.get("detail") or "日历未知（calendar_unknown_year）")
     conflicts = list(report.get("conflicts") or [])
     # F-100：发布口径与当前候选口径必须**同时**出现在健康页，且成员漂移要逐只可见。
     # 旧实现只在两个百分数差 > 0.5pp 时才记冲突，24 只成员进出（0.26pp）被容差吞掉，
@@ -912,9 +991,15 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
         "max_date": (sd.get("by_date") or [{}])[0].get("date") if sd.get("by_date") else None,
         "business_date": (ctx or {}).get("business_date") or business_date,
         "metric_as_of": (ctx or {}).get("metric_as_of"),
-        "expected_business_date": expected.isoformat(),
+        "expected_business_date": expected.isoformat() if expected else None,
+        "expected_business_date_state": exp["state"],
+        "calendar": {"state": exp["state"], "code": exp.get("code"),
+                     "reason": exp.get("reason"), "detail": exp.get("detail")},
         "lag_days": lag,
+        # 兼容字段：这是旧 90% 全量选日读数，只作诊断，不是放行资格。
         "min_coverage_pct": report["min_coverage_pct"],
+        "min_coverage_basis": "legacy_90_diagnostic_only",
+        "coverage_semantics": _coverage_semantics(),
         "pools": {
             "should_disclose": {"size": sd.get("size"), "covered": sd.get("covered"),
                                 "coverage_pct": cov_pct,
@@ -1307,7 +1392,11 @@ def _business_block(conn, cfg, now: datetime) -> dict[str, Any]:
 
 
 def _calendar_block(now: datetime, *, days: int = 400) -> dict[str, Any]:
-    """F-118：节假日表是否覆盖到未来窗口。未登记年份是已知精度损失，必须可见。"""
+    """F-118 / D-123：节假日表覆盖度 + 未登记年份对门禁的真实影响。
+
+    未登记年份不是"精度损失"：它是应披露日不可证实，到期/发布门禁按
+    calendar_unknown_year 阻断（不得默认交易日）。这里必须把这件事说出来。
+    """
     from . import cn_calendar
     try:
         cov = cn_calendar.coverage(start=now.date(), days=days)
@@ -1315,9 +1404,12 @@ def _calendar_block(now: datetime, *, days: int = 400) -> dict[str, Any]:
         return {"status": "unknown", "detail": "交易日历不可用：%s" % exc}
     out = dict(cov)
     out["kind"] = "calendar"
+    out["gate_effect"] = ("none" if not cov["missing_years"] else
+                          "blocked: calendar_unknown_year（未登记年份到期/发布门禁阻断）")
     if cov["missing_years"]:
-        out["hint"] = ("节假日表只影响调度时点，不影响净值/指标口径；"
-                       "补表后 next_run_at 才不会落在休市日。")
+        out["hint"] = ("未登记年份的应披露日无法证实：到期/发布门禁按 calendar_unknown_year"
+                       " 阻断（D-123，禁止按工作日推断放行）；调度仍按工作日近似运行，"
+                       "补表后 next_run_at 才不会落在休市日、门禁也不再阻断。")
     return out
 
 

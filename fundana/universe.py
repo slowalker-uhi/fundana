@@ -9,7 +9,8 @@ no_nav_never（estab 已知、从没净值）与 unknown_lifecycle（estab 缺�
 
     monitor           采集监控池：在册基金全量（含清盘、停更、未知生命周期）
     should_disclose   应披露池：business_date 当天按规则应有净值的基金
-                      —— **90% 门槛唯一的分母**
+                      —— strict 到期门禁的分母基础（真实到期义务 + 未知生命周期，
+                      不含 grace_new_fund，门槛 97%，D-122）；旧 90% 全量读数只作诊断
     screening         有效筛选池：应披露池中当天确有净值的基金（screen 实际消费）
     unknown           未知生命周期：estab 缺失且从未有净值
     pending           宽限期内：estab 在 grace_days 内且尚无净值（建仓期）
@@ -338,10 +339,12 @@ def coverage_report(conn, cfg, business_date: str, types=None,
     #   选日（effective_date）：分母 = eligible（有净值历史的成员）。这是 F-37
     #     的成果——从无净值的新基金回答不了"哪天是全市场有效净值日"，把它们
     #     留在日期分母里只会让有效日随新基金入库不断倒退。
-    #   发布资格（publish_qualified）：分母 = 应披露池**全量**，90% 门槛只认这个。
-    #     选日合格但全量不足 → 允许继续等披露，不允许发布新榜单。
+    #   publish_qualified：这里是**旧 90% 全量读数**，D-122 起只作诊断，不是放行
+    #     资格——放行由 coverage_policy 的 strict 到期口径决定（分母 = 真实到期义务
+    #     + 未知生命周期，不含 grace_new_fund，门槛 97%）。保留该字段是为了让历史
+    #     generation 与看板口径可对比；不得拿它反推"够不够发布"。
     # Stage 6.4 把发布资格也换成 eligible，等于用口径把 90% 做上去（12-09 全量
-    # 89.42% 却发布了新榜单），这里把它拆回来。
+    # 89.42% 却发布了新榜单），这里把它拆回来（拆的是旧口径读数，不是放行权）。
     sd_eff = _effective(sd_by_date, eligible or should, need, not_before=not_before)
     # 有效日用的是"有净值历史的成员"分母（eligible），下载/门槛判定必须同源，
     # 否则会出现"有效日=12-09（eligible 口径 90.4%）但覆盖率报 88.17%"的自相矛盾。

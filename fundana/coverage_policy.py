@@ -80,10 +80,11 @@ BLOCK_DUE = "due_coverage_below_97"
 BLOCK_DATE = "date_anomaly_above_5pct"
 BLOCK_EMPTY = "empty_universe"
 # D-123（Stage 6.19）：日历未知即阻断。到期判定建立在"今天是不是应披露日"上，
-# 而应披露日来自交易所日历。某年没有官方节假日表时，cn_calendar 会按"工作日即
-# 交易日"回退 —— 那是排程用的近似，不能拿来给覆盖率门禁做判据：春节/国庆这类
-# 整周休市会被算成"应披露却没披露"，门禁数字随假期漂移。
-# 所以只要业务日的年份不在官方表里，一律阻断，让人去补表，而不是让门禁自己猜。
+# 而应披露日来自交易所日历。某年没有官方节假日表时，cn_calendar.trading_day_state
+# 返回 "unknown" —— 应披露日无法证实，门禁不得自行猜：春节/国庆这类整周休市会
+# 被算成"应披露却没披露"，门禁数字随假期漂移。
+# 所以只要业务日的年份不在官方表里，一律阻断（calendar_unknown_year），
+# 让人去补表，而不是让门禁自己猜。
 BLOCK_CALENDAR_UNKNOWN = "calendar_unknown_year"
 
 # 政策模式（Stage 6.10 §8.4）：三档必须能被显式区分，任何一档都不能靠"另一档
@@ -476,8 +477,9 @@ def classify_funds(conn, cfg, business_date: str, as_of: str | None = None, *,
                               evidence, grace_days=grace_days,
                               new_fund_days=new_fund_days,
                               overdue_window_days=overdue_window_days))
-    # D-123：业务日所在年份没有官方节假日表时，"今天是不是应披露日"本身是未知的。
-    # 不能拿回退规则（工作日=交易日）去判"不该披露"——那会把春节/国庆算成欠披露。
+    # D-123：业务日所在年份没有官方节假日表时，"今天是不是应披露日"本身是未知的
+    # （cn_calendar.trading_day_state == "unknown"，不是"按工作日推断"）。
+    # 未知不能拿来判"不该披露"——那会把春节/国庆算成欠披露。
     # 保守做法：daily/weekly 一律按到期计入（宁可多试一次），并打独立 basis，
     # 同时由 summarize 的 BLOCK_CALENDAR_UNKNOWN 阻断发布。
     cal = calendar_state(business_date)
@@ -494,16 +496,23 @@ def calendar_state(day: str | date | None) -> dict[str, Any]:
     """业务日的日历证据状态（D-123）。
 
     official = 该年份有官方节假日表，应披露日判定可用；
-    unknown  = 没有官方表，只能按"工作日即交易日"回退 —— 此时到期门禁必须阻断。
+    unknown  = 没有官方表，应披露日**无法证实**（不是"按工作日推断出的交易日"）
+               —— 此时到期/发布门禁必须阻断，code 固定为 calendar_unknown_year。
     """
     d = day if isinstance(day, date) else _d(str(day or ""))
     if d is None:
         return {"date": None, "official": False, "state": "unknown",
-                "reason": "business_date_unparsable"}
+                "code": BLOCK_CALENDAR_UNKNOWN,
+                "reason": "business_date_unparsable",
+                "detail": "业务日缺失/不可解析：应披露日无法证实，按 calendar_unknown_year 阻断"}
     ok = bool(cn_calendar.is_official(d))
     return {"date": d.isoformat(), "official": ok,
             "state": "official" if ok else "unknown",
-            "reason": None if ok else "no_official_holiday_table_for_%d" % d.year}
+            "code": None if ok else BLOCK_CALENDAR_UNKNOWN,
+            "reason": None if ok else "no_official_holiday_table_for_%d" % d.year,
+            "detail": (None if ok else
+                       "%d 年没有官方节假日表：应披露日无法证实，按 calendar_unknown_year"
+                       " 阻断放行（禁止按工作日推断；补表后恢复）" % d.year)}
 
 
 def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
@@ -643,7 +652,10 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     cal = calendar_state(business_date) if calendar_official is None else {
         "date": business_date, "official": bool(calendar_official),
         "state": "official" if calendar_official else "unknown",
-        "reason": None if calendar_official else "caller_reported_unknown"}
+        "code": None if calendar_official else BLOCK_CALENDAR_UNKNOWN,
+        "reason": None if calendar_official else "caller_reported_unknown",
+        "detail": (None if calendar_official else
+                   "调用方报告该业务日无官方日历证据：按 calendar_unknown_year 阻断")}
     if not cal["official"]:
         blocked.append(BLOCK_CALENDAR_UNKNOWN)
 
@@ -707,6 +719,18 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "legacy_min": LEGACY_MIN,
         "due_definition": ("due = daily/weekly 按日历命中 + irregular/unknown 保守计入；"
                            "lifecycle_pending（宽限/新发现/清盘）不计入但单独报数"),
+        # D-122/D-123 口径说明（文本字段，供 health/报告直接引用）：放行主判据是
+        # strict 到期 97%，分母只装真实到期义务 + unknown_lifecycle，不含 grace_new_fund。
+        "strict_definition": ("strict 分母 = 真实到期义务（due）+ unknown_lifecycle；"
+                              "不含 grace_new_fund（成立未满宽限期、从未有净值）；"
+                              "门槛 97%（due_min）"),
+        "gate_basis": "due_strict",
+        "gate_threshold_pct": round(100.0 * DUE_MIN, 2),
+        "diagnostic_only": ["due_attainment", "full_attainment", "legacy_coverage_90"],
+        "diagnostic_note": ("due/full/legacy_90 只作诊断读数与兜底，不得用它们的数字"
+                            "解释缺口或替代 strict；阈值与分母口径不得为达标而调整"),
+        "calendar_definition": ("日历未知（该年无官方节假日表）→ calendar_unknown_year"
+                                " 阻断放行；不得把工作日近似当交易日"),
         "grace_excused": excused,
         "evidence_mix": ev_kinds,
         "strict_due_covered": strict_due_cov,

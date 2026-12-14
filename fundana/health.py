@@ -77,8 +77,12 @@ def assess_gate_misrecord(notes: Any) -> dict[str, Any] | None:
     eff = d.get("effective_coverage_pct")
     return {
         "assessed_outcome": CONTROLLED_SKIP,
-        "evaluation": ("采集已完成（%s/%s 只有净值，有效日 %s，全量覆盖 %s%%，"
-                       "可发布口径 %s%%），本轮是发布资格门禁拦截，"
+        # D-122：这里的两个百分数是旧读数（全量/eligible 口径），只用于复原当时的
+        # 判断；放行资格现在由 coverage_policy strict 到期 97% 决定，不能拿这两个数
+        # 反推"当时应该发布"。
+        "evaluation": ("采集已完成（%s/%s 只有净值，有效日 %s，全量覆盖 %s%%、"
+                       "有效口径 %s%%；均为诊断读数，放行看 strict 到期 97%%），"
+                       "本轮是发布资格门禁拦截，"
                        "旧记账 failed 属记账口径错误；历史记录不改。"
                        % (funds, universe, d.get("effective_date") or "?",
                           cov if cov is not None else "?",
