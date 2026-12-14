@@ -39,7 +39,12 @@ Stage 6.21（F-148 / F-149 / D-146 / D-147 / D-150 / D-151 / D-152 / D-153 / D-1
   计入 `ignored_ratio_scale_dividends`；政策性金融债名称识别补「进出」。
 
 ### Verification
-- PENDING（部署前填写宿主与镜像内全量回归、Actions 运行号、生产验证结果）。
+- 宿主全量（e6e0728）：**2,112 tests / skipped 12 / OK / 292.5s**（`PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m unittest discover -s tests -t .`）。
+- 云端（GitHub Actions run 49242325897）：backend **2,112 tests / skipped 1 / OK / 71.5s**；frontend-static-verified / browser / image / image-verify 全 success。平台差 skipped 12 vs 1 沿用既有归因（Linux 缺部分 Windows 专用夹具）。
+- 镜像：Actions 制品 54,861,668B，docker load 后 `fundana:1.0.33` = sha256:60d61e42add3ecf2a030afbd7e42fb83b3fa541b5b459d4637aa4fb78b23ac95；容器内 `fundana.__version__` = 1.0.33。
+- 生产：12-14 16:52 完成迁移 0078–0080（schema 0080 / 96 表），healthz code_version 1.0.33；repair-metrics 重建 8,895 只（archived 80,055，failed 0）；publication 仍 414f6da3… / gen 102。
+- 生产 UI：audit/ui/stage621/deployed/ 10/10 断言通过，ZIP sha256 f9825783b25bc1ecfec48b04ed57fbd17d8bce9ae891e92f8b685aa2865e3fd9。
+- 未生效：持仓证据门（F-156）使正式榜 161→2，scheduler 保持停机，自然窗口 0/3 未起算。
 
 ## [1.0.32] - 2026-12-14
 

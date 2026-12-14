@@ -1143,3 +1143,48 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 
 - 无部署事故。执行期唯一偏差：全量测试在 UI 改动进行中跑过一次，1 项静态断言失败（test_stage614_ui_p1.NavGroupingTest 读 web/*），属并行编辑时序，非缺陷；UI 定稿后复跑。
 - 生产库写入只有两处，均有回滚口径：metrics 重算（可再算）、fund_fee_term 200 只（DELETE WHERE source='em_jjfl_archive'）。
+## 35. Stage 6.21 验收记录（2026-12-14）
+
+### 35.1 任务与授权
+
+- 用户 m29330 引用 Fundana_Stage_6.21_Complete_Codex_Prompt.md（211 行）：D-146…D-156 全部裁决，允许自主开发/测试/提交/推送/发布/受控部署；只有未知部署目标、权限不足、不可逆删除、重大架构变化、付费服务、外置存储、未授权系统操作才暂停。
+- 本轮新增需要用户裁决的事项：D-157 持仓证据门双层口径（F-156）——它决定正式榜能否发布，属产品口径而非实现细节。
+
+### 35.2 部署事实
+
+| 项 | 事实 |
+| --- | --- |
+| 镜像 | fundana:1.0.33，sha256:60d61e42add3ecf2a030afbd7e42fb83b3fa541b5b459d4637aa4fb78b23ac95，GIT_SHA e6e0728，GitHub Actions run 49242325897（五 job 全绿），制品 54,861,668B |
+| 版本自证 | 容器内 fundana.__version__ = 1.0.33；镜像 label version=sha-e6e0728（dispatch 在分支上，标签未写成 1.0.33） |
+| 状态包 | backups/20261214T161637-pre-1.0.33：9,492,194,846B / valid / PROTECTED / 含 raw / reports_vs_db true / recovery_point 79642a1373e7551bbb2329aaa2ffeb07 verified |
+| 迁移 | 0078_economic_evidence.sql / 0079_fund_metric_daily_ratios.sql / 0080_watchlist_group.sql；ledger_backfill scanned 20 / recorded 20 |
+| schema / 表 | 0080（80 迁移）/ 96 表 |
+| healthz | ok=true、status=ok、tables=96、code_version=1.0.33 |
+| 指标重建 | repair-metrics --as-of 2026-12-11 --contract fundana-risk-2026.12.1：archived 80,055 / recomputed 8,895 / failed 0 |
+| publication | 未变：414f6da355584fa7be935d61eb20e5ff、gen 102、nav/metric 2026-12-11、coverage 95.7559 |
+| 容器 | fundana-api healthy；fundana-scheduler 停机（持仓门 F-156 未裁决，不发布 gen103） |
+
+### 35.3 生产只读 smoke
+
+| 端点 | 结果 |
+| --- | --- |
+| /api/v1/healthz | status ok、tables 96、code_version 1.0.33 |
+| /api/v1/screen/thresholds | batch_id=s621capped、available=true |
+| /api/v1/watchlist | groups=[{group_name:"",count:5}]、5 行 |
+| /api/v1/watchlist?fmt=csv | 200、text/csv、6 行 × 18 列 |
+| /api/v1/strategy/evidence | LEVEL_2_FORWARD_INSUFFICIENT、research_only=true |
+| /api/v1/meta/boards | 正常 |
+| /api/v1/publications/current | 414f6da3…、gen 102 |
+
+### 35.4 自然窗口
+
+- 12-12 / 12-13 为周末，不计。
+- 1.0.33 于 12-14 部署；同日 17:07 daily --source manual --skip-publish 被 snapshot_guard: unverified_snapshot_label 拦下（showday 12-14 vs nav 12-11，样本 8,297），属 F-39 预期行为。
+- 更关键：持仓门口径未定前即使净值齐备也不会发布。自然窗口 1.0.33 为 0/3 未起算，等 D-157 裁决后从下一交易日 22:50 重新起算。
+
+### 35.5 本轮偏差与事故
+
+- Actions dispatch 在 push 之后触发，镜像 label 记录 sha-e6e0728 而非 1.0.33；已用 fundana.__version__ 与 healthz 双证，不改 tag、不重建。
+- 镜像制品下载约 15 分钟，MSYS 无 gunzip，改用 Python gzip 解压；属工具链差异，不是构建失败。
+- 部署期间未在备份窗口内 recreate：16:16 停 scheduler、16:49 备份完成，未出现 0 字节包（对比 Stage 6.15 的 F-102）。
+- 筛选复算产生的 3 个 run（s621check / capped 反事实 / batch 复用被拒）都写在库副本或生产新 run，未覆盖 gen102 的冻结记录。

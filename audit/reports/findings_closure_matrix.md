@@ -951,3 +951,35 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-148 的 56 只 / 128 日是全库口径，样本 200 只里只有 3 只命中；影响最大的 013835 2026-10-09 单日 +221.46% 被整段丢弃，属真实行情被误判为拆分。
 - F-147 是**展示层**口径错误：分位用截断值算，导致短债大量并列；计算本身没变。
 - F-150 的 445 族 family_id=fcode 与 445 个数字 class_letter 是同一批数据的两面，修一次即可同时解决，不要按「两个缺陷」记。
+
+## Stage 6.21 更新（2026-12-14）
+
+状态口径不变：FIXED = 代码已改且有测试/证据；PARTIAL = 部分场景已修；OPEN = 已定位未修；BY-DESIGN = 有意为之。**三态**：代码实现 / 隔离验证 / 生产生效，不得混写。
+
+| 编号 | 级别 | 状态 | 位置 | 问题 | 证据 / 处理 |
+|---|---|---|---|---|---|
+| F-146 | P1 | FIXED | fundana/metrics/identity.py、迁移 0078、publish/metric_snapshot.py | 冻结快照与现算值不可解释地不一致（原记录 72 行） | 逐字段比对得 77 行；A/B 变体重算 77/77 与冻结值 1e-12 一致；computed_at 2026-12-14T09:08–09:10 晚于 publication 12-12T22:58 → 差异来自发布后重算。calc_sha 落库（80,055 行无 NULL），旧 unknown 不伪填 |
+| F-147 | P1 | FIXED | fundana/screen/engine.py、thresholds.py、metrics/pit.py、迁移 0079 | 同类分位用截断值计算导致并列与位移 | ratio_basis=raw + 2% 滞回；Sortino 平均位移 2.4508 点 / P90 12.12 / Spearman 0.9894；日表 0079 加 raw_*，raw 缺失回落并在 thresholds 记 raw_fallback_rows |
+| F-148 | P0 | FIXED | fundana/metrics/evidence.py、window.py、engine.py、迁移 0078 | 「acc=unit 同比例即拆分」误删真实涨跌，51 只 / 122 日 | 六条判定顺序 + DROP 隔离；013835 10-09 判 extreme_level_shift_no_event；nav_step_evidence 1,629 行（use_growth 1,529 / drop 90 / zero_split 10）；契约升 2026.12.2 |
+| F-149 | P1 | PARTIAL | fundana/metrics/totalreturn.py | 分红事件缺失（57/200 只有分叉而无事件） | 缩放派生闸：14,236/14,516 派生分红（98.4%，53 只）因 unit/acc 比值越界被拒；公告级分母仍 0，80% 目标不宣称达成 |
+| F-150 | P2 | FIXED | fundana/fuse/identity.py | 份额族后缀缺陷（41 族含 /、32 族 (后端)） | CLASS_PAIR / BACKEND_SUFFIXES；families 5,079→5,026、缺陷 41/32→0；剩 1 条 base_ends_letter_run（F-158） |
+| F-151 | P2 | PARTIAL | fundana/fees/model.py、store.py | 费率无生效日；赎回档区间 NULL 被当作覆盖全部天数 | Tier.band_known：双边 NULL 记 redemption_band_unknown:N（002603 持 1,000 天不再误判 1.5%）；条款生效日回填未做 |
+| F-152 | P2 | FIXED | fundana/publish/metric_snapshot.py | ON CONFLICT 覆盖 live 行 | 改只插入；内容不同写 publication_metric_assessment(content_mismatch) 并返回 conflict；生产 1,547 行 written_at 非空、assessment 0 |
+| F-153 | P2 | FIXED | 同上 + 0078 | 快照不含 return_basis / basis_quality | VALUE_COLUMNS 增 return_evidence / unconfirmed_steps / calc_sha；content_sha 规范化后写入 |
+| F-154 | P3 | BY-DESIGN | fundana/metrics/risk.py | cap 对称截断（-10.0 命中 cap） | 沿用；显示层并列原始值与可靠性 |
+| F-156 | P0 | OPEN | fundana/holdings_evidence.py:636、fundana/screen/engine.py:701 | 持仓证据门要求 scope=full，而季报只披露前五/前十 → 正式榜 161→2 | 155 只 L8H：scope_top5 94 / insufficient_identity 80 / partial_deep 37 / top10 21 / no_holdings 2；覆盖率中位数 30.23%；反事实（取消 scope 淘汰）可恢复 72 只、仍 83 只被身份判死；**scheduler 停机、不发布 gen103**；D-157 待裁决 |
+| F-157 | P2 | OPEN | fundana/fees/model.py | 赎回档双边 NULL 无法区分「未披露」与「全区间」 | band_known 只解决「不误判」，语义仍需供应商区间补全 |
+| F-158 | P3 | OPEN | fundana/fuse/identity.py | 1 条 base_ends_letter_run 残留（LO 形态） | 需人工核后单点修 |
+| F-159 | P2 | OPEN | fund_metric_daily（12.1 旧行） | 同一 as_of 并存 12.1 与 12.2 两套行，旧行 raw_* 全 NULL | PIT 读 17,790 行，其中 raw_sortino 非空 7,209；旧行只能回落，不得回填 |
+
+沿续复核对齐（Stage 6.20 遗留）：F-110 由「PARTIAL（采集会写台账）」升级为 **OPEN P0（门槛口径过严，见 F-156）**；F-131 / F-144 / F-118 / F-155 维持 FIXED；F-129 仍未在恢复演练中复核。
+
+**计数（Stage 6.21）**：新增 13 项 → **FIXED 6**（F-146 / F-147 / F-148 / F-150 / F-152 / F-153）、**PARTIAL 2**（F-149 / F-151）、**OPEN 4**（F-156 / F-157 / F-158 / F-159）、**BY-DESIGN 1**（F-154 沿续）。
+
+**三态提醒（本轮最容易写错的六处）**：
+- F-148 的 FIXED 是「分类与隔离已落库」（生产 80,055 行重算、nav_step_evidence 1,629 行），**不等于**「所有收益都正确」：82 只仍 unconfirmed、22,413 只 no_series。
+- F-146 的 77 行差异**不是净值修订、也不是算式漂移**，是发布后重算覆盖了可变聚合表；引「算式漂移」即为错。
+- F-147 的位移数字是**百分位排名口径**（Sortino 2.45 点），与报告早期「21.176 点」不是同一指标；top10 交集恒为 10，不可当作「排序稳定的证据」。
+- F-150 只修身份后缀，**没有**做族代表切换，也没有改榜单成员。
+- F-156 是**口径结构性不可达**（top5 披露 vs 要求 full），不是采集失败，也不是 raw 口径造成（capped 反事实完全相同）。
+- F-149 的 98.4% 是「派生分红被拒比例」，**不是**「事件覆盖率 98.4%」。
