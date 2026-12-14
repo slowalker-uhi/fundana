@@ -196,6 +196,19 @@ class TestSemantics(unittest.TestCase):
         self.assertEqual(split_class("易方达信用债债券A"), ("易方达信用债债券", "A"))
         self.assertEqual(split_class("易方达信用债债券"), ("易方达信用债债券", None))
 
+    def test_split_class_handles_slash_two_letters_and_backend(self):
+        # D-150：旧实现这三类都会建出假身份（41 个带 /、32 个 (后端)、1 个残留 L/O）
+        self.assertEqual(split_class("富国稳健增强债券A/"), ("富国稳健增强债券", "A"))
+        self.assertEqual(split_class("富国稳健增强债券 A /"), ("富国稳健增强债券", "A"))
+        self.assertEqual(split_class("鹏华丰瑞债券LO"), ("鹏华丰瑞债券", "LO"))
+        self.assertEqual(split_class("华夏债券（后端）"), ("华夏债券", "后端"))
+        # A/B 是两个收费方式写在同一个名字里，整体当类别标签（20 族属此类）
+        self.assertEqual(split_class("华夏债券A/B(后端)"), ("华夏债券", "A/B"))
+        self.assertEqual(split_class("融通债券A/B(后端)"), ("融通债券", "A/B"))
+        # 产品形态词不是类别后缀：ETF/LOF 必须留在基名里
+        self.assertEqual(split_class("华夏上证50ETF"), ("华夏上证50ETF", None))
+        self.assertEqual(split_class("南方原油LOF"), ("南方原油LOF", None))
+
     def test_style_convertible_priority(self):
         self.assertEqual(classify_bond_name("XX可转债债券A", "000003"), "convertible")
         # 东财把可转债基金归入混合二级，名称证据必须优先于类型标签

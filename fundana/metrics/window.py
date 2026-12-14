@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Sequence
 
-from . import contract
+from . import contract, evidence
 
 
 @dataclass
@@ -52,6 +52,17 @@ class Window:
     event_returns: int = 0
     events_applied: int = 0
     events_orphan: int = 0
+    # F-148（Stage 6.21）：逐观测步骤的经济证据分类。unconfirmed/conflict 步数不是
+    # 装饰性计数：它们决定这个窗口的收益与风险能不能进入正式链路（engine 写
+    # return_evidence，screen 据此退出资格）。step_evidence 只保留异常步骤
+    # （拆分签名/极端跳变/被丢观测），正常日不入库。
+    unconfirmed_steps: int = 0
+    conflict_steps: int = 0
+    market_move_rows: int = 0
+    split_zero_rows: int = 0
+    level_derived_rows: int = 0
+    evidence_counts: dict[str, int] = field(default_factory=dict)
+    step_evidence: list[dict] = field(default_factory=list)
 
     @property
     def n(self) -> int:
@@ -216,7 +227,12 @@ def split_kind(ratio: float | None) -> str | None:
 
 def split_stats(rows: Sequence[NavRow], anchor: NavRow | None = None
                 ) -> tuple[int, int]:
-    """窗口内的拆分事件计数 -> (clean, unproven)。只统计相邻观测。"""
+    """窗口内的拆分事件计数 -> (clean, unproven)。只统计相邻观测。
+
+    F-148：比例"不是标准因子"本身不能证明是拆分 —— 结构比例字段（acc=k·unit）
+    上任何一次真实大涨都满足"同比例"。这里用证据分类判定：growth 与净值环比
+    一致的真实行情不计入拆分；只有缺 growth 或与环比冲突的跳变才算 unproven。
+    """
     clean = 0
     unproven = 0
     prev = anchor
@@ -224,12 +240,53 @@ def split_stats(rows: Sequence[NavRow], anchor: NavRow | None = None
         if prev is not None:
             sp = split_ratio(r, prev)
             if sp is not None and abs(sp - 1.0) > 0.05:
-                if split_kind(sp) == "clean":
+                ev = evidence.classify_step(
+                    prev_date=prev.nav_date, cur_date=r.nav_date,
+                    unit_prev=prev.unit_nav, unit_cur=r.unit_nav,
+                    acc_prev=prev.acc_nav, acc_cur=r.acc_nav,
+                    growth_pct=r.growth_pct, ratio=sp,
+                    split_kind=split_kind(sp))
+                if ev.decision == evidence.ZERO_SPLIT:
                     clean += 1
-                else:
+                elif ev.decision == evidence.DROP_UNCONFIRMED:
                     unproven += 1
         prev = r
     return clean, unproven
+
+def _reset_evidence(win: "Window") -> None:
+    """重置证据计数 —— 每个口径尝试（growth / accum / unit）单独判定。
+
+    resolve_returns 会依次尝试三条路径，某条路径丢弃全部观测后会落到下一条。
+    计数必须跟着"最终采用的口径"走，否则同一跳变被三条路径各记一次，
+    报告里 unconfirmed_steps 会凭空放大。
+    """
+    win.unconfirmed_steps = 0
+    win.conflict_steps = 0
+    win.market_move_rows = 0
+    win.split_zero_rows = 0
+    win.level_derived_rows = 0
+    win.evidence_counts = {}
+    win.step_evidence = []
+
+
+def _record_step(win: "Window", ev: "evidence.StepEvidence", prev_date: str,
+                 cur_date: str) -> None:
+    """累计证据计数；异常步骤（拆分签名/极端跳变/被丢观测）留逐事件证据。"""
+    win.evidence_counts[ev.step_class] = win.evidence_counts.get(ev.step_class, 0) + 1
+    if ev.decision == evidence.USE_GROWTH:
+        win.market_move_rows += 1
+    elif ev.decision == evidence.ZERO_SPLIT:
+        win.split_zero_rows += 1
+    elif ev.decision == evidence.USE_LEVEL:
+        win.level_derived_rows += 1
+    elif ev.decision == evidence.DROP_UNCONFIRMED:
+        win.unconfirmed_steps += 1
+        if ev.step_class == evidence.CONFLICT:
+            win.conflict_steps += 1
+    split_like = ev.ratio is not None and abs(ev.ratio - 1.0) > 0.05
+    if split_like or ev.decision == evidence.DROP_UNCONFIRMED:
+        win.step_evidence.append({"fcode": None, "prev_date": prev_date,
+                                  "nav_date": cur_date, **ev.as_row()})
 
 
 def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
@@ -295,7 +352,8 @@ def _count_event_returns(rows: Sequence[NavRow], anchor: NavRow | None,
 
 
 def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None,
-                   events: dict[str, tuple[float, float]] | None = None
+                   events: dict[str, tuple[float, float]] | None = None,
+                   win: "Window | None" = None
                    ) -> tuple[list[float], list[str], str | None, int, int]:
     """逐观测的有效收益序列（小数）-> (returns, base_date, 还原行数, 丢弃行数)。
 
@@ -334,9 +392,43 @@ def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None,
         pseudo_zero = False
         if prev is not None and r.unit_nav and prev.unit_nav:
             _sp = split_ratio(r, prev)
-            if _sp is not None and abs(_sp - 1.0) > 0.05 and split_kind(_sp) != "clean":
-                # 未证实的同比例跳变：这一区间的经济收益无法确认（§6.3）。
-                # 丢弃该观测但推进 prev，避免把可疑跳变记成 0% 或让后续观测跨缺口重算。
+            if _sp is not None and abs(_sp - 1.0) > 0.05:
+                # F-148：这一步带"单位与累计同比例跳变"的签名。旧实现只要比例不是
+                # 标准因子就整段丢弃，把 122/128 条真实行情（growth 与环比一致）
+                # 当成未证实拆分。现在按证据分类处理，并让窗口记账。
+                ev = evidence.classify_step(
+                    prev_date=prev.nav_date, cur_date=r.nav_date,
+                    unit_prev=prev.unit_nav, unit_cur=r.unit_nav,
+                    acc_prev=prev.acc_nav, acc_cur=r.acc_nav,
+                    growth_pct=r.growth_pct, ratio=_sp,
+                    split_kind=split_kind(_sp))
+                if win is not None:
+                    _record_step(win, ev, prev.nav_date, r.nav_date)
+                if ev.decision == evidence.USE_GROWTH and g is not None:
+                    if base is None:
+                        base = prev.nav_date
+                    out.append(g / 100.0)
+                    dates.append(r.nav_date)
+                    prev = r
+                    continue
+                if ev.decision == evidence.ZERO_SPLIT:
+                    if base is None:
+                        base = prev.nav_date
+                    out.append(0.0)
+                    dates.append(r.nav_date)
+                    prev = r
+                    continue
+                if ev.decision == evidence.USE_LEVEL and prev.unit_nav:
+                    # 供应商 growth 缺失或恒为 0，但单位净值确实在动：按净值环比
+                    # 还原这一步的价格收益，标 DERIVED_LEVEL（非独立证据）。
+                    if base is None:
+                        base = prev.nav_date
+                    out.append(r.unit_nav / prev.unit_nav - 1.0)
+                    dates.append(r.nav_date)
+                    prev = r
+                    continue
+                # CONFLICT / INSUFFICIENT：经济收益无法确认。丢弃该观测但推进 prev，
+                # 避免把可疑跳变记成 0% 或让后续观测跨缺口重算。
                 dropped += 1
                 prev = r
                 continue
@@ -424,14 +516,16 @@ def resolve_returns(window: Window, anchor: NavRow | None = None,
     window.split_events, window.split_unproven = split_stats(
         window.rows, anchor or window.anchor_row)
     growth_ok = sum(1 for r in window.rows if r.growth_pct is not None)
+    _reset_evidence(window)
     if events:
         window.events_applied = len({d for d in events
                                      if window.rows and d <= window.rows[-1].nav_date
                                      and d > (anchor.nav_date if anchor else window.rows[0].nav_date)})
         window.events_orphan = max(0, len(events) - window.events_applied)
     if growth_ok >= max(1, int(len(window.rows) * 0.9)):
+        _reset_evidence(window)
         returns, dates, base, recon, dropped = _return_series(
-            window.rows, anchor or window.anchor_row, events)
+            window.rows, anchor or window.anchor_row, events, window)
         if events:
             window.event_returns = _count_event_returns(window.rows,
                                                         anchor or window.anchor_row, events)
@@ -445,12 +539,14 @@ def resolve_returns(window: Window, anchor: NavRow | None = None,
     # accum_nav 代理：用累计净值差分（含分红，但不含分红再投资复利，属代理口径）
     acc_ok = sum(1 for r in window.rows if r.acc_nav)
     if acc_ok >= max(2, int(len(window.rows) * 0.9)):
+        _reset_evidence(window)
         returns = _diff_returns(window, "acc_nav", events)
         if returns:
             window.event_returns = max(window.event_returns,
                                        _count_event_returns(window.rows,
                                                             anchor or window.anchor_row, events or {}))
             return returns, "accum_proxy", len(returns)
+    _reset_evidence(window)
     returns = _diff_returns(window, "unit_nav", events)
     if returns:
         window.event_returns = max(window.event_returns,
@@ -495,7 +591,22 @@ def _diff_returns(window: Window, field_name: str,
                 continue
         sp = split_ratio(r, prev_row)
         if sp is not None and abs(sp - 1.0) > 0.05:
-            out.append(0.0)      # 拆分/折算：差价为 0 收益，不能记成 -50%
+            # F-148：净值差路径同样按证据分类，真实行情不再被当成拆分记 0。
+            ev = evidence.classify_step(
+                prev_date=prev_row.nav_date, cur_date=r.nav_date,
+                unit_prev=prev_row.unit_nav, unit_cur=r.unit_nav,
+                acc_prev=prev_row.acc_nav, acc_cur=r.acc_nav,
+                growth_pct=r.growth_pct, ratio=sp, split_kind=split_kind(sp))
+            _record_step(window, ev, prev_row.nav_date, r.nav_date)
+            if ev.decision == evidence.DROP_UNCONFIRMED:
+                dropped += 1
+                prev = cur
+                prev_row = r
+                continue
+            if ev.decision in (evidence.USE_GROWTH, evidence.USE_LEVEL):
+                out.append(cur / prev - 1.0)
+            else:
+                out.append(0.0)   # 拆分/折算/单位切换：差价为 0 收益，不能记成 -50%
         else:
             out.append(cur / prev - 1.0)
         dates.append(r.nav_date)

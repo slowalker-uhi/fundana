@@ -81,6 +81,10 @@ def _f(value: Any) -> float | None:
 # 副本会把这些真实分红全部丢掉，365d 收益从 −12.18% 变成 −10.83%（错得比不修还隐蔽）。
 NAV_SCALE_LO = 0.45
 NAV_SCALE_HI = 2.2
+# D-149：unit/acc 比值的可解释区间。超出即说明累计净值不是"单位净值 + 累计分红"，
+# 而是另一套报价单位，派生分红不可用。
+RATIO_SCALE_LO = 0.2
+RATIO_SCALE_HI = 5.0
 
 
 def nav_scale(conn: sqlite3.Connection, fcode: str, n: int = 60) -> float | None:
@@ -135,6 +139,33 @@ def _derived_dividend_confirmed(conn: sqlite3.Connection, fcode: str, ex_date: s
         return False
     identity = (cur[2] - prev[2]) - (cur[1] - prev[1])
     return abs(identity - div) <= max(0.0005, 0.02 * div)
+
+
+def _ratio_scale_at(conn: sqlite3.Connection, fcode: str, ex_date: str) -> bool:
+    """除息日当天的 unit/acc 比值是否超出可解释范围（缩放报价/份额基准切换）。
+
+    比值约 1 是常规（acc = unit + 累计分红），结构性 2 倍、3 倍也真实存在；但 0.01 / 0.1 /
+    100 这类是报价单位切换，此时累计恒等式推出的分红是缩放差，不是分配。取除息日与前一个
+    有效净值日两天，任一天越界即判缩放。
+    """
+    # 不复用 load_events 的 _nav_cache：那个缓存是「按日期升序的完整序列」，格式不同，
+    # 混用会把恒等式复核读成倒序三行（实证：confirmed 分红被判成未证实）。
+    try:
+        rows = [(str(r["nav_date"]), _f(r["unit_nav"]), _f(r["acc_nav"]))
+                for r in conn.execute(
+                    "SELECT nav_date, unit_nav, acc_nav FROM fund_nav_daily"
+                    " WHERE fcode=? AND nav_date<=? AND unit_nav>0 AND acc_nav>0"
+                    " ORDER BY nav_date DESC LIMIT 2",
+                    (fcode, ex_date))]
+    except sqlite3.Error:
+        return False
+    for _d, unit, acc in rows[:2]:
+        if not unit or acc is None:
+            continue
+        ratio = acc / unit
+        if ratio <= 0 or ratio < RATIO_SCALE_LO or ratio > RATIO_SCALE_HI:
+            return True
+    return False
 
 
 def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
@@ -198,7 +229,17 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
         derived_div = div > 0 and all(
             st == "DERIVED_SERIES"
             for t, d, _s, st in items if t == "dividend" and d)
-        if derived_div and not _derived_dividend_confirmed(
+        # D-149：份额级缩放审计 —— 累计净值是单位净值的 k 倍（k = 10 / 100 / 1000）时，
+        # 任何一天 Δacc − Δnav = (k−1)·Δnav，下跌就会派生出一笔"分红"。median 判据只看
+        # 基金整体，若同一基金中途换了报价基准（前段 k=1、后段 k=100），median 落在中间值
+        # 上判不出缩放；逐事件用当日 unit/acc 比值兜住，比值越界一律不作分红处理。
+        ratio_scale = _ratio_scale_at(conn, fcode, day)
+        if derived_div and ratio_scale:
+            if meta is not None:
+                meta["ignored_ratio_scale_dividends"] = \
+                    meta.get("ignored_ratio_scale_dividends", 0) + 1
+            div = 0.0
+        elif derived_div and not _derived_dividend_confirmed(
                 conn, fcode, day, div, cache=_nav_cache):
             # 派生分红是"累计净值差 − 单位净值差"反推出来的，只是候选不是事实：009605 的
             # 2026-11-30 被派生出 0.0373，但当天 unit 1.0892→1.0888、acc 1.2846→1.2842

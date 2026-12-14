@@ -377,18 +377,35 @@ def blend_annual(cand: Candidate) -> tuple[float | None, str]:
     return w["w1y"] * a1 + w["w3y"] * a3, "1y_3y"
 
 
-def _raw(cand: Candidate, key: str) -> float | None:
+# D-147（2026-12-14）：比率指标的分位与动态阈值一律用**原始值**（raw_*）。
+# 旧实现 _raw() 读的是 sortino / calmar_dec / sharpe —— 那是被 cap 截断后的列：
+# bond_short 的 sortino cap=10，风格内 61.2% 的基金并列在分位上界 69.409，
+# 动态阈值 q50 恒等于 cap 本身（10.0），等于把"截断"当成"同风格中位"。
+# 截断值仍然用于展示与评分截断标注，两者不再混用（见 reliability.py）。
+RAW_RATIO_FIELDS = {"sharpe": "raw_sharpe", "sortino": "raw_sortino",
+                    "calmar_dec": "raw_calmar"}
+
+
+def _raw(cand: Candidate, key: str, ratio_basis: str | None = None) -> float | None:
     if key == "fee":
         return _cost_1y(cand)
     if key == "scale":
         return cand["asset_scale_billion"]
     period, field, _ = METRIC_SPECS[key]
+    if field in RAW_RATIO_FIELDS and (ratio_basis or T.RATIO_BASIS) == "raw":
+        # D-147 过渡期：日快照的 raw_* 列是 0079 才加的，历史行一律 NULL。
+        # 直接返回 None 会让动态阈值整块缺失（实测 freeze_skipped:missing_required_threshold），
+        # 所以缺 raw 时回落到截断列，并在阈值里记 raw_fallback_rows 说明这一轮有多少只是回落来的。
+        raw = _m(cand, period, RAW_RATIO_FIELDS[field])
+        if raw is not None:
+            return raw
     return _m(cand, period, field)
 
 
 def compute_percentiles(cands: list[Candidate], use_style: bool = True,
                         pool_codes: set[str] | None = None,
-                        dist_codes: set[str] | None = None) -> dict[str, dict[str, float | None]]:
+                        dist_codes: set[str] | None = None,
+                        ratio_basis: str | None = None) -> dict[str, dict[str, float | None]]:
     """返回 {fcode: {metric_key: pct}}；缺失值返回 None（不是 0 分）。
 
     pool_codes 给定时只在该母体内计算分位；正式榜传 investable 母体，
@@ -396,6 +413,8 @@ def compute_percentiles(cands: list[Candidate], use_style: bool = True,
     dist_codes 给定时只用这些基金构造分位分布（P0-2 剔除不可比净值曲线），
     但输出仍覆盖 pool_codes 内的所有基金；不在 dist_codes 的基金得到空分位，
     不会被当成“高分”，也不会污染分布。
+    ratio_basis="raw"（默认，D-147）时 sharpe/sortino/calmar 用 raw_* 计算分位，
+    避免截断值并列把同风格分位压成上界。
     """
     pool = [c for c in cands if pool_codes is None or c["fcode"] in pool_codes]
     if not pool:
@@ -414,10 +433,12 @@ def compute_percentiles(cands: list[Candidate], use_style: bool = True,
     out: dict[str, dict[str, float | None]] = {c["fcode"]: {} for c in pool}
     for key in keys:
         hib = METRIC_SPECS[key][2] if key in METRIC_SPECS else (key == "scale")
-        gmap = scoring.percentile_ranks({c["fcode"]: _raw(c, key) for c in global_group}, hib)
+        gmap = scoring.percentile_ranks({c["fcode"]: _raw(c, key, ratio_basis)
+                                            for c in global_group}, hib)
         for style, members in groups.items():
             if len(members) >= T.DYNAMIC_MIN_STYLE_N:
-                smap = scoring.percentile_ranks({c["fcode"]: _raw(c, key) for c in members}, hib)
+                smap = scoring.percentile_ranks({c["fcode"]: _raw(c, key, ratio_basis)
+                                                    for c in members}, hib)
             else:
                 smap = gmap
             for c in members:
@@ -543,6 +564,16 @@ def scale_pit_check(cand: Candidate) -> dict[str, Any]:
             "reason": None if ok else "not_pit"}
 
 
+def _ratio_value(cand: Candidate, period: int, field: str) -> float | None:
+    """比率指标取值：T.RATIO_BASIS=="raw" 时取 raw_*，否则取截断列（历史兼容）。"""
+    if T.RATIO_BASIS == "raw" and field in RAW_RATIO_FIELDS:
+        raw = _m(cand, period, RAW_RATIO_FIELDS[field])
+        if raw is not None:
+            return raw
+        # 与 _raw() 同一条过渡期回落口径：raw 缺失时用截断值，避免整只被判"无数据"。
+    return _m(cand, period, field)
+
+
 def _zero_drawdown(cand: Candidate) -> bool:
     """1 年 MDD 恰为 0（比较容差 1e-12，与 comparability._is_zero 同口径）。"""
     mdd = _m(cand, 365, "mdd_dec")
@@ -560,8 +591,10 @@ def fixed_checks(cand: Candidate, scores: dict[str, Any]) -> dict[str, dict[str,
         "composite": {"value": scores["composite"], "min": T.FIXED["composite_min"]},
         "annual_1y": {"value": None if annual is None else annual * 100,
                       "min": T.FIXED["annual_1y_min_pct"]},
-        "sharpe": {"value": _m(cand, 365, "sharpe"), "min": T.FIXED["sharpe_1y_min"]},
-        "calmar": {"value": _m(cand, 365, "calmar_dec"), "min": T.FIXED["calmar_1y_min"]},
+        "sharpe": {"value": _ratio_value(cand, 365, "sharpe"),
+                   "min": T.FIXED["sharpe_1y_min"]},
+        "calmar": {"value": _ratio_value(cand, 365, "calmar_dec"),
+                   "min": T.FIXED["calmar_1y_min"]},
         "non_negative": {"value": _m(cand, 365, "non_negative_ratio_pct"),
                          "min": T.FIXED["non_negative_1y_min_pct"]},
         "mdd": {"value": _m(cand, 365, "mdd_dec"), "max": T.FIXED["mdd_1y_max_dec"]},
@@ -845,7 +878,9 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
     * 每条线同时给出 exit 档（enter ∓ DYNAMIC_HYSTERESIS），供已上榜者保留席位。
     """
     out: dict[str, Any] = {"by_style": {}, "global": None, "note": "winsor 5%-95% 仅用于估阈值",
+                           "ratio_basis": T.RATIO_BASIS,
                            "params": {"winsor": list(WINSOR_RANGE),
+                                      "ratio_basis": T.RATIO_BASIS,
                                       "quantiles": dict(T.DYNAMIC_QUANTILES),
                                       "min_style_n": T.DYNAMIC_MIN_STYLE_N,
                                       "hysteresis": T.DYNAMIC_HYSTERESIS,
@@ -857,7 +892,7 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
 
     def estimate(members: list[Candidate], label: str) -> dict[str, Any]:
         def vals(key: str) -> list[float]:
-            raw = [_raw(c, key) for c in members]
+            raw = [_raw(c, key, T.RATIO_BASIS) for c in members]
             return [v for v in raw if v is not None]
 
         def q(key: str, qq: float) -> float | None:
@@ -866,6 +901,18 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
                 return None
             return round(scoring.quantile(
                 scoring.winsorize(vs, WINSOR_RANGE[0], WINSOR_RANGE[1]), qq), 6)
+
+        def raw_fallback(key: str) -> int:
+            """这一组里有多少只缺 raw 值、只能回落到截断列。"""
+            period, field, _ = METRIC_SPECS[key]
+            rf = RAW_RATIO_FIELDS.get(field)
+            if not rf:
+                return 0
+            n = 0
+            for c in members:
+                if _m(c, period, rf) is None and _m(c, period, field) is not None:
+                    n += 1
+            return n
 
         comp_vals = [scores[c["fcode"]]["composite"] for c in members]
         # P0-3：综合分阈值改在**完整可投域**上取无条件 q70，再与固定线 62 取 max。
@@ -904,6 +951,10 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
             "dynamic_inactive": bool(comp_q is not None and comp_q < T.FIXED["composite_min"]),
             "style_floor": floor,
             "mother_n": len(members),
+            "ratio_basis": T.RATIO_BASIS,
+            "raw_fallback_rows": {"sharpe": raw_fallback("sharpe"),
+                                  "sortino": raw_fallback("sortino"),
+                                  "calmar": raw_fallback("calmar")},
             "quantile_raw": quantile_raw,
             "winsor": list(WINSOR_RANGE),
             "quantiles": dict(T.DYNAMIC_QUANTILES),
@@ -932,7 +983,12 @@ _BAND_MAX_KEYS = ("fee_max_pct",)
 
 
 def with_band(th: dict[str, Any]) -> dict[str, Any]:
-    """给每条阈值补一个 exit 档（双侧带滞回，ADR-050）。"""
+    """给每条阈值补一个 exit 档（双侧带滞回，ADR-050）。
+
+    D-147：比率指标改用原始值后，绝对滞回量（sortino 0.10）在 10–40 的原始尺度上
+    只相当于 0.3%，进出场带形同虚设。这类键取 max(绝对值, 相对带宽×阈值)，
+    相对带宽由 T.RATIO_HYSTERESIS_REL 给出；其余键仍用绝对量。
+    """
     out = dict(th)
     h = T.DYNAMIC_HYSTERESIS
     delta = {
@@ -944,6 +1000,11 @@ def with_band(th: dict[str, Any]) -> dict[str, Any]:
         "non_negative_min_pct": h["non_negative_1y"],
         "fee_max_pct": h["fee"],
     }
+    if T.RATIO_BASIS == "raw":
+        for key, rel in T.RATIO_HYSTERESIS_REL.items():
+            v = out.get(key)
+            if v is not None:
+                delta[key] = max(delta[key], abs(float(v)) * rel)
     for key, d in delta.items():
         v = out.get(key)
         if v is None:
@@ -989,12 +1050,14 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
     used = "global" if use_global else "style"
     suffix = "_exit" if incumbent else ""
     annual = _m(cand, 365, "annual_dec")
+    # D-147：阈值是原始值尺度，比较也必须用原始值，否则 cap=10 的基金在
+    # sortino_min=10.35 下会全部"没达标"，门禁从截断退化变成整段拒绝。
     values = {
         "composite": scores["composite"],
         "annual_1y": None if annual is None else annual * 100,
-        "sharpe": _m(cand, 365, "sharpe"),
-        "sortino": _m(cand, 365, "sortino"),
-        "calmar": _m(cand, 365, "calmar_dec"),
+        "sharpe": _ratio_value(cand, 365, "sharpe"),
+        "sortino": _ratio_value(cand, 365, "sortino"),
+        "calmar": _ratio_value(cand, 365, "calmar_dec"),
         "non_negative": _m(cand, 365, "non_negative_ratio_pct"),
         "fee": _cost_1y(cand),
     }
@@ -1025,6 +1088,7 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
         checks[name] = c
     checks["_meta"] = {"threshold_source": used, "style_n": style_dyn.get("n"),
                        "band": "exit" if incumbent else "enter",
+                       "ratio_basis": T.RATIO_BASIS,
                        "missing_dims": [name for name, _k, _d in DYNAMIC_FIELDS
                                         if (th or {}).get(_k + suffix) is None
                                         and (th or {}).get(_k) is None]}

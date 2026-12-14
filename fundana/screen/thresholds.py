@@ -1,6 +1,9 @@
 """筛选阈值契约：所有魔法数集中于此，便于审计与版本化。
 
-契约 ID：screen-bond-v11-2026.12.7（与下方 SCREEN_CONTRACT 一致；日期段是迭代标识，不是生效日期）
+契约 ID：screen-bond-v12-2026.12.14（与下方 SCREEN_CONTRACT 一致；日期段是迭代标识，不是生效日期）
+v12（2026-12-14，D-147）：比率指标分位/动态阈值/滞回改用原始值（raw_sharpe/raw_sortino/
+raw_calmar），截断值仅用于展示与 cap_hit 标注；相对滞回 RATIO_HYSTERESIS_REL=2%。
+数值会变：同一批基金的分位、排序分与部分动态门判定都不再与 v11 相同。
 v11（2026-11-04，第三轮审计 P0）：日胜率拆分（non_negative 入固定线）、显式 3 年门槛、
 动态阈值无条件 q70、固定综合分 62、k=5/6；详见 ADR-102 ~ ADR-104。
 v2 相对 v1 的语义变更（见 docs/decisions.md ADR-050 ~ ADR-055）：
@@ -16,7 +19,7 @@ v2 相对 v1 的语义变更（见 docs/decisions.md ADR-050 ~ ADR-055）：
 from __future__ import annotations
 
 SCREEN_PROFILE = "bond_v1"
-SCREEN_CONTRACT = "screen-bond-v11-2026.12.7"  # v11：P1 长期核心观察榜 bond_long（3y 完整/5y 覆盖>=60%/经理>=730天/份额>=2亿/long_score）；P0（non_negative/3y显式/无条件q70/固定62/k=5/指标日容忍7天/规模45天滞后）；v10：周期覆盖/3y5y风险/分位母体/规模份额/经理 tenure/cap 治理；v9：增强债严格门 5/7（ADR-080）；v8：滚动持有期（ADR-073）；v7：中文数字持有期；v6：收益精选 10（ADR-072）；v5：核心精选 50（ADR-071）；v4：排序分（ADR-062）
+SCREEN_CONTRACT = "screen-bond-v12-2026.12.14"  # v12（D-147）：比率分位/阈值/滞回改用 raw_* 原始值，截断值只留在展示层；v11：P1 长期核心观察榜 bond_long（3y 完整/5y 覆盖>=60%/经理>=730天/份额>=2亿/long_score）；P0（non_negative/3y显式/无条件q70/固定62/k=5/指标日容忍7天/规模45天滞后）；v10：周期覆盖/3y5y风险/分位母体/规模份额/经理 tenure/cap 治理；v9：增强债严格门 5/7（ADR-080）；v8：滚动持有期（ADR-073）；v7：中文数字持有期；v6：收益精选 10（ADR-072）；v5：核心精选 50（ADR-071）；v4：排序分（ADR-062）
 # v3：L5.5/L6C/动态费率改持有期总成本（ADR-059）；v4 只改排序键，准入不变。
 
 # ── 风格与分组 ──────────────────────────────────────────────
@@ -121,6 +124,13 @@ DYNAMIC_GATE_RULE = "composite_and_k_of_n"
 # 6 维之间的共线（mdd-vol 0.89、calmar-mdd −0.62）已通过删维处理，k=5 不重复计票。
 DYNAMIC_MIN_DIMENSIONS_PASSED = 5
 DYNAMIC_DIMENSIONS = ("annual_1y", "sharpe", "sortino", "calmar", "non_negative", "fee")
+
+# ── 比率指标口径（D-147，2026-12-14 起）────────────────────────
+# raw：分位、动态阈值、滞回全部用 raw_sharpe / raw_sortino / raw_calmar；
+#      截断值只用于展示与 cap_hit 标注。旧口径（capped）会把截断当成同风格中位。
+RATIO_BASIS = "raw"
+# 原始值尺度上的相对滞回带宽（与 DYNAMIC_HYSTERESIS 的绝对量取 max）
+RATIO_HYSTERESIS_REL = {"sharpe_min": 0.02, "sortino_min": 0.02, "calmar_min": 0.02}
 
 # ── 双侧带滞回（ADR-050）────────────────────────────────────
 # 只对"已在上批榜单里"的基金放宽到 exit 线，新进入者仍用 enter 线。

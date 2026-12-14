@@ -116,6 +116,12 @@ def _fill_from_latest(conn, as_of: str, formula_contract: str,
     return out
 
 
+# D-147：比率指标原始值与截断标记。任何 PIT 取数路径都必须带上这三对列，
+# 否则候选缺 raw_* → 分位/阈值退回截断值或直接判"阈值不可用"。
+RATIO_EVIDENCE_COLUMNS = ("raw_sharpe", "raw_sortino", "raw_calmar",
+                          "sharpe_cap_hit", "sortino_cap_hit", "calmar_cap_hit")
+
+
 def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, Any]]:
     """读 as_of 当天的真实快照。snapshot 优先于 daily（前者专为 PIT 审计生成）。"""
     as_of = str(as_of)[:10]
@@ -126,6 +132,11 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
         extra = ""
         if "total_return_pct" in cols:
             extra += ", total_return_pct"
+        # D-147：分位/阈值要 raw_*（截断值只用于展示）。旧实现对快照表只投影 15 个
+        # 固定列，raw_* 根本到不了候选 → 分位只能退回截断值（bond_short 61% 并列）。
+        for name in RATIO_EVIDENCE_COLUMNS:
+            if name in cols and name not in ("total_return_pct",):
+                extra += ", " + name
         rows = conn.execute(
             "SELECT fcode, period_days, start_date, end_date, n_obs, years, annual_dec, vol_dec,"
             " mdd_dec, sharpe, sortino, calmar_dec, positive_ratio_pct,"
@@ -142,7 +153,7 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
         # F-65：日快照的窗口起止日与口径列必须一起取出来。旧实现只投影 15 个固定列，
         # end_date 根本到不了调用方 → screen_decision.data_flags.metric_end_date 恒 null。
         # 这里按"表里真的有这一列"动态拼接，旧库/旧行缺列时不会报错，也不会伪造值。
-        for name in DAILY_EXTRA_COLUMNS:
+        for name in DAILY_EXTRA_COLUMNS + RATIO_EVIDENCE_COLUMNS:
             if name in cols:
                 extra += ", " + name
         rows = conn.execute(

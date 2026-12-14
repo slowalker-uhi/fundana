@@ -25,6 +25,8 @@ const state = {
   navEnd: "",
   watchCodes: new Set(),
   compareCodes: [],
+  /* D-154：自选工作台的分组筛选与排序。watchGroup 三态：undefined=全部、""=未分组、名字=该组。 */
+  watchGroup: undefined, watchSort: "annual_1y", watchOrder: "desc",
   lockup: "", lockBucket: "", lockOffset: 0, dedupe: false, decisionCache: null,
   metrics: {}, metricsLoaded: false,
   /* UI-03 / UI-PC-01：榜单默认核心 9 列；列组选择记在 localStorage
@@ -4412,32 +4414,117 @@ async function renderWatchlist() {
   $main.innerHTML =
     '<h1>我的自选</h1><p class="sub">长期观察用：只存代码与备注，指标每次取最新一次采集，不存过期快照。</p>' +
     '<div class="toolbar">' +
-    '<input id="watch-code" type="text" placeholder="输入 6 位基金代码" style="width:190px">' +
-    '<input id="watch-note" type="text" placeholder="备注（可选）" style="width:220px">' +
+    '<input id="watch-code" type="text" placeholder="输入 6 位基金代码" style="width:170px">' +
+    '<input id="watch-note" type="text" placeholder="备注（可选）" style="width:190px">' +
+    '<input id="watch-group" type="text" placeholder="分组（可选）" list="watch-group-list" style="width:130px">' +
+    '<datalist id="watch-group-list"></datalist>' +
     '<button class="primary" onclick="addWatchInput()">加入收藏</button>' +
+    '<button class="ghost" onclick="exportWatchlistCsv()" title="按当前分组导出全部行（含备注与分组），UTF-8 带 BOM">导出 CSV</button>' +
     '<span class="muted" id="watch-meta"></span></div>' +
+    '<div id="watch-groups" class="toolbar" style="gap:6px"></div>' +
     '<div id="watch-body"><p class="loading">加载中…</p></div>';
   await loadWatchlist();
+}
+
+/* D-154：分组筛选三态 —— undefined=全部、空串=未分组、名字=该组。
+   不放进 URL hash 是因为自选页也支持 #/watchlist?group=...，两者保持一致更好。 */
+function watchGroupParam() {
+  if (state.watchGroup === undefined || state.watchGroup === null) return null;
+  return state.watchGroup;
+}
+
+function setWatchGroup(name) {
+  state.watchGroup = name;
+  loadWatchlist();
+}
+
+/* 客户端排序：自选通常几十只，不需要服务端排序参数。 */
+function watchSortRows(rows) {
+  var key = state.watchSort || "annual_1y";
+  var desc = (state.watchOrder || "desc") === "desc";
+  var numeric = ["annual_1y", "sharpe", "mdd", "positive", "scale", "added"];
+  var copy = rows.slice();
+  copy.sort(function (a, b) {
+    var va, vb;
+    if (key === "annual_1y") { va = a.annual_1y_dec; vb = b.annual_1y_dec; }
+    else if (key === "sharpe") { va = a.sharpe_1y; vb = b.sharpe_1y; }
+    else if (key === "mdd") { va = a.mdd_1y_dec; vb = b.mdd_1y_dec; }
+    else if (key === "positive") { va = a.positive_1y_pct; vb = b.positive_1y_pct; }
+    else if (key === "scale") { va = a.asset_scale_billion; vb = b.asset_scale_billion; }
+    else if (key === "added") { va = a.added_at; vb = b.added_at; }
+    else { va = a.fcode; vb = b.fcode; }
+    var empty = function (v) { return v === null || v === undefined || v === ""; };
+    if (empty(va) && empty(vb)) return 0;
+    if (empty(va)) return 1;
+    if (empty(vb)) return -1;
+    if (numeric.indexOf(key) >= 0 && key !== "added") {
+      return desc ? (vb - va) : (va - vb);
+    }
+    if (va === vb) return 0;
+    return desc ? (va < vb ? 1 : -1) : (va < vb ? -1 : 1);
+  });
+  return copy;
+}
+
+function watchTh(key, label) {
+  var on = (state.watchSort || "annual_1y") === key;
+  var arrow = on ? ((state.watchOrder || "desc") === "desc" ? " ↓" : " ↑") : "";
+  return '<th class="num sortable' + (on ? " sorted" : "") + '" onclick="setWatchSort(\'' + key + '\')">' +
+    label + arrow + "</th>";
+}
+
+function setWatchSort(key) {
+  if ((state.watchSort || "annual_1y") === key) {
+    state.watchOrder = (state.watchOrder || "desc") === "desc" ? "asc" : "desc";
+  } else {
+    state.watchSort = key;
+    state.watchOrder = "desc";
+  }
+  loadWatchlist();
 }
 
 async function loadWatchlist() {
   const body = document.getElementById("watch-body");
   if (!body) return;
   try {
-    const res = await api("/watchlist");
-    const rows = res.data.items || [];
+    var params = new URLSearchParams();
+    var g = watchGroupParam();
+    if (g !== null) params.set("group", g);
+    const res = await api("/watchlist" + (params.toString() ? "?" + params.toString() : ""));
+    const all = res.data.items || [];
+    const groups = res.data.groups || [];
+    const rows = watchSortRows(all);
+    renderWatchGroups(groups, res.data.total);
+    var list = document.getElementById("watch-group-list");
+    if (list) {
+      list.innerHTML = groups.filter(function (x) { return x.group_name; })
+        .map(function (x) { return '<option value="' + esc(x.group_name) + '">'; }).join("");
+    }
     const meta = document.getElementById("watch-meta");
-    if (meta) meta.textContent = rows.length ? "共 " + fmtInt(rows.length) + " 只" : "";
+    if (meta) {
+      var total = res.data.total || all.length;
+      meta.textContent = all.length
+        ? "当前 " + fmtInt(all.length) + " 只" + (g === null ? "" : "（共 " + fmtInt(total) + " 只）")
+        : "";
+    }
     if (!rows.length) {
-      body.innerHTML = notice("还没有收藏。可以在上面的输入框填代码，或在榜单/基金详情点 ☆ 加入。");
+      body.innerHTML = notice(g === null
+        ? "还没有收藏。可以在上面的输入框填代码，或在榜单/基金详情点 ☆ 加入。"
+        : "这个分组里还没有基金。改分组的办法：在行内「分组」输入框里填名字后回车。");
       return;
     }
     let tr = "";
     rows.forEach(function (r) {
       tr += '<tr class="clickable" onclick="location.hash=\'#/fund/' + esc(r.fcode) + '\'">' +
+        cmpBox(r.fcode) +
         '<td class="mono">' + esc(r.fcode) + '</td><td>' + esc(r.name || "—") + '</td>' +
         '<td><span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + '</span></td>' +
-        '<td class="mono">' + esc((r.added_at || "").replace("T", " ").slice(0, 16)) + '</td>' +
+        '<td><input class="mini watch-group-input" type="text" list="watch-group-list" value="' +
+          esc(r.group_name || "") + '" placeholder="未分组" onclick="event.stopPropagation()" ' +
+          'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'group_name\',this.value)"></td>' +
+        '<td><input class="mini watch-note-input" type="text" maxlength="200" value="' +
+          esc(r.note || "") + '" placeholder="（无备注）" onclick="event.stopPropagation()" ' +
+          'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'note\',this.value)"></td>' +
         '<td class="num">' + fmtPct(r.annual_1y_dec) + '</td>' +
         '<td class="num">' + fmtSnapRatio(r.sharpe_1y, 5, r.sharpe_cap_hit) + '</td>' +
         '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
@@ -4447,25 +4534,71 @@ async function loadWatchlist() {
         '<td><button class="ghost" onclick="event.stopPropagation();toggleWatch(\'' +
           esc(r.fcode) + '\',\'watchlist\',null)">移除</button></td></tr>';
     });
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th>' +
-      '<th>风格</th><th>加入时间</th>' + sortTh("annual_1y", "1年年化") +
-      sortTh("sharpe", "夏普") + sortTh("mdd", "1年回撤") + sortTh("positive", "日胜率") +
-      sortTh("scale", "家族规模(亿)") +
-      '<th>当日申购</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
+    body.innerHTML = '<div class="table-wrap"><table><thead><tr><th data-col="cmp"></th><th>代码</th><th>名称</th>' +
+      '<th>风格</th><th>分组</th><th>备注</th>' + watchTh("annual_1y", "1年年化") +
+      watchTh("sharpe", "夏普") + watchTh("mdd", "1年回撤") + watchTh("positive", "日胜率") +
+      watchTh("scale", "家族规模(亿)") +
+      '<th>当日申购</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
+      '<p class="sub">勾选左列可加入对比（最多 3 只）；分组与备注在行内直接改，回车即保存。</p>';
   } catch (err) {
     body.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
   }
 }
 
+function renderWatchGroups(groups, total) {
+  var box = document.getElementById("watch-groups");
+  if (!box) return;
+  var cur = watchGroupParam();
+  var btn = function (label, value, count) {
+    var on = (cur === value) || (cur === undefined && value === null);
+    return '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="setWatchGroup(' +
+      (value === null ? "undefined" : "'" + esc(String(value).replace(/'/g, "")) + "'") + ')">' +
+      esc(label) + " " + fmtInt(count || 0) + "</button>";
+  };
+  var ungrouped = 0;
+  groups.forEach(function (x) { if (!x.group_name) ungrouped += x.count; });
+  var html = btn("全部", null, total);
+  html += btn("未分组", "", ungrouped);
+  groups.filter(function (x) { return x.group_name; }).forEach(function (x) {
+    html += btn(x.group_name, x.group_name, x.count);
+  });
+  box.innerHTML = html + '<span class="muted" style="margin-left:6px">点分组可筛选；行内「分组」改名后即时归组</span>';
+}
+
+async function saveWatchField(code, field, value) {
+  var payload = {};
+  payload[field] = String(value || "").trim();
+  try {
+    await api("/watchlist/" + encodeURIComponent(code), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    toast((field === "note" ? "备注已保存" : "分组已更新") + "：" + code, "success");
+    await loadWatchlist();
+  } catch (err) {
+    toast("保存失败：" + err.message, "warn");
+    await loadWatchlist();
+  }
+}
+
+function exportWatchlistCsv() {
+  var params = new URLSearchParams({ fmt: "csv" });
+  var g = watchGroupParam();
+  if (g !== null) params.set("group", g);
+  window.location = "/api/v1/watchlist?" + params.toString();
+}
+
 async function addWatchInput() {
   const code = ((document.getElementById("watch-code") || {}).value || "").trim();
   const note = ((document.getElementById("watch-note") || {}).value || "").trim();
+  const group = ((document.getElementById("watch-group") || {}).value || "").trim();
   if (!code) { showBanner("请先输入基金代码"); return; }
-  await addWatch(code, "manual", null, note);
+  await addWatch(code, "manual", null, note, group);
 }
 
 /* 加入收藏：统一走 toggleWatch，已收藏时再点即取消，不再弹“已经在收藏里”的错误。 */
-async function addWatch(code, source, btn, note) {
+async function addWatch(code, source, btn, note, group) {
   const fcode = String(code || "").trim();
   if (!fcode) { toast("请先输入基金代码", "warn"); return; }
   await loadWatchCodes();
@@ -4474,11 +4607,14 @@ async function addWatch(code, source, btn, note) {
     return;
   }
   try {
-    await post("/watchlist", { fcode: fcode, source: source || "manual", note: note || null });
+    await post("/watchlist", { fcode: fcode, source: source || "manual", note: note || null,
+                               group_name: (group || "").trim() || null });
     state.watchCodes.add(fcode);
     if (btn) { btn.textContent = "★"; btn.classList.add("on"); }
     const box = document.getElementById("watch-code");
     if (box) box.value = "";
+    const gbox = document.getElementById("watch-group");
+    if (gbox) gbox.value = "";
     toast("收藏成功：" + fcode, "success");
     if (state.view === "watchlist") await loadWatchlist();
   } catch (err) {

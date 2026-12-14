@@ -45,8 +45,8 @@ class _Base(unittest.TestCase):
             "INSERT INTO forward_cohort(cohort_id, run_id, publication_id, business_date,"
             " source, formula_contract, universe_count, investable_count, freeze_json, created_at)"
             " VALUES(?,?,?,?,?,?,?,?,?,?)",
-            ("c1", "r1", "pub-1", self.biz, "live", "fundana-risk-2026.12.1", 10, 5,
-             '{"formula_contract": "fundana-risk-2026.12.1",'
+            ("c1", "r1", "pub-1", self.biz, "live", "fundana-risk-2026.12.2", 10, 5,
+             '{"formula_contract": "fundana-risk-2026.12.2",'
              ' "config_hash": "cfghash-abc", "code_version": "1.0.29",'
              ' "risk_free_rate": 0.0164, "frozen_at": "2026-12-13T07:30:00+08:00"}',
              db.now_iso()))
@@ -211,7 +211,7 @@ class FingerprintTest(_Base):
             (forward.observation_id("c1", "000001", 30),)).fetchone()
         self.assertEqual(rev["revision_no"], 2)
         self.assertEqual(rev["is_initial"], 0)
-        self.assertEqual(rev["formula_contract"], "fundana-risk-2026.12.1")
+        self.assertEqual(rev["formula_contract"], "fundana-risk-2026.12.2")
         self.assertEqual(rev["config_hash"], "cfghash-abc")
         self.assertEqual(rev["input_hash"], after["input_hash"])
         self.assertEqual(rev["prev_input_hash"], before["input_hash"])

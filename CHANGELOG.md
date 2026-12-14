@@ -6,6 +6,41 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.33] - 2026-12-14
+
+Stage 6.21（F-148 / F-149 / D-146 / D-147 / D-150 / D-151 / D-152 / D-153 / D-154）的软件载体。
+判据与证据见 `audit/reports/` 五份报告与 `audit/2026-12-api-audit/stage621/`。
+
+### Added
+- **单步证据模型**（F-148）：新增 `fundana/metrics/evidence.py` 与 `nav_step_evidence` 表（迁移 0078），
+  把每一次净值跳变判成 USE_EVENT / USE_GROWTH / ZERO_SPLIT / DROP_UNCONFIRMED / NORMAL 之一并留痕。
+  未证实的跳变（极端位移、growth 缺失或恒 0、growth 与幅度矛盾）不再进入收益链，
+  该基金该周期指标整体置 NULL 并在 `undefined_reasons_json` 记 `unconfirmed_steps:N`；
+  `fund_metric.return_evidence` 取 confirmed / unconfirmed / no_series 三态。
+- **指标身份指纹**（D-146）：`fundana/metrics/identity.py` 给出实现指纹（contract/evidence/window/risk/totalreturn
+  去注释归一后的 sha）、经济输入、有效配置与 `calc_sha`，随指标与快照落库（迁移 0078）。
+- **发布快照不可变**（D-152 / D-153）：`publication_metric_snapshot` 增加 written_at / source_computed_at /
+  source_row_id / content_sha / calc_sha；同键重复写入内容不同时保留 live 行并写 `publication_metric_assessment`，
+  不再 ON CONFLICT 覆盖。
+- **筛选原始比率口径**（D-147）：`fund_metric_daily` 增加 raw_sharpe / raw_sortino / raw_calmar 与三个 cap_hit 列（迁移 0079），
+  分位与动态阈值改读未截断值（`SCREEN_CONTRACT = screen-bond-v12-2026.12.14`），
+  三比率键加 2% 迟滞带；原始值缺失时回落截断列并计入 `raw_fallback_rows`。
+- **自选工作台**（D-154）：自选支持分组与备注（迁移 0080 `fund_watchlist.group_name / updated_at`）、
+  分组过滤、CSV 导出与 PATCH 更新接口，前端自选页可按组查看并直接发起对比。
+
+### Changed
+- **公式契约升到 `fundana-risk-2026.12.2`**：同比例跳变的处理规则变了，数值会变，必须换标签重算；
+  `config/app.yaml` 的 risk.formula_contract 同步。
+- **费用档天数区间**（D-151）：赎回档 `(days_lo, days_hi)` 双边皆 NULL 视为区间未知（`band_known=False`），
+  不再按「0 到无上限」参与选择；`quote()` 在存在未知档时给 `redemption_band_unknown:N`。
+- **份额族识别**（D-150）：`split_class` 处理末尾斜杠、两位类别（LO）、`A/B` 与「（后端）」标记，
+  修正 41 个带斜杠基名、32 个「后端」族与 1 个残留两位字母族；ETF/LOF 形态词不被误切。
+- **分红事件缩放闸**（F-149）：`totalreturn.load_events` 对 unit/acc 比值越界（<0.2 或 >5）的派生分红不再采信，
+  计入 `ignored_ratio_scale_dividends`；政策性金融债名称识别补「进出」。
+
+### Verification
+- PENDING（部署前填写宿主与镜像内全量回归、Actions 运行号、生产验证结果）。
+
 ## [1.0.32] - 2026-12-14
 
 Stage 6.20（P0-RATIO / P0-UI / D-132 / D-122 / D-123 / D-133 / D-134）的软件载体。

@@ -48,10 +48,10 @@ class EvidenceLevelTest(unittest.TestCase):
 
 class SnapshotContentTest(unittest.TestCase):
     def test_acceptance_and_limitations_are_explicit(self):
-        snap = se.snapshot(_conn(0), formula_contract="fundana-risk-2026.12.1")
+        snap = se.snapshot(_conn(0), formula_contract="fundana-risk-2026.12.2")
         self.assertEqual(snap["acceptance"]["dsr_min"], 0.95)
         self.assertEqual(snap["acceptance"]["min_matured_cohorts"], 2)
-        self.assertEqual(snap["formula_contract"], "fundana-risk-2026.12.1")
+        self.assertEqual(snap["formula_contract"], "fundana-risk-2026.12.2")
         self.assertGreaterEqual(len(snap["limitations"]), 5)
         self.assertIn("研究", snap["disclaimer"])
 

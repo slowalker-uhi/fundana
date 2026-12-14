@@ -216,7 +216,7 @@ class StrategyEvidenceProvenanceTest(unittest.TestCase):
         conn.row_factory = sqlite3.Row
         conn.execute("CREATE TABLE forward_observation (status TEXT)")
         conn.execute("INSERT INTO forward_observation VALUES ('not_ready')")
-        out = se.snapshot(conn, formula_contract="fundana-risk-2026.12.1")
+        out = se.snapshot(conn, formula_contract="fundana-risk-2026.12.2")
         self.assertEqual(out["research"]["provenance"], "asserted")
         self.assertEqual(out["computed"]["provenance"], "recomputed_from_pit_snapshots")
         # 断言值保留（可追溯），但不得等于计算值，也不得被静默覆盖

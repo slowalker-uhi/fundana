@@ -1,0 +1,49 @@
+{
+ "db": ".tmp\\shadow621\\var\\db\\fundana.db",
+ "f149": {
+  "dividend_rows_by_status": {
+   "VENDOR_CONSISTENT": 1003,
+   "CONFLICT": 5,
+   "DERIVED_SERIES": 14469
+  },
+  "derived_total": 14469,
+  "derived_ratio_scale": 14236,
+  "derived_ratio_scale_funds": 53,
+  "declared_total": 1008
+ },
+ "d147": [
+  {
+   "field": "sortino",
+   "n": 7211,
+   "cap_hits": 1597,
+   "mean_abs_shift": 2.4508,
+   "p90_shift": 12.1204,
+   "max_shift": 22.1329,
+   "gt5_points": 1236,
+   "spearman": 0.9894,
+   "top10_overlap": 10
+  },
+  {
+   "field": "calmar_dec",
+   "n": 7211,
+   "cap_hits": 544,
+   "mean_abs_shift": 0.284,
+   "p90_shift": 0.0,
+   "max_shift": 7.5302,
+   "gt5_points": 183,
+   "spearman": 0.9996,
+   "top10_overlap": 10
+  },
+  {
+   "field": "sharpe",
+   "n": 7373,
+   "cap_hits": 167,
+   "mean_abs_shift": 0.0127,
+   "p90_shift": 0.0,
+   "max_shift": 1.1529,
+   "gt5_points": 0,
+   "spearman": 1.0,
+   "top10_overlap": 10
+  }
+ ]
+}

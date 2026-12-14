@@ -8,7 +8,14 @@ from typing import Any
 from .. import db
 from ..collect import type_group
 
-CLASS_SUFFIX = re.compile(r"([A-Z])$")
+# 份额类别后缀：1–2 个末尾大写字母（A/C/E/I/T/O/LO…），前面不能紧跟字母，
+# 否则会把 ETF/LOF 这类产品形态词切掉。斜杠与「（后端）」是同一件事的不同写法。
+CLASS_SUFFIX = re.compile(r"(?<![A-Za-z])([A-Z]{1,2})$")
+# "A/B" 是同一基金的前端 A+B 两个收费方式写在同一个名字里（老基金常见），
+# 它不是基名的一部分，必须整体当类别标签。
+CLASS_PAIR = re.compile(r"(?<![A-Za-z])([A-Z]/[A-Z])$")
+BACKEND_SUFFIXES = ("（后端）", "(后端)", "后端")
+NAME_TRIM = " /／"
 
 
 def latest_business_date(conn) -> str | None:
@@ -127,13 +134,28 @@ def purge_non_universe(conn, types: set[str]) -> dict[str, int]:
 
 
 def split_class(name: str) -> tuple[str, str | None]:
-    """把 '易方达信用债债券A' 拆成 ('易方达信用债债券', 'A')。"""
+    """把 '易方达信用债债券A' 拆成 ('易方达信用债债券', 'A')。
+
+    D-150（Stage 6.21）：旧实现只剥一个末尾大写字母，留下三类假身份 ——
+    'xxx债券A/'（斜杠留在基名里）、'xxx债券LO'（两位类别没剥）、'xxx债券(后端)'。
+    这里统一处理：先去尾部空白与斜杠，再认「（后端）」标记，最后才认 1–2 位字母。
+    """
     if not name:
         return "", None
-    m = CLASS_SUFFIX.search(name.strip())
+    s = name.strip()
+    for suffix in BACKEND_SUFFIXES:
+        if s.endswith(suffix) and len(s) > len(suffix):
+            base, letter = split_class(s[: -len(suffix)].rstrip(NAME_TRIM))
+            # 「(后端)」只是收费方式标记；名字里同时带 A/B 时类别信息更重要。
+            return base, (letter or "后端")
+    s = s.rstrip(NAME_TRIM)
+    pair = CLASS_PAIR.search(s)
+    if pair:
+        return s[: pair.start()].rstrip(NAME_TRIM), pair.group(1)
+    m = CLASS_SUFFIX.search(s)
     if m:
-        return name.strip()[:-1], m.group(1)
-    return name.strip(), None
+        return s[: m.start()].rstrip(NAME_TRIM), m.group(1)
+    return s, None
 
 
 def run_share_classes(conn, business_date: str) -> dict[str, Any]:

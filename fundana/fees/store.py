@@ -8,11 +8,18 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .model import Tier, pick_redemption
+from .model import Tier, band_known_of, pick_redemption
 
 
 def _tiers(rows: list[dict[str, Any]]) -> list[Tier]:
-    return [Tier(**{k: r.get(k) for k in Tier.__dataclass_fields__}) for r in rows]
+    # band_known 是派生字段，不能从 dict 里取（取不到就是 None，会让 _in_days 直接判不匹配）。
+    out: list[Tier] = []
+    for r in rows:
+        fields = {k: r.get(k) for k in Tier.__dataclass_fields__ if k != "band_known"}
+        t = Tier(**fields)
+        t.band_known = band_known_of(t.days_lo, t.days_hi)
+        out.append(t)
+    return out
 
 
 def redemption_rate_at(parsed: dict[str, Any], horizon_days: int) -> float | None:

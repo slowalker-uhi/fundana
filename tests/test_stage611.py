@@ -57,7 +57,7 @@ class PublicationRevisionTest(unittest.TestCase):
             " profile, formula_contract, screen_contract, config_hash, code_version,"
             " universe_count, base_pass_count, context_id, batch_id)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (run_id, nav, nav, nav, "daily", "fundana-risk-2026.12.1",
+            (run_id, nav, nav, nav, "daily", "fundana-risk-2026.12.2",
              "fundana-screen-2026.11.9", "hash-a", "0.1.0", 100, 40, "ctx-" + run_id,
              "batch-" + run_id))
         self.conn.commit()
@@ -118,7 +118,7 @@ class ForwardCohortRevisionTest(unittest.TestCase):
         db.migrate(self.conn)
         self.conn.execute("INSERT INTO fund_metric(fcode, period_days, formula_contract,"
                           " vol_dec, mdd_dec, end_date) VALUES('000003',365,"
-                          "'fundana-risk-2026.12.1',0.8,-1.2,'2026-12-10')")
+                          "'fundana-risk-2026.12.2',0.8,-1.2,'2026-12-10')")
         self.conn.commit()
 
     def tearDown(self):
@@ -131,7 +131,7 @@ class ForwardCohortRevisionTest(unittest.TestCase):
             " profile, formula_contract, screen_contract, config_hash, code_version,"
             " universe_count, base_pass_count, context_id, batch_id)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (run_id, nav, nav, nav, "daily", "fundana-risk-2026.12.1",
+            (run_id, nav, nav, nav, "daily", "fundana-risk-2026.12.2",
              "fundana-screen-2026.11.9", "hash-a", "0.1.0", 100, 40, "ctx-" + run_id,
              "batch-" + run_id))
         self.conn.execute("INSERT OR REPLACE INTO screen_pick(run_id, board, rank, fcode,"

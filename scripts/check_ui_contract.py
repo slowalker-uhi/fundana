@@ -140,6 +140,10 @@ INTERNAL_COLUMNS = {
         "mar_per": "每期最低可接受收益 (1+MAR)^(1/freq)-1（复利换算，不是 mar/freq 单利）",
         "mar_annual": "年化 MAR 输入值（配置 risk.mar，当前 0.0）",
         "downside_dev_dec": "年化下行偏差 = sqrt(mean(min(r-mar_per,0)^2))×√freq，Sortino 的分母",
+        # Stage 6.21（F-148 / D-146）：收益证据判定与实现指纹。
+        "return_evidence": "收益证据状态：confirmed / unconfirmed / no_series；unconfirmed 一律不出指标值",
+        "unconfirmed_steps": "窗口内被隔离的未证实跳变步数（>0 时该周期指标置空，不得进筛选）",
+        "calc_sha": "实际执行实现 + 经济输入 + 有效配置的指纹（D-146，不含 engine 日志字段）",
     },
     "fund_tail_metric": {
         "fcode": "主键", "window_days": "窗口", "formula_contract": "口径版本",

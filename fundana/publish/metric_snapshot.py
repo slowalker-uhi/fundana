@@ -42,6 +42,10 @@ VALUE_COLUMNS = (
     # 32.61 被截断到 10 无从分辨 —— 正是 F-131 报的那个问题。
     "raw_sharpe", "raw_sortino", "raw_calmar",
     "sharpe_cap_hit", "sortino_cap_hit", "calmar_cap_hit",
+    # F-148 / D-146（Stage 6.21）：证据状态与计算身份也必须一起冻结。
+    # 只冻结数值的话，事后无法判断"当年这条 9.8 的 Sortino 是不是来自一段
+    # 被隔离过跳变的序列"，也无法用 calc_sha 定位实现/配置/输入哪一层变了。
+    "return_evidence", "unconfirmed_steps", "calc_sha",
 )
 
 STATE_SNAPSHOT = "publication_snapshot"
@@ -101,29 +105,87 @@ def _values(row, cols: set) -> dict[str, Any]:
     return {c: row[c] for c in VALUE_COLUMNS if c in cols}
 
 
-def _upsert(conn, run_id: str, fcode: str, period: int, contract: str,
-            values: dict[str, Any], at: str, *, provenance: str = "live") -> None:
-    cols = _cols(conn, "publication_metric_snapshot")
-    if "provenance" in cols:
-        conn.execute(
-            "INSERT INTO publication_metric_snapshot"
-            "(run_id, fcode, period_days, formula_contract, end_date, values_json,"
-            " snapshot_at, provenance) VALUES(?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(run_id, fcode, period_days, formula_contract) DO UPDATE SET"
-            " end_date=excluded.end_date, values_json=excluded.values_json,"
-            " snapshot_at=excluded.snapshot_at, provenance=excluded.provenance",
-            (run_id, fcode, int(period), contract, values.get("end_date"),
-             json.dumps(values, ensure_ascii=False, default=str), at, provenance))
+def content_sha(values_json: str) -> str:
+    """规范化 JSON 的 sha256 —— 键序无关、空白无关，只对内容敏感。"""
+    import hashlib
+    try:
+        obj = json.loads(values_json)
+    except (TypeError, ValueError):
+        obj = {"_raw": values_json}
+    canon = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                       default=str)
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
+def _record_assessment(conn, run_id: str, fcode: str, period: int, contract: str,
+                       *, kind: str, live_sha: str | None, new_sha: str | None,
+                       live_written_at: str | None, detail: dict, at: str) -> None:
+    if not _table_exists(conn, "publication_metric_assessment"):
         return
     conn.execute(
-        "INSERT INTO publication_metric_snapshot"
-        "(run_id, fcode, period_days, formula_contract, end_date, values_json, snapshot_at)"
-        " VALUES(?,?,?,?,?,?,?)"
-        " ON CONFLICT(run_id, fcode, period_days, formula_contract) DO UPDATE SET"
-        " end_date=excluded.end_date, values_json=excluded.values_json,"
-        " snapshot_at=excluded.snapshot_at",
-        (run_id, fcode, int(period), contract, values.get("end_date"),
-         json.dumps(values, ensure_ascii=False, default=str), at))
+        "INSERT INTO publication_metric_assessment"
+        "(run_id, fcode, period_days, formula_contract, kind, live_content_sha,"
+        " new_content_sha, live_written_at, detail_json, created_at)"
+        " VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (run_id, fcode, int(period), contract, kind, live_sha, new_sha,
+         live_written_at, json.dumps(detail, ensure_ascii=False, default=str), at))
+
+
+def _upsert(conn, run_id: str, fcode: str, period: int, contract: str,
+            values: dict[str, Any], at: str, *, provenance: str = "live",
+            source_row_id: str | None = None,
+            source_computed_at: str | None = None) -> str:
+    """写一条冻结快照 —— 只插入，绝不覆盖（D-152）。
+
+    旧实现按 (run_id, fcode, period_days, formula_contract) ON CONFLICT DO UPDATE：
+    同一 run 重跑指标或事后回填，会把已经冻结的值静默改成新值，发布后的"快照"
+    于是等价于 live 值。现在：
+
+      * 已有行且内容 sha 相同  → 幂等，什么都不做（返回 unchanged）；
+      * 已有行但内容不同      → 保留 live 原行，追加 publication_metric_assessment
+                                （kind=content_mismatch，记两版 sha 与差异），返回 conflict；
+      * 没有行                → 插入，带 written_at/source_row_id/content_sha/calc_sha。
+
+    这样"快照被改过"这种事故在数据层就不可能发生：它要么是同一内容，要么是
+    一条显式的冲突记录。
+    """
+    cols = _cols(conn, "publication_metric_snapshot")
+    values_json = json.dumps(values, ensure_ascii=False, default=str)
+    csha = content_sha(values_json)
+    existing = conn.execute(
+        "SELECT values_json, snapshot_at,"
+        + (" written_at" if "written_at" in cols else ", NULL AS written_at")
+        + " FROM publication_metric_snapshot WHERE run_id=? AND fcode=?"
+          " AND period_days=? AND formula_contract=?",
+        (run_id, fcode, int(period), contract)).fetchone()
+    if existing is not None:
+        live_sha = content_sha(existing["values_json"] or "")
+        if live_sha == csha:
+            return "unchanged"
+        _record_assessment(
+            conn, run_id, fcode, period, contract, kind="content_mismatch",
+            live_sha=live_sha, new_sha=csha,
+            live_written_at=existing["written_at"] or existing["snapshot_at"],
+            detail={"source": provenance, "source_row_id": source_row_id,
+                    "live_end_date": (json.loads(existing["values_json"] or "{}")
+                                      .get("end_date")),
+                    "new_end_date": values.get("end_date")},
+            at=at)
+        return "conflict"
+    names = ["run_id", "fcode", "period_days", "formula_contract", "end_date",
+             "values_json", "snapshot_at"]
+    vals: list[Any] = [run_id, fcode, int(period), contract, values.get("end_date"),
+                       values_json, at]
+    for name, val in (("provenance", provenance), ("written_at", at),
+                      ("source_computed_at", source_computed_at),
+                      ("source_row_id", source_row_id), ("content_sha", csha),
+                      ("calc_sha", values.get("calc_sha"))):
+        if name in cols:
+            names.append(name)
+            vals.append(val)
+    conn.execute("INSERT INTO publication_metric_snapshot(%s) VALUES(%s)"
+                 % (",".join(names), ",".join("?" * len(names))), tuple(vals))
+    return "inserted"
 
 
 def write_snapshot(conn, run_id: str, *, formula_contract: str,
@@ -145,6 +207,8 @@ def write_snapshot(conn, run_id: str, *, formula_contract: str,
         out["status"] = "no_metric_table"
         return out
     written: dict[str, int] = {}
+    counts: dict[str, int] = {}
+    conflicts = 0
     for fcode in fcodes:
         for period in PERIODS:
             sql = ("SELECT * FROM fund_metric WHERE fcode=? AND period_days=?"
@@ -157,13 +221,25 @@ def write_snapshot(conn, run_id: str, *, formula_contract: str,
             if row is None:
                 continue
             values = _values(row, mcols)
-            _upsert(conn, run_id, fcode, period, formula_contract, values, at,
-                    provenance=source)
-            written[fcode] = written.get(fcode, 0) + 1
+            computed_at = row["computed_at"] if "computed_at" in mcols else None
+            result = _upsert(conn, run_id, fcode, period, formula_contract, values, at,
+                             provenance=source,
+                             source_row_id="%s|%s|%s|%s" % (fcode, int(period), formula_contract,
+                                                           computed_at or ""),
+                             source_computed_at=computed_at)
+            counts[result] = counts.get(result, 0) + 1
+            if result in ("inserted", "unchanged"):
+                written[fcode] = written.get(fcode, 0) + 1
+            else:
+                conflicts += 1
     out["rows"] = sum(written.values())
     out["codes"] = len(written)
     out["snapshot_at"] = at
     out["missing_codes"] = len(fcodes) - len(written)
+    out["immutability"] = {"inserted": counts.get("inserted", 0),
+                           "unchanged": counts.get("unchanged", 0),
+                           "conflict": counts.get("conflict", 0)}
+    out["conflicts"] = conflicts
     return out
 
 

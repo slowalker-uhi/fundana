@@ -6,7 +6,7 @@ from datetime import date
 from typing import Any, Iterable
 
 from .. import db
-from . import contract, risk, window as window_mod
+from . import contract, identity, risk, window as window_mod
 
 # P1-7：日快照只落打分/门禁真正用到的三个周期（1y/3y 是评分主干，3m 看短期拐点）。
 # 全周期落盘会把体积放大到 3 倍而边际信息很低。
@@ -141,6 +141,11 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     # 迁移 0076 的比率中间量列（F-131）：没有就降级写入，不阻断指标计算。
     has_ratio_cols = _has_columns(conn, "fund_metric",
                                   ("freq", "mar_per", "mar_annual", "downside_dev_dec"))
+    # 迁移 0078 的经济证据列（F-148）：老库/测试桩没有就降级，不阻断计算。
+    has_evidence_cols = _has_columns(conn, "fund_metric",
+                                     ("return_evidence", "unconfirmed_steps"))
+    # 迁移 0078 的计算身份列（D-146）：实现指纹 + 有效配置 + 经济输入。
+    has_calc_col = _has_columns(conn, "fund_metric", ("calc_sha",))
     fee_pct = None
     if daily_ok:
         try:
@@ -154,6 +159,9 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     skipped = 0
     dry: dict[int, dict[str, Any]] = {}
     undefined: list[str] = []
+    # F-148：异常步骤逐事件留证（正常日不入库）。同一跳变会出现在多个周期里，
+    # 这是有意的：周期是判断"该窗口能不能出数"的最小单位。
+    step_rows: list[dict[str, Any]] = []
     for period_days in contract.PERIODS:
         if only_missing:
             hit = conn.execute(
@@ -165,6 +173,11 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
         win = window_mod.build_window(series, period_days, as_of, grace,
                                       gap_cap or None)
         returns, basis, proxy_rows = window_mod.resolve_returns(win, win.anchor_row, events)
+        if win.step_evidence and not dry_run:
+            for _s in win.step_evidence:
+                step_rows.append({**_s, "fcode": fcode, "period_days": period_days,
+                                  "formula_contract": contract_id, "as_of": as_of,
+                                  "computed_at": db.now_iso()})
         # 无效窗口（空窗/点数不足/缺口/覆盖不足）不允许出数：短历史不得冒称长周期指标。
         fatal = [r for r in win.reasons
                  if r.startswith(("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded"))]
@@ -188,12 +201,39 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             span = win.return_span_days or win.span_days
             metrics = risk.compute(returns, span, risk_free_rate=rf, mar=mar,
                                    period_days=period_days, trading_days=trading_days, caps=caps)
+            # F-148（Stage 6.21）：窗口里存在"经济收益无法确认"的跳变（缺公告的极端
+            # 净值台阶、growth 与净值环比互相矛盾的拆分签名）时，收益与风险不能按
+            # 剩余观测照算 —— 一条 +221% 的未证实台阶会把年化推高到 200%+，一条
+            # -50% 的误判拆分会把回撤记成腰斩。这类窗口一律不出正式数值，只保留
+            # 观测数/跨度/证据计数，让下游按 return_evidence 退出资格。
+            if win.unconfirmed_steps:
+                metrics["undefined_reasons"] = list(metrics.get("undefined_reasons") or []) + [
+                    "unconfirmed_steps:%d" % int(win.unconfirmed_steps)]
+                for _k in ("total_return_pct", "annual_dec", "vol_dec", "positive_ratio_pct",
+                           "flat_ratio_pct", "non_negative_ratio_pct", "mdd_dec",
+                           "dd_duration_obs", "sharpe", "sharpe_t", "sortino", "calmar_dec",
+                           "var95_dec", "cvar5_dec", "raw_sharpe", "raw_sortino",
+                           "raw_calmar"):
+                    metrics[_k] = None
+                metrics["sharpe_cap_hit"] = 0
+                metrics["sortino_cap_hit"] = 0
+                metrics["calmar_cap_hit"] = 0
             metrics["median_gap_days"] = win.median_gap_days
             metrics["p75_gap_days"] = win.p75_gap_days
             metrics["min_points_used"] = win.min_points_used
             metrics["undefined_reasons"] = list(metrics.get("undefined_reasons") or []) + win.reasons
         risk_meta = _risk_evidence(win, metrics, bool(fatal or not returns))
         metrics.update(risk_meta)
+        # F-148：证据状态随指标一起落库（三态：confirmed / unconfirmed / no_series）。
+        metrics["return_evidence"] = ("unconfirmed" if win.unconfirmed_steps
+                                      else ("no_series" if (fatal or not returns) else "confirmed"))
+        metrics["unconfirmed_steps"] = int(win.unconfirmed_steps or 0)
+        metrics["calc_sha"] = identity.calc_sha(
+            nav_sig=sig, contract_id=contract_id, caps=caps, risk_free_rate=rf, mar=mar,
+            trading_days=trading_days, period_days=period_days,
+            basis=basis, n_obs=win.n, first_date=series[0].nav_date,
+            last_date=series[-1].nav_date, events_applied=int(win.events_applied or 0),
+            event_returns=int(win.event_returns or 0))
         reasons = metrics.get("undefined_reasons") or []
         if basis not in ("daily_growth_pct", "none"):
             reasons.append(f"return_basis:{basis}")
@@ -213,6 +253,18 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             reasons.append(f"split_events:{win.split_events}")
         if win.split_unproven:
             reasons.append(f"split_unproven:{win.split_unproven}")
+        # F-148：把"以前被判成未证实拆分、现在按真实行情计入"的行数显式记账，
+        # 否则修好之后没人能看出这次修复影响过谁。
+        if win.market_move_rows:
+            reasons.append(f"market_move_rows:{win.market_move_rows}")
+        if win.split_zero_rows:
+            reasons.append(f"split_zero_rows:{win.split_zero_rows}")
+        if win.level_derived_rows:
+            reasons.append(f"level_derived_rows:{win.level_derived_rows}")
+        if win.unconfirmed_steps:
+            reasons.append(f"unconfirmed_steps:{win.unconfirmed_steps}")
+        if win.conflict_steps:
+            reasons.append(f"conflict_steps:{win.conflict_steps}")
         # F-94：事件真正改写了多少行、有多少条事件在窗口内没有落点。
         if win.event_returns:
             reasons.append(f"event_returns:{win.event_returns}")
@@ -269,6 +321,13 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             ratio_cols = ("freq", "mar_per", "mar_annual", "downside_dev_dec")
             cols += list(ratio_cols)
             vals += [metrics.get(k) for k in ratio_cols]
+        if has_calc_col:
+            cols.append("calc_sha")
+            vals.append(metrics.get("calc_sha"))
+        if has_evidence_cols:
+            ev_cols = ("return_evidence", "unconfirmed_steps")
+            cols += list(ev_cols)
+            vals += [metrics.get("return_evidence"), metrics.get("unconfirmed_steps")]
         sql = ("INSERT INTO fund_metric(%s) VALUES(%s)"
                " ON CONFLICT(fcode, period_days, formula_contract) DO UPDATE SET %s"
                % (",".join(cols), ",".join("?" * len(cols)),
@@ -277,7 +336,7 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
         conn.execute(sql, tuple(vals))
         if daily_ok and period_days in DAILY_PERIODS:
             _write_daily(conn, fcode, as_of, period_days, contract_id, metrics, fee_pct,
-                         undefined=bool(fatal or not returns),
+                         undefined=bool(fatal or not returns or win.unconfirmed_steps),
                          basis_meta=basis_meta if has_basis_daily_cols else None,
                          start_date=(win.rows[0].nav_date if win.rows else None),
                          end_date=(win.rows[-1].nav_date if win.rows else None))
@@ -286,10 +345,38 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
         return {"fcode": fcode, "ok": True, "periods": len(dry), "dry": dry,
                 "undefined": sorted(set(undefined)),
                 "first": series[0].nav_date, "last": series[-1].nav_date, "nav_sig": sig}
+    if step_rows:
+        _write_step_evidence(conn, step_rows)
     conn.commit()
     return {"fcode": fcode, "ok": True, "periods": written, "skipped": skipped,
             "undefined": sorted(set(undefined)),
             "first": series[0].nav_date, "last": series[-1].nav_date, "nav_sig": sig}
+
+
+STEP_EVIDENCE_COLS = ("fcode", "period_days", "formula_contract", "as_of", "prev_date",
+                      "nav_date", "step_class", "decision", "reason", "ratio",
+                      "level_pct", "growth_pct", "gap_days", "computed_at")
+
+
+def _write_step_evidence(conn, rows: list[dict[str, Any]]) -> None:
+    """把异常观测步骤写进 nav_step_evidence（迁移 0078）。表不存在时静默跳过。"""
+    if not _has_table(conn, "nav_step_evidence"):
+        return
+    sql = ("INSERT INTO nav_step_evidence(%s) VALUES(%s)"
+           " ON CONFLICT(fcode, period_days, formula_contract, prev_date, nav_date, step_class)"
+           " DO UPDATE SET decision=excluded.decision, reason=excluded.reason,"
+           " ratio=excluded.ratio, level_pct=excluded.level_pct,"
+           " growth_pct=excluded.growth_pct, gap_days=excluded.gap_days,"
+           " computed_at=excluded.computed_at"
+           % (",".join(STEP_EVIDENCE_COLS), ",".join("?" * len(STEP_EVIDENCE_COLS))))
+    seen = set()
+    for r in rows:
+        key = (r.get("fcode"), r.get("period_days"), r.get("formula_contract"),
+               r.get("prev_date"), r.get("nav_date"), r.get("step_class"))
+        if key in seen:
+            continue
+        seen.add(key)
+        conn.execute(sql, tuple(r.get(k) for k in STEP_EVIDENCE_COLS))
 
 
 def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: str,
@@ -321,6 +408,20 @@ def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: st
     if _has_columns(conn, "fund_metric_daily", ("start_date", "end_date")):
         cols += ["start_date", "end_date"]
         vals += [start_date, end_date]
+    # F-148：日快照携带证据状态，筛选链才能区分"没数据"与"数据不可确认"。
+    if _has_columns(conn, "fund_metric_daily", ("return_evidence", "unconfirmed_steps")):
+        cols += ["return_evidence", "unconfirmed_steps"]
+        vals += [metrics.get("return_evidence"), metrics.get("unconfirmed_steps")]
+    # D-147：日快照要带未截断比率与截断标记，否则 PIT 读取层拿不到 raw 值，
+    # 分位与阈值只能在截断值上算（F-147 的根因）。旧库无列时跳过。
+    if _has_columns(conn, "fund_metric_daily", ("raw_sharpe", "raw_sortino", "raw_calmar")):
+        cols += ["raw_sharpe", "raw_sortino", "raw_calmar"]
+        vals += [metrics.get("raw_sharpe"), metrics.get("raw_sortino"), metrics.get("raw_calmar")]
+        if _has_columns(conn, "fund_metric_daily",
+                        ("sharpe_cap_hit", "sortino_cap_hit", "calmar_cap_hit")):
+            cols += ["sharpe_cap_hit", "sortino_cap_hit", "calmar_cap_hit"]
+            vals += [metrics.get("sharpe_cap_hit"), metrics.get("sortino_cap_hit"),
+                     metrics.get("calmar_cap_hit")]
     sql = ("INSERT INTO fund_metric_daily(%s) VALUES(%s)"
            " ON CONFLICT(fcode, as_of, period_days, formula_contract) DO UPDATE SET %s"
            % (",".join(cols), ",".join("?" * len(cols)),

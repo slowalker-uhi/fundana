@@ -88,11 +88,11 @@ class SignatureInputsTest(unittest.TestCase):
         self.conn.execute("INSERT INTO run_context_v2 VALUES"
                           " ('ctx1','2026-12-08','h1',2,2,'2026-12-09T07:30:00+08:00')")
         self.conn.execute(
-            "INSERT INTO fund_metric VALUES ('000003',365,'fundana-risk-2026.12.1',"
+            "INSERT INTO fund_metric VALUES ('000003',365,'fundana-risk-2026.12.2',"
             "3.1,3.0,0.8,-1.2,1.7,2.4,2.1,'2026-12-08','t1')")
         self.conn.execute("INSERT INTO screen_run VALUES"
                           " ('r1','daily-2026-12-08-v11','fundana-screen-2026.11.9',"
-                          "'fundana-risk-2026.12.1')")
+                          "'fundana-risk-2026.12.2')")
         self.conn.execute("INSERT INTO screen_threshold VALUES"
                           " ('daily-2026-12-08-v11','global','composite_floor',62.0,58.0,2199,0.7,'t1')")
         self.conn.execute("INSERT INTO screen_pick VALUES ('r1','bond_stable',1,'000003')")

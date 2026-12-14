@@ -20,7 +20,7 @@ from pathlib import Path
 from fundana import db
 from fundana.publish import metric_snapshot as ms
 
-CONTRACT = "fundana-risk-2026.12.1"
+CONTRACT = "fundana-risk-2026.12.2"
 
 
 class StubCfg:

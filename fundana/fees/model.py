@@ -33,6 +33,9 @@ class Tier:
     rate_pct: float | None = None
     discount_pct: float | None = None
     fixed_cny: float | None = None
+    # D-151：天数区间双 NULL ≠ "0 到 ∞"。8,929 行赎回档没有任何天数边界，
+    # 旧实现把它当无限区间 + 平局取首行 → 002603/005375 持 1000 天仍按 1.5% 计费。
+    band_known: bool = True
 
 
 @dataclass
@@ -51,6 +54,8 @@ class Quote:
     user_fit: str = "compatible_with_cost_unknown"
     assumptions: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
+    # D-151：天数区间完全未披露的赎回档数量（0 = 档位边界都可判定）
+    unknown_redemption_tiers: int = 0
 
 
 def _in_amount(t: Tier, amount: float) -> bool:
@@ -60,6 +65,9 @@ def _in_amount(t: Tier, amount: float) -> bool:
 
 
 def _in_days(t: Tier, days: int) -> bool:
+    if not t.band_known:
+        # 天数区间未披露：既不能判"命中"，也不能判"不命中"，由调用方记 unknown。
+        return False
     lo = t.days_lo if t.days_lo is not None else 0
     hi = t.days_hi
     return days >= lo and (hi is None or days <= hi)
@@ -70,6 +78,16 @@ def pick_purchase(tiers: Sequence[Tier], amount_cny: float) -> Tier | None:
         if _in_amount(t, amount_cny):
             return t
     return None
+
+
+def band_known_of(days_lo: int | None, days_hi: int | None) -> bool:
+    """天数区间是否可判定。
+
+    单边缺失仍可判定：(None, 6) 按披露惯例是 0-6 天，(730, None) 是 730 天以上。
+    双边都缺失才说明解析没取到区间（002603 / 005375 的三个档全是 NULL），
+    此时任何"命中"都是猜的。
+    """
+    return not (days_lo is None and days_hi is None)
 
 
 def pick_redemption(tiers: Sequence[Tier], holding_days: int) -> Tier | None:
@@ -176,16 +194,26 @@ def quote(conn, fcode: str, amount_cny: float, holding_days: int,
                 for r in conn.execute(
                     "SELECT * FROM fund_fee_tier WHERE fcode=? AND kind='purchase' ORDER BY tier_no",
                     (fcode,))]
-    redemption = [Tier(**{k: r[k] for k in r.keys() if k in Tier.__dataclass_fields__})
-                  for r in conn.execute(
-                      "SELECT * FROM fund_fee_tier WHERE fcode=? AND kind='redemption' ORDER BY tier_no",
-                      (fcode,))]
+    redemption = []
+    for r in conn.execute(
+            "SELECT * FROM fund_fee_tier WHERE fcode=? AND kind='redemption' ORDER BY tier_no",
+            (fcode,)):
+        t = Tier(**{k: r[k] for k in r.keys() if k in Tier.__dataclass_fields__})
+        if t.band_known and not band_known_of(t.days_lo, t.days_hi):
+            t.band_known = False
+        redemption.append(t)
+    q.unknown_redemption_tiers = sum(1 for t in redemption if not t.band_known)
     q.purchase = pick_purchase(purchase, amount_cny)
     q.redemption = pick_redemption(redemption, holding_days)
     if q.purchase is None:
         q.reasons.append("purchase_tier_not_found")
     if q.redemption is None:
-        q.reasons.append("redemption_tier_not_found")
+        if getattr(q, "unknown_redemption_tiers", 0):
+            # 有档位但天数区间没披露：这不是「没找到档」，是「无法判定」，必须与
+            # 真缺档分开，否则前端会把 1.5%（最贵档）当成合同条款展示。
+            q.reasons.append("redemption_band_unknown:%d" % q.unknown_redemption_tiers)
+        else:
+            q.reasons.append("redemption_tier_not_found")
 
     if q.nav_return_pct is not None and q.purchase and q.redemption:
         try:
@@ -230,7 +258,8 @@ def as_dict(q: Quote) -> dict[str, Any]:
             return None
         return {"tier_no": t.tier_no, "amount_lo_cny": t.amount_lo_cny,
                 "amount_hi_cny": t.amount_hi_cny, "days_lo": t.days_lo, "days_hi": t.days_hi,
-                "rate_pct": t.rate_pct, "discount_pct": t.discount_pct, "fixed_cny": t.fixed_cny}
+                "rate_pct": t.rate_pct, "discount_pct": t.discount_pct, "fixed_cny": t.fixed_cny,
+                "band_known": bool(getattr(t, "band_known", True))}
 
     return {
         "fcode": q.fcode, "amount_cny": q.amount_cny, "holding_days": q.holding_days,
@@ -240,4 +269,5 @@ def as_dict(q: Quote) -> dict[str, Any]:
         "net_return_discount_pct": q.net_return_discount_pct,
         "return_type": q.return_type, "fee_model_state": q.fee_model_state,
         "user_fit": q.user_fit, "assumptions": q.assumptions, "reasons": q.reasons,
+        "unknown_redemption_tiers": q.unknown_redemption_tiers,
     }

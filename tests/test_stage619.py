@@ -254,7 +254,7 @@ class FrontendContractTest(unittest.TestCase):
 class SnapshotEvidenceTest(unittest.TestCase):
     """D-124 / F-130：快照必须带截断证据；无快照必须是可读状态，不是 None。"""
 
-    CONTRACT = "fundana-risk-2026.12.1"
+    CONTRACT = "fundana-risk-2026.12.2"
 
     def setUp(self):
         from fundana.publish import metric_snapshot as ms
@@ -311,7 +311,7 @@ class SnapshotEvidenceTest(unittest.TestCase):
 class SnapshotProvenanceTest(unittest.TestCase):
     """D-129 CONDITIONAL：回填只能来自唯一 provenance，且必须标注来源。"""
 
-    CONTRACT = "fundana-risk-2026.12.1"
+    CONTRACT = "fundana-risk-2026.12.2"
 
     def setUp(self):
         from fundana.publish import metric_snapshot as ms

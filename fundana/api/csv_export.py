@@ -131,6 +131,29 @@ RANKING_COLUMNS = [
     ("family_members", "家族份额数"),
 ]
 
+WATCHLIST_COLUMNS = [
+    # D-154：自选导出与页面同源，分组/备注在前（用户自己写的内容优先），
+    # 指标列只导出页面上真正展示的那几列，不把 60 列榜单字段抄过来。
+    ("fcode", "基金代码"),
+    ("name", "基金名称"),
+    ("type_text", "类型"),
+    ("style_label", "风格"),
+    ("group_name", "分组"),
+    ("note", "备注"),
+    ("added_at", "加入时间"),
+    ("updated_at", "最后修改"),
+    ("annual_1y_dec", "1年年化(%)", _to_pct),
+    ("sharpe_1y", "1年夏普"),
+    ("mdd_1y_dec", "1年最大回撤(%)", _to_pct),
+    ("positive_1y_pct", "1年日胜率(%)"),
+    ("asset_scale_billion", "规模(亿)"),
+    ("recurring_fee_pct", "持续计提费(%)"),
+    ("cost_1y_pct", "持有1年总成本(%)"),
+    ("buyable_label", "可申购"),
+    ("nav_date", "最新净值日"),
+    ("unit_nav", "单位净值"),
+]
+
 LOCKED_COLUMNS = [
     ("rank", "排名"),
     ("fcode", "基金代码"),

@@ -52,7 +52,7 @@ def _conn():
 class StubCfg:
     def get(self, *keys, default=None):
         if keys[:2] == ("risk", "formula_contract"):
-            return "fundana-risk-2026.12.1"
+            return "fundana-risk-2026.12.2"
         return default
 
 
@@ -64,9 +64,9 @@ def _seed(conn, *, pub_nav="2026-12-10", db_nav="2026-12-11"):
                      [("000001", pub_nav, 1.0), ("000002", db_nav, 1.0)])
     conn.executemany(
         "INSERT INTO fund_metric VALUES (?,?,?,?,?)",
-        [("000001", 365, pub_nav, "fundana-risk-2026.12.1", "2026-12-11T07:50:00"),
-         ("000002", 365, db_nav, "fundana-risk-2026.12.1", "2026-12-11T12:00:00"),
-         ("000001", 90, db_nav, "fundana-risk-2026.12.1", "2026-12-11T12:00:00")])
+        [("000001", 365, pub_nav, "fundana-risk-2026.12.2", "2026-12-11T07:50:00"),
+         ("000002", 365, db_nav, "fundana-risk-2026.12.2", "2026-12-11T12:00:00"),
+         ("000001", 90, db_nav, "fundana-risk-2026.12.2", "2026-12-11T12:00:00")])
     conn.execute("INSERT INTO fund_metric_daily VALUES (?,?,?,?)",
                  ("000001", pub_nav, pub_nav, "2026-12-11T07:51:00"))
     conn.execute("INSERT INTO run_context_v2 VALUES (?,?,?,?,?,?,?,?,?,?,?)",
@@ -118,7 +118,7 @@ class DatasetInventoryTest(unittest.TestCase):
         self.assertEqual(metric["as_of"], "2026-12-10")
         self.assertEqual(metric["frozen_value"], "2026-12-10")
         self.assertEqual(metric["frozen_matches"], True)
-        self.assertEqual(metric["version"], "fundana-risk-2026.12.1")
+        self.assertEqual(metric["version"], "fundana-risk-2026.12.2")
         self.assertEqual(metric["rows"], 1)
         self.assertEqual(metric["available_at"], "2026-12-11T07:50:00")
 

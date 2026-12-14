@@ -15,8 +15,14 @@ from ..fees import holding as holding_mod
 
 _COST_1Y = holding_mod.cost_sql("w.fcode", alias="p")
 
-_SELECT = (
-    "SELECT w.fcode, w.added_at, w.source, w.note, f.name, f.type_text, f.estab_date,"
+# 0080 之前的库没有 group_name/updated_at 列。测试与旧备份里仍会遇到这种 schema，
+# 所以列清单按实际表结构拼，而不是让 SELECT 直接报 no such column。
+_SELECT_HEAD = "SELECT w.fcode, w.added_at, w.source, w.note, w.group_name, w.updated_at,"
+_SELECT_HEAD_LEGACY = ("SELECT w.fcode, w.added_at, w.source, w.note,"
+                       " NULL AS group_name, NULL AS updated_at,")
+
+_SELECT_TAIL = (
+    " f.name, f.type_text, f.estab_date,"
     " s.style_code, p.asset_scale_billion, p.recurring_fee_pct,"
     " " + _COST_1Y + " AS cost_1y_pct,"
     " b.buyable_state, b.business_date,"
@@ -38,6 +44,19 @@ _SELECT = (
 )
 
 
+def has_group_cols(conn) -> bool:
+    """库里有分组列吗（0080 之后为真）。"""
+    try:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(fund_watchlist)")}
+    except Exception:                                     # noqa: BLE001
+        return False
+    return {"group_name", "updated_at"} <= cols
+
+
+def _select(conn) -> str:
+    return (_SELECT_HEAD if has_group_cols(conn) else _SELECT_HEAD_LEGACY) + _SELECT_TAIL
+
+
 class WatchlistError(ValueError):
     """收藏操作失败（代码为空、库里没有这只基金、重复添加）。"""
 
@@ -45,18 +64,18 @@ class WatchlistError(ValueError):
 def list_items(conn, formula_contract: str) -> list[dict[str, Any]]:
     """按加入时间倒序列出收藏，附带当前口径下的关键指标。"""
     # 同一秒内连续添加时 added_at 相同，用 rowid 兜底保证"后加的在前面"
-    rows = conn.execute(_SELECT + " ORDER BY w.added_at DESC, w.rowid DESC",
+    rows = conn.execute(_select(conn) + " ORDER BY w.added_at DESC, w.rowid DESC",
                         (formula_contract,)).fetchall()
     return [dict(r) for r in rows]
 
 
 def get(conn, fcode: str, formula_contract: str) -> dict[str, Any] | None:
-    row = conn.execute(_SELECT + " WHERE w.fcode=?", (formula_contract, fcode)).fetchone()
+    row = conn.execute(_select(conn) + " WHERE w.fcode=?", (formula_contract, fcode)).fetchone()
     return dict(row) if row else None
 
 
 def add(conn, fcode: str, formula_contract: str, source: str = "manual",
-        note: str | None = None) -> dict[str, Any]:
+        note: str | None = None, group_name: str | None = None) -> dict[str, Any]:
     code = (fcode or "").strip()
     if not code:
         raise WatchlistError("基金代码不能为空")
@@ -64,8 +83,15 @@ def add(conn, fcode: str, formula_contract: str, source: str = "manual",
         raise WatchlistError("库里没有这只基金：%s" % code)
     if conn.execute("SELECT 1 FROM fund_watchlist WHERE fcode=?", (code,)).fetchone():
         raise WatchlistError("已经在收藏里：%s" % code)
-    conn.execute("INSERT INTO fund_watchlist(fcode, added_at, source, note) VALUES(?,?,?,?)",
-                 (code, db.now_iso(), source or "manual", (note or "").strip() or None))
+    now = db.now_iso()
+    cols = ["fcode", "added_at", "source", "note"]
+    vals: list[Any] = [code, now, source or "manual", (note or "").strip() or None]
+    # 0080 之前的库没有分组列：缺列时按未分组处理，而不是让插入失败。
+    if has_group_cols(conn):
+        cols += ["group_name", "updated_at"]
+        vals += [(group_name or "").strip() or None, now]
+    conn.execute("INSERT INTO fund_watchlist(%s) VALUES(%s)"
+                 % (",".join(cols), ",".join("?" * len(cols))), tuple(vals))
     conn.commit()
     return get(conn, code, formula_contract) or {}
 
@@ -74,3 +100,51 @@ def remove(conn, fcode: str) -> bool:
     cur = conn.execute("DELETE FROM fund_watchlist WHERE fcode=?", ((fcode or "").strip(),))
     conn.commit()
     return cur.rowcount > 0
+
+def update_item(conn, fcode: str, formula_contract: str, *, note: str | None = None,
+                group_name: str | None = None) -> dict[str, Any] | None:
+    """改备注/分组。None = 本次不动该字段；空串 = 清空。"""
+    code = (fcode or "").strip()
+    if not code:
+        return None
+    sets: list[str] = []
+    vals: list[Any] = []
+    if note is not None:
+        sets.append("note=?")
+        vals.append((note or "").strip() or None)
+    if group_name is not None:
+        sets.append("group_name=?")
+        vals.append((group_name or "").strip() or None)
+    if not sets:
+        return get(conn, code, formula_contract)
+    if group_name is not None and not has_group_cols(conn):
+        raise WatchlistError("当前数据库结构不支持分组（缺少 0080 迁移）")
+    if has_group_cols(conn):
+        sets.append("updated_at=?")
+        vals.append(db.now_iso())
+    conn.execute("UPDATE fund_watchlist SET " + ", ".join(sets) + " WHERE fcode=?",
+                 tuple(vals) + (code,))
+    conn.commit()
+    return get(conn, code, formula_contract)
+
+
+def groups(conn) -> list[dict[str, Any]]:
+    """分组清单（含未分组）；旧库没有 group_name 列时返回空表。"""
+    try:
+        rows = conn.execute(
+            "SELECT COALESCE(group_name, '') AS group_name, COUNT(*) AS n"
+            " FROM fund_watchlist GROUP BY 1 ORDER BY n DESC, 1").fetchall()
+    except Exception:                                     # noqa: BLE001
+        return []
+    return [{"group_name": r["group_name"], "count": int(r["n"])} for r in rows]
+
+
+def list_filtered(conn, formula_contract: str, group_name: str | None = None
+                  ) -> list[dict[str, Any]]:
+    items = list_items(conn, formula_contract)
+    if group_name is None:
+        return items
+    want = group_name.strip()
+    if want == "":
+        return [i for i in items if not (i.get("group_name") or "").strip()]
+    return [i for i in items if (i.get("group_name") or "").strip() == want]

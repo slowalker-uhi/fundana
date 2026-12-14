@@ -301,6 +301,12 @@ details.card > summary { cursor: pointer; font-weight: 600; color: var(--muted);
 details.card[open] > summary { margin-bottom: 8px; }
 details.card > .table-wrap { margin-top: 8px; }
 .badge.mini { font-size: 10.5px; padding: 1px 5px; opacity: .9; }
+
+/* D-154：自选行内的分组/备注输入框 —— 表格里要小，但不能小到点不准。 */
+input.mini { width: 100%; min-width: 84px; padding: 3px 6px; font-size: 12.5px;
+  border: 1px solid var(--line, #d8dde5); border-radius: 5px; background: transparent; }
+input.mini:focus { border-color: var(--accent, #2f6feb); outline: none; background: var(--bg, #fff); }
+.watch-note-input { min-width: 140px; }
 .badge { white-space: nowrap; }
 
 

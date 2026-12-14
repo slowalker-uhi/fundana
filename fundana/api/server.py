@@ -263,6 +263,31 @@ class Handler(BaseHTTPRequestHandler):
         except query_mod.QueryRejected as exc:
             self._json(400, False, error={"code": "query_rejected", "message": str(exc)})
 
+    def do_PATCH(self):                        # noqa: N802
+        parsed = urlparse(self.path)
+        prefix = "/api/v1/watchlist/"
+        if not parsed.path.startswith(prefix):
+            self._json(404, False, error={"code": "not_found", "message": parsed.path})
+            return
+        if not authorized(self.cfg, self.headers):
+            self._json(401, False, error={"code": "unauthorized",
+                                          "message": "需要 Authorization: Bearer <token>"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b"{}"
+            body = json.loads(raw.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError) as exc:
+            self._json(400, False, error={"code": "bad_request", "message": str(exc)})
+            return
+        if not isinstance(body, dict):
+            self._json(400, False, error={"code": "bad_request", "message": "请求体必须是 JSON 对象"})
+            return
+        try:
+            self._watchlist_update(parsed.path[len(prefix):].strip("/"), body)
+        except Exception as exc:              # noqa: BLE001
+            self._json(500, False, error={"code": "internal_error", "message": str(exc)})
+
     def do_DELETE(self):                       # noqa: N802
         parsed = urlparse(self.path)
         prefix = "/api/v1/watchlist/"
@@ -389,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
             nav_age = int(self.cfg.get("quality", "nav_age_limit_days", default=10))
             self._json(200, True, metrics_meta.payload(nav_age_limit_days=nav_age))
         elif path == "/api/v1/watchlist":
-            self._watchlist()
+            self._watchlist(qs)
         elif path.startswith("/api/v1/funds/") and path.endswith("/nav/rows"):
             self._nav_rows(path[len("/api/v1/funds/"):-len("/nav/rows")], qs)
         elif path.startswith("/api/v1/funds/") and path.endswith("/periods"):
@@ -1289,16 +1314,60 @@ class Handler(BaseHTTPRequestHandler):
         item["buyable_label"] = labels_mod.label_buyable(item.get("buyable_state"))
         return item
 
-    def _watchlist(self) -> None:
+    def _watchlist(self, qs=None) -> None:
+        """自选清单。group= 过滤（空串=未分组），fmt=csv 直接下载。"""
         conn = db.connect(self.cfg)
-        items = [self._watch_item(r) for r in watchlist_mod.list_items(conn, self._contract())]
-        self._json(200, True, {"items": items, "count": len(items)})
+        qs = qs or {}
+        # 三态必须分清：不传 group = 全部；group= 空串 = 只看未分组；group=名字 = 该组。
+        raw_group = qs.get("group")
+        group = None if raw_group is None else raw_group[0]
+        fmt = (qs.get("fmt") or [""])[0].strip().lower()
+        rows = watchlist_mod.list_filtered(conn, self._contract(), group)
+        items = [self._watch_item(r) for r in rows]
+        label = group or ""
+        if fmt == "csv":
+            body = csv_export.build(csv_export.WATCHLIST_COLUMNS, items)
+            suffix = "all" if raw_group is None else (group or "ungrouped")
+            self._send(200, body, "text/csv; charset=utf-8",
+                       {"Content-Disposition": 'attachment; filename="%s"'
+                        % csv_export.filename("watchlist", suffix)})
+            return
+        groups = watchlist_mod.groups(conn)
+        self._json(200, True, {"items": items, "count": len(items),
+                               "group": label or None,
+                               "groups": groups,
+                               "total": sum(g["count"] for g in groups) or len(items)},
+                   meta={"groups": groups})
+
+    def _watchlist_update(self, fcode: str, body) -> None:
+        """改备注/分组。只接受 note / group_name，未知字段忽略而不是报错。"""
+        conn = db.connect(self.cfg)
+        if not conn.execute("SELECT 1 FROM fund_watchlist WHERE fcode=?", (fcode,)).fetchone():
+            self._json(404, False, error={"code": "not_found", "message": fcode})
+            return
+        note = body.get("note") if "note" in body else None
+        group = body.get("group_name") if "group_name" in body else None
+        if isinstance(note, str) and len(note) > 200:
+            self._json(400, False, error={"code": "bad_request",
+                                          "message": "备注最多 200 字"})
+            return
+        if isinstance(group, str) and len(group) > 40:
+            self._json(400, False, error={"code": "bad_request",
+                                          "message": "分组名最多 40 字"})
+            return
+        item = watchlist_mod.update_item(conn, fcode, self._contract(),
+                                         note=note, group_name=group)
+        if not item:
+            self._json(404, False, error={"code": "not_found", "message": fcode})
+            return
+        self._json(200, True, self._watch_item(item))
 
     def _watchlist_add(self, body) -> None:
         conn = db.connect(self.cfg)
         try:
             item = watchlist_mod.add(conn, body.get("fcode") or "", self._contract(),
-                                     body.get("source") or "manual", body.get("note"))
+                                     body.get("source") or "manual", body.get("note"),
+                                     body.get("group_name"))
         except watchlist_mod.WatchlistError as exc:
             self._json(400, False, error={"code": "watchlist_rejected", "message": str(exc)})
             return
