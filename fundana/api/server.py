@@ -1662,8 +1662,10 @@ class Handler(BaseHTTPRequestHandler):
         # 每个周期自带 ratio：详情页按周期分别显示"原始值 / 截断 / 不可估计"，
         # 不能拿 1 年的状态去描述 3 年那一行。
         mar_value = float(self.cfg.get("risk", "mar", default=0.0))
-        for row in metrics:
-            row["ratio"] = reliability_mod.view(row, mar=mar_value)
+        # 循环变量不能叫 row：row 是上面查出来的 fund 身份行，被指标行覆盖后
+        # 响应里的 data.fund 会变成「最后一个周期的指标行」（Stage 6.20 修复）。
+        for metric_row in metrics:
+            metric_row["ratio"] = reliability_mod.view(metric_row, mar=mar_value)
         decision = conn.execute(
             "SELECT * FROM screen_decision WHERE fcode=? ORDER BY run_id DESC LIMIT 1",
             (fcode,)).fetchone()
