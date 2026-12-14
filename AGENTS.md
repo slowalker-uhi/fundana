@@ -54,7 +54,7 @@
 
 ## 7. 目录与报告约定
 
-- 报告唯一位置：`audit/reports/current/`（5 份固定文件：`audit_report.md`、`source_test_results.json`、`findings_closure_matrix.md`、`next_phase_plan.md`、`production_acceptance_log.md`），历史进 `audit/reports/archive/`。
+- 报告唯一位置：`audit/reports/`（固定 5 份：`audit_report.md`、`source_test_results.json`、`findings_closure_matrix.md`、`next_phase_plan.md`、`production_acceptance_log.md`）。2026-12-14 起不再分 `current/` 与 `archive/`：每轮原地更新这 5 份，旧轮次报告本地不留副本（需要时从 git 历史取），不新建 stageN 报告目录。
 - 原始证据与探针脚本留在 `audit/2026-12-api-audit/` 对应阶段目录，不搬动、不重复。
 - 生产运维入口：`compose.yaml` + `deploy/docker/`（Dockerfile、entrypoint、scheduler、healthcheck、hygiene）。
 

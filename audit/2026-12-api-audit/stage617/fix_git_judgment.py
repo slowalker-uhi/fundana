@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-p = Path('audit/reports/current/source_test_results.json')
+p = Path('audit/reports/source_test_results.json')
 d = json.loads(p.read_text(encoding='utf-8'))
 s = d['stage617']
 s['judgments']['git'] = 'PUSHED'

@@ -58,7 +58,7 @@
 
 **删除窗口 2026-12-11 13:19 → 14:34:11**：起点 = `audit_report.md` §21.13「开工(13:19)」记 backups 147,654,209,129B；终点 = 宿主 `backups/` mtime `2026-12-11 14:34:11.978980000 +0800`；旁证 = `stage612/resource_ledger.json` 14:34:55 采到删后 60,861,366,973B；`stage612/cleanup_survey.py`（mtime 14:33:35）删前逐项点名这三包。
 
-**依据**：`audit/reports/current/audit_report.md` 第 1376/1377/1378 行删除清单，理由「已被 pre-1.0.19 取代」「pre-1.0.3 保护点 schema 0050」「pre-1.0.4 保护点 schema 0055」。
+**依据**：`audit/reports/audit_report.md` 第 1376/1377/1378 行删除清单，理由「已被 pre-1.0.19 取代」「pre-1.0.3 保护点 schema 0050」「pre-1.0.4 保护点 schema 0055」。
 **授权**：无。没有用户批准记录、没有 PROTECTED 例外说明；commit `c4dbd09`（14:56:43）是删除后 22 分钟的事后记录。
 **自相矛盾**：`audit_report.md:1459` 自评「PROTECTED 全保留」，而 §21.13 删的正是 3 个 PROTECTED 包。
 **违反规则**：`AGENTS.md:24`（不可逆删除须暂停请示）、`AGENTS.md:40`（禁止宿主批量删除）、`fundana/backup.py:618`、`fundana/guards.py:448`（PROTECTED 永不删）。
@@ -125,9 +125,9 @@
 
 ## 7. 证据索引
 
-- `audit/reports/current/audit_report.md`：§21.13（1360–1390 删除清单）、1459（自评矛盾）、270–276（pre103）、449（pre104）
-- `audit/reports/current/production_acceptance_log.md`：98（pre102 PROTECTED）、396–397（pre103 创建 + touch PROTECTED）、439（pre104）
-- `audit/reports/current/findings_closure_matrix.md:120`（pre102 7,621,335,629B / 1387.5s / PROTECTED）
-- `audit/reports/archive/stage5/stage5_production_readiness.md:26`、`stage5_final_readiness.md:137-145`
+- `audit/reports/audit_report.md`：§21.13（1360–1390 删除清单）、1459（自评矛盾）、270–276（pre103）、449（pre104）
+- `audit/reports/production_acceptance_log.md`：98（pre102 PROTECTED）、396–397（pre103 创建 + touch PROTECTED）、439（pre104）
+- `audit/reports/findings_closure_matrix.md:120`（pre102 7,621,335,629B / 1387.5s / PROTECTED）
+- `audit/reports/archive/stage5/stage5_production_readiness.md:26`、`stage5_final_readiness.md:137-145`（archive 已于 2026-12-14 本地清除，见 git 历史）
 - `audit/2026-12-api-audit/stage67/build_stage67.py:22-24`、`stage66/restore_drill_result.json`、`stage612/resource_ledger.json`、`stage612/cleanup_survey.py`
 - 本轮脚本/原始输出：`stage613/verify_backups.py`、`_verify_raw.json`、`build_inventory.py`、`enrich_inventory.py`、`_probe_prod.py`、`_probe_ledger.py`、`_probe_volcopy.py`

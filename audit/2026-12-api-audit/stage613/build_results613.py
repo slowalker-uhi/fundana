@@ -1,7 +1,7 @@
 
 import json, pathlib, datetime
 ROOT = pathlib.Path("C:/Users/nick/Documents/fund/fund")
-p = ROOT / "audit/reports/current/source_test_results.json"
+p = ROOT / "audit/reports/source_test_results.json"
 d = json.loads(p.read_text(encoding="utf-8"))
 facts = json.loads((ROOT / "audit/ui/stage613/_tools/deployed_facts_1022.json").read_text(encoding="utf-8"))
 env = facts["env"]

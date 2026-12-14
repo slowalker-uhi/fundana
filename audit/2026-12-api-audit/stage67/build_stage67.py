@@ -1,5 +1,5 @@
 import json, io, os
-p = "audit/reports/current/source_test_results.json"
+p = "audit/reports/source_test_results.json"
 with io.open(p, encoding="utf-8") as f:
     d = json.load(f)
 d["stage67"] = {

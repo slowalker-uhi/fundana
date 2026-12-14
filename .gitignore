@@ -1,6 +1,6 @@
 # 运行期数据：状态包负责搬运，不进 git
 var/
-reports/
+/reports/
 site/
 dist/
 
@@ -64,3 +64,4 @@ audit/ui/**/profile*/
 
 # 本地临时构建上下文（CI 镜像验证用的 sqlite fixture，不入库）
 build/
+.tmp/

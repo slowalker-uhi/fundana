@@ -56,10 +56,10 @@ deleted = [
     "generation": 94,
     "nav_as_of": "2026-12-07",
     "protected": True,
-    "protected_evidence": "audit/reports/current/production_acceptance_log.md:98「（迁移前，含 raw，PROTECTED）」；audit/reports/archive/stage5/stage5_production_readiness.md:26「已打 PROTECTED」",
+    "protected_evidence": "audit/reports/production_acceptance_log.md:98「（迁移前，含 raw，PROTECTED）」；audit/reports/archive/stage5/stage5_production_readiness.md:26（archive 已于 2026-12-14 本地清除，见 git 历史）「已打 PROTECTED」",
     "includes_raw": True,
     "deleted_at": "2026-12-11 13:19–14:34:11（窗口）",
-    "deletion_evidence": "audit/reports/current/audit_report.md:1376 删除清单第 2 行",
+    "deletion_evidence": "audit/reports/audit_report.md:1376 删除清单第 2 行",
     "deletion_reason_in_report": "pre-1.0.2 保护点，schema 0045 gen94，已被 pre-1.0.19 取代",
     "residual_recovery": "仅生产卷内未受管的库副本 fundana-backup-20261208T1320.db（0043 / gen93 / nav 2026-12-07，7,388,958,720B，无 reports/state/raw、无 manifest、无 sha 校验）"
   },
@@ -77,7 +77,7 @@ deleted = [
     "includes_raw": True,
     "restore_drill": "audit/2026-12-api-audit/stage66/restore_drill_result.json：ok=true problems=[] restore_s=477.8 startable=true",
     "deleted_at": "2026-12-11 13:19–14:34:11（窗口）",
-    "deletion_evidence": "audit/reports/current/audit_report.md:1377",
+    "deletion_evidence": "audit/reports/audit_report.md:1377",
     "deletion_reason_in_report": "pre-1.0.3 保护点，schema 0050",
     "residual_recovery": "0050 仍有降级包 backups/20261210T080503-daily（无 state/raw、非 PROTECTED、valid 字段缺失）"
   },
@@ -95,7 +95,7 @@ deleted = [
     "includes_raw": True,
     "artifact_bytes": {"raw.tar.gz": 109261817, "reports.tar.gz": 58750075, "state.tar.gz": 176263471},
     "deleted_at": "2026-12-11 13:19–14:34:11（窗口）",
-    "deletion_evidence": "audit/reports/current/audit_report.md:1378",
+    "deletion_evidence": "audit/reports/audit_report.md:1378",
     "deletion_reason_in_report": "pre-1.0.4 保护点，schema 0055",
     "residual_recovery": "无。现存最老 schema 为 0050，0055 无任何残留包/副本"
   }

@@ -9,7 +9,7 @@
 ## [1.0.31] - 2026-12-14
 
 Stage 6.19（RATIO-01 / UI-PC-01 / F-110 / F-119 / F-130 / D-122 / D-123 / D-127 / D-129 / D-CI-01）的软件载体。
-判据与证据见 `audit/reports/current/` 五份报告与 `audit/2026-12-api-audit/stage619/`。
+判据与证据见 `audit/reports/` 五份报告与 `audit/2026-12-api-audit/stage619/`。
 
 ### Added
 - **比率语义层**（RATIO-01）：新增 `fundana/metrics/reliability.py`，把 Sharpe/Sortino/Calmar
@@ -59,7 +59,7 @@ Stage 6.19；决策 RATIO-01 / UI-PC-01 / D-122 / D-123 / D-124 / D-125 / D-127 
 ## [1.0.30] - 2026-12-13
 
 Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软件载体。
-判据与证据见 `audit/reports/current/` 五份报告与 `audit/2026-12-api-audit/stage618/`。
+判据与证据见 `audit/reports/` 五份报告与 `audit/2026-12-api-audit/stage618/`。
 
 ### Added
 - **发布指标快照**（§5.3）：迁移 0073 `publication_metric_snapshot`，commit 时冻结 7 个窗口的
@@ -99,7 +99,7 @@ Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软�
 ### Verified
 - 宿主全量回归 1,936 tests（skipped 12）；对应代码见提交 321eb2b…639d7c6。
 - GitHub Actions：backend / frontend-static-verified / browser / image / image-verify 五 job
-  （云端首跑结论见 `audit/reports/current/audit_report.md` §27）。
+  （云端首跑结论见 `audit/reports/audit_report.md` §27）。
 
 ## [1.0.29] - 2026-12-13
 
@@ -164,7 +164,7 @@ Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软�
 
 ### Traceability
 - Stage 6.16 P0 工作包（F-99/F-100/F-83/F-101/F-102）；对应报告
-  `audit/reports/current/audit_report.md` 第 25 节。
+  `audit/reports/audit_report.md` 第 25 节。
 ## [1.0.27] - 2026-12-12
 
 ### Added
@@ -452,7 +452,7 @@ Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软�
 ## [1.0.0] – [1.0.2] - 2026-12-08 ~ 2026-12-10
 
 首个可运维版本：多源采集、九周期指标、L1–L10 筛选、不可变发布与校验、Docker Compose 双容器（api + scheduler）、状态包备份与恢复。
-细节见 `audit/reports/archive/` 与 `docs/OPERATIONS.md`。
+细节见 `audit/reports/` 与 `docs/OPERATIONS.md`。
 
 ---
 
@@ -465,4 +465,4 @@ Stage 6.18（D-117B / D-118 / D-119 / D-120 / D-121 / D-CI-01 / F-118）的软�
 | publication generation | `gen 100` | 每次成功发布 +1，与版本无关 |
 | 开发审计阶段 | `Stage 6.13` | 内部审计批次，不是发布物 |
 
-对应关系以 `audit/reports/current/audit_report.md` §0.0 的"当前生产"表为准。
+对应关系以 `audit/reports/audit_report.md` §0.0 的"当前生产"表为准。

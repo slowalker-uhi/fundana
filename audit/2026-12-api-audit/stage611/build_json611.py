@@ -1,6 +1,6 @@
 
 import json, pathlib, datetime
-p = pathlib.Path('audit/reports/current/source_test_results.json')
+p = pathlib.Path('audit/reports/source_test_results.json')
 d = json.loads(p.read_text(encoding='utf-8'))
 now = '2026-12-11T11:05:00+08:00'
 

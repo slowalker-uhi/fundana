@@ -47,7 +47,7 @@
    "item": "alert_conversion 是否存在（符号检索）",
    "file": "(repo-wide)",
    "line": "n/a",
-   "snippet": "grep -rn 'alert_conversion' fundana/ → 0 hit；docker exec fundana-api grep -rn 'alert_conversion' /app --include=*.py → 0 hit；git log -S 'alert_conversion' → 仅 5d86614 / 12786a0 两个文档提交。该标识只在 audit/reports/current/audit_report.md:2185,2491 / findings_closure_matrix.md:769,787,809 / next_phase_plan.md:15 出现，没有任何代码锚点。"
+   "snippet": "grep -rn 'alert_conversion' fundana/ → 0 hit；docker exec fundana-api grep -rn 'alert_conversion' /app --include=*.py → 0 hit；git log -S 'alert_conversion' → 仅 5d86614 / 12786a0 两个文档提交。该标识只在 audit/reports/audit_report.md:2185,2491 / findings_closure_matrix.md:769,787,809 / next_phase_plan.md:15 出现，没有任何代码锚点。"
   },
   {
    "item": "run 块：原始 status 直接判 fail（告警→失败的第一处转换）",

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import json, pathlib
-p = pathlib.Path('audit/reports/current/source_test_results.json')
+p = pathlib.Path('audit/reports/source_test_results.json')
 j = json.loads(p.read_text(encoding='utf-8'))
 j['stage617'] = {
   "generated_at": "2026-12-13T18:35:00+08:00",

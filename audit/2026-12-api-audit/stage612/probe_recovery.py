@@ -78,7 +78,7 @@ out = {
    "raw_files": ((drill or {}).get("restore") or {}).get("raw_files"),
    "report_files": ((drill or {}).get("restore") or {}).get("report_files"),
    "raw_bytes": ((drill or {}).get("restore") or {}).get("raw_bytes"),
-   "recorded_in": "audit/reports/current/audit_report.md:275-291",
+   "recorded_in": "audit/reports/audit_report.md:275-291",
    "known_pitfall": "首次以 user 10001 恢复失败 PermissionError: '/restore/var'，必须 --user 0 再 chown 10001"},
  "migration_gap": {"db_latest": latest, "db_migration_count": mig,
                    "newest_backup_schema": recent[0].get("schema_version") if recent else None,

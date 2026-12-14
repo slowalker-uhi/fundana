@@ -5,9 +5,9 @@
 所有**报告**（主报告、结构化结果、缺陷矩阵、下一阶段计划、生产验收台账）已迁至：
 
 ```
-fund/audit/reports/current/
+fund/audit/reports/
 ```
 
-历史阶段报告在 `fund/audit/reports/archive/`。索引与更新规则见 `fund/audit/reports/README.md`。
+历史阶段报告已于 2026-12-14 本地清除（只保留 git 历史）。更新规则见 `fund/audit/reports/README.md`。
 
 迁移时间：2026-12-10。

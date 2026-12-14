@@ -380,7 +380,7 @@ generation 仍 96，pointer/state 未变
 
 ## 14. 历史阶段指针
 
-Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本文件为 Stage 6.6 重写版），结构化数据在 `source_test_results.json` 的 `stage64`/`stage65` 段，逐项缺陷在 `reports/current/findings_closure_matrix.md`。
+Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本文件为 Stage 6.6 重写版），结构化数据在 `source_test_results.json` 的 `stage64`/`stage65` 段，逐项缺陷在 `reports/findings_closure_matrix.md`。
 ## 15. 基金分析与筛选能力现状（m14399 长期目标首次评估）
 
 本节回答"Fundana 是否只是一个抓取 + 排行榜工具"。结论：**指标体系工程完整，但收益还原链与阈值体系存在影响实际筛选质量的结构性问题；策略有效性证据不足，按 AGENTS.md §10.3 只能标为研究/观察**。
@@ -1483,7 +1483,7 @@ ledger_backfill: {"scanned":1,"recorded":1}
 | Git 标签 | annotated tag `v1.0.22`（对象 `6a73a72c…`，指向 `0e9fdca`） | 已推送 |
 | GitHub Release | https://github.com/lebond2021/fundana/releases/tag/v1.0.22（**prerelease**，0 资产） | 已创建 |
 | UI 证据包 | `audit/ui/stage613/ui_screenshots_stage613.zip`（2,385,949B / 29 条目：24 PNG + 5 元数据） | 不入 Git |
-| 五份报告 | `audit/reports/current/` | 本轮更新 |
+| 五份报告 | `audit/reports/` | 本轮更新 |
 
 ### 22.2 代码与契约变更
 
@@ -2813,7 +2813,7 @@ ZIP：`audit/ui/stage617/ui_screenshots_stage617.zip` **1,554,267B / 19 entries 
 | --- | --- |
 | 旧库推送 | `8d37ec3..a6341e8` → `lebond2021/fundana`，6 个提交全部落地（网络恢复后一次成功，非凭据问题） |
 | tag | `v1.0.29` annotated → `4e277cd`（代码提交，不是文档提交） |
-| Release | https://github.com/lebond2021/fundana/releases/tag/v1.0.29 （prerelease，notes 入库 `audit/reports/archive/releases/v1.0.29.md`） |
+| Release | https://github.com/lebond2021/fundana/releases/tag/v1.0.29 （prerelease，notes 正文见该 Release 页面） |
 | 新库 | `origin` → `https://github.com/slowalker-uhi/fundana.git`；`main` 新分支 + v1.0.24…v1.0.29 全部 tag 推送成功；旧库降为历史只读镜像 |
 | 账号 | 本机默认凭据是 `lebond2021`，对新库 403；`gh auth switch --user slowalker-uhi` 后推送成功。**这不是权限缺口，是活动账号选错** |
 | Actions | `gh api repos/slowalker-uhi/fundana/actions/permissions` = `enabled: true, allowed_actions: all` |
@@ -3140,7 +3140,7 @@ except sqlite3.Error:
 | `196eda0` / `1eb79fb` | 1.0.30 版本号 / 费率与份额族模型（0075） |
 | `cf7531a` | 备份嵌套包装修复（F-126） |
 
-交付物：`audit/ui/stage618/`（15 张本地部署截图 + 5 份云端浏览器产物 + `screenshot_index.json` + ZIP）、`audit/2026-12-api-audit/stage618/`（deploy/ metric_contract/ holdings/ quota/ forward/ d117/ drill/ 证据 JSON）、五份 `audit/reports/current/` 报告。
+交付物：`audit/ui/stage618/`（15 张本地部署截图 + 5 份云端浏览器产物 + `screenshot_index.json` + ZIP）、`audit/2026-12-api-audit/stage618/`（deploy/ metric_contract/ holdings/ quota/ forward/ d117/ drill/ 证据 JSON）、五份 `audit/reports/` 报告。
 
 ### 27.15 教训（写给下一轮）
 

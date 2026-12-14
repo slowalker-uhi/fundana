@@ -18,7 +18,7 @@
 | `grep -rn 'alert_conversion' fundana/` | 0 命中 |
 | `docker exec fundana-api grep -rn 'alert_conversion' /app --include=*.py` | 0 命中 |
 | `git log -S 'alert_conversion'` | 仅 `5d86614`、`12786a0` 两个文档提交 |
-| 报告引用 | `audit/reports/current/audit_report.md:2185`（F-85「把告警当转换失败」FIXED）、`:2491`（F-111 仍未修）；`findings_closure_matrix.md:769/787/809`；`next_phase_plan.md:15` |
+| 报告引用 | `audit/reports/audit_report.md:2185`（F-85「把告警当转换失败」FIXED）、`:2491`（F-111 仍未修）；`findings_closure_matrix.md:769/787/809`；`next_phase_plan.md:15` |
 
 补充：closure matrix 里 F-85 实际是「平值份额」问题，说明 Stage 6.15 把四个新问题误套 F-85…F-88，编号已复原为 F-111…F-114 —— **F-111 从诞生起就只有标签**。
 `fundana/alerts.py`（194 行）是产品告警扫描器（nav_missing/nav_stale/drawdown/manager_change/scale_*/style_drift），与 conversion 无关。

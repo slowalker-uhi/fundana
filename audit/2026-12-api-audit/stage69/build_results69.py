@@ -2,7 +2,7 @@
 import json, sys, pathlib, datetime
 sys.stdout.reconfigure(encoding='utf-8')
 root = pathlib.Path('.')
-rep = root/'audit/reports/current/source_test_results.json'
+rep = root/'audit/reports/source_test_results.json'
 d = json.load(open(rep, encoding='utf-8'))
 S = root/'audit/2026-12-api-audit/stage69'
 def L(n):

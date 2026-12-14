@@ -274,7 +274,7 @@ class HelperScriptsTest(unittest.TestCase):
         self.assertTrue(docker_context_check.is_ignored("var/db/fundana.db-wal", patterns))
         self.assertTrue(docker_context_check.is_ignored("a/b/x.db", patterns),
                         "无斜杠 pattern 命中任意层 basename")
-        self.assertTrue(docker_context_check.is_ignored("audit/reports/current/a.md", patterns))
+        self.assertTrue(docker_context_check.is_ignored("audit/reports/a.md", patterns))
         self.assertFalse(docker_context_check.is_ignored("web/app.js", patterns))
         self.assertFalse(docker_context_check.is_ignored("fundana/api/server.py", patterns))
 

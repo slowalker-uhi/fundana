@@ -411,7 +411,7 @@
   "raw_files": 1862,
   "report_files": 8293,
   "raw_bytes": 106540265,
-  "recorded_in": "audit/reports/current/audit_report.md:275-291",
+  "recorded_in": "audit/reports/audit_report.md:275-291",
   "known_pitfall": "首次以 user 10001 恢复失败 PermissionError: '/restore/var'，必须 --user 0 再 chown 10001"
  },
  "migration_gap": {

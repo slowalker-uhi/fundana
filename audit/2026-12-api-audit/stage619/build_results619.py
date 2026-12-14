@@ -104,7 +104,7 @@ seg = {
  'decisions_pending': ['D-131 short-duration Sortino denominator', 'D-132 snapshot backfill scope',
                        'D-133 share_class inference', 'D-134 historical fee terms backfill'],
 }
-p = root/'audit/reports/current/source_test_results.json'
+p = root/'audit/reports/source_test_results.json'
 doc = json.load(open(p,encoding='utf-8'))
 doc['stage619'] = seg
 json.dump(doc, open(p,'w',encoding='utf-8'), ensure_ascii=False, indent=1)
