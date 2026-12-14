@@ -6,6 +6,49 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.32] - 2026-12-14
+
+Stage 6.20（P0-RATIO / P0-UI / D-132 / D-122 / D-123 / D-133 / D-134）的软件载体。
+判据与证据见 `audit/reports/` 五份报告与 `audit/2026-12-api-audit/stage620/`。
+
+### Added
+- **比率中间量真实落库**（F-131 / F-144）：`fund_metric` 的 `freq / mar_per / mar_annual / downside_dev_dec`
+  由 NULL 变为真实值（非空 57,580 行，仅窗口证据不足行保留 NULL）；恒等式
+  `raw_sortino = (annual_dec - mar_annual) / downside_dev_dec` 在 20,000 行抽样中 0 违例。
+- **对比页三种区间口径**：复投累计（含分红再投，默认）/ 累计净值（分红计入不再投）/ 价格路径（不含分红）；
+  默认口径与 `fund_metric[1095].total_return_pct` 精确对账，三种口径并列显示、互不相减。
+- **指标分位三口径**（D-124 后续）：分位卡同时给出截断值分位、原始值分位、可靠性 ok 子集分位，并标样本量。
+- **详情首屏身份块**：h1 基金名称 + 代码、kicker 类型与公司、成立日、右侧 4 项 kv。
+
+### Changed
+- **桌面导航真正收敛**（P0-UI-1）：`.nav-more` 在宽屏不再内联展开，改为绝对定位下拉；
+  「研究与系统」按钮任意宽度可见；面板默认 `[hidden] + inert`，只有 `.open` 才 flex。
+  1440×900 实测可见入口 3 个（此前 15 个）。
+- **主榜默认列任务化**（P0-UI-2）：默认「核心 10 列」= 基金 / 风格 / 近 1 年收益 / 1 年最大回撤 /
+  Sharpe / 家族规模(亿) / 费率%（1/3/5 年）/ 可申购；费率只保留一个口径；家族规模进默认视图。
+- **我的自选改成工作台**（P0-UI-3）：新增 名称 / 风格 / 加入时间 / 1 年年化 / 夏普 / 1 年回撤 /
+  日胜率 / 家族规模 / 当日申购 / 操作 十列，不再只是代码 + 备注。
+- **日历三态**（D-123 收口）：`trading_day_state` 返回 trading / closed / unknown；
+  unknown 年份不再按「工作日即交易日」放行，health 文本与返回值同步改口径，
+  新增 `historical_gap_unknown_calendar_days` 与 `calendar_unknown` 阻断码。
+
+### Fixed
+- **F-155**：`api/server.py::_fund()` 的 `for row in metrics` 把身份行变量覆盖成最后一个周期的
+  指标行，`data.fund` 实际返回指标 dict（缺 name/type_text）。改循环变量并加 AST 守卫测试。
+- **F-148 拆分启发式**（研究口径）：`window.py` 对 acc==unit 基金的 >5% 真实涨跌判为拆分并丢弃观测，
+  全库识别 56 只 / 128 日；本轮完成归因，修复排入 Stage 6.21（D-148）。
+- **F-146 算式漂移**：同契约名下 72/1,547 冻结行数值发生变化（窗口与 nav_sig 逐值相同），
+  判定为实现漂移；指纹化排入 Stage 6.21（D-146）。
+
+### 验证
+- 宿主全量（版本 bump 后）：**2,062 tests / skipped 12 / OK / 251.5s**。
+- 前端：audit/ui/stage620/ 10 张截图 + 11 项断言 all_pass=true（1280×720、1440×900、390×844）；
+  CSV 用标准 csv 解析 60 列 / 36 行 / 行宽一致 / 无重复表头。
+- 云端与镜像内全量：PENDING（部署后由 Actions image-verify 与本机复跑补齐，见 production_acceptance_log §34）。
+
+### 追溯
+Stage 6.20；决策 P0-RATIO / P0-UI / D-122 / D-123 / D-132 / D-133 / D-134。
+
 ## [1.0.31] - 2026-12-14
 
 Stage 6.19（RATIO-01 / UI-PC-01 / F-110 / F-119 / F-130 / D-122 / D-123 / D-127 / D-129 / D-CI-01）的软件载体。

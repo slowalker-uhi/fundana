@@ -1,0 +1,117 @@
+{
+ "study": {
+  "run": "20261212T225733-screen-d8fcf4",
+  "as_of": "2026-12-11",
+  "pool": 3132
+ },
+ "boards": {
+  "bond_stable": {
+   "members": 36,
+   "scored": 36,
+   "spearman_A_B": 0.8708,
+   "top10_overlap_B": 0.9,
+   "top10_overlap_D": 0.8,
+   "left_B": [
+    "020083"
+   ],
+   "entered_B": [
+    "013864"
+   ]
+  },
+  "bond_core": {
+   "members": 42,
+   "scored": 42,
+   "spearman_A_B": 0.9723,
+   "top10_overlap_B": 0.9,
+   "top10_overlap_D": 1.0,
+   "left_B": [
+    "007616"
+   ],
+   "entered_B": [
+    "011658"
+   ]
+  },
+  "bond_core10": {
+   "members": 10,
+   "scored": 10,
+   "spearman_A_B": 0.9758,
+   "top10_overlap_B": 1.0,
+   "top10_overlap_D": 1.0,
+   "left_B": [],
+   "entered_B": []
+  }
+ },
+ "fidelity": {
+  "n": 161,
+  "spearman": 0.9993,
+  "max_abs_diff": 0.6756,
+  "within_0.5": 153
+ },
+ "impact": {
+  "n_ranked": 3132,
+  "spearman_A_B": 0.9875,
+  "spearman_A_D": 0.9959,
+  "spearman_A_C": 0.2665,
+  "overlap_top10": {
+   "B": 0.9,
+   "D": 0.7,
+   "C": 0.0
+  },
+  "overlap_top20": {
+   "B": 0.95,
+   "D": 0.65,
+   "C": 0.0
+  },
+  "overlap_top50": {
+   "B": 0.94,
+   "D": 0.78,
+   "C": 0.06
+  },
+  "overlap_top100": {
+   "B": 0.94,
+   "D": 0.78,
+   "C": 0.07
+  }
+ },
+ "cap_effect": {
+  "sortino": {
+   "n": 3131,
+   "cap_hits": 743,
+   "mean_abs_pct_delta": 21.176,
+   "p90_delta": 43.589,
+   "gt5pts": 2563,
+   "spearman_capped_vs_raw_pct": 0.5558
+  },
+  "calmar": {
+   "n": 3131,
+   "cap_hits": 170,
+   "mean_abs_pct_delta": 19.53,
+   "p90_delta": 43.681,
+   "gt5pts": 2428,
+   "spearman_capped_vs_raw_pct": 0.616
+  }
+ },
+ "short_style": {
+  "n": 626,
+  "sortino_hit": 383,
+  "calmar_hit": 79
+ },
+ "pct_ties_at_top": {
+  "sortino": {
+   "pct99_plus": 8,
+   "distinct_pct99_plus": 6
+  },
+  "calmar": {
+   "pct99_plus": 14,
+   "distinct_pct99_plus": 10
+  }
+ },
+ "raw_replace": {
+  "sortino": 3131,
+  "calmar": 3131
+ },
+ "coverage": {
+  "with_risk_score": 3132,
+  "with_rank": 3132
+ }
+}

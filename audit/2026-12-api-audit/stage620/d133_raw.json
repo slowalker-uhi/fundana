@@ -1,0 +1,7303 @@
+{
+ "generated_at": "2026-12-14T09:39:27",
+ "verdict": {
+  "choice": "\u53ef\u4ee5\u5408\u5e76\uff08family rep \u5355\u5217\uff09",
+  "divergent_family_ratio": 0.0156,
+  "numbers": {
+   "families_total": 5079,
+   "multi_member_families": 3065,
+   "families_assessed": 2884,
+   "families_no_nav_overlap": 181,
+   "families_r_growth_ge_098": 1942,
+   "families_fail_unit_criterion": 950,
+   "families_fail_growth_criterion": 942,
+   "families_real_divergence": 45,
+   "pairs_fail_growth": 1561,
+   "pairs_fail_growth_with_gap_gt_1.5pp": 65
+  },
+  "conditions": [
+   "\u4ee3\u8868\u4efd\u989d\u5fc5\u987b\u5148\u8fc7\u51c0\u503c\u8d28\u91cf\u95f8\u95e8\uff08frozen_nav / growth_spike / stale_nav \u6392\u9664\u540e\u53d6\u6700\u4f4e\u8d39\u7387\uff09\uff0c\u5426\u5219\u8be5\u65cf\u4e0d\u53c2\u4e0e\u8bc4\u5206",
+   "\u5408\u5e76\u524d\u4fee family_id \u4e09\u7c7b\u7f3a\u9677\uff1aA/B \u53ea\u5265 B\uff0841 \u65cf\u542b '/'\uff09\u3001'(\u540e\u7aef)' \u72ec\u7acb\u6210\u65cf\uff0832 \u65cf\uff09\u3001\u6e05\u76d8\u56de\u586b\u628a family_id \u5199\u6210 fcode\uff08445 \u65cf\uff09",
+   "T/I \u7b49\u673a\u6784\u4efd\u989d mgmt fee \u66f4\u4f4e\uff080.09/0.18 vs 0.15/0.30\uff09\uff0c\u5c5e\u53ef\u89e3\u91ca\u5dee\u5f02\uff1b\u4f46\u82e5\u6309\u6700\u4f4e\u8d39\u7387\u9009\u4ee3\u8868\uff0c\u9700\u5148\u786e\u8ba4\u5176\u53ef\u7533\u8d2d\u72b6\u6001\uff0c\u4e0d\u53ef\u8ba9\u673a\u6784\u4efd\u989d\u4ee3\u8868\u96f6\u552e\u699c"
+  ]
+ },
+ "db": "file:/app/var/db/fundana.db?mode=ro",
+ "elapsed_s": 12.8,
+ "criteria": {
+  "window_days": 250,
+  "min_days": 60,
+  "gap_pp_threshold": 1.5,
+  "r_threshold": 0.98,
+  "spike_pp": 3.0,
+  "frozen_days": 5
+ },
+ "inventory": {
+  "as_of_nav": "2026-12-11",
+  "fund_rows": 9219,
+  "share_class_rows": 9219,
+  "fund_family_rows": 5079,
+  "distinct_family_in_share_class": 5079,
+  "funds_without_share_class": 0,
+  "share_class_orphans": 0,
+  "singleton_families": 2014,
+  "singleton_share_pct": 39.65,
+  "multi_member_families": 3065,
+  "size_distribution": {
+   "1": 2014,
+   "2": 2221,
+   "3": 643,
+   "4": 176,
+   "5": 20,
+   "6": 5
+  },
+  "member_count_mismatch_families": 0,
+  "class_letter_counts": {
+   "A": 3064,
+   "C": 2978,
+   "NULL": 1153,
+   "T": 555,
+   "E": 405,
+   "D": 402,
+   "B": 138,
+   "8": 53,
+   "6": 49,
+   "0": 49,
+   "3": 47,
+   "2": 45,
+   "4": 44,
+   "F": 42,
+   "7": 42,
+   "5": 42,
+   "1": 38,
+   "9": 36,
+   "I": 17,
+   "Y": 15,
+   "H": 3,
+   "Z": 1,
+   "R": 1
+  },
+  "numeric_class_letter_examples": [
+   {
+    "fcode": "000087",
+    "class_letter": "7",
+    "name": "\u5609\u5b9e\u4e2d\u8bc1\u91d1\u8fb9\u4e2d\u671f\u56fd\u503a\u4ea4\u6613\u578b\u5f00\u653e\u5f0f\u6307\u6570\u8bc1\u5238\u6295\u8d44\u57fa\u91d1\u8054\u63a5\u57fa\u91d1"
+   },
+   {
+    "fcode": "000113",
+    "class_letter": "3",
+    "name": "\u5609\u5b9e\u5982\u610f\u5b9d\u5b9a\u671f\u5f00\u653e\u503a\u5238\u578b\u8bc1\u5238\u6295\u8d44\u57fa\u91d1"
+   },
+   {
+    "fcode": "000202",
+    "class_letter": "2",
+    "name": "\u5bcc\u56fd\u76ee\u6807\u6536\u76ca\u4e24\u5e74\u671f\u7eaf\u503a\u503a\u5238\u578b\u8bc1\u5238\u6295\u8d44\u57fa\u91d1"
+   },
+   {
+    "fcode": "000225",
+    "class_letter": "5",
+    "name": "\u957f\u76db\u5e74\u5e74\u6536\u76ca\u5b9a\u671f\u5f00\u653e\u503a\u5238\u578b\u8bc1\u5238\u6295\u8d44\u57fa\u91d1"
+   }
+  ],
+  "families_keyed_by_fcode": 445,
+  "name_rule_defects": {
+   "base_trailing_letter": {
+    "families": 1,
+    "examples": [
+     "\u9e4f\u534e\u57fa\u91d1::\u9e4f\u534e\u4e30\u9510\u503a\u5238LO"
+    ]
+   },
+   "contains_slash": {
+    "families": 41,
+    "examples": [
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238A/",
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238A/B(\u540e\u7aef)",
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238A/",
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238A/B(\u540e\u7aef)"
+    ]
+   },
+   "contains_houduan": {
+    "families": 32,
+    "examples": [
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238A/B(\u540e\u7aef)",
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238A/B(\u540e\u7aef)",
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u5f3a\u56de\u62a5\u5b9a\u5f00\u503aA/B(\u540e\u7aef)",
+     "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u76ee\u6807\u9f50\u5229\u4e00\u5e74\u671f\u7eaf\u503a\u503a\u5238(\u540e\u7aef)"
+    ]
+   },
+   "contains_month": {
+    "families": 472,
+    "examples": [
+     "\u6469\u6839\u58eb\u4e39\u5229\u57fa\u91d1::\u5927\u646918\u4e2a\u6708\u5b9a\u5f00\u503a",
+     "\u5efa\u4fe1\u57fa\u91d1::\u5efa\u4fe1\u5b89\u5fc3\u56de\u62a56\u4e2a\u6708\u5b9a\u5f00",
+     "\u6469\u6839\u58eb\u4e39\u5229\u57fa\u91d1::\u5927\u6469\u6dfb\u522918\u4e2a\u6708\u5b9a\u5f00\u503a",
+     "\u5609\u5b9e\u57fa\u91d1::\u5609\u5b9e3\u4e2a\u6708\u7406\u8d22\u503a\u5238"
+    ]
+   },
+   "contains_legal_tail": {
+    "families": 412,
+    "examples": [
+     "000087",
+     "000113",
+     "000202",
+     "000225"
+    ]
+   },
+   "contains_fenji": {
+    "families": 2,
+    "examples": [
+     "000428",
+     "166021"
+    ]
+   }
+  },
+  "dup_full_names_in_family": [],
+  "mixed_type_group_families": [],
+  "bad_primary_families": []
+ },
+ "sample": {
+  "count": 30,
+  "top10": [
+   "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+   "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+   "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+   "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+   "\u9e4f\u534e\u57fa\u91d1::\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238",
+   "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238",
+   "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503a",
+   "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1::\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238",
+   "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570",
+   "\u5927\u6210\u57fa\u91d1::\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238"
+  ],
+  "random20": [
+   "\u4e1c\u65b9\u57fa\u91d1::\u4e1c\u65b9\u4eab\u8a8930\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238",
+   "\u4e1c\u8d22\u57fa\u91d1::\u4e1c\u8d2230\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238",
+   "\u4e2d\u6b27\u57fa\u91d1::\u4e2d\u6b27\u5143\u5229\u503a\u5238",
+   "\u4e2d\u6d77\u57fa\u91d1::\u4e2d\u6d77\u7eaf\u503a\u503a\u5238",
+   "\u4e2d\u91d1\u57fa\u91d1::\u4e2d\u91d1\u5b89\u76ca30\u5929\u6eda\u52a8\u6301\u6709\u77ed\u503a\u53d1\u8d77",
+   "\u4e2d\u94f6\u57fa\u91d1::\u4e2d\u94f6\u7a33\u8fdb\u589e\u76ca\u503a\u5238",
+   "\u4fe1\u8fbe\u6fb3\u4e9a\u57fa\u91d1::\u4fe1\u6fb3\u946b\u745e6\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238",
+   "\u5149\u5927\u4fdd\u5fb7\u4fe1\u57fa\u91d1::\u5149\u5927\u5b89\u797a\u503a\u5238",
+   "\u534e\u5546\u57fa\u91d1::\u534e\u5546\u7a33\u5065\u6052\u5229\u4e09\u4e2a\u6708\u6301\u6709\u503a\u5238",
+   "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u81fb\u52293\u4e2a\u6708\u5b9a\u5f00\u503a\u5238\u53d1\u8d77",
+   "\u56fd\u6cf0\u57fa\u91d1::\u56fd\u6cf0\u5f18\u6cfd\u503a\u5238\u53d1\u8d77",
+   "\u56fd\u6cf0\u6d77\u901a\u8d44\u7ba1::\u56fd\u6cf0\u6d77\u901a90\u5929\u6eda\u52a8\u6301\u6709\u4e2d\u77ed\u503a",
+   "\u5927\u6210\u57fa\u91d1::\u5927\u6210\u7a33\u4e303\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238",
+   "\u6c38\u8d62\u57fa\u91d1::\u6c38\u8d62\u660c\u5229\u503a\u5238",
+   "\u6c38\u8d62\u57fa\u91d1::\u6c38\u8d62\u8fdc\u89c1\u589e\u5f3a\u503a\u5238",
+   "\u6d77\u5bcc\u901a\u57fa\u91d1::\u6d77\u5bcc\u901a\u745e\u989030\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238",
+   "\u6df3\u539a\u57fa\u91d1::\u6df3\u539a\u7a33\u60e0\u503a\u5238",
+   "\u8bfa\u5b89\u57fa\u91d1::\u8bfa\u5b89\u6cf0\u946b\u4e00\u5e74\u5b9a\u671f\u5f00\u653e\u503a\u5238",
+   "\u94f6\u534e\u57fa\u91d1::\u94f6\u534e\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+   "\u9e4f\u534e\u57fa\u91d1::\u9e4f\u534e\u4e2d\u77ed\u503a3\u4e2a\u6708\u5b9a\u5f00\u503a\u5238"
+  ],
+  "families": [
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "members": [
+     {
+      "fcode": "009615",
+      "class_letter": "A",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "type_group": "bond",
+      "estab_date": "2020-08-06",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 5.48,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "009616",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "type_group": "bond",
+      "estab_date": "2020-08-06",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.3,
+      "asset_scale_billion": 5.48,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "014458",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "type_group": "bond",
+      "estab_date": "2021-12-20",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 5.48,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022633",
+      "class_letter": "I",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "type_group": "bond",
+      "estab_date": "2024-11-20",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.21,
+      "asset_scale_billion": 5.48,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022783",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "type_group": "bond",
+      "estab_date": "2024-12-09",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 5.48,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "032019",
+      "class_letter": "T",
+      "is_primary": 1,
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "type_group": "bond",
+      "estab_date": "2026-11-30",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.09,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.14,
+      "asset_scale_billion": 5.48,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "009615",
+      "b": "009616",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997402,
+      "r_growth": 0.970516,
+      "gap_pp": 0.186
+     },
+     {
+      "a": "009615",
+      "b": "014458",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99675,
+      "r_growth": 0.968021,
+      "gap_pp": 0.227
+     },
+     {
+      "a": "009615",
+      "b": "022633",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998942,
+      "r_growth": 0.9625,
+      "gap_pp": 0.01
+     },
+     {
+      "a": "009615",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997546,
+      "r_growth": 0.96923,
+      "gap_pp": 0.114
+     },
+     {
+      "a": "009616",
+      "b": "014458",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999797,
+      "r_growth": 0.983066,
+      "gap_pp": 0.041
+     },
+     {
+      "a": "009616",
+      "b": "022633",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998303,
+      "r_growth": 0.981037,
+      "gap_pp": -0.176
+     },
+     {
+      "a": "009616",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999728,
+      "r_growth": 0.977024,
+      "gap_pp": -0.072
+     },
+     {
+      "a": "014458",
+      "b": "022633",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997655,
+      "r_growth": 0.972956,
+      "gap_pp": -0.217
+     },
+     {
+      "a": "014458",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999674,
+      "r_growth": 0.97573,
+      "gap_pp": -0.113
+     },
+     {
+      "a": "022633",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998266,
+      "r_growth": 0.971057,
+      "gap_pp": 0.103
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "009615",
+      "b": "009616",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997402,
+      "r_growth": 0.970516,
+      "gap_pp": 0.186
+     },
+     {
+      "a": "009615",
+      "b": "014458",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99675,
+      "r_growth": 0.968021,
+      "gap_pp": 0.227
+     },
+     {
+      "a": "009615",
+      "b": "022633",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998942,
+      "r_growth": 0.9625,
+      "gap_pp": 0.01
+     },
+     {
+      "a": "009615",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997546,
+      "r_growth": 0.96923,
+      "gap_pp": 0.114
+     },
+     {
+      "a": "009616",
+      "b": "014458",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999797,
+      "r_growth": 0.983066,
+      "gap_pp": 0.041
+     },
+     {
+      "a": "009616",
+      "b": "022633",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998303,
+      "r_growth": 0.981037,
+      "gap_pp": -0.176
+     },
+     {
+      "a": "009616",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999728,
+      "r_growth": 0.977024,
+      "gap_pp": -0.072
+     },
+     {
+      "a": "014458",
+      "b": "022633",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997655,
+      "r_growth": 0.972956,
+      "gap_pp": -0.217
+     },
+     {
+      "a": "014458",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999674,
+      "r_growth": 0.97573,
+      "gap_pp": -0.113
+     },
+     {
+      "a": "022633",
+      "b": "022783",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998266,
+      "r_growth": 0.971057,
+      "gap_pp": 0.103
+     }
+    ],
+    "clean_codes": [
+     "009615",
+     "009616",
+     "014458",
+     "022633",
+     "022783",
+     "032019"
+    ],
+    "recurring_fees": [
+     0.14,
+     0.2,
+     0.21,
+     0.3,
+     0.35
+    ],
+    "mgr_fees": [
+     0.09,
+     0.15
+    ],
+    "mgr_fee_conflict": true,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.99675,
+    "min_r_growth": 0.9625,
+    "max_abs_gap_pp": 0.227,
+    "fail_unit": 0,
+    "fail_growth": 8,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.99675,
+    "clean_min_r_growth": 0.9625,
+    "clean_max_abs_gap_pp": 0.227,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 8,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "members": [
+     {
+      "fcode": "006491",
+      "class_letter": "A",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "type_group": "bond",
+      "estab_date": "2018-11-08",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 29.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "006492",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "type_group": "bond",
+      "estab_date": "2018-11-08",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.3,
+      "asset_scale_billion": 29.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "013592",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "type_group": "bond",
+      "estab_date": "2021-09-16",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 29.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022711",
+      "class_letter": "I",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "type_group": "bond",
+      "estab_date": "2024-12-02",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.21,
+      "asset_scale_billion": 29.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022827",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "type_group": "bond",
+      "estab_date": "2024-12-11",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 29.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "032015",
+      "class_letter": "T",
+      "is_primary": 1,
+      "name": "\u5357\u65b9\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "type_group": "bond",
+      "estab_date": "2026-11-30",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.09,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.14,
+      "asset_scale_billion": 29.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "006491",
+      "b": "006492",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.936839,
+      "r_growth": 0.98842,
+      "gap_pp": 0.123
+     },
+     {
+      "a": "006491",
+      "b": "013592",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.963221,
+      "r_growth": 0.989178,
+      "gap_pp": 0.144
+     },
+     {
+      "a": "006491",
+      "b": "022711",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.951448,
+      "r_growth": 0.990513,
+      "gap_pp": -0.01
+     },
+     {
+      "a": "006491",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.963253,
+      "r_growth": 0.986096,
+      "gap_pp": -0.0
+     },
+     {
+      "a": "006492",
+      "b": "013592",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.958461,
+      "r_growth": 0.987474,
+      "gap_pp": 0.021
+     },
+     {
+      "a": "006492",
+      "b": "022711",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997143,
+      "r_growth": 0.989048,
+      "gap_pp": -0.134
+     },
+     {
+      "a": "006492",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.987845,
+      "r_growth": 0.988667,
+      "gap_pp": -0.123
+     },
+     {
+      "a": "013592",
+      "b": "022711",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.967973,
+      "r_growth": 0.986467,
+      "gap_pp": -0.154
+     },
+     {
+      "a": "013592",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.946798,
+      "r_growth": 0.986604,
+      "gap_pp": -0.144
+     },
+     {
+      "a": "022711",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.990007,
+      "r_growth": 0.986963,
+      "gap_pp": 0.01
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "006491",
+      "b": "006492",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.936839,
+      "r_growth": 0.98842,
+      "gap_pp": 0.123
+     },
+     {
+      "a": "006491",
+      "b": "013592",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.963221,
+      "r_growth": 0.989178,
+      "gap_pp": 0.144
+     },
+     {
+      "a": "006491",
+      "b": "022711",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.951448,
+      "r_growth": 0.990513,
+      "gap_pp": -0.01
+     },
+     {
+      "a": "006491",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.963253,
+      "r_growth": 0.986096,
+      "gap_pp": -0.0
+     },
+     {
+      "a": "006492",
+      "b": "013592",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.958461,
+      "r_growth": 0.987474,
+      "gap_pp": 0.021
+     },
+     {
+      "a": "006492",
+      "b": "022711",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997143,
+      "r_growth": 0.989048,
+      "gap_pp": -0.134
+     },
+     {
+      "a": "006492",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.987845,
+      "r_growth": 0.988667,
+      "gap_pp": -0.123
+     },
+     {
+      "a": "013592",
+      "b": "022711",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.967973,
+      "r_growth": 0.986467,
+      "gap_pp": -0.154
+     },
+     {
+      "a": "013592",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.946798,
+      "r_growth": 0.986604,
+      "gap_pp": -0.144
+     },
+     {
+      "a": "022711",
+      "b": "022827",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.990007,
+      "r_growth": 0.986963,
+      "gap_pp": 0.01
+     }
+    ],
+    "clean_codes": [
+     "006491",
+     "006492",
+     "013592",
+     "022711",
+     "022827",
+     "032015"
+    ],
+    "recurring_fees": [
+     0.14,
+     0.2,
+     0.21,
+     0.3,
+     0.35
+    ],
+    "mgr_fees": [
+     0.09,
+     0.15
+    ],
+    "mgr_fee_conflict": true,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.936839,
+    "min_r_growth": 0.986096,
+    "max_abs_gap_pp": 0.154,
+    "fail_unit": 7,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.936839,
+    "clean_min_r_growth": 0.986096,
+    "clean_max_abs_gap_pp": 0.154,
+    "clean_fail_unit": 7,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "members": [
+     {
+      "fcode": "008256",
+      "class_letter": "A",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "type_group": "bond",
+      "estab_date": "2020-04-17",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 67.08,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "008257",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "type_group": "bond",
+      "estab_date": "2020-04-17",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.21,
+      "asset_scale_billion": 67.08,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "014459",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "type_group": "bond",
+      "estab_date": "2021-12-20",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 67.08,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022609",
+      "class_letter": "I",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "type_group": "bond",
+      "estab_date": "2024-11-18",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.21,
+      "asset_scale_billion": 67.08,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022780",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "type_group": "bond",
+      "estab_date": "2024-12-09",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 67.08,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "031990",
+      "class_letter": "T",
+      "is_primary": 1,
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "type_group": "bond",
+      "estab_date": "2026-11-30",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.09,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.14,
+      "asset_scale_billion": 67.08,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "008256",
+      "b": "008257",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.957593,
+      "r_growth": 0.882351,
+      "gap_pp": -0.447
+     },
+     {
+      "a": "008256",
+      "b": "014459",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.739259,
+      "r_growth": 0.993941,
+      "gap_pp": 0.291
+     },
+     {
+      "a": "008256",
+      "b": "022609",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.930429,
+      "r_growth": 0.97915,
+      "gap_pp": -0.145
+     },
+     {
+      "a": "008256",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.871326,
+      "r_growth": 0.556387,
+      "gap_pp": 1.75
+     },
+     {
+      "a": "008257",
+      "b": "014459",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.771475,
+      "r_growth": 0.882446,
+      "gap_pp": 0.738
+     },
+     {
+      "a": "008257",
+      "b": "022609",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.872263,
+      "r_growth": 0.869089,
+      "gap_pp": 0.302
+     },
+     {
+      "a": "008257",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.877136,
+      "r_growth": 0.492936,
+      "gap_pp": 2.197
+     },
+     {
+      "a": "014459",
+      "b": "022609",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.627394,
+      "r_growth": 0.975681,
+      "gap_pp": -0.436
+     },
+     {
+      "a": "014459",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.70786,
+      "r_growth": 0.554559,
+      "gap_pp": 1.459
+     },
+     {
+      "a": "022609",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.670059,
+      "r_growth": 0.548499,
+      "gap_pp": 1.896
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "008256",
+      "b": "008257",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.957593,
+      "r_growth": 0.882351,
+      "gap_pp": -0.447
+     },
+     {
+      "a": "008256",
+      "b": "014459",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.739259,
+      "r_growth": 0.993941,
+      "gap_pp": 0.291
+     },
+     {
+      "a": "008256",
+      "b": "022609",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.930429,
+      "r_growth": 0.97915,
+      "gap_pp": -0.145
+     },
+     {
+      "a": "008256",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.871326,
+      "r_growth": 0.556387,
+      "gap_pp": 1.75
+     },
+     {
+      "a": "008257",
+      "b": "014459",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.771475,
+      "r_growth": 0.882446,
+      "gap_pp": 0.738
+     },
+     {
+      "a": "008257",
+      "b": "022609",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.872263,
+      "r_growth": 0.869089,
+      "gap_pp": 0.302
+     },
+     {
+      "a": "008257",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.877136,
+      "r_growth": 0.492936,
+      "gap_pp": 2.197
+     },
+     {
+      "a": "014459",
+      "b": "022609",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.627394,
+      "r_growth": 0.975681,
+      "gap_pp": -0.436
+     },
+     {
+      "a": "014459",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.70786,
+      "r_growth": 0.554559,
+      "gap_pp": 1.459
+     },
+     {
+      "a": "022609",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.670059,
+      "r_growth": 0.548499,
+      "gap_pp": 1.896
+     }
+    ],
+    "clean_codes": [
+     "008256",
+     "008257",
+     "014459",
+     "022609",
+     "022780",
+     "031990"
+    ],
+    "recurring_fees": [
+     0.14,
+     0.2,
+     0.21,
+     0.35
+    ],
+    "mgr_fees": [
+     0.09,
+     0.15
+    ],
+    "mgr_fee_conflict": true,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.627394,
+    "min_r_growth": 0.492936,
+    "max_abs_gap_pp": 2.197,
+    "fail_unit": 10,
+    "fail_growth": 9,
+    "fail_growth_and_gap": 3,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.627394,
+    "clean_min_r_growth": 0.492936,
+    "clean_max_abs_gap_pp": 2.197,
+    "clean_fail_unit": 10,
+    "clean_fail_growth": 9,
+    "clean_fail_growth_and_gap": 3,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "members": [
+     {
+      "fcode": "006961",
+      "class_letter": "A",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "type_group": "bond",
+      "estab_date": "2019-03-15",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 235.17,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "006962",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "type_group": "bond",
+      "estab_date": "2019-03-15",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.3,
+      "asset_scale_billion": 235.17,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "013594",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "type_group": "bond",
+      "estab_date": "2021-09-16",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 235.17,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "021037",
+      "class_letter": "I",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "type_group": "bond",
+      "estab_date": "2024-03-27",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.21,
+      "asset_scale_billion": 235.17,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022724",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "type_group": "bond",
+      "estab_date": "2024-12-03",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 235.17,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "032012",
+      "class_letter": "T",
+      "is_primary": 1,
+      "name": "\u5357\u65b9\u4e2d\u503a7-10\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "type_group": "bond",
+      "estab_date": "2026-11-30",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.09,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.14,
+      "asset_scale_billion": 235.17,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "006961",
+      "b": "006962",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999851,
+      "r_growth": 0.998801,
+      "gap_pp": 0.053
+     },
+     {
+      "a": "006961",
+      "b": "013594",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99984,
+      "r_growth": 0.998795,
+      "gap_pp": 0.126
+     },
+     {
+      "a": "006961",
+      "b": "021037",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999792,
+      "r_growth": 0.998586,
+      "gap_pp": -0.053
+     },
+     {
+      "a": "006961",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.440224,
+      "r_growth": 0.99857,
+      "gap_pp": -0.042
+     },
+     {
+      "a": "006962",
+      "b": "013594",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999838,
+      "r_growth": 0.998699,
+      "gap_pp": 0.074
+     },
+     {
+      "a": "006962",
+      "b": "021037",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999814,
+      "r_growth": 0.998646,
+      "gap_pp": -0.105
+     },
+     {
+      "a": "006962",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.438439,
+      "r_growth": 0.998593,
+      "gap_pp": -0.095
+     },
+     {
+      "a": "013594",
+      "b": "021037",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999786,
+      "r_growth": 0.998609,
+      "gap_pp": -0.179
+     },
+     {
+      "a": "013594",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.439406,
+      "r_growth": 0.998517,
+      "gap_pp": -0.168
+     },
+     {
+      "a": "021037",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.440938,
+      "r_growth": 0.9983,
+      "gap_pp": 0.011
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "006961",
+      "b": "006962",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999851,
+      "r_growth": 0.998801,
+      "gap_pp": 0.053
+     },
+     {
+      "a": "006961",
+      "b": "013594",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99984,
+      "r_growth": 0.998795,
+      "gap_pp": 0.126
+     },
+     {
+      "a": "006961",
+      "b": "021037",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999792,
+      "r_growth": 0.998586,
+      "gap_pp": -0.053
+     },
+     {
+      "a": "006961",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.440224,
+      "r_growth": 0.99857,
+      "gap_pp": -0.042
+     },
+     {
+      "a": "006962",
+      "b": "013594",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999838,
+      "r_growth": 0.998699,
+      "gap_pp": 0.074
+     },
+     {
+      "a": "006962",
+      "b": "021037",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999814,
+      "r_growth": 0.998646,
+      "gap_pp": -0.105
+     },
+     {
+      "a": "006962",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.438439,
+      "r_growth": 0.998593,
+      "gap_pp": -0.095
+     },
+     {
+      "a": "013594",
+      "b": "021037",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999786,
+      "r_growth": 0.998609,
+      "gap_pp": -0.179
+     },
+     {
+      "a": "013594",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.439406,
+      "r_growth": 0.998517,
+      "gap_pp": -0.168
+     },
+     {
+      "a": "021037",
+      "b": "022724",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.440938,
+      "r_growth": 0.9983,
+      "gap_pp": 0.011
+     }
+    ],
+    "clean_codes": [
+     "006961",
+     "006962",
+     "013594",
+     "021037",
+     "022724",
+     "032012"
+    ],
+    "recurring_fees": [
+     0.14,
+     0.2,
+     0.21,
+     0.3,
+     0.35
+    ],
+    "mgr_fees": [
+     0.09,
+     0.15
+    ],
+    "mgr_fee_conflict": true,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.438439,
+    "min_r_growth": 0.9983,
+    "max_abs_gap_pp": 0.179,
+    "fail_unit": 4,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.438439,
+    "clean_min_r_growth": 0.9983,
+    "clean_max_abs_gap_pp": 0.179,
+    "clean_fail_unit": 4,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u9e4f\u534e\u57fa\u91d1::\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238",
+    "n": 6,
+    "members": [
+     {
+      "fcode": "018080",
+      "class_letter": "A",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2023-04-18",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.5,
+      "asset_scale_billion": 16.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "018081",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2023-04-18",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": 16.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "023772",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238E",
+      "type_group": "bond",
+      "estab_date": "2025-03-26",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.65,
+      "asset_scale_billion": 16.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "024987",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238D",
+      "type_group": "bond",
+      "estab_date": "2025-07-22",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.65,
+      "asset_scale_billion": 16.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "025375",
+      "class_letter": "F",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238F",
+      "type_group": "bond",
+      "estab_date": "2025-09-03",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.5,
+      "asset_scale_billion": 16.8,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "029392",
+      "class_letter": "Y",
+      "is_primary": 1,
+      "name": "\u9e4f\u534e\u7a33\u5065\u6dfb\u5229\u503a\u5238Y",
+      "type_group": "bond",
+      "estab_date": "2026-09-29",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 16.8,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "frozen_nav"
+      ],
+      "quality": {
+       "frozen_days": 5,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "018080",
+      "b": "018081",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998869,
+      "r_growth": 0.998653,
+      "gap_pp": 0.163
+     },
+     {
+      "a": "018080",
+      "b": "023772",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998803,
+      "r_growth": 0.998057,
+      "gap_pp": 0.071
+     },
+     {
+      "a": "018080",
+      "b": "024987",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998711,
+      "r_growth": 0.998177,
+      "gap_pp": 0.163
+     },
+     {
+      "a": "018080",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998691,
+      "r_growth": 0.998346,
+      "gap_pp": 0.02
+     },
+     {
+      "a": "018081",
+      "b": "023772",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998923,
+      "r_growth": 0.998361,
+      "gap_pp": -0.091
+     },
+     {
+      "a": "018081",
+      "b": "024987",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998862,
+      "r_growth": 0.998428,
+      "gap_pp": 0.0
+     },
+     {
+      "a": "018081",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998805,
+      "r_growth": 0.998526,
+      "gap_pp": -0.142
+     },
+     {
+      "a": "023772",
+      "b": "024987",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998688,
+      "r_growth": 0.998412,
+      "gap_pp": 0.091
+     },
+     {
+      "a": "023772",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998646,
+      "r_growth": 0.998311,
+      "gap_pp": -0.051
+     },
+     {
+      "a": "024987",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998605,
+      "r_growth": 0.998597,
+      "gap_pp": -0.142
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "018080",
+      "b": "018081",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998869,
+      "r_growth": 0.998653,
+      "gap_pp": 0.163
+     },
+     {
+      "a": "018080",
+      "b": "023772",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998803,
+      "r_growth": 0.998057,
+      "gap_pp": 0.071
+     },
+     {
+      "a": "018080",
+      "b": "024987",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998711,
+      "r_growth": 0.998177,
+      "gap_pp": 0.163
+     },
+     {
+      "a": "018080",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998691,
+      "r_growth": 0.998346,
+      "gap_pp": 0.02
+     },
+     {
+      "a": "018081",
+      "b": "023772",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998923,
+      "r_growth": 0.998361,
+      "gap_pp": -0.091
+     },
+     {
+      "a": "018081",
+      "b": "024987",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998862,
+      "r_growth": 0.998428,
+      "gap_pp": 0.0
+     },
+     {
+      "a": "018081",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998805,
+      "r_growth": 0.998526,
+      "gap_pp": -0.142
+     },
+     {
+      "a": "023772",
+      "b": "024987",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998688,
+      "r_growth": 0.998412,
+      "gap_pp": 0.091
+     },
+     {
+      "a": "023772",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998646,
+      "r_growth": 0.998311,
+      "gap_pp": -0.051
+     },
+     {
+      "a": "024987",
+      "b": "025375",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998605,
+      "r_growth": 0.998597,
+      "gap_pp": -0.142
+     }
+    ],
+    "clean_codes": [
+     "018080",
+     "018081",
+     "023772",
+     "024987",
+     "025375"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.5,
+     0.65,
+     0.7
+    ],
+    "mgr_fees": [
+     0.2,
+     0.4
+    ],
+    "mgr_fee_conflict": true,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.998605,
+    "min_r_growth": 0.998057,
+    "max_abs_gap_pp": 0.163,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.998605,
+    "clean_min_r_growth": 0.998057,
+    "clean_max_abs_gap_pp": 0.163,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238",
+    "n": 5,
+    "members": [
+     {
+      "fcode": "009670",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2020-07-21",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 42.26,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "018186",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2023-03-23",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.5,
+      "asset_scale_billion": 42.26,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "021407",
+      "class_letter": "B",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238B",
+      "type_group": "bond",
+      "estab_date": "2024-05-08",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 42.26,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022315",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238E",
+      "type_group": "bond",
+      "estab_date": "2024-10-18",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.55,
+      "asset_scale_billion": 42.26,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "024960",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238D",
+      "type_group": "bond",
+      "estab_date": "2025-07-21",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 42.26,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "009670",
+      "b": "018186",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999251,
+      "r_growth": 0.981577,
+      "gap_pp": 0.195
+     },
+     {
+      "a": "009670",
+      "b": "021407",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999351,
+      "r_growth": 0.984015,
+      "gap_pp": 0.031
+     },
+     {
+      "a": "009670",
+      "b": "022315",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999358,
+      "r_growth": 0.982811,
+      "gap_pp": 0.164
+     },
+     {
+      "a": "009670",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99917,
+      "r_growth": 0.97719,
+      "gap_pp": 0.01
+     },
+     {
+      "a": "018186",
+      "b": "021407",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999375,
+      "r_growth": 0.98235,
+      "gap_pp": -0.164
+     },
+     {
+      "a": "018186",
+      "b": "022315",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999221,
+      "r_growth": 0.980751,
+      "gap_pp": -0.031
+     },
+     {
+      "a": "018186",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999442,
+      "r_growth": 0.985303,
+      "gap_pp": -0.184
+     },
+     {
+      "a": "021407",
+      "b": "022315",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999327,
+      "r_growth": 0.983946,
+      "gap_pp": 0.133
+     },
+     {
+      "a": "021407",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999354,
+      "r_growth": 0.982865,
+      "gap_pp": -0.02
+     },
+     {
+      "a": "022315",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99932,
+      "r_growth": 0.982056,
+      "gap_pp": -0.154
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "009670",
+      "b": "018186",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999251,
+      "r_growth": 0.981577,
+      "gap_pp": 0.195
+     },
+     {
+      "a": "009670",
+      "b": "021407",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999351,
+      "r_growth": 0.984015,
+      "gap_pp": 0.031
+     },
+     {
+      "a": "009670",
+      "b": "022315",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999358,
+      "r_growth": 0.982811,
+      "gap_pp": 0.164
+     },
+     {
+      "a": "009670",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99917,
+      "r_growth": 0.97719,
+      "gap_pp": 0.01
+     },
+     {
+      "a": "018186",
+      "b": "021407",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999375,
+      "r_growth": 0.98235,
+      "gap_pp": -0.164
+     },
+     {
+      "a": "018186",
+      "b": "022315",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999221,
+      "r_growth": 0.980751,
+      "gap_pp": -0.031
+     },
+     {
+      "a": "018186",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999442,
+      "r_growth": 0.985303,
+      "gap_pp": -0.184
+     },
+     {
+      "a": "021407",
+      "b": "022315",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999327,
+      "r_growth": 0.983946,
+      "gap_pp": 0.133
+     },
+     {
+      "a": "021407",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999354,
+      "r_growth": 0.982865,
+      "gap_pp": -0.02
+     },
+     {
+      "a": "022315",
+      "b": "024960",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99932,
+      "r_growth": 0.982056,
+      "gap_pp": -0.154
+     }
+    ],
+    "clean_codes": [
+     "009670",
+     "018186",
+     "021407",
+     "022315",
+     "024960"
+    ],
+    "recurring_fees": [
+     0.35,
+     0.5,
+     0.55
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.99917,
+    "min_r_growth": 0.97719,
+    "max_abs_gap_pp": 0.195,
+    "fail_unit": 0,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.99917,
+    "clean_min_r_growth": 0.97719,
+    "clean_max_abs_gap_pp": 0.195,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 1,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503a",
+    "n": 5,
+    "members": [
+     {
+      "fcode": "002650",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503aA",
+      "type_group": "bond",
+      "estab_date": "2016-05-13",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 36.46,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "013168",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503aC",
+      "type_group": "bond",
+      "estab_date": "2021-07-30",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.5,
+      "asset_scale_billion": 36.46,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 1,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "018166",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503aE",
+      "type_group": "bond",
+      "estab_date": "2023-03-23",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.55,
+      "asset_scale_billion": 36.46,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "019100",
+      "class_letter": "B",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503aB",
+      "type_group": "bond",
+      "estab_date": "2023-08-25",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 36.46,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 1,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "025113",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u7ea2\u7a33\u6dfb\u5229\u7eaf\u503aD",
+      "type_group": "bond",
+      "estab_date": "2025-08-05",
+      "company_name": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 36.46,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "002650",
+      "b": "013168",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.9992,
+      "r_growth": 0.990187,
+      "gap_pp": 0.082
+     },
+     {
+      "a": "002650",
+      "b": "018166",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999198,
+      "r_growth": 0.99037,
+      "gap_pp": 0.123
+     },
+     {
+      "a": "002650",
+      "b": "019100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999297,
+      "r_growth": 0.989943,
+      "gap_pp": 0.021
+     },
+     {
+      "a": "002650",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999074,
+      "r_growth": 0.989156,
+      "gap_pp": -0.0
+     },
+     {
+      "a": "013168",
+      "b": "018166",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998949,
+      "r_growth": 0.987313,
+      "gap_pp": 0.041
+     },
+     {
+      "a": "013168",
+      "b": "019100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999222,
+      "r_growth": 0.989643,
+      "gap_pp": -0.062
+     },
+     {
+      "a": "013168",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998975,
+      "r_growth": 0.987667,
+      "gap_pp": -0.082
+     },
+     {
+      "a": "018166",
+      "b": "019100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999033,
+      "r_growth": 0.990226,
+      "gap_pp": -0.103
+     },
+     {
+      "a": "018166",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998762,
+      "r_growth": 0.984787,
+      "gap_pp": -0.123
+     },
+     {
+      "a": "019100",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998992,
+      "r_growth": 0.98741,
+      "gap_pp": -0.021
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "002650",
+      "b": "013168",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.9992,
+      "r_growth": 0.990187,
+      "gap_pp": 0.082
+     },
+     {
+      "a": "002650",
+      "b": "018166",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999198,
+      "r_growth": 0.99037,
+      "gap_pp": 0.123
+     },
+     {
+      "a": "002650",
+      "b": "019100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999297,
+      "r_growth": 0.989943,
+      "gap_pp": 0.021
+     },
+     {
+      "a": "002650",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999074,
+      "r_growth": 0.989156,
+      "gap_pp": -0.0
+     },
+     {
+      "a": "013168",
+      "b": "018166",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998949,
+      "r_growth": 0.987313,
+      "gap_pp": 0.041
+     },
+     {
+      "a": "013168",
+      "b": "019100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999222,
+      "r_growth": 0.989643,
+      "gap_pp": -0.062
+     },
+     {
+      "a": "013168",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998975,
+      "r_growth": 0.987667,
+      "gap_pp": -0.082
+     },
+     {
+      "a": "018166",
+      "b": "019100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999033,
+      "r_growth": 0.990226,
+      "gap_pp": -0.103
+     },
+     {
+      "a": "018166",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998762,
+      "r_growth": 0.984787,
+      "gap_pp": -0.123
+     },
+     {
+      "a": "019100",
+      "b": "025113",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998992,
+      "r_growth": 0.98741,
+      "gap_pp": -0.021
+     }
+    ],
+    "clean_codes": [
+     "002650",
+     "013168",
+     "018166",
+     "019100",
+     "025113"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.5,
+     0.55
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.998762,
+    "min_r_growth": 0.984787,
+    "max_abs_gap_pp": 0.123,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.998762,
+    "clean_min_r_growth": 0.984787,
+    "clean_max_abs_gap_pp": 0.123,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1::\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238",
+    "n": 5,
+    "members": [
+     {
+      "fcode": "017463",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2022-12-05",
+      "company_name": "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.5,
+      "asset_scale_billion": 1.86,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "growth_spike"
+      ],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 1,
+       "spike_examples": [
+        "2026-11-27"
+       ],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "020414",
+      "class_letter": "I",
+      "is_primary": 1,
+      "name": "\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238I",
+      "type_group": "bond",
+      "estab_date": "2023-12-21",
+      "company_name": "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 1.86,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "growth_spike"
+      ],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 1,
+       "spike_examples": [
+        "2026-11-27"
+       ],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "023688",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238D",
+      "type_group": "bond",
+      "estab_date": "2025-04-01",
+      "company_name": "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 1.86,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "growth_spike"
+      ],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 1,
+       "spike_examples": [
+        "2026-11-27"
+       ],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "550018",
+      "class_letter": "A",
+      "is_primary": 0,
+      "name": "\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2013-02-07",
+      "company_name": "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 1.86,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "growth_spike"
+      ],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 1,
+       "spike_examples": [
+        "2026-11-27"
+       ],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "550019",
+      "class_letter": "B",
+      "is_primary": 0,
+      "name": "\u4e2d\u4fe1\u4fdd\u8bda\u4f18\u8d28\u7eaf\u503a\u503a\u5238B",
+      "type_group": "bond",
+      "estab_date": "2013-02-07",
+      "company_name": "\u4e2d\u4fe1\u4fdd\u8bda\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.4,
+      "recurring_fee_pct": 0.8,
+      "asset_scale_billion": 1.86,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "growth_spike"
+      ],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 1,
+       "spike_examples": [
+        "2026-11-27"
+       ],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "017463",
+      "b": "020414",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99997,
+      "r_growth": 0.999951,
+      "gap_pp": -0.064
+     },
+     {
+      "a": "017463",
+      "b": "023688",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999971,
+      "r_growth": 0.99995,
+      "gap_pp": -0.11
+     },
+     {
+      "a": "017463",
+      "b": "550018",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999965,
+      "r_growth": 0.999949,
+      "gap_pp": -0.054
+     },
+     {
+      "a": "017463",
+      "b": "550019",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999966,
+      "r_growth": 0.999947,
+      "gap_pp": 0.375
+     },
+     {
+      "a": "020414",
+      "b": "023688",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999982,
+      "r_growth": 0.999976,
+      "gap_pp": -0.046
+     },
+     {
+      "a": "020414",
+      "b": "550018",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99996,
+      "r_growth": 0.999952,
+      "gap_pp": 0.01
+     },
+     {
+      "a": "020414",
+      "b": "550019",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999968,
+      "r_growth": 0.999946,
+      "gap_pp": 0.439
+     },
+     {
+      "a": "023688",
+      "b": "550018",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999961,
+      "r_growth": 0.999955,
+      "gap_pp": 0.056
+     },
+     {
+      "a": "023688",
+      "b": "550019",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999973,
+      "r_growth": 0.999953,
+      "gap_pp": 0.485
+     },
+     {
+      "a": "550018",
+      "b": "550019",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999966,
+      "r_growth": 0.999946,
+      "gap_pp": 0.43
+     }
+    ],
+    "clean_pairs": [],
+    "clean_codes": [],
+    "recurring_fees": [
+     0.4,
+     0.5,
+     0.8
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.99996,
+    "min_r_growth": 0.999946,
+    "max_abs_gap_pp": 0.485,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570",
+    "n": 5,
+    "members": [
+     {
+      "fcode": "006493",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570A",
+      "type_group": "bond",
+      "estab_date": "2018-12-05",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 67.55,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "006494",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570C",
+      "type_group": "bond",
+      "estab_date": "2018-12-05",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.3,
+      "asset_scale_billion": 67.55,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "013593",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570E",
+      "type_group": "bond",
+      "estab_date": "2021-09-16",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.15,
+      "recurring_fee_pct": 0.35,
+      "asset_scale_billion": 67.55,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022588",
+      "class_letter": "I",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570I",
+      "type_group": "bond",
+      "estab_date": "2024-11-14",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.21,
+      "asset_scale_billion": 67.55,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "022727",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u4e2d\u503a3-5\u5e74\u519c\u53d1\u884c\u503a\u5238\u6307\u6570D",
+      "type_group": "bond",
+      "estab_date": "2024-12-03",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 67.55,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "006493",
+      "b": "006494",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.968567,
+      "r_growth": 0.991719,
+      "gap_pp": 0.134
+     },
+     {
+      "a": "006493",
+      "b": "013593",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.983626,
+      "r_growth": 0.990381,
+      "gap_pp": 0.186
+     },
+     {
+      "a": "006493",
+      "b": "022588",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.943905,
+      "r_growth": 0.991486,
+      "gap_pp": 0.072
+     },
+     {
+      "a": "006493",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.970049,
+      "r_growth": 0.990034,
+      "gap_pp": 0.052
+     },
+     {
+      "a": "006494",
+      "b": "013593",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.986188,
+      "r_growth": 0.991674,
+      "gap_pp": 0.052
+     },
+     {
+      "a": "006494",
+      "b": "022588",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.9925,
+      "r_growth": 0.993242,
+      "gap_pp": -0.062
+     },
+     {
+      "a": "006494",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.879906,
+      "r_growth": 0.991804,
+      "gap_pp": -0.083
+     },
+     {
+      "a": "013593",
+      "b": "022588",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.95979,
+      "r_growth": 0.992254,
+      "gap_pp": -0.114
+     },
+     {
+      "a": "013593",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.920429,
+      "r_growth": 0.988997,
+      "gap_pp": -0.134
+     },
+     {
+      "a": "022588",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.841123,
+      "r_growth": 0.991413,
+      "gap_pp": -0.021
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "006493",
+      "b": "006494",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.968567,
+      "r_growth": 0.991719,
+      "gap_pp": 0.134
+     },
+     {
+      "a": "006493",
+      "b": "013593",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.983626,
+      "r_growth": 0.990381,
+      "gap_pp": 0.186
+     },
+     {
+      "a": "006493",
+      "b": "022588",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.943905,
+      "r_growth": 0.991486,
+      "gap_pp": 0.072
+     },
+     {
+      "a": "006493",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.970049,
+      "r_growth": 0.990034,
+      "gap_pp": 0.052
+     },
+     {
+      "a": "006494",
+      "b": "013593",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.986188,
+      "r_growth": 0.991674,
+      "gap_pp": 0.052
+     },
+     {
+      "a": "006494",
+      "b": "022588",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.9925,
+      "r_growth": 0.993242,
+      "gap_pp": -0.062
+     },
+     {
+      "a": "006494",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.879906,
+      "r_growth": 0.991804,
+      "gap_pp": -0.083
+     },
+     {
+      "a": "013593",
+      "b": "022588",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.95979,
+      "r_growth": 0.992254,
+      "gap_pp": -0.114
+     },
+     {
+      "a": "013593",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.920429,
+      "r_growth": 0.988997,
+      "gap_pp": -0.134
+     },
+     {
+      "a": "022588",
+      "b": "022727",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.841123,
+      "r_growth": 0.991413,
+      "gap_pp": -0.021
+     }
+    ],
+    "clean_codes": [
+     "006493",
+     "006494",
+     "013593",
+     "022588",
+     "022727"
+    ],
+    "recurring_fees": [
+     0.2,
+     0.21,
+     0.3,
+     0.35
+    ],
+    "mgr_fees": [
+     0.15
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 10,
+    "min_r_unit": 0.841123,
+    "min_r_growth": 0.988997,
+    "max_abs_gap_pp": 0.186,
+    "fail_unit": 7,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 10,
+    "clean_min_r_unit": 0.841123,
+    "clean_min_r_growth": 0.988997,
+    "clean_max_abs_gap_pp": 0.186,
+    "clean_fail_unit": 7,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u5927\u6210\u57fa\u91d1::\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238",
+    "n": 5,
+    "members": [
+     {
+      "fcode": "000152",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2013-07-23",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 21.57,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "000153",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2013-07-23",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.4,
+      "recurring_fee_pct": 0.8,
+      "asset_scale_billion": 21.57,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "006674",
+      "class_letter": "B",
+      "is_primary": 0,
+      "name": "\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238B",
+      "type_group": "bond",
+      "estab_date": "2018-11-22",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 21.57,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "020574",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238D",
+      "type_group": "bond",
+      "estab_date": "2024-01-18",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 21.57,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "031498",
+      "class_letter": "T",
+      "is_primary": 0,
+      "name": "\u5927\u6210\u666f\u65ed\u7eaf\u503a\u503a\u5238T",
+      "type_group": "bond",
+      "estab_date": "2026-11-30",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.18,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.48,
+      "asset_scale_billion": 21.57,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "000152",
+      "b": "000153",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997888,
+      "r_growth": 0.993585,
+      "gap_pp": 0.36
+     },
+     {
+      "a": "000152",
+      "b": "006674",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997279,
+      "r_growth": 0.992554,
+      "gap_pp": -0.021
+     },
+     {
+      "a": "000152",
+      "b": "020574",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997687,
+      "r_growth": 0.993607,
+      "gap_pp": -0.062
+     },
+     {
+      "a": "000153",
+      "b": "006674",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997855,
+      "r_growth": 0.993109,
+      "gap_pp": -0.381
+     },
+     {
+      "a": "000153",
+      "b": "020574",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997749,
+      "r_growth": 0.992939,
+      "gap_pp": -0.422
+     },
+     {
+      "a": "006674",
+      "b": "020574",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997788,
+      "r_growth": 0.993856,
+      "gap_pp": -0.041
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "000152",
+      "b": "000153",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997888,
+      "r_growth": 0.993585,
+      "gap_pp": 0.36
+     },
+     {
+      "a": "000152",
+      "b": "006674",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997279,
+      "r_growth": 0.992554,
+      "gap_pp": -0.021
+     },
+     {
+      "a": "000152",
+      "b": "020574",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997687,
+      "r_growth": 0.993607,
+      "gap_pp": -0.062
+     },
+     {
+      "a": "000153",
+      "b": "006674",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997855,
+      "r_growth": 0.993109,
+      "gap_pp": -0.381
+     },
+     {
+      "a": "000153",
+      "b": "020574",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997749,
+      "r_growth": 0.992939,
+      "gap_pp": -0.422
+     },
+     {
+      "a": "006674",
+      "b": "020574",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.997788,
+      "r_growth": 0.993856,
+      "gap_pp": -0.041
+     }
+    ],
+    "clean_codes": [
+     "000152",
+     "000153",
+     "006674",
+     "020574",
+     "031498"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.48,
+     0.8
+    ],
+    "mgr_fees": [
+     0.18,
+     0.3
+    ],
+    "mgr_fee_conflict": true,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 6,
+    "min_r_unit": 0.997279,
+    "min_r_growth": 0.992554,
+    "max_abs_gap_pp": 0.422,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 6,
+    "clean_min_r_unit": 0.997279,
+    "clean_min_r_growth": 0.992554,
+    "clean_max_abs_gap_pp": 0.422,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "top10"
+   },
+   {
+    "family_id": "\u4e1c\u65b9\u57fa\u91d1::\u4e1c\u65b9\u4eab\u8a8930\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "020946",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e1c\u65b9\u4eab\u8a8930\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2024-06-18",
+      "company_name": "\u4e1c\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 1.13,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "020947",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e1c\u65b9\u4eab\u8a8930\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2024-06-18",
+      "company_name": "\u4e1c\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.45,
+      "asset_scale_billion": 1.13,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "020946",
+      "b": "020947",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.95938,
+      "r_growth": 0.954544,
+      "gap_pp": 0.205
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "020946",
+      "b": "020947",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.95938,
+      "r_growth": 0.954544,
+      "gap_pp": 0.205
+     }
+    ],
+    "clean_codes": [
+     "020946",
+     "020947"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.45
+    ],
+    "mgr_fees": [
+     0.2
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.95938,
+    "min_r_growth": 0.954544,
+    "max_abs_gap_pp": 0.205,
+    "fail_unit": 1,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.95938,
+    "clean_min_r_growth": 0.954544,
+    "clean_max_abs_gap_pp": 0.205,
+    "clean_fail_unit": 1,
+    "clean_fail_growth": 1,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u4e1c\u8d22\u57fa\u91d1::\u4e1c\u8d2230\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "024308",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e1c\u8d2230\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2025-06-24",
+      "company_name": "\u4e1c\u8d22\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 1.82,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "024309",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e1c\u8d2230\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2025-06-24",
+      "company_name": "\u4e1c\u8d22\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.45,
+      "asset_scale_billion": 1.82,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "024308",
+      "b": "024309",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.981137,
+      "r_growth": 0.981052,
+      "gap_pp": 0.214
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "024308",
+      "b": "024309",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.981137,
+      "r_growth": 0.981052,
+      "gap_pp": 0.214
+     }
+    ],
+    "clean_codes": [
+     "024308",
+     "024309"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.45
+    ],
+    "mgr_fees": [
+     0.2
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.981137,
+    "min_r_growth": 0.981052,
+    "max_abs_gap_pp": 0.214,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.981137,
+    "clean_min_r_growth": 0.981052,
+    "clean_max_abs_gap_pp": 0.214,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u4e2d\u6b27\u57fa\u91d1::\u4e2d\u6b27\u5143\u5229\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "027416",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e2d\u6b27\u5143\u5229\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2026-05-22",
+      "company_name": "\u4e2d\u6b27\u57fa\u91d1",
+      "mgr_fee_pct": 0.6,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": 6.12,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "027417",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e2d\u6b27\u5143\u5229\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2026-05-22",
+      "company_name": "\u4e2d\u6b27\u57fa\u91d1",
+      "mgr_fee_pct": 0.6,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.9,
+      "asset_scale_billion": 6.12,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "027416",
+      "b": "027417",
+      "days": 117,
+      "days_growth": 115,
+      "r_unit": 0.999737,
+      "r_growth": 0.999733,
+      "gap_pp": 0.09
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "027416",
+      "b": "027417",
+      "days": 117,
+      "days_growth": 115,
+      "r_unit": 0.999737,
+      "r_growth": 0.999733,
+      "gap_pp": 0.09
+     }
+    ],
+    "clean_codes": [
+     "027416",
+     "027417"
+    ],
+    "recurring_fees": [
+     0.7,
+     0.9
+    ],
+    "mgr_fees": [
+     0.6
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.999737,
+    "min_r_growth": 0.999733,
+    "max_abs_gap_pp": 0.09,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.999737,
+    "clean_min_r_growth": 0.999733,
+    "clean_max_abs_gap_pp": 0.09,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u4e2d\u6d77\u57fa\u91d1::\u4e2d\u6d77\u7eaf\u503a\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "000298",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e2d\u6d77\u7eaf\u503a\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2014-04-23",
+      "company_name": "\u4e2d\u6d77\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 5.1,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "frozen_nav"
+      ],
+      "quality": {
+       "frozen_days": 31,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "000299",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e2d\u6d77\u7eaf\u503a\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2014-04-23",
+      "company_name": "\u4e2d\u6d77\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.4,
+      "recurring_fee_pct": 0.8,
+      "asset_scale_billion": 5.1,
+      "share_scale_billion": null,
+      "quality_flags": [
+       "frozen_nav"
+      ],
+      "quality": {
+       "frozen_days": 32,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "000298",
+      "b": "000299",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.068649,
+      "r_growth": 0.584378,
+      "gap_pp": 0.266
+     }
+    ],
+    "clean_pairs": [],
+    "clean_codes": [],
+    "recurring_fees": [
+     0.4,
+     0.8
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.068649,
+    "min_r_growth": 0.584378,
+    "max_abs_gap_pp": 0.266,
+    "fail_unit": 1,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u4e2d\u91d1\u57fa\u91d1::\u4e2d\u91d1\u5b89\u76ca30\u5929\u6eda\u52a8\u6301\u6709\u77ed\u503a\u53d1\u8d77",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "013111",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e2d\u91d1\u5b89\u76ca30\u5929\u6eda\u52a8\u6301\u6709\u77ed\u503a\u53d1\u8d77A",
+      "type_group": "bond",
+      "estab_date": "2021-10-20",
+      "company_name": "\u4e2d\u91d1\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 11.47,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "013112",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e2d\u91d1\u5b89\u76ca30\u5929\u6eda\u52a8\u6301\u6709\u77ed\u503a\u53d1\u8d77C",
+      "type_group": "bond",
+      "estab_date": "2021-10-20",
+      "company_name": "\u4e2d\u91d1\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.18,
+      "recurring_fee_pct": 0.43,
+      "asset_scale_billion": 11.47,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "013111",
+      "b": "013112",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.88444,
+      "r_growth": 0.868791,
+      "gap_pp": 0.204
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "013111",
+      "b": "013112",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.88444,
+      "r_growth": 0.868791,
+      "gap_pp": 0.204
+     }
+    ],
+    "clean_codes": [
+     "013111",
+     "013112"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.43
+    ],
+    "mgr_fees": [
+     0.2
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.88444,
+    "min_r_growth": 0.868791,
+    "max_abs_gap_pp": 0.204,
+    "fail_unit": 1,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.88444,
+    "clean_min_r_growth": 0.868791,
+    "clean_max_abs_gap_pp": 0.204,
+    "clean_fail_unit": 1,
+    "clean_fail_growth": 1,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u4e2d\u94f6\u57fa\u91d1::\u4e2d\u94f6\u7a33\u8fdb\u589e\u76ca\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "028359",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4e2d\u94f6\u7a33\u8fdb\u589e\u76ca\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2026-08-10",
+      "company_name": "\u4e2d\u94f6\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.5,
+      "asset_scale_billion": 2.36,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "028360",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4e2d\u94f6\u7a33\u8fdb\u589e\u76ca\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2026-08-10",
+      "company_name": "\u4e2d\u94f6\u57fa\u91d1",
+      "mgr_fee_pct": 0.4,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": 2.36,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [],
+    "clean_pairs": [],
+    "clean_codes": [
+     "028359",
+     "028360"
+    ],
+    "recurring_fees": [
+     0.5,
+     0.7
+    ],
+    "mgr_fees": [
+     0.4
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 0,
+    "min_r_unit": null,
+    "min_r_growth": null,
+    "max_abs_gap_pp": null,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u4fe1\u8fbe\u6fb3\u4e9a\u57fa\u91d1::\u4fe1\u6fb3\u946b\u745e6\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "018784",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u4fe1\u6fb3\u946b\u745e6\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2023-08-15",
+      "company_name": "\u4fe1\u8fbe\u6fb3\u4e9a\u57fa\u91d1",
+      "mgr_fee_pct": 0.7,
+      "trust_fee_pct": 0.2,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.9,
+      "asset_scale_billion": 0.51,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "018785",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u4fe1\u6fb3\u946b\u745e6\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2023-08-15",
+      "company_name": "\u4fe1\u8fbe\u6fb3\u4e9a\u57fa\u91d1",
+      "mgr_fee_pct": 0.7,
+      "trust_fee_pct": 0.2,
+      "sales_fee_pct": 0.4,
+      "recurring_fee_pct": 1.3,
+      "asset_scale_billion": 0.51,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "018784",
+      "b": "018785",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99934,
+      "r_growth": 0.99906,
+      "gap_pp": 0.58
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "018784",
+      "b": "018785",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.99934,
+      "r_growth": 0.99906,
+      "gap_pp": 0.58
+     }
+    ],
+    "clean_codes": [
+     "018784",
+     "018785"
+    ],
+    "recurring_fees": [
+     0.9,
+     1.3
+    ],
+    "mgr_fees": [
+     0.7
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.99934,
+    "min_r_growth": 0.99906,
+    "max_abs_gap_pp": 0.58,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.99934,
+    "clean_min_r_growth": 0.99906,
+    "clean_max_abs_gap_pp": 0.58,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u5149\u5927\u4fdd\u5fb7\u4fe1\u57fa\u91d1::\u5149\u5927\u5b89\u797a\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "003107",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u5149\u5927\u5b89\u797a\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2017-01-11",
+      "company_name": "\u5149\u5927\u4fdd\u5fb7\u4fe1\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 6.35,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "003108",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5149\u5927\u5b89\u797a\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2017-01-11",
+      "company_name": "\u5149\u5927\u4fdd\u5fb7\u4fe1\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.3,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": 6.35,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "003107",
+      "b": "003108",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999839,
+      "r_growth": 0.999777,
+      "gap_pp": 0.302
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "003107",
+      "b": "003108",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999839,
+      "r_growth": 0.999777,
+      "gap_pp": 0.302
+     }
+    ],
+    "clean_codes": [
+     "003107",
+     "003108"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.7
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.999839,
+    "min_r_growth": 0.999777,
+    "max_abs_gap_pp": 0.302,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.999839,
+    "clean_min_r_growth": 0.999777,
+    "clean_max_abs_gap_pp": 0.302,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u534e\u5546\u57fa\u91d1::\u534e\u5546\u7a33\u5065\u6052\u5229\u4e09\u4e2a\u6708\u6301\u6709\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "029492",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u534e\u5546\u7a33\u5065\u6052\u5229\u4e09\u4e2a\u6708\u6301\u6709\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": null,
+      "company_name": "\u534e\u5546\u57fa\u91d1",
+      "mgr_fee_pct": 0.5,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.6,
+      "asset_scale_billion": null,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     },
+     {
+      "fcode": "029493",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u534e\u5546\u7a33\u5065\u6052\u5229\u4e09\u4e2a\u6708\u6301\u6709\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": null,
+      "company_name": "\u534e\u5546\u57fa\u91d1",
+      "mgr_fee_pct": 0.5,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.8,
+      "asset_scale_billion": null,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": null
+      }
+     }
+    ],
+    "pairs": [],
+    "clean_pairs": [],
+    "clean_codes": [
+     "029492",
+     "029493"
+    ],
+    "recurring_fees": [
+     0.6,
+     0.8
+    ],
+    "mgr_fees": [
+     0.5
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 0,
+    "min_r_unit": null,
+    "min_r_growth": null,
+    "max_abs_gap_pp": null,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u81fb\u52293\u4e2a\u6708\u5b9a\u5f00\u503a\u5238\u53d1\u8d77",
+    "n": 3,
+    "members": [
+     {
+      "fcode": "011910",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u5357\u65b9\u81fb\u52293\u4e2a\u6708\u5b9a\u5f00\u503a\u5238\u53d1\u8d77A",
+      "type_group": "bond",
+      "estab_date": "2021-06-17",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 21.81,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "020998",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u81fb\u52293\u4e2a\u6708\u5b9a\u5f00\u503a\u5238\u53d1\u8d77C",
+      "type_group": "bond",
+      "estab_date": "2024-03-18",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.01,
+      "recurring_fee_pct": 0.41,
+      "asset_scale_billion": 21.81,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "023020",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u5357\u65b9\u81fb\u52293\u4e2a\u6708\u5b9a\u5f00\u503a\u5238\u53d1\u8d77E",
+      "type_group": "bond",
+      "estab_date": "2024-12-23",
+      "company_name": "\u5357\u65b9\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.6,
+      "asset_scale_billion": 21.81,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "011910",
+      "b": "020998",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 1.0,
+      "r_growth": 0.604277,
+      "gap_pp": 1.178
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "011910",
+      "b": "020998",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 1.0,
+      "r_growth": 0.604277,
+      "gap_pp": 1.178
+     }
+    ],
+    "clean_codes": [
+     "011910",
+     "020998",
+     "023020"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.41,
+     0.6
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 1.0,
+    "min_r_growth": 0.604277,
+    "max_abs_gap_pp": 1.178,
+    "fail_unit": 0,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 1.0,
+    "clean_min_r_growth": 0.604277,
+    "clean_max_abs_gap_pp": 1.178,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 1,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u56fd\u6cf0\u57fa\u91d1::\u56fd\u6cf0\u5f18\u6cfd\u503a\u5238\u53d1\u8d77",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "029442",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u56fd\u6cf0\u5f18\u6cfd\u503a\u5238\u53d1\u8d77A",
+      "type_group": "bond",
+      "estab_date": "2026-10-20",
+      "company_name": "\u56fd\u6cf0\u57fa\u91d1",
+      "mgr_fee_pct": 0.6,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": 0.1,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "029443",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u56fd\u6cf0\u5f18\u6cfd\u503a\u5238\u53d1\u8d77C",
+      "type_group": "bond",
+      "estab_date": "2026-10-20",
+      "company_name": "\u56fd\u6cf0\u57fa\u91d1",
+      "mgr_fee_pct": 0.6,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.9,
+      "asset_scale_billion": 0.1,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [],
+    "clean_pairs": [],
+    "clean_codes": [
+     "029442",
+     "029443"
+    ],
+    "recurring_fees": [
+     0.7,
+     0.9
+    ],
+    "mgr_fees": [
+     0.6
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 0,
+    "min_r_unit": null,
+    "min_r_growth": null,
+    "max_abs_gap_pp": null,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u56fd\u6cf0\u6d77\u901a\u8d44\u7ba1::\u56fd\u6cf0\u6d77\u901a90\u5929\u6eda\u52a8\u6301\u6709\u4e2d\u77ed\u503a",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "017058",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u56fd\u6cf0\u6d77\u901a90\u5929\u6eda\u52a8\u6301\u6709\u4e2d\u77ed\u503aA",
+      "type_group": "bond",
+      "estab_date": "2022-11-29",
+      "company_name": "\u56fd\u6cf0\u6d77\u901a\u8d44\u7ba1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 7.78,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "017059",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u56fd\u6cf0\u6d77\u901a90\u5929\u6eda\u52a8\u6301\u6709\u4e2d\u77ed\u503aC",
+      "type_group": "bond",
+      "estab_date": "2022-11-29",
+      "company_name": "\u56fd\u6cf0\u6d77\u901a\u8d44\u7ba1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.45,
+      "asset_scale_billion": 7.78,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "017058",
+      "b": "017059",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.953725,
+      "r_growth": 0.945264,
+      "gap_pp": 0.255
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "017058",
+      "b": "017059",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.953725,
+      "r_growth": 0.945264,
+      "gap_pp": 0.255
+     }
+    ],
+    "clean_codes": [
+     "017058",
+     "017059"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.45
+    ],
+    "mgr_fees": [
+     0.2
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.953725,
+    "min_r_growth": 0.945264,
+    "max_abs_gap_pp": 0.255,
+    "fail_unit": 1,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.953725,
+    "clean_min_r_growth": 0.945264,
+    "clean_max_abs_gap_pp": 0.255,
+    "clean_fail_unit": 1,
+    "clean_fail_growth": 1,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u5927\u6210\u57fa\u91d1::\u5927\u6210\u7a33\u4e303\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "027913",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u5927\u6210\u7a33\u4e303\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2026-08-05",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 2.6,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "027914",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u5927\u6210\u7a33\u4e303\u4e2a\u6708\u6301\u6709\u671f\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2026-08-05",
+      "company_name": "\u5927\u6210\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.45,
+      "asset_scale_billion": 2.6,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [],
+    "clean_pairs": [],
+    "clean_codes": [
+     "027913",
+     "027914"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.45
+    ],
+    "mgr_fees": [
+     0.2
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 0,
+    "min_r_unit": null,
+    "min_r_growth": null,
+    "max_abs_gap_pp": null,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u6c38\u8d62\u57fa\u91d1::\u6c38\u8d62\u660c\u5229\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "007347",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u6c38\u8d62\u660c\u5229\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2019-07-24",
+      "company_name": "\u6c38\u8d62\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 66.66,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "007348",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u6c38\u8d62\u660c\u5229\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2019-07-24",
+      "company_name": "\u6c38\u8d62\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.6,
+      "asset_scale_billion": 66.66,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "007347",
+      "b": "007348",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.922077,
+      "r_growth": 0.983757,
+      "gap_pp": 0.278
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "007347",
+      "b": "007348",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.922077,
+      "r_growth": 0.983757,
+      "gap_pp": 0.278
+     }
+    ],
+    "clean_codes": [
+     "007347",
+     "007348"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.6
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.922077,
+    "min_r_growth": 0.983757,
+    "max_abs_gap_pp": 0.278,
+    "fail_unit": 1,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.922077,
+    "clean_min_r_growth": 0.983757,
+    "clean_max_abs_gap_pp": 0.278,
+    "clean_fail_unit": 1,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u6c38\u8d62\u57fa\u91d1::\u6c38\u8d62\u8fdc\u89c1\u589e\u5f3a\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "029559",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u6c38\u8d62\u8fdc\u89c1\u589e\u5f3a\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": null,
+      "company_name": "\u6c38\u8d62\u57fa\u91d1",
+      "mgr_fee_pct": 0.6,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": null,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "029560",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u6c38\u8d62\u8fdc\u89c1\u589e\u5f3a\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": null,
+      "company_name": "\u6c38\u8d62\u57fa\u91d1",
+      "mgr_fee_pct": 0.6,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.1,
+      "recurring_fee_pct": 0.8,
+      "asset_scale_billion": null,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [],
+    "clean_pairs": [],
+    "clean_codes": [
+     "029559",
+     "029560"
+    ],
+    "recurring_fees": [
+     0.7,
+     0.8
+    ],
+    "mgr_fees": [
+     0.6
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 0,
+    "min_r_unit": null,
+    "min_r_growth": null,
+    "max_abs_gap_pp": null,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 0,
+    "clean_min_r_unit": null,
+    "clean_min_r_growth": null,
+    "clean_max_abs_gap_pp": null,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u6d77\u5bcc\u901a\u57fa\u91d1::\u6d77\u5bcc\u901a\u745e\u989030\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "025114",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u6d77\u5bcc\u901a\u745e\u989030\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2026-01-20",
+      "company_name": "\u6d77\u5bcc\u901a\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.25,
+      "asset_scale_billion": 0.11,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "025115",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u6d77\u5bcc\u901a\u745e\u989030\u5929\u6eda\u52a8\u6301\u6709\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2026-01-20",
+      "company_name": "\u6d77\u5bcc\u901a\u57fa\u91d1",
+      "mgr_fee_pct": 0.2,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": 0.2,
+      "recurring_fee_pct": 0.45,
+      "asset_scale_billion": 0.11,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "025114",
+      "b": "025115",
+      "days": 201,
+      "days_growth": 199,
+      "r_unit": 0.920276,
+      "r_growth": 0.910321,
+      "gap_pp": 0.172
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "025114",
+      "b": "025115",
+      "days": 201,
+      "days_growth": 199,
+      "r_unit": 0.920276,
+      "r_growth": 0.910321,
+      "gap_pp": 0.172
+     }
+    ],
+    "clean_codes": [
+     "025114",
+     "025115"
+    ],
+    "recurring_fees": [
+     0.25,
+     0.45
+    ],
+    "mgr_fees": [
+     0.2
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.920276,
+    "min_r_growth": 0.910321,
+    "max_abs_gap_pp": 0.172,
+    "fail_unit": 1,
+    "fail_growth": 1,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.920276,
+    "clean_min_r_growth": 0.910321,
+    "clean_max_abs_gap_pp": 0.172,
+    "clean_fail_unit": 1,
+    "clean_fail_growth": 1,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u6df3\u539a\u57fa\u91d1::\u6df3\u539a\u7a33\u60e0\u503a\u5238",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "007738",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u6df3\u539a\u7a33\u60e0\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2019-11-20",
+      "company_name": "\u6df3\u539a\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 0.01,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "007739",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u6df3\u539a\u7a33\u60e0\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2019-11-20",
+      "company_name": "\u6df3\u539a\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.3,
+      "recurring_fee_pct": 0.7,
+      "asset_scale_billion": 0.01,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "007738",
+      "b": "007739",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.991301,
+      "r_growth": 0.99112,
+      "gap_pp": 0.313
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "007738",
+      "b": "007739",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.991301,
+      "r_growth": 0.99112,
+      "gap_pp": 0.313
+     }
+    ],
+    "clean_codes": [
+     "007738",
+     "007739"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.7
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.991301,
+    "min_r_growth": 0.99112,
+    "max_abs_gap_pp": 0.313,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.991301,
+    "clean_min_r_growth": 0.99112,
+    "clean_max_abs_gap_pp": 0.313,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u8bfa\u5b89\u57fa\u91d1::\u8bfa\u5b89\u6cf0\u946b\u4e00\u5e74\u5b9a\u671f\u5f00\u653e\u503a\u5238",
+    "n": 3,
+    "members": [
+     {
+      "fcode": "000201",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u8bfa\u5b89\u6cf0\u946b\u4e00\u5e74\u5b9a\u671f\u5f00\u653e\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2013-11-05",
+      "company_name": "\u8bfa\u5b89\u57fa\u91d1",
+      "mgr_fee_pct": 0.7,
+      "trust_fee_pct": 0.2,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.9,
+      "asset_scale_billion": 1.11,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "001964",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u8bfa\u5b89\u6cf0\u946b\u4e00\u5e74\u5b9a\u671f\u5f00\u653e\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2015-11-23",
+      "company_name": "\u8bfa\u5b89\u57fa\u91d1",
+      "mgr_fee_pct": 0.7,
+      "trust_fee_pct": 0.2,
+      "sales_fee_pct": 0.4,
+      "recurring_fee_pct": 1.3,
+      "asset_scale_billion": 1.11,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "020796",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u8bfa\u5b89\u6cf0\u946b\u4e00\u5e74\u5b9a\u671f\u5f00\u653e\u503a\u5238D",
+      "type_group": "bond",
+      "estab_date": "2024-04-19",
+      "company_name": "\u8bfa\u5b89\u57fa\u91d1",
+      "mgr_fee_pct": 0.7,
+      "trust_fee_pct": 0.2,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.9,
+      "asset_scale_billion": 1.11,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 1,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "000201",
+      "b": "001964",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998268,
+      "r_growth": 0.992781,
+      "gap_pp": 0.121
+     },
+     {
+      "a": "000201",
+      "b": "020796",
+      "days": 179,
+      "days_growth": 178,
+      "r_unit": 0.999954,
+      "r_growth": 0.988745,
+      "gap_pp": 0.03
+     },
+     {
+      "a": "001964",
+      "b": "020796",
+      "days": 179,
+      "days_growth": 178,
+      "r_unit": 0.9986,
+      "r_growth": 0.987248,
+      "gap_pp": -0.07
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "000201",
+      "b": "001964",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.998268,
+      "r_growth": 0.992781,
+      "gap_pp": 0.121
+     },
+     {
+      "a": "000201",
+      "b": "020796",
+      "days": 179,
+      "days_growth": 178,
+      "r_unit": 0.999954,
+      "r_growth": 0.988745,
+      "gap_pp": 0.03
+     },
+     {
+      "a": "001964",
+      "b": "020796",
+      "days": 179,
+      "days_growth": 178,
+      "r_unit": 0.9986,
+      "r_growth": 0.987248,
+      "gap_pp": -0.07
+     }
+    ],
+    "clean_codes": [
+     "000201",
+     "001964",
+     "020796"
+    ],
+    "recurring_fees": [
+     0.9,
+     1.3
+    ],
+    "mgr_fees": [
+     0.7
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 3,
+    "min_r_unit": 0.998268,
+    "min_r_growth": 0.987248,
+    "max_abs_gap_pp": 0.121,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 3,
+    "clean_min_r_unit": 0.998268,
+    "clean_min_r_growth": 0.987248,
+    "clean_max_abs_gap_pp": 0.121,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u94f6\u534e\u57fa\u91d1::\u94f6\u534e\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 2,
+    "members": [
+     {
+      "fcode": "008677",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u94f6\u534e\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "type_group": "bond",
+      "estab_date": "2019-12-26",
+      "company_name": "\u94f6\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": null,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 36.68,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "018685",
+      "class_letter": "D",
+      "is_primary": 0,
+      "name": "\u94f6\u534e\u4e2d\u503a1-3\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "type_group": "bond",
+      "estab_date": "2023-06-13",
+      "company_name": "\u94f6\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.15,
+      "trust_fee_pct": 0.05,
+      "sales_fee_pct": null,
+      "recurring_fee_pct": 0.2,
+      "asset_scale_billion": 36.68,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "008677",
+      "b": "018685",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.98828,
+      "r_growth": 0.991764,
+      "gap_pp": 0.01
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "008677",
+      "b": "018685",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.98828,
+      "r_growth": 0.991764,
+      "gap_pp": 0.01
+     }
+    ],
+    "clean_codes": [
+     "008677",
+     "018685"
+    ],
+    "recurring_fees": [
+     0.2
+    ],
+    "mgr_fees": [
+     0.15
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": true,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 1,
+    "min_r_unit": 0.98828,
+    "min_r_growth": 0.991764,
+    "max_abs_gap_pp": 0.01,
+    "fail_unit": 0,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 1,
+    "clean_min_r_unit": 0.98828,
+    "clean_min_r_growth": 0.991764,
+    "clean_max_abs_gap_pp": 0.01,
+    "clean_fail_unit": 0,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   },
+   {
+    "family_id": "\u9e4f\u534e\u57fa\u91d1::\u9e4f\u534e\u4e2d\u77ed\u503a3\u4e2a\u6708\u5b9a\u5f00\u503a\u5238",
+    "n": 3,
+    "members": [
+     {
+      "fcode": "006434",
+      "class_letter": "A",
+      "is_primary": 1,
+      "name": "\u9e4f\u534e\u4e2d\u77ed\u503a3\u4e2a\u6708\u5b9a\u5f00\u503a\u5238A",
+      "type_group": "bond",
+      "estab_date": "2018-10-17",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 16.81,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "006456",
+      "class_letter": "C",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u4e2d\u77ed\u503a3\u4e2a\u6708\u5b9a\u5f00\u503a\u5238C",
+      "type_group": "bond",
+      "estab_date": "2018-10-17",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.4,
+      "recurring_fee_pct": 0.8,
+      "asset_scale_billion": 16.81,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     },
+     {
+      "fcode": "021154",
+      "class_letter": "E",
+      "is_primary": 0,
+      "name": "\u9e4f\u534e\u4e2d\u77ed\u503a3\u4e2a\u6708\u5b9a\u5f00\u503a\u5238E",
+      "type_group": "bond",
+      "estab_date": "2024-03-27",
+      "company_name": "\u9e4f\u534e\u57fa\u91d1",
+      "mgr_fee_pct": 0.3,
+      "trust_fee_pct": 0.1,
+      "sales_fee_pct": 0.0,
+      "recurring_fee_pct": 0.4,
+      "asset_scale_billion": 16.81,
+      "share_scale_billion": null,
+      "quality_flags": [],
+      "quality": {
+       "frozen_days": 0,
+       "spike_days": 0,
+       "spike_examples": [],
+       "stale_days": 0
+      }
+     }
+    ],
+    "pairs": [
+     {
+      "a": "006434",
+      "b": "006456",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999527,
+      "r_growth": 0.992644,
+      "gap_pp": 0.327
+     },
+     {
+      "a": "006434",
+      "b": "021154",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.883958,
+      "r_growth": 0.993453,
+      "gap_pp": 0.092
+     },
+     {
+      "a": "006456",
+      "b": "021154",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.883306,
+      "r_growth": 0.991596,
+      "gap_pp": -0.235
+     }
+    ],
+    "clean_pairs": [
+     {
+      "a": "006434",
+      "b": "006456",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999527,
+      "r_growth": 0.992644,
+      "gap_pp": 0.327
+     },
+     {
+      "a": "006434",
+      "b": "021154",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.883958,
+      "r_growth": 0.993453,
+      "gap_pp": 0.092
+     },
+     {
+      "a": "006456",
+      "b": "021154",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.883306,
+      "r_growth": 0.991596,
+      "gap_pp": -0.235
+     }
+    ],
+    "clean_codes": [
+     "006434",
+     "006456",
+     "021154"
+    ],
+    "recurring_fees": [
+     0.4,
+     0.8
+    ],
+    "mgr_fees": [
+     0.3
+    ],
+    "mgr_fee_conflict": false,
+    "same_fee_diff_letter": false,
+    "type_groups": [
+     "bond"
+    ],
+    "n_pairs": 3,
+    "min_r_unit": 0.883306,
+    "min_r_growth": 0.991596,
+    "max_abs_gap_pp": 0.327,
+    "fail_unit": 2,
+    "fail_growth": 0,
+    "fail_growth_and_gap": 0,
+    "clean_n_pairs": 3,
+    "clean_min_r_unit": 0.883306,
+    "clean_min_r_growth": 0.991596,
+    "clean_max_abs_gap_pp": 0.327,
+    "clean_fail_unit": 2,
+    "clean_fail_growth": 0,
+    "clean_fail_growth_and_gap": 0,
+    "pick": "random"
+   }
+  ]
+ },
+ "full_scan": {
+  "scanned_families": 3065,
+  "scanned_members": 7205,
+  "pairs": 4664,
+  "families_assessed": 2884,
+  "families_no_data": 181,
+  "fam_fail_unit": 950,
+  "fam_fail_growth": 942,
+  "fam_fail_both_gap": 0,
+  "fam_fail_growth_fixed_by_clean": 10,
+  "fam_fail_growth_still_after_clean": 932,
+  "pairs_fail_unit": 1566,
+  "pairs_fail_growth": 1561,
+  "pairs_fail_growth_and_gap": 65,
+  "families_with_quality_flag": 288,
+  "members_with_quality_flag": 516,
+  "flag_counts": {
+   "frozen_nav": 152,
+   "growth_spike": 325,
+   "stale_nav": 55
+  },
+  "mgr_fee_conflict_families": 248,
+  "fenji_families": 0,
+  "fam_divergent": 45,
+  "fam_same_fee_diff_letter": 31,
+  "min_r_growth_hist": {
+   "1.0": 2326,
+   "0.5": 14,
+   "0.9": 342,
+   "0.8": 80,
+   "0.3": 8,
+   "0.7": 36,
+   "0.6": 33,
+   "0.2": 12,
+   "0.4": 12,
+   "-0.1": 2,
+   "0.1": 5,
+   "-0.0": 2,
+   "0.0": 1
+  },
+  "examples": [
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "min_r_growth": 0.492936,
+    "min_r_unit": 0.627394,
+    "max_abs_gap_pp": 2.197,
+    "clean_min_r_growth": 0.492936,
+    "worst": [
+     {
+      "a": "008257",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.877136,
+      "r_growth": 0.492936,
+      "gap_pp": 2.197
+     },
+     {
+      "a": "022609",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.670059,
+      "r_growth": 0.548499,
+      "gap_pp": 1.896
+     },
+     {
+      "a": "014459",
+      "b": "022780",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.70786,
+      "r_growth": 0.554559,
+      "gap_pp": 1.459
+     }
+    ],
+    "members": [
+     {
+      "fcode": "008256",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "letter": "A",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "008257",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "letter": "C",
+      "mgr": 0.15,
+      "rec": 0.21,
+      "flags": []
+     },
+     {
+      "fcode": "014459",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "letter": "E",
+      "mgr": 0.15,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "022609",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "letter": "I",
+      "mgr": 0.15,
+      "rec": 0.21,
+      "flags": []
+     },
+     {
+      "fcode": "022780",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "letter": "D",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "031990",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "letter": "T",
+      "mgr": 0.09,
+      "rec": 0.14,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u521b\u91d1\u5408\u4fe1\u57fa\u91d1::\u521b\u91d1\u5408\u4fe1\u6052\u5174\u4e2d\u77ed\u503a\u503a\u5238",
+    "n": 4,
+    "min_r_growth": 0.251001,
+    "min_r_unit": 0.228479,
+    "max_abs_gap_pp": 2.379,
+    "clean_min_r_growth": 0.969394,
+    "worst": [
+     {
+      "a": "020205",
+      "b": "021374",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.238683,
+      "r_growth": 0.251001,
+      "gap_pp": 2.246
+     },
+     {
+      "a": "006874",
+      "b": "021374",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.228479,
+      "r_growth": 0.253342,
+      "gap_pp": 2.379
+     },
+     {
+      "a": "006875",
+      "b": "021374",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.238924,
+      "r_growth": 0.262737,
+      "gap_pp": 1.93
+     }
+    ],
+    "members": [
+     {
+      "fcode": "006874",
+      "name": "\u521b\u91d1\u5408\u4fe1\u6052\u5174\u4e2d\u77ed\u503a\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "006875",
+      "name": "\u521b\u91d1\u5408\u4fe1\u6052\u5174\u4e2d\u77ed\u503a\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.75,
+      "flags": []
+     },
+     {
+      "fcode": "020205",
+      "name": "\u521b\u91d1\u5408\u4fe1\u6052\u5174\u4e2d\u77ed\u503a\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.41,
+      "flags": []
+     },
+     {
+      "fcode": "021374",
+      "name": "\u521b\u91d1\u5408\u4fe1\u6052\u5174\u4e2d\u77ed\u503a\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.41,
+      "flags": [
+       "frozen_nav"
+      ]
+     }
+    ]
+   },
+   {
+    "family_id": "\u56fd\u8054\u57fa\u91d1::\u56fd\u8054\u94f6\u884c\u95f41-3\u5e74\u4e2d\u9ad8\u7b49\u7ea7\u4fe1\u7528\u503a\u6307\u6570",
+    "n": 4,
+    "min_r_growth": 0.167532,
+    "min_r_unit": 0.021107,
+    "max_abs_gap_pp": 2.439,
+    "clean_min_r_growth": 0.167532,
+    "worst": [
+     {
+      "a": "021705",
+      "b": "021706",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.174418,
+      "r_growth": 0.167532,
+      "gap_pp": -2.102
+     },
+     {
+      "a": "003081",
+      "b": "021706",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.021107,
+      "r_growth": 0.167945,
+      "gap_pp": -2.173
+     },
+     {
+      "a": "003082",
+      "b": "021706",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.176293,
+      "r_growth": 0.169493,
+      "gap_pp": -2.439
+     }
+    ],
+    "members": [
+     {
+      "fcode": "003081",
+      "name": "\u56fd\u8054\u94f6\u884c\u95f41-3\u5e74\u4e2d\u9ad8\u7b49\u7ea7\u4fe1\u7528\u503a\u6307\u6570A",
+      "letter": "A",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "003082",
+      "name": "\u56fd\u8054\u94f6\u884c\u95f41-3\u5e74\u4e2d\u9ad8\u7b49\u7ea7\u4fe1\u7528\u503a\u6307\u6570C",
+      "letter": "C",
+      "mgr": 0.15,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "021705",
+      "name": "\u56fd\u8054\u94f6\u884c\u95f41-3\u5e74\u4e2d\u9ad8\u7b49\u7ea7\u4fe1\u7528\u503a\u6307\u6570B",
+      "letter": "B",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "021706",
+      "name": "\u56fd\u8054\u94f6\u884c\u95f41-3\u5e74\u4e2d\u9ad8\u7b49\u7ea7\u4fe1\u7528\u503a\u6307\u6570E",
+      "letter": "E",
+      "mgr": 0.15,
+      "rec": 0.5,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u6c38\u8d62\u57fa\u91d1::\u6c38\u8d62\u4e2d\u503a-\u4f18\u9009\u6295\u8d44\u7ea7\u4fe1\u7528\u503a(1-3\u5e74)\u6307\u6570",
+    "n": 4,
+    "min_r_growth": 0.546081,
+    "min_r_unit": 0.372483,
+    "max_abs_gap_pp": 1.801,
+    "clean_min_r_growth": 0.546081,
+    "worst": [
+     {
+      "a": "025098",
+      "b": "025100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.372483,
+      "r_growth": 0.546081,
+      "gap_pp": 1.801
+     },
+     {
+      "a": "025100",
+      "b": "027456",
+      "days": 147,
+      "days_growth": 145,
+      "r_unit": 0.412011,
+      "r_growth": 0.58759,
+      "gap_pp": -0.476
+     },
+     {
+      "a": "025099",
+      "b": "025100",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.4381,
+      "r_growth": 0.592162,
+      "gap_pp": 0.76
+     }
+    ],
+    "members": [
+     {
+      "fcode": "025098",
+      "name": "\u6c38\u8d62\u4e2d\u503a-\u4f18\u9009\u6295\u8d44\u7ea7\u4fe1\u7528\u503a(1-3\u5e74)\u6307\u6570A",
+      "letter": "A",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "025099",
+      "name": "\u6c38\u8d62\u4e2d\u503a-\u4f18\u9009\u6295\u8d44\u7ea7\u4fe1\u7528\u503a(1-3\u5e74)\u6307\u6570C",
+      "letter": "C",
+      "mgr": 0.15,
+      "rec": 0.3,
+      "flags": []
+     },
+     {
+      "fcode": "025100",
+      "name": "\u6c38\u8d62\u4e2d\u503a-\u4f18\u9009\u6295\u8d44\u7ea7\u4fe1\u7528\u503a(1-3\u5e74)\u6307\u6570E",
+      "letter": "E",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "027456",
+      "name": "\u6c38\u8d62\u4e2d\u503a-\u4f18\u9009\u6295\u8d44\u7ea7\u4fe1\u7528\u503a(1-3\u5e74)\u6307\u6570D",
+      "letter": "D",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u6c38\u8d62\u57fa\u91d1::\u6c38\u8d62\u662d\u5229\u503a\u5238",
+    "n": 4,
+    "min_r_growth": 0.837737,
+    "min_r_unit": 0.675758,
+    "max_abs_gap_pp": 3.429,
+    "clean_min_r_growth": 0.98788,
+    "worst": [
+     {
+      "a": "017687",
+      "b": "017688",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.812917,
+      "r_growth": 0.837737,
+      "gap_pp": 3.429
+     },
+     {
+      "a": "017688",
+      "b": "018962",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.858745,
+      "r_growth": 0.840355,
+      "gap_pp": -3.429
+     },
+     {
+      "a": "017688",
+      "b": "022564",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.675758,
+      "r_growth": 0.841119,
+      "gap_pp": -3.388
+     }
+    ],
+    "members": [
+     {
+      "fcode": "017687",
+      "name": "\u6c38\u8d62\u662d\u5229\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "017688",
+      "name": "\u6c38\u8d62\u662d\u5229\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.6,
+      "flags": [
+       "frozen_nav"
+      ]
+     },
+     {
+      "fcode": "018962",
+      "name": "\u6c38\u8d62\u662d\u5229\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "022564",
+      "name": "\u6c38\u8d62\u662d\u5229\u503a\u5238B",
+      "letter": "B",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u4e2d\u90ae\u57fa\u91d1::\u4e2d\u90ae\u7eaf\u503a\u4e30\u5229\u503a\u5238",
+    "n": 3,
+    "min_r_growth": 0.145374,
+    "min_r_unit": 0.977193,
+    "max_abs_gap_pp": 6.828,
+    "clean_min_r_growth": 0.992307,
+    "worst": [
+     {
+      "a": "010087",
+      "b": "019526",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.977193,
+      "r_growth": 0.145374,
+      "gap_pp": 6.561
+     },
+     {
+      "a": "010086",
+      "b": "019526",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999984,
+      "r_growth": 0.147663,
+      "gap_pp": 6.828
+     },
+     {
+      "a": "010086",
+      "b": "010087",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.977307,
+      "r_growth": 0.992307,
+      "gap_pp": 0.267
+     }
+    ],
+    "members": [
+     {
+      "fcode": "010086",
+      "name": "\u4e2d\u90ae\u7eaf\u503a\u4e30\u5229\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "010087",
+      "name": "\u4e2d\u90ae\u7eaf\u503a\u4e30\u5229\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.65,
+      "flags": []
+     },
+     {
+      "fcode": "019526",
+      "name": "\u4e2d\u90ae\u7eaf\u503a\u4e30\u5229\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.65,
+      "flags": [
+       "growth_spike"
+      ]
+     }
+    ]
+   },
+   {
+    "family_id": "\u534e\u6cf0\u4fdd\u5174\u57fa\u91d1::\u534e\u6cf0\u4fdd\u5174\u6052\u5229\u4e2d\u77ed\u503a",
+    "n": 3,
+    "min_r_growth": 0.333759,
+    "min_r_unit": 0.330811,
+    "max_abs_gap_pp": 2.216,
+    "clean_min_r_growth": 0.944008,
+    "worst": [
+     {
+      "a": "007972",
+      "b": "022111",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.330811,
+      "r_growth": 0.333759,
+      "gap_pp": -2.216
+     },
+     {
+      "a": "007971",
+      "b": "022111",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.331816,
+      "r_growth": 0.334067,
+      "gap_pp": -2.175
+     },
+     {
+      "a": "007971",
+      "b": "007972",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.946462,
+      "r_growth": 0.944008,
+      "gap_pp": 0.041
+     }
+    ],
+    "members": [
+     {
+      "fcode": "007971",
+      "name": "\u534e\u6cf0\u4fdd\u5174\u6052\u5229\u4e2d\u77ed\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "007972",
+      "name": "\u534e\u6cf0\u4fdd\u5174\u6052\u5229\u4e2d\u77ed\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.36,
+      "flags": []
+     },
+     {
+      "fcode": "022111",
+      "name": "\u534e\u6cf0\u4fdd\u5174\u6052\u5229\u4e2d\u77ed\u503aD",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.36,
+      "flags": [
+       "frozen_nav"
+      ]
+     }
+    ]
+   },
+   {
+    "family_id": "\u534e\u6cf0\u8bc1\u5238(\u4e0a\u6d77)\u8d44\u4ea7\u7ba1\u7406::\u534e\u6cf0\u7d2b\u91d1\u5b63\u5b63\u4eab\u5b9a\u5f00\u503a\u5238\u53d1\u8d77",
+    "n": 3,
+    "min_r_growth": 0.458283,
+    "min_r_unit": 0.935936,
+    "max_abs_gap_pp": 1.694,
+    "clean_min_r_growth": 0.458283,
+    "worst": [
+     {
+      "a": "006655",
+      "b": "021152",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.935936,
+      "r_growth": 0.458283,
+      "gap_pp": -1.694
+     },
+     {
+      "a": "006654",
+      "b": "021152",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.943346,
+      "r_growth": 0.468889,
+      "gap_pp": -1.35
+     },
+     {
+      "a": "006654",
+      "b": "006655",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.993221,
+      "r_growth": 0.991127,
+      "gap_pp": 0.344
+     }
+    ],
+    "members": [
+     {
+      "fcode": "006654",
+      "name": "\u534e\u6cf0\u7d2b\u91d1\u5b63\u5b63\u4eab\u5b9a\u5f00\u503a\u5238\u53d1\u8d77A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "006655",
+      "name": "\u534e\u6cf0\u7d2b\u91d1\u5b63\u5b63\u4eab\u5b9a\u5f00\u503a\u5238\u53d1\u8d77C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": []
+     },
+     {
+      "fcode": "021152",
+      "name": "\u534e\u6cf0\u7d2b\u91d1\u5b63\u5b63\u4eab\u5b9a\u5f00\u503a\u5238\u53d1\u8d77D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u534e\u6cf0\u8bc1\u5238(\u4e0a\u6d77)\u8d44\u4ea7\u7ba1\u7406::\u534e\u6cf0\u7d2b\u91d1\u667a\u76c8\u503a\u5238",
+    "n": 3,
+    "min_r_growth": 0.219749,
+    "min_r_unit": 0.38779,
+    "max_abs_gap_pp": 1.946,
+    "clean_min_r_growth": 0.219749,
+    "worst": [
+     {
+      "a": "005468",
+      "b": "021506",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.38779,
+      "r_growth": 0.219749,
+      "gap_pp": -1.946
+     },
+     {
+      "a": "005467",
+      "b": "021506",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.391309,
+      "r_growth": 0.235229,
+      "gap_pp": -1.649
+     },
+     {
+      "a": "005467",
+      "b": "005468",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999507,
+      "r_growth": 0.98389,
+      "gap_pp": 0.298
+     }
+    ],
+    "members": [
+     {
+      "fcode": "005467",
+      "name": "\u534e\u6cf0\u7d2b\u91d1\u667a\u76c8\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "005468",
+      "name": "\u534e\u6cf0\u7d2b\u91d1\u667a\u76c8\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": []
+     },
+     {
+      "fcode": "021506",
+      "name": "\u534e\u6cf0\u7d2b\u91d1\u667a\u76c8\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u56fd\u8054\u57fa\u91d1::\u56fd\u8054\u6052\u60e0\u7eaf\u503a",
+    "n": 3,
+    "min_r_growth": 0.572027,
+    "min_r_unit": 0.136182,
+    "max_abs_gap_pp": 2.79,
+    "clean_min_r_growth": 0.990609,
+    "worst": [
+     {
+      "a": "006035",
+      "b": "019128",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.136182,
+      "r_growth": 0.572027,
+      "gap_pp": 2.79
+     },
+     {
+      "a": "006036",
+      "b": "019128",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.139171,
+      "r_growth": 0.576484,
+      "gap_pp": 2.484
+     },
+     {
+      "a": "006035",
+      "b": "006036",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.999634,
+      "r_growth": 0.990609,
+      "gap_pp": 0.306
+     }
+    ],
+    "members": [
+     {
+      "fcode": "006035",
+      "name": "\u56fd\u8054\u6052\u60e0\u7eaf\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "006036",
+      "name": "\u56fd\u8054\u6052\u60e0\u7eaf\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": []
+     },
+     {
+      "fcode": "019128",
+      "name": "\u56fd\u8054\u6052\u60e0\u7eaf\u503aE",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": [
+       "frozen_nav"
+      ]
+     }
+    ]
+   },
+   {
+    "family_id": "\u56fd\u8054\u57fa\u91d1::\u56fd\u8054\u6052\u88d5\u7eaf\u503a",
+    "n": 3,
+    "min_r_growth": 0.176547,
+    "min_r_unit": 0.243975,
+    "max_abs_gap_pp": 4.448,
+    "clean_min_r_growth": 0.991905,
+    "worst": [
+     {
+      "a": "005931",
+      "b": "005932",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.243975,
+      "r_growth": 0.176547,
+      "gap_pp": -4.162
+     },
+     {
+      "a": "005932",
+      "b": "020127",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.252068,
+      "r_growth": 0.189524,
+      "gap_pp": 4.448
+     },
+     {
+      "a": "005931",
+      "b": "020127",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.973672,
+      "r_growth": 0.991905,
+      "gap_pp": 0.277
+     }
+    ],
+    "members": [
+     {
+      "fcode": "005931",
+      "name": "\u56fd\u8054\u6052\u88d5\u7eaf\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "005932",
+      "name": "\u56fd\u8054\u6052\u88d5\u7eaf\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": [
+       "growth_spike"
+      ]
+     },
+     {
+      "fcode": "020127",
+      "name": "\u56fd\u8054\u6052\u88d5\u7eaf\u503aE",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.7,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u5e73\u5b89\u57fa\u91d1::\u5e73\u5b893-5\u5e74\u671f\u653f\u7b56\u6027\u91d1\u878d\u503a\u503a\u5238",
+    "n": 3,
+    "min_r_growth": 0.153986,
+    "min_r_unit": 0.259279,
+    "max_abs_gap_pp": 3.321,
+    "clean_min_r_growth": 0.986017,
+    "worst": [
+     {
+      "a": "006934",
+      "b": "022139",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.259279,
+      "r_growth": 0.153986,
+      "gap_pp": -3.219
+     },
+     {
+      "a": "006935",
+      "b": "022139",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.326002,
+      "r_growth": 0.153986,
+      "gap_pp": -3.321
+     },
+     {
+      "a": "006934",
+      "b": "006935",
+      "days": 250,
+      "days_growth": 250,
+      "r_unit": 0.789042,
+      "r_growth": 0.986017,
+      "gap_pp": 0.103
+     }
+    ],
+    "members": [
+     {
+      "fcode": "006934",
+      "name": "\u5e73\u5b893-5\u5e74\u671f\u653f\u7b56\u6027\u91d1\u878d\u503a\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "006935",
+      "name": "\u5e73\u5b893-5\u5e74\u671f\u653f\u7b56\u6027\u91d1\u878d\u503a\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "022139",
+      "name": "\u5e73\u5b893-5\u5e74\u671f\u653f\u7b56\u6027\u91d1\u878d\u503a\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": [
+       "growth_spike"
+      ]
+     }
+    ]
+   }
+  ],
+  "clean_examples": [
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "min_r_growth": 0.9625,
+    "clean_min_r_growth": 0.9625,
+    "clean_codes": [
+     "009615",
+     "009616",
+     "014458",
+     "022633",
+     "022783",
+     "032019"
+    ],
+    "max_abs_gap_pp": 0.227,
+    "members": [
+     {
+      "fcode": "009615",
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "letter": "A",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "009616",
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "letter": "C",
+      "mgr": 0.15,
+      "rec": 0.3,
+      "flags": []
+     },
+     {
+      "fcode": "014458",
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "letter": "E",
+      "mgr": 0.15,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "022633",
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "letter": "I",
+      "mgr": 0.15,
+      "rec": 0.21,
+      "flags": []
+     },
+     {
+      "fcode": "022783",
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "letter": "D",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "032019",
+      "name": "\u5357\u65b9\u4e2d\u503a0-2\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "letter": "T",
+      "mgr": 0.09,
+      "rec": 0.14,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u5357\u65b9\u57fa\u91d1::\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570",
+    "n": 6,
+    "min_r_growth": 0.492936,
+    "clean_min_r_growth": 0.492936,
+    "clean_codes": [
+     "008256",
+     "008257",
+     "014459",
+     "022609",
+     "022780",
+     "031990"
+    ],
+    "max_abs_gap_pp": 2.197,
+    "members": [
+     {
+      "fcode": "008256",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570A",
+      "letter": "A",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "008257",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570C",
+      "letter": "C",
+      "mgr": 0.15,
+      "rec": 0.21,
+      "flags": []
+     },
+     {
+      "fcode": "014459",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570E",
+      "letter": "E",
+      "mgr": 0.15,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "022609",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570I",
+      "letter": "I",
+      "mgr": 0.15,
+      "rec": 0.21,
+      "flags": []
+     },
+     {
+      "fcode": "022780",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570D",
+      "letter": "D",
+      "mgr": 0.15,
+      "rec": 0.2,
+      "flags": []
+     },
+     {
+      "fcode": "031990",
+      "name": "\u5357\u65b9\u4e2d\u503a1-5\u5e74\u56fd\u5f00\u884c\u503a\u5238\u6307\u6570T",
+      "letter": "T",
+      "mgr": 0.09,
+      "rec": 0.14,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238",
+    "n": 5,
+    "min_r_growth": 0.97719,
+    "clean_min_r_growth": 0.97719,
+    "clean_codes": [
+     "009670",
+     "018186",
+     "021407",
+     "022315",
+     "024960"
+    ],
+    "max_abs_gap_pp": 0.195,
+    "members": [
+     {
+      "fcode": "009670",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "018186",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "021407",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238B",
+      "letter": "B",
+      "mgr": 0.3,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "022315",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.55,
+      "flags": []
+     },
+     {
+      "fcode": "024960",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u4e30\u7eaf\u503a\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.35,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u5e73\u5b89\u57fa\u91d1::\u5e73\u5b89\u77ed\u503a",
+    "n": 5,
+    "min_r_growth": 0.944154,
+    "clean_min_r_growth": 0.944154,
+    "clean_codes": [
+     "005754",
+     "005755",
+     "005756",
+     "010048",
+     "032211"
+    ],
+    "max_abs_gap_pp": 0.344,
+    "members": [
+     {
+      "fcode": "005754",
+      "name": "\u5e73\u5b89\u77ed\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "005755",
+      "name": "\u5e73\u5b89\u77ed\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "005756",
+      "name": "\u5e73\u5b89\u77ed\u503aE",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.65,
+      "flags": []
+     },
+     {
+      "fcode": "010048",
+      "name": "\u5e73\u5b89\u77ed\u503aI",
+      "letter": "I",
+      "mgr": 0.3,
+      "rec": 0.6,
+      "flags": []
+     },
+     {
+      "fcode": "032211",
+      "name": "\u5e73\u5b89\u77ed\u503aT",
+      "letter": "T",
+      "mgr": 0.18,
+      "rec": 0.48,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u6c47\u5b89\u57fa\u91d1::\u6c47\u5b89\u4e2d\u77ed\u503a\u503a\u5238",
+    "n": 5,
+    "min_r_growth": 0.97566,
+    "clean_min_r_growth": 0.97566,
+    "clean_codes": [
+     "005601",
+     "005602",
+     "020173",
+     "021806"
+    ],
+    "max_abs_gap_pp": 1.703,
+    "members": [
+     {
+      "fcode": "005601",
+      "name": "\u6c47\u5b89\u4e2d\u77ed\u503a\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "005602",
+      "name": "\u6c47\u5b89\u4e2d\u77ed\u503a\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.65,
+      "flags": []
+     },
+     {
+      "fcode": "007211",
+      "name": "\u6c47\u5b89\u4e2d\u77ed\u503a\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.41,
+      "flags": [
+       "frozen_nav"
+      ]
+     },
+     {
+      "fcode": "020173",
+      "name": "\u6c47\u5b89\u4e2d\u77ed\u503a\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "021806",
+      "name": "\u6c47\u5b89\u4e2d\u77ed\u503a\u503a\u5238F",
+      "letter": "F",
+      "mgr": 0.3,
+      "rec": 0.68,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u91d1\u9e70\u57fa\u91d1::\u91d1\u9e70\u6dfb\u745e\u4e2d\u77ed\u503a",
+    "n": 5,
+    "min_r_growth": 0.965077,
+    "clean_min_r_growth": 0.965077,
+    "clean_codes": [
+     "005010",
+     "005011",
+     "019638",
+     "024723",
+     "031279"
+    ],
+    "max_abs_gap_pp": 0.518,
+    "members": [
+     {
+      "fcode": "005010",
+      "name": "\u91d1\u9e70\u6dfb\u745e\u4e2d\u77ed\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "005011",
+      "name": "\u91d1\u9e70\u6dfb\u745e\u4e2d\u77ed\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.8,
+      "flags": []
+     },
+     {
+      "fcode": "019638",
+      "name": "\u91d1\u9e70\u6dfb\u745e\u4e2d\u77ed\u503aD",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "024723",
+      "name": "\u91d1\u9e70\u6dfb\u745e\u4e2d\u77ed\u503aE",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.82,
+      "flags": []
+     },
+     {
+      "fcode": "031279",
+      "name": "\u91d1\u9e70\u6dfb\u745e\u4e2d\u77ed\u503aT",
+      "letter": "T",
+      "mgr": 0.18,
+      "rec": 0.48,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u957f\u57ce\u57fa\u91d1::\u957f\u57ce\u4e45\u7a33\u503a\u5238",
+    "n": 5,
+    "min_r_growth": 0.926225,
+    "clean_min_r_growth": 0.926225,
+    "clean_codes": [
+     "003290",
+     "012566",
+     "012567",
+     "022878",
+     "031423"
+    ],
+    "max_abs_gap_pp": 1.077,
+    "members": [
+     {
+      "fcode": "003290",
+      "name": "\u957f\u57ce\u4e45\u7a33\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "012566",
+      "name": "\u957f\u57ce\u4e45\u7a33\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.45,
+      "flags": []
+     },
+     {
+      "fcode": "012567",
+      "name": "\u957f\u57ce\u4e45\u7a33\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "022878",
+      "name": "\u957f\u57ce\u4e45\u7a33\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.45,
+      "flags": []
+     },
+     {
+      "fcode": "031423",
+      "name": "\u957f\u57ce\u4e45\u7a33\u503a\u5238T",
+      "letter": "T",
+      "mgr": 0.18,
+      "rec": 0.33,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u957f\u57ce\u57fa\u91d1::\u957f\u57ce\u77ed\u503a",
+    "n": 5,
+    "min_r_growth": 0.976849,
+    "clean_min_r_growth": 0.976849,
+    "clean_codes": [
+     "007194",
+     "007195",
+     "019872",
+     "019873",
+     "031405"
+    ],
+    "max_abs_gap_pp": 0.203,
+    "members": [
+     {
+      "fcode": "007194",
+      "name": "\u957f\u57ce\u77ed\u503aA",
+      "letter": "A",
+      "mgr": 0.25,
+      "rec": 0.3,
+      "flags": []
+     },
+     {
+      "fcode": "007195",
+      "name": "\u957f\u57ce\u77ed\u503aC",
+      "letter": "C",
+      "mgr": 0.25,
+      "rec": 0.45,
+      "flags": []
+     },
+     {
+      "fcode": "019872",
+      "name": "\u957f\u57ce\u77ed\u503aD",
+      "letter": "D",
+      "mgr": 0.25,
+      "rec": 0.3,
+      "flags": []
+     },
+     {
+      "fcode": "019873",
+      "name": "\u957f\u57ce\u77ed\u503aE",
+      "letter": "E",
+      "mgr": 0.25,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "031405",
+      "name": "\u957f\u57ce\u77ed\u503aT",
+      "letter": "T",
+      "mgr": 0.15,
+      "rec": 0.35,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u9e4f\u626c\u57fa\u91d1::\u9e4f\u626c\u5229\u6ca3\u77ed\u503a",
+    "n": 5,
+    "min_r_growth": 0.901554,
+    "clean_min_r_growth": 0.901554,
+    "clean_codes": [
+     "006829",
+     "006830",
+     "006831",
+     "018666",
+     "032201"
+    ],
+    "max_abs_gap_pp": 0.305,
+    "members": [
+     {
+      "fcode": "006829",
+      "name": "\u9e4f\u626c\u5229\u6ca3\u77ed\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "006830",
+      "name": "\u9e4f\u626c\u5229\u6ca3\u77ed\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.65,
+      "flags": []
+     },
+     {
+      "fcode": "006831",
+      "name": "\u9e4f\u626c\u5229\u6ca3\u77ed\u503aE",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "018666",
+      "name": "\u9e4f\u626c\u5229\u6ca3\u77ed\u503aD",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.65,
+      "flags": []
+     },
+     {
+      "fcode": "032201",
+      "name": "\u9e4f\u626c\u5229\u6ca3\u77ed\u503aT",
+      "letter": "T",
+      "mgr": 0.18,
+      "rec": 0.48,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u76ca\u946b\u7eaf\u503a\u503a\u5238",
+    "n": 4,
+    "min_r_growth": 0.948654,
+    "clean_min_r_growth": 0.948654,
+    "clean_codes": [
+     "003668",
+     "003669",
+     "020615",
+     "024961"
+    ],
+    "max_abs_gap_pp": 0.296,
+    "members": [
+     {
+      "fcode": "003668",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u946b\u7eaf\u503a\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     },
+     {
+      "fcode": "003669",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u946b\u7eaf\u503a\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.6,
+      "flags": []
+     },
+     {
+      "fcode": "020615",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u946b\u7eaf\u503a\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.6,
+      "flags": []
+     },
+     {
+      "fcode": "024961",
+      "name": "\u4e1c\u65b9\u7ea2\u76ca\u946b\u7eaf\u503a\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.4,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u4e1c\u65b9\u7ea2\u8d44\u4ea7\u7ba1\u7406::\u4e1c\u65b9\u7ea2\u77ed\u503a\u503a\u5238",
+    "n": 4,
+    "min_r_growth": 0.88335,
+    "clean_min_r_growth": 0.88335,
+    "clean_codes": [
+     "014910",
+     "014911",
+     "015612",
+     "024971"
+    ],
+    "max_abs_gap_pp": 0.203,
+    "members": [
+     {
+      "fcode": "014910",
+      "name": "\u4e1c\u65b9\u7ea2\u77ed\u503a\u503a\u5238A",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.35,
+      "flags": []
+     },
+     {
+      "fcode": "014911",
+      "name": "\u4e1c\u65b9\u7ea2\u77ed\u503a\u503a\u5238C",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.45,
+      "flags": []
+     },
+     {
+      "fcode": "015612",
+      "name": "\u4e1c\u65b9\u7ea2\u77ed\u503a\u503a\u5238E",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.5,
+      "flags": []
+     },
+     {
+      "fcode": "024971",
+      "name": "\u4e1c\u65b9\u7ea2\u77ed\u503a\u503a\u5238D",
+      "letter": "D",
+      "mgr": 0.3,
+      "rec": 0.35,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "family_id": "\u4e1c\u6d77\u57fa\u91d1::\u4e1c\u6d77\u7965\u82cf\u77ed\u503a",
+    "n": 4,
+    "min_r_growth": 0.753752,
+    "clean_min_r_growth": 0.753752,
+    "clean_codes": [
+     "008578",
+     "008579",
+     "015499",
+     "031234"
+    ],
+    "max_abs_gap_pp": 0.325,
+    "members": [
+     {
+      "fcode": "008578",
+      "name": "\u4e1c\u6d77\u7965\u82cf\u77ed\u503aA",
+      "letter": "A",
+      "mgr": 0.3,
+      "rec": 0.38,
+      "flags": []
+     },
+     {
+      "fcode": "008579",
+      "name": "\u4e1c\u6d77\u7965\u82cf\u77ed\u503aC",
+      "letter": "C",
+      "mgr": 0.3,
+      "rec": 0.63,
+      "flags": []
+     },
+     {
+      "fcode": "015499",
+      "name": "\u4e1c\u6d77\u7965\u82cf\u77ed\u503aE",
+      "letter": "E",
+      "mgr": 0.3,
+      "rec": 0.48,
+      "flags": []
+     },
+     {
+      "fcode": "031234",
+      "name": "\u4e1c\u6d77\u7965\u82cf\u77ed\u503aT",
+      "letter": "T",
+      "mgr": 0.18,
+      "rec": 0.36,
+      "flags": []
+     }
+    ]
+   }
+  ],
+  "complete": true
+ },
+ "split_candidates": [
+  {
+   "company": "\u5bcc\u56fd\u57fa\u91d1",
+   "norm_base": "\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238",
+   "families": [
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238A/B(\u540e\u7aef)",
+     "canonical_name": "\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238A/B(\u540e\u7aef)",
+     "n": 1
+    },
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238",
+     "canonical_name": "\u5bcc\u56fd\u7a33\u5065\u589e\u5f3a\u503a\u5238",
+     "n": 3
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u5bcc\u56fd\u57fa\u91d1",
+   "norm_base": "\u5bcc\u56fd\u4ea7\u4e1a\u503a\u503a\u5238",
+   "families": [
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u4ea7\u4e1a\u503a\u503a\u5238",
+     "canonical_name": "\u5bcc\u56fd\u4ea7\u4e1a\u503a\u503a\u5238",
+     "n": 3
+    },
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u4ea7\u4e1a\u503a\u503a\u5238A(\u540e\u7aef)",
+     "canonical_name": "\u5bcc\u56fd\u4ea7\u4e1a\u503a\u503a\u5238A(\u540e\u7aef)",
+     "n": 1
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u4ea4\u94f6\u65bd\u7f57\u5fb7\u57fa\u91d1",
+   "norm_base": "\u4ea4\u94f6\u7eaf\u503a\u503a\u5238\u53d1\u8d77",
+   "families": [
+    {
+     "family_id": "\u4ea4\u94f6\u65bd\u7f57\u5fb7\u57fa\u91d1::\u4ea4\u94f6\u7eaf\u503a\u503a\u5238\u53d1\u8d77",
+     "canonical_name": "\u4ea4\u94f6\u7eaf\u503a\u503a\u5238\u53d1\u8d77",
+     "n": 3
+    },
+    {
+     "family_id": "\u4ea4\u94f6\u65bd\u7f57\u5fb7\u57fa\u91d1::\u4ea4\u94f6\u7eaf\u503a\u503a\u5238\u53d1\u8d77A(\u540e\u7aef)",
+     "canonical_name": "\u4ea4\u94f6\u7eaf\u503a\u503a\u5238\u53d1\u8d77A(\u540e\u7aef)",
+     "n": 1
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u5bcc\u56fd\u57fa\u91d1",
+   "norm_base": "\u5bcc\u56fd\u65b0\u5929\u950b\u503a\u5238(LOF)",
+   "families": [
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u65b0\u5929\u950b\u503a\u5238(LOF)",
+     "canonical_name": "\u5bcc\u56fd\u65b0\u5929\u950b\u503a\u5238(LOF)",
+     "n": 3
+    },
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u65b0\u5929\u950b\u503a\u5238(LOF)A(\u540e\u7aef)",
+     "canonical_name": "\u5bcc\u56fd\u65b0\u5929\u950b\u503a\u5238(LOF)A(\u540e\u7aef)",
+     "n": 1
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u535a\u65f6\u57fa\u91d1",
+   "norm_base": "\u535a\u65f6\u7a33\u5b9a\u4ef7\u503c\u503a\u5238",
+   "families": [
+    {
+     "family_id": "\u535a\u65f6\u57fa\u91d1::\u535a\u65f6\u7a33\u5b9a\u4ef7\u503c\u503a\u5238",
+     "canonical_name": "\u535a\u65f6\u7a33\u5b9a\u4ef7\u503c\u503a\u5238",
+     "n": 3
+    },
+    {
+     "family_id": "\u535a\u65f6\u57fa\u91d1::\u535a\u65f6\u7a33\u5b9a\u4ef7\u503c\u503a\u5238A(\u540e\u7aef)",
+     "canonical_name": "\u535a\u65f6\u7a33\u5b9a\u4ef7\u503c\u503a\u5238A(\u540e\u7aef)",
+     "n": 1
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u56fd\u6295\u745e\u94f6\u57fa\u91d1",
+   "norm_base": "\u56fd\u6295\u745e\u94f6\u4f18\u5316\u589e\u5f3a\u503a\u5238",
+   "families": [
+    {
+     "family_id": "\u56fd\u6295\u745e\u94f6\u57fa\u91d1::\u56fd\u6295\u745e\u94f6\u4f18\u5316\u589e\u5f3a\u503a\u5238",
+     "canonical_name": "\u56fd\u6295\u745e\u94f6\u4f18\u5316\u589e\u5f3a\u503a\u5238",
+     "n": 3
+    },
+    {
+     "family_id": "\u56fd\u6295\u745e\u94f6\u57fa\u91d1::\u56fd\u6295\u745e\u94f6\u4f18\u5316\u589e\u5f3a\u503a\u5238A/B(\u540e\u7aef)",
+     "canonical_name": "\u56fd\u6295\u745e\u94f6\u4f18\u5316\u589e\u5f3a\u503a\u5238A/B(\u540e\u7aef)",
+     "n": 1
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u957f\u76db\u57fa\u91d1",
+   "norm_base": "\u957f\u76db\u5168\u503a\u6307\u6570\u589e\u5f3a\u503a\u5238",
+   "families": [
+    {
+     "family_id": "\u957f\u76db\u57fa\u91d1::\u957f\u76db\u5168\u503a\u6307\u6570\u589e\u5f3a\u503a\u5238",
+     "canonical_name": "\u957f\u76db\u5168\u503a\u6307\u6570\u589e\u5f3a\u503a\u5238",
+     "n": 3
+    },
+    {
+     "family_id": "\u957f\u76db\u57fa\u91d1::\u957f\u76db\u5168\u503a\u6307\u6570\u589e\u5f3a\u503a\u5238A(\u540e\u7aef)",
+     "canonical_name": "\u957f\u76db\u5168\u503a\u6307\u6570\u589e\u5f3a\u503a\u5238A(\u540e\u7aef)",
+     "n": 1
+    }
+   ],
+   "cross_pairs": []
+  },
+  {
+   "company": "\u5bcc\u56fd\u57fa\u91d1",
+   "norm_base": "\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238",
+   "families": [
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238A/B(\u540e\u7aef)",
+     "canonical_name": "\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238A/B(\u540e\u7aef)",
+     "n": 1
+    },
+    {
+     "family_id": "\u5bcc\u56fd\u57fa\u91d1::\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238",
+     "canonical_name": "\u5bcc\u56fd\u56fd\u6709\u4f01\u4e1a\u503a\u503a\u5238",
+     "n": 2
+    }
+   ],
+   "cross_pairs": []
+  }
+ ],
+ "split_candidate_total": 32,
+ "impact": {
+  "run_id": "20261212T225733-screen-d8fcf4",
+  "decisions_total": 8696,
+  "picks_total": 268,
+  "pick_families_multi": 46,
+  "picks_family_dup_rows": 115,
+  "decisions_reason_family": 0
+ }
+}
