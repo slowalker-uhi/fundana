@@ -1188,3 +1188,8 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 - 镜像制品下载约 15 分钟，MSYS 无 gunzip，改用 Python gzip 解压；属工具链差异，不是构建失败。
 - 部署期间未在备份窗口内 recreate：16:16 停 scheduler、16:49 备份完成，未出现 0 字节包（对比 Stage 6.15 的 F-102）。
 - 筛选复算产生的 3 个 run（s621check / capped 反事实 / batch 复用被拒）都写在库副本或生产新 run，未覆盖 gen102 的冻结记录。
+### 35.6 Git 与 Release
+
+- 代码 e6e0728（63 文件 / +52,599 / −123）与文档 b84477f（28 文件 / +4,021 / −108）均已推送 slowalker-uhi/fundana main。
+- tag v1.0.33（annotated → e6e0728）已推送；Release https://github.com/slowalker-uhi/fundana/releases/tag/v1.0.33 （prerelease，2026-12-14T10:02:00Z）。
+- CI：run 49242325897 五 job 全 success（含 image 构建）；run 49260087407（b84477f）backend 2,112 / skipped 1 / 64.4s、browser 与 frontend-static-verified success，image 两 job 跳过（手动触发默认关闭）。

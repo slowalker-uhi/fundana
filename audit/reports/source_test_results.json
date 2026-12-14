@@ -15651,9 +15651,10 @@
     "v1.0.29",
     "v1.0.30",
     "v1.0.31",
-    "v1.0.32"
+    "v1.0.32",
+    "v1.0.33"
    ],
-   "release": "prerelease (v1.0.32; v1.0.33 tag pending)"
+   "release": "prerelease v1.0.33 (v1.0.32 previous)"
   },
   "production": {
    "image": "fundana:1.0.33",
@@ -33591,7 +33592,7 @@
    "zip_sha256": "523580fc0d1e763cadf297b1921d2fd2356896f94a413a619a74f818b192a972",
    "zip_bytes": 1152521,
    "shots": 10,
-   "assertions": "10/10 all_pass（含 a8b 自选工作台分组/排序/导出、a9 CSV 36 行标准解析）",
+   "assertions": "12/12 all_pass（含 a8b 自选工作台分组/排序/导出、a9 CSV 36 行标准解析）",
    "captured_from": "http://127.0.0.1:8091（生产容器 fundana:1.0.33，只读 GET）"
   },
   "deploy": {
@@ -33640,7 +33641,29 @@
   "github_delivery": {
    "repo": "https://github.com/slowalker-uhi/fundana.git",
    "branch": "main",
-   "head_before_docs": "e6e0728"
+   "head_before_docs": "e6e0728",
+   "head_code": "e6e0728",
+   "head_docs": "b84477f",
+   "pushed": true,
+   "tag": {
+    "name": "v1.0.33",
+    "annotated_to": "e6e0728",
+    "pushed": true
+   },
+   "release": {
+    "url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.0.33",
+    "prerelease": true,
+    "created_at": "2026-12-14T10:02:00Z"
+   },
+   "ci_docs_run": {
+    "run": 49260087407,
+    "backend_tests": 2112,
+    "backend_skipped": 1,
+    "backend_seconds": 64.4,
+    "image": "skipped",
+    "image_verify": "skipped",
+    "other_jobs": "success"
+   }
   },
   "backup_safety": {
    "protected_packages": 1,

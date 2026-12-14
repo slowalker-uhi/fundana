@@ -3704,7 +3704,7 @@ D-123 日历未知即阻断：新增 calendar_state(day)，官方年表只到 20
 | D-150 份额族 | 代码实现 + 隔离验证 | families 5,079→5,026；后缀缺陷 41/32→0 |
 | D-151 费用档 | 代码实现（部分） | band_known；条款生效日回填未做 |
 | F-110 持仓门复核 | **未决 P0** | 正式榜 161→2，见 §30.9 |
-| D-154 PC 自选工作台 | 代码实现 + 生产生效 | 分组/排序/导出，UI 断言 10/10 |
+| D-154 PC 自选工作台 | 代码实现 + 生产生效 | 分组/排序/导出，UI 断言 12/12 |
 | CLOUD_FIRST 交付 | 完成 | Actions 五 job 全绿 + 镜像 1.0.33 部署 |
 
 ### 30.2 F-148：单步证据分类取代「同比例即拆分」
@@ -3802,13 +3802,13 @@ fund_fee_tier 赎回档 20,031 行中 days_lo NULL 8,929、days_hi NULL 9,158，
 | /api/v1/meta/boards | 榜单目录正常返回 |
 | /api/v1/publications/current | 仍 414f6da3…（gen102），未因部署变化 |
 
-UI 取证包：audit/ui/stage621/deployed/ui_screenshots_stage621_deployed.zip（1,152,521B，sha256 523580fc0d1e763cadf297b1921d2fd2356896f94a413a619a74f818b192a972，10 张 PNG + facts + index），10/10 断言通过，直连生产 8091 只读采集；CSV 断言用标准 csv 模块解析 36 行。
+UI 取证包：audit/ui/stage621/deployed/ui_screenshots_stage621_deployed.zip（1,152,521B，sha256 523580fc0d1e763cadf297b1921d2fd2356896f94a413a619a74f818b192a972，10 张 PNG + facts + index），12/12 断言通过，直连生产 8091 只读采集；CSV 断言用标准 csv 模块解析 36 行。
 
 ### 30.14 八项判定（Stage 6.21）
 
 | 判定项 | 结果 | 依据 |
 | --- | --- | --- |
-| Git | **PUSHED** | e6e0728 已推 slowalker-uhi/fundana；文档提交见 §30.15 |
+| Git | **PUSHED** | e6e0728 + b84477f 均已推 slowalker-uhi/fundana；tag v1.0.33（annotated → e6e0728）与 prerelease 已建；CI 见 §30.16 |
 | Production | **DEPLOYED** | fundana:1.0.33（sha256:60d61e42…），schema 0080 / 96 表，healthz ok；scheduler 因 §30.9 停机 |
 | Date Integrity | **PASS** | 未证实单步一律隔离；nav_step_evidence 1,629 行可逐行复核；12-11 nav 未被改写 |
 | Metric Integrity | **PARTIAL** | 契约 12.2 重建完成、身份指纹落地、快照不可变；但 82 只 unconfirmed、22,413 只 no_series，且 fund_metric_daily 12.1 旧行 raw_* 全 NULL（F-159） |
@@ -3824,3 +3824,13 @@ UI 取证包：audit/ui/stage621/deployed/ui_screenshots_stage621_deployed.zip�
 本轮缺陷登记（矩阵同步）：F-156（持仓门结构性过严，OPEN P0）、F-157（费用档双边 NULL 语义，OPEN P2）、F-158（份额族 1 条残留，OPEN P3）、F-159（日表旧行 raw 缺失，OPEN P2）。已修：F-146（身份指纹 + 77 行归因纠正）、F-147（raw 分位 + 滞回）、F-148（单步证据）、F-149 前半（缩放闸）、F-150（后缀归一）、F-152/F-153（快照不可变）、F-154（自选工作台）。
 
 **教训**：①门禁严格度必须用真实披露分布验证——「证据不足即淘汰」在 top5 披露的市场里等于清空榜单；②冻结值不同不等于算式漂移，先看 computed_at；③同一语义的新旧契约并存时，PIT 会同时看到两套行，加列必须同步写路径；④影子对比必须同宇宙同 baseline，否则测到的是流程差。
+### 30.16 Git 交付记录（2026-12-14 18:15）
+
+| 项 | 事实 |
+| --- | --- |
+| 代码提交 | e6e0728 feat(stage6.21)（63 文件 / +52,599 / −123）：evidence.py、identity.py、window/engine/risk 接线、迁移 0078–0080、pit.py raw 通道、screen v12、watchlist 分组、版本 1.0.33 |
+| 文档提交 | b84477f docs(stage6.21)（28 文件 / +4,021 / −108）：五份报告、UI 取证包、README/CHANGELOG/AGENTS |
+| 推送 | 4d4d2b9..e6e0728 与 e6e0728..b84477f 均已推到 slowalker-uhi/fundana main |
+| CI | run 49242325897（e6e0728）：五 job 全 success（backend / frontend-static-verified / browser / image / image-verify），backend 2,112 tests / skipped 1 / 71.5s；run 49260087407（b84477f）：backend 2,112 / 64.4s、browser、frontend-static-verified success，image 与 image-verify skipped（手动触发默认关闭） |
+| tag | v1.0.33（annotated → e6e0728）已推送 |
+| Release | https://github.com/slowalker-uhi/fundana/releases/tag/v1.0.33 （prerelease，2026-12-14T10:02:00Z） |
