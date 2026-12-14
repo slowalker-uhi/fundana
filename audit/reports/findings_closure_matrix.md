@@ -915,3 +915,39 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-136 的 98.35% 是**分母纠正后的真实义务覆盖率**，不是「覆盖率提升了」；旧 96.17% 的 72 只缺口里有 191 只根本还没到宽限期。
 - F-110 的 PARTIAL 是「**采集会写台账了，但披露本身很薄**」：3 只里 1 只无数据，且 6 行全部 `scope=unknown`、`basis=no_alloc`。
 - F-124 只到「**如实标注触顶**」，评分公式、cap、权重本轮一个没动（`fundana-risk-2026.12.1` 未变）。
+
+
+## Stage 6.20 更新（2026-12-14）
+
+本表只记录「有证据、可复现」的缺陷与闭环。状态口径：FIXED = 代码已改并有测试/生产证据；PARTIAL = 部分场景已修；OPEN = 已定位未修；BY-DESIGN = 有意为之并已写入文档；DEFERRED = 已排期到下一阶段。
+
+| 编号 | 级别 | 状态 | 位置 | 问题 | 证据 / 处理 |
+|---|---|---|---|---|---|
+| F-131 | P0 | FIXED | fundana/metrics/engine.py 落库路径、迁移 0076 | freq / mar_per / mar_annual / downside_dev_dec 四列有列有写入函数但全 NULL | 2026-12-14 重算后 fund_metric 80,055 行、非空 57,580；恒等式抽查 20,000 行 0 违例（§29.2） |
+| F-144 | P0 | FIXED | 同上 | 中间量缺失导致「Sortino 分母不可审计」 | 同上；downside_dev_dec 与 raw_sortino 同源可反算 |
+| F-146 | P1 | OPEN | fundana/metrics/*.py、publication_metric_snapshot | formula_contract 字符串相同但算式实现漂移：72/1,547 冻结行数值变化（annual 1.19e-4、calmar 1.45e-1），窗口与 nav_sig 逐值相同 | §29.6；需要「代码指纹」（对 metrics 计算函数做内容哈希）随行落库，才能判断冻结值出自哪版实现。下一阶段 D-146 |
+| F-147 | P1 | OPEN | web/app.js 详情「同类分位」卡 | 「好于 X% 同类」用**截断值**算分位：Sortino 均值\|Δpct\|21.18、Calmar 19.53、Δ>5 分位点占 81.8% / 77.5%（§29.3） | 展示层口径错误，不是计算错误。修法：分位卡标注「按截断值计算」并并列原始值分位；或改用 D 方案（未截断分位）单独呈现 |
+| F-148 | P1 | OPEN | fundana/metrics/window.py:173-180、:236-239 | 拆分启发式把「acc==unit 的真实大涨跌」判为 unproven split 并丢弃观测 | 全库 56 只 / 128 日 / 影响 51 只、P50 6.34pp、max 226.10pp（013835 2026-10-09 +221.46%）；跨基金同日佐证为行情（§29.5 U1） |
+| F-149 | P1 | OPEN | fund_corporate_action 覆盖 | 事件表缺分红：57/200 只 unit 与 acc 单日分叉 >0.3pp 而事件表 0 条；26/200 只 acc 恒等式差 >0.5pp | §29.5 U2；需要新增分红/拆分公告源并回填，属数据治理 |
+| F-150 | P2 | OPEN | fundana/fuse/identity.py:129（split_class 只剥一个末尾大写字母）、:139、:232-251 | 份额族命名规则缺陷：41 族含 /、32 族 (后端) 独立成族、1 族残留 LO、445 族 family_id=fcode、445 个数字 class_letter；另 32 组同公司同基名被拆 | §29.9；D-133 三条前置之一，未修前不得启用族折叠新逻辑 |
+| F-151 | P2 | OPEN | config/source_registry.yaml:68 | 只有 jjfl 一个费率源，页面无生效日字段 → effective_from 全 NULL，历史条款只能按观测时点表达 | §29.10；需新增公告/招募说明书源（em_notice / cninfo_fund） |
+| F-152 | P2 | OPEN | fundana/publish/metric_snapshot.py:112-114 | 补数据 ON CONFLICT 覆盖 live 行，provenance 与 snapshot_at 都不足以区分「发布时冻结」与「事后补写」 | §29.7；建议加 written_at 与 source_row_id，且 live 行禁止覆盖 |
+| F-153 | P2 | OPEN | fundana/publish/metric_snapshot.py:129、:150 | 快照 values_json 不含 return_basis / basis_quality（0/1,547），无法证明冻结值按哪个收益口径算出 | §29.7 缺口 1；fund_metric_invalid 归档需带上这两列 |
+| F-154 | P3 | BY-DESIGN | fundana/metrics/risk.py cap 对称 ±10 | sortino_cap_hit=1 但值为 -10.0 的 93 行是负向截断，不是缺陷 | reliability.py:148/150 与 web/app.js:84-85 已分别渲染「≥10 / ≤-10（评分截断）」；*_at_cap_no_hit 全 0 |
+| F-118 | — | FIXED | fundana/cn_calendar.py、ops_health.py | 「未登记年份按工作日即交易日回退」的语义与文本 | §29.8；三态 trading_day_state + calendar_unknown_year 阻断 + 全仓文本清除 + 12 项测试 |
+
+沿续复核（Stage 6.19 遗留）：
+- F-139（详情首屏缺名称/代码）：本轮 **FIXED**，截图 a5 首屏显示「汇添富利率债 472007」+ 类型 + 标签。
+- F-141（对比页曲线口径）：本轮 **FIXED**，默认改「复投累计（含分红再投）」，另两种口径可切换且并列在指标表（§29.11）。
+- F-142（主榜默认列未任务化）：本轮 **FIXED**，核心 10 列（含家族规模与 1/3/5 年费率单列）为默认，Sharpe 不再是唯一比率列。
+- F-143（桌面三入口未生效）：本轮 **FIXED**，1440 顶栏 3 项 + 研究与系统下拉，见 a2/a3。
+- F-145（我的自选非工作台）：本轮见 a8 与 §29.11 结论。
+
+**计数（Stage 6.20）**：新增 14 项 → **FIXED 3**（F-131 / F-144 / F-155）+ **OPEN 10**（F-146 / F-147 / F-148 / F-149 / F-150 / F-151 / F-152 / F-153，及沿续 F-129 / F-110）+ **BY-DESIGN 1**（F-154）；沿续复核 6 项 → F-118 / F-139 / F-141 / F-142 / F-143 FIXED，F-145 PARTIAL（自选到工作台首屏，未深化）。
+
+**三态提醒（本轮最容易写错的五处）**：
+- F-131 / F-144 的 FIXED 是「**生产库已真实写入**」（80,055 行 / 非空 57,580 / 恒等式 0 违例），不是「加列」；但仍有 22,475 行因窗口证据不足保持 NULL，不得写成「全部补齐」。
+- F-146 的 72 行漂移**不是净值修订**：窗口、n_obs、nav_sig 逐值相同，差异只可能来自实现；在指纹落地前，冻结快照与现算值不可声明等价。
+- F-148 的 56 只 / 128 日是全库口径，样本 200 只里只有 3 只命中；影响最大的 013835 2026-10-09 单日 +221.46% 被整段丢弃，属真实行情被误判为拆分。
+- F-147 是**展示层**口径错误：分位用截断值算，导致短债大量并列；计算本身没变。
+- F-150 的 445 族 family_id=fcode 与 445 个数字 class_letter 是同一批数据的两面，修一次即可同时解决，不要按「两个缺陷」记。

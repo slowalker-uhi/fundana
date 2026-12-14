@@ -1,0 +1,1121 @@
+{
+ "stage": "6.20-deployed",
+ "captured_at": "2026-12-14T02:57:26.654Z",
+ "served_from": "http://127.0.0.1:8091/",
+ "api_upstream": "http://127.0.0.1:8091 (生产容器 fundana:1.0.32，同源 web+api；只读 GET)",
+ "assertions": {
+  "a1_1280_rankings": {
+   "viewport": [
+    1280,
+    720
+   ],
+   "nav": {
+    "total_links": 15,
+    "visible_links": 3,
+    "visible_views": [
+     "rankings",
+     "watchlist",
+     "compare"
+    ],
+    "visible_labels": [
+     "基金榜单",
+     "我的自选",
+     "基金对比"
+    ],
+    "btn": {
+     "visible": true,
+     "aria_expanded": "false",
+     "rect": [
+      1155,
+      11,
+      101,
+      35
+     ]
+    },
+    "panel": {
+     "hidden": true,
+     "inert": true,
+     "open": false,
+     "display": "none",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "pass": true,
+   "expect": "可见导航链接=3；折叠按钮可见；面板 hidden"
+  },
+  "a2_1440_rankings": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "nav": {
+    "total_links": 15,
+    "visible_links": 3,
+    "visible_views": [
+     "rankings",
+     "watchlist",
+     "compare"
+    ],
+    "visible_labels": [
+     "基金榜单",
+     "我的自选",
+     "基金对比"
+    ],
+    "btn": {
+     "visible": true,
+     "aria_expanded": "false",
+     "rect": [
+      1275,
+      11,
+      101,
+      35
+     ]
+    },
+    "panel": {
+     "hidden": true,
+     "inert": true,
+     "open": false,
+     "display": "none",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "table": {
+    "cols": 11,
+    "col_keys": [
+     "idx",
+     "cmp",
+     "star",
+     "fund",
+     "style",
+     "annual_1y",
+     "mdd",
+     "sharpe",
+     "scale",
+     "fee",
+     "buyable"
+    ],
+    "col_labels": [
+     "#",
+     "比",
+     "",
+     "基金",
+     "风格",
+     "近1年收益i",
+     "1年最大回撤i",
+     "Sharpei",
+     "家族规模(亿)i",
+     "费率%（1/3/5年）i",
+     "可申购"
+    ],
+    "rows": 36,
+    "rows_in_first_screen": 14,
+    "first_row_top": 381,
+    "scrollHeight": 1157,
+    "col_group_options": [
+     "核心 10 列",
+     "＋风险比率",
+     "＋区间收益",
+     "全部字段"
+    ],
+    "col_group_value": "core"
+   },
+   "pass": true,
+   "expect": "可见导航链接=3；表头≥10 列且含 scale（家族规模）；有数据行"
+  },
+  "a2b_column_menu": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "menu": {
+    "size": 6,
+    "options": [
+     "核心 10 列",
+     "＋风险比率",
+     "＋区间收益",
+     "全部字段"
+    ],
+    "rect": [
+     532,
+     192,
+     112,
+     136
+    ]
+   },
+   "pass": true,
+   "expect": "4 个列组选项，第一项文案为「核心 10 列」，展开后 rect 非零"
+  },
+  "a3_navmore_open": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "nav": {
+    "total_links": 15,
+    "visible_links": 15,
+    "visible_views": [
+     "rankings",
+     "watchlist",
+     "compare",
+     "overview",
+     "tracker",
+     "research",
+     "forward",
+     "report",
+     "locked",
+     "diagnostics",
+     "quality",
+     "alerts",
+     "api-health",
+     "runs",
+     "database"
+    ],
+    "visible_labels": [
+     "基金榜单",
+     "我的自选",
+     "基金对比",
+     "概览",
+     "跟踪",
+     "研究",
+     "前瞻",
+     "报告",
+     "持有期",
+     "诊断",
+     "质量",
+     "告警",
+     "API健康",
+     "运行",
+     "数据库"
+    ],
+    "btn": {
+     "visible": true,
+     "aria_expanded": "true",
+     "rect": [
+      1275,
+      11,
+      101,
+      35
+     ]
+    },
+    "panel": {
+     "hidden": false,
+     "inert": false,
+     "open": true,
+     "display": "flex",
+     "rect": [
+      1126,
+      54,
+      250,
+      261
+     ]
+    }
+   },
+   "panel": {
+    "count": 12,
+    "with_size": 12,
+    "in_viewport": 12,
+    "rows": [
+     {
+      "view": "overview",
+      "label": "概览",
+      "w": 59,
+      "h": 34,
+      "top": 90,
+      "left": 1139,
+      "in_viewport": true
+     },
+     {
+      "view": "tracker",
+      "label": "跟踪",
+      "w": 59,
+      "h": 34,
+      "top": 126,
+      "left": 1139,
+      "in_viewport": true
+     },
+     {
+      "view": "research",
+      "label": "研究",
+      "w": 59,
+      "h": 34,
+      "top": 162,
+      "left": 1139,
+      "in_viewport": true
+     },
+     {
+      "view": "forward",
+      "label": "前瞻",
+      "w": 59,
+      "h": 34,
+      "top": 198,
+      "left": 1139,
+      "in_viewport": true
+     },
+     {
+      "view": "report",
+      "label": "报告",
+      "w": 59,
+      "h": 34,
+      "top": 234,
+      "left": 1139,
+      "in_viewport": true
+     },
+     {
+      "view": "locked",
+      "label": "持有期",
+      "w": 59,
+      "h": 34,
+      "top": 270,
+      "left": 1139,
+      "in_viewport": true
+     },
+     {
+      "view": "diagnostics",
+      "label": "诊断",
+      "w": 65,
+      "h": 34,
+      "top": 90,
+      "left": 1213,
+      "in_viewport": true
+     },
+     {
+      "view": "quality",
+      "label": "质量",
+      "w": 65,
+      "h": 34,
+      "top": 126,
+      "left": 1213,
+      "in_viewport": true
+     },
+     {
+      "view": "alerts",
+      "label": "告警",
+      "w": 65,
+      "h": 34,
+      "top": 162,
+      "left": 1213,
+      "in_viewport": true
+     },
+     {
+      "view": "api-health",
+      "label": "API健康",
+      "w": 65,
+      "h": 34,
+      "top": 198,
+      "left": 1213,
+      "in_viewport": true
+     },
+     {
+      "view": "runs",
+      "label": "运行",
+      "w": 65,
+      "h": 34,
+      "top": 234,
+      "left": 1213,
+      "in_viewport": true
+     },
+     {
+      "view": "database",
+      "label": "数据库",
+      "w": 65,
+      "h": 34,
+      "top": 270,
+      "left": 1213,
+      "in_viewport": true
+     }
+    ],
+    "groups": [
+     "研究",
+     "系统"
+    ],
+    "box_hidden": false,
+    "box_inert": false,
+    "box_open": true,
+    "aria_expanded": "true"
+   },
+   "pass": true,
+   "expect": "可见导航链接=15（3+12）；面板 12 项 rect 全部非零；aria-expanded=true"
+  },
+  "a4_navmore_closed": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "nav": {
+    "total_links": 15,
+    "visible_links": 3,
+    "visible_views": [
+     "rankings",
+     "watchlist",
+     "compare"
+    ],
+    "visible_labels": [
+     "基金榜单",
+     "我的自选",
+     "基金对比"
+    ],
+    "btn": {
+     "visible": true,
+     "aria_expanded": "false",
+     "rect": [
+      1275,
+      11,
+      101,
+      35
+     ]
+    },
+    "panel": {
+     "hidden": true,
+     "inert": true,
+     "open": false,
+     "display": "none",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "panel": {
+    "count": 12,
+    "with_size": 0,
+    "in_viewport": 12,
+    "rows": [
+     {
+      "view": "overview",
+      "label": "概览",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "tracker",
+      "label": "跟踪",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "research",
+      "label": "研究",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "forward",
+      "label": "前瞻",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "report",
+      "label": "报告",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "locked",
+      "label": "持有期",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "diagnostics",
+      "label": "诊断",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "quality",
+      "label": "质量",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "alerts",
+      "label": "告警",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "api-health",
+      "label": "API健康",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "runs",
+      "label": "运行",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     },
+     {
+      "view": "database",
+      "label": "数据库",
+      "w": 0,
+      "h": 0,
+      "top": 0,
+      "left": 0,
+      "in_viewport": true
+     }
+    ],
+    "groups": [
+     "研究",
+     "系统"
+    ],
+    "box_hidden": true,
+    "box_inert": true,
+    "box_open": false,
+    "aria_expanded": "false"
+   },
+   "tab_trace": [
+    {
+     "tag": "SUMMARY",
+     "id": null,
+     "text": "口径说明",
+     "in_panel": false
+    },
+    {
+     "tag": "SELECT",
+     "id": "board-select",
+     "text": "稳健榜增强榜长期核心（观",
+     "in_panel": false
+    },
+    {
+     "tag": "BUTTON",
+     "id": null,
+     "text": "区间累计",
+     "in_panel": false
+    },
+    {
+     "tag": "BUTTON",
+     "id": null,
+     "text": "年化",
+     "in_panel": false
+    }
+   ],
+   "focus": {
+    "programmatic_focus_inside_panel": false,
+    "active_tag": "BUTTON",
+    "active_id": null,
+    "active_in_panel": false
+   },
+   "pass": true,
+   "expect": "可见导航链接=3；panel hidden+inert；12 项 rect=0；Tab 4 次都进不去面板"
+  },
+  "a5_fund_detail": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "hero": {
+    "hash": "#/fund/472007",
+    "h1_text": "汇添富利率债\n472007",
+    "kicker": "债券型-利率债 · 汇添富基金",
+    "legal": "汇添富利率债债券型证券投资基金",
+    "hero_height": 285,
+    "first_screen_text": [
+     "债券型-利率债 · 汇添富基金",
+     "汇添富利率债",
+     "472007",
+     "汇添富利率债债券型证券投资基金",
+     "信用债",
+     "结构化证据确认",
+     "可申购",
+     "纯债稳健榜 #1",
+     "★",
+     "1.0836",
+     "最新净值 2026-12-11 · +0.08%",
+     "+2.97%",
+     "近一年累计（未年化）",
+     "0.15%",
+     "近一年最大回撤",
+     "7.70",
+     "家族规模（亿元）",
+     "成立日 2013-05-29 · 净值 2019-12-27→2026-12-11 · 费率 0.25 % · 开放申购",
+     "近 1 年累计",
+     "+2.97%",
+     "metrics[365].total_return_pct · 区"
+    ],
+    "has_code": true,
+    "has_name": true,
+    "star_label": "★"
+   },
+   "pass": true,
+   "expect": "innerText 同时含「汇添富利率债」与「472007」；h1 文本含名称与代码"
+  },
+  "a6_compare_default": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "compare": {
+    "hash": "#/compare?codes=472007,013492",
+    "legend": [
+     "● 汇添富利率债 +10.24% 复投累计",
+     "复投累计",
+     "● 景顺长城30天滚动持有短债A +7.65% 复投累计",
+     "复投累计"
+    ],
+    "chart_note": "当前口径 复投累计（含分红再投）：逐日增长率链式复利、分红再投资；与 fund_metric 的年化/区间收益同源。2023-12-12 → 2026-12-11（1,095 天） 内首值归一化到 100，末端值 − 100 即该口径的区间涨幅；条数按不同口径并列在指标表「区间复投累计 / 区间累计净值 / 区间价格路径」三行，切换口径不会改变任何指标计算。",
+    "seg": [
+     {
+      "basis": "tr",
+      "label": "复投累计含分红再投",
+      "on": true,
+      "pressed": "true"
+     },
+     {
+      "basis": "acc",
+      "label": "累计净值分红不再投",
+      "on": false,
+      "pressed": "false"
+     },
+     {
+      "basis": "unit",
+      "label": "价格路径不含分红",
+      "on": false,
+      "pressed": "false"
+     }
+    ],
+    "price_path_mentions": 4,
+    "reinvest_mentions": 10,
+    "foot": "区间 2023-12-12 → 2026-12-11（1,095 天）。当前曲线口径 = 复投累计：逐日增长率链式复利、分红再投资；与 fund_metric 的年化/区间收益同源。复投累计由 /funds/<code>/nav/rows 的逐日 growth_pct 链式复利得到（growth_pct 缺失日按 1 + Δacc/unit_prev 补齐），因此与详情页「九周期风险收益」的 metrics[1095].total_return_pct 同源可对账；累计净值是 ac_nav 归一化（分红计入但不再投），价格路径是 unit_nav 归一化（不含分红）——两者只作对照，不可与复投年化相减或互相校验。年度收益 = periods.chain_return_pct（复投）。年化为 365.25 天口径；比率为评分口径：≥5/≥10/≥20 表示截断，悬停看原始值。",
+    "rows_named": [
+     {
+      "label": "区间复投累计 含分红再投 1,095 天",
+      "values": [
+       "+10.24%",
+       "+7.65%"
+      ]
+     },
+     {
+      "label": "区间累计净值 分红不再投",
+      "values": [
+       "+8.82%",
+       "+7.05%"
+      ]
+     },
+     {
+      "label": "区间价格路径 不含分红",
+      "values": [
+       "+2.33%",
+       "+7.05%"
+      ]
+     },
+     {
+      "label": "近一年年化 复投i",
+      "values": [
+       "+2.98%",
+       "+2.22%"
+      ]
+     },
+     {
+      "label": "近一年累计 复投i",
+      "values": [
+       "+2.97%",
+       "+2.21%"
+      ]
+     }
+    ],
+    "row_count": 18,
+    "svg_aria": "复投累计指数对比（区间起点 = 100，含分红再投）"
+   },
+   "pass": true,
+   "expect": "默认 legend 为复投累计（+10.24 / +7.65），aria/图注写明含分红再投资，口径按钮 tr 选中，指标表 18 行"
+  },
+  "a6b_compare_basis_unit": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "compare": {
+    "hash": "#/compare?codes=472007,013492",
+    "legend": [
+     "● 汇添富利率债 +2.33% 价格路径",
+     "价格路径",
+     "● 景顺长城30天滚动持有短债A +7.05% 价格路径",
+     "价格路径"
+    ],
+    "chart_note": "当前口径 价格路径（不含分红）：单位净值 unit_nav 归一化：不含分红的价格路径，低于复投累计的部分即分红。2023-12-12 → 2026-12-11（1,095 天） 内首值归一化到 100，末端值 − 100 即该口径的区间涨幅；条数按不同口径并列在指标表「区间复投累计 / 区间累计净值 / 区间价格路径」三行，切换口径不会改变任何指标计算。",
+    "seg": [
+     {
+      "basis": "tr",
+      "label": "复投累计含分红再投",
+      "on": false,
+      "pressed": "false"
+     },
+     {
+      "basis": "acc",
+      "label": "累计净值分红不再投",
+      "on": false,
+      "pressed": "false"
+     },
+     {
+      "basis": "unit",
+      "label": "价格路径不含分红",
+      "on": true,
+      "pressed": "true"
+     }
+    ],
+    "price_path_mentions": 10,
+    "reinvest_mentions": 8,
+    "foot": "区间 2023-12-12 → 2026-12-11（1,095 天）。当前曲线口径 = 价格路径：单位净值 unit_nav 归一化：不含分红的价格路径，低于复投累计的部分即分红。复投累计由 /funds/<code>/nav/rows 的逐日 growth_pct 链式复利得到（growth_pct 缺失日按 1 + Δacc/unit_prev 补齐），因此与详情页「九周期风险收益」的 metrics[1095].total_return_pct 同源可对账；累计净值是 ac_nav 归一化（分红计入但不再投），价格路径是 unit_nav 归一化（不含分红）——两者只作对照，不可与复投年化相减或互相校验。年度收益 = periods.chain_return_pct（复投）。年化为 365.25 天口径；比率为评分口径：≥5/≥10/≥20 表示截断，悬停看原始值。",
+    "rows_named": [
+     {
+      "label": "区间复投累计 含分红再投 1,095 天",
+      "values": [
+       "+10.24%",
+       "+7.65%"
+      ]
+     },
+     {
+      "label": "区间累计净值 分红不再投",
+      "values": [
+       "+8.82%",
+       "+7.05%"
+      ]
+     },
+     {
+      "label": "区间价格路径 不含分红",
+      "values": [
+       "+2.33%",
+       "+7.05%"
+      ]
+     },
+     {
+      "label": "近一年年化 复投i",
+      "values": [
+       "+2.98%",
+       "+2.22%"
+      ]
+     },
+     {
+      "label": "近一年累计 复投i",
+      "values": [
+       "+2.97%",
+       "+2.21%"
+      ]
+     }
+    ],
+    "row_count": 18,
+    "svg_aria": "价格路径指数对比（区间起点 = 100，不含分红）"
+   },
+   "pass": true,
+   "expect": "切换后 legend 为价格路径（+2.33 / +7.05），aria 写明不含分红，口径按钮 unit 选中"
+  },
+  "a7_mobile": {
+   "viewport": [
+    390,
+    844
+   ],
+   "nav": {
+    "total_links": 15,
+    "visible_links": 3,
+    "visible_views": [
+     "rankings",
+     "watchlist",
+     "compare"
+    ],
+    "visible_labels": [
+     "基金榜单",
+     "我的自选",
+     "基金对比"
+    ],
+    "btn": {
+     "visible": true,
+     "aria_expanded": "false",
+     "rect": [
+      277,
+      35,
+      101,
+      35
+     ]
+    },
+    "panel": {
+     "hidden": true,
+     "inert": true,
+     "open": false,
+     "display": "none",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "width": {
+    "w": 390,
+    "scrollWidth": 390,
+    "bodyScroll": 390
+   },
+   "panel_open": {
+    "count": 12,
+    "with_size": 12,
+    "in_viewport": 12,
+    "rows": [
+     {
+      "view": "overview",
+      "label": "概览",
+      "w": 62,
+      "h": 40,
+      "top": 115,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "tracker",
+      "label": "跟踪",
+      "w": 62,
+      "h": 40,
+      "top": 157,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "research",
+      "label": "研究",
+      "w": 62,
+      "h": 40,
+      "top": 199,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "forward",
+      "label": "前瞻",
+      "w": 62,
+      "h": 40,
+      "top": 241,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "report",
+      "label": "报告",
+      "w": 62,
+      "h": 40,
+      "top": 282,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "locked",
+      "label": "持有期",
+      "w": 62,
+      "h": 40,
+      "top": 324,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "diagnostics",
+      "label": "诊断",
+      "w": 69,
+      "h": 40,
+      "top": 407,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "quality",
+      "label": "质量",
+      "w": 69,
+      "h": 40,
+      "top": 449,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "alerts",
+      "label": "告警",
+      "w": 69,
+      "h": 40,
+      "top": 490,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "api-health",
+      "label": "API健康",
+      "w": 69,
+      "h": 40,
+      "top": 532,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "runs",
+      "label": "运行",
+      "w": 69,
+      "h": 40,
+      "top": 574,
+      "left": 25,
+      "in_viewport": true
+     },
+     {
+      "view": "database",
+      "label": "数据库",
+      "w": 69,
+      "h": 40,
+      "top": 615,
+      "left": 25,
+      "in_viewport": true
+     }
+    ],
+    "groups": [
+     "研究",
+     "系统"
+    ],
+    "box_hidden": false,
+    "box_inert": false,
+    "box_open": true,
+    "aria_expanded": "true"
+   },
+   "pass": true,
+   "expect": "scrollWidth==390；按钮可见可点；展开后 12 项全部可见"
+  },
+  "a8_watchlist": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "page": {
+    "hash": "#/watchlist",
+    "h1": "我的自选",
+    "text": "我的自选\n\n长期观察用：只存代码与备注，指标每次取最新一次采集，不存过期快照。\n\n加入收藏\n共 5 只\n代码\t名称\t风格\t加入时间\t1年年化i\t夏普i\t1年回撤i\t日胜率i\t家族规模(亿)i\t当日申购\t操作\n472007\t汇添富利率债\t信用债\t2026-12-13 21:49\t2.98%\t3.04\t0.15%\t59.3%\t7.70\t可申购\t移除\n004401\t金信民兴债券C\t利率债\t2026-10-31 21:44\t-13.04%\t-2",
+    "has_input": true,
+    "rows": 5
+   },
+   "nav": {
+    "total_links": 15,
+    "visible_links": 3,
+    "visible_views": [
+     "rankings",
+     "watchlist",
+     "compare"
+    ],
+    "visible_labels": [
+     "基金榜单",
+     "我的自选",
+     "基金对比"
+    ],
+    "btn": {
+     "visible": true,
+     "aria_expanded": "false",
+     "rect": [
+      1275,
+      11,
+      101,
+      35
+     ]
+    },
+    "panel": {
+     "hidden": true,
+     "inert": true,
+     "open": false,
+     "display": "none",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "pass": true,
+   "expect": "自选页正常渲染（有代码输入框、h1=我的自选），顶栏仍是 3 个入口"
+  },
+  "a9_csv": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "csv": {
+    "url": "/api/v1/rankings?board=bond_stable&fmt=csv&sort=rank&order=asc",
+    "board": "bond_stable",
+    "status": 200,
+    "bytes": 16659,
+    "tmp_file_note": "只写 %TEMP%，不进仓库；python csv 解析结果见下"
+   },
+   "expect": "CSV 200、表头无重复、百分比列带 (%)、行数=当前榜单行数",
+   "pass": null
+  }
+ },
+ "shots": [
+  {
+   "file": "a1_rankings_1280x720.png",
+   "route": "#/rankings",
+   "note": "1280×720 榜单默认：顶栏 3 个入口 + 「研究与系统」按钮，面板关闭",
+   "viewport": [
+    1280,
+    720
+   ],
+   "bytes": 108007,
+   "sha256": "2d89fb4fd3e3f26cea0b05371ffd5a7b65668ae68b8b63019353d16177ebe4dd"
+  },
+  {
+   "file": "a2_rankings_1440x900.png",
+   "route": "#/rankings",
+   "note": "1440×900 榜单默认：3 个入口，核心 10 列（含家族规模）首屏可见",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 144436,
+   "sha256": "b243ce5c88f67dc19f3e620483dc35ce5596f834c93ba554d6f007883bd9746d"
+  },
+  {
+   "file": "a2b_column_menu_1440x900.png",
+   "route": "#/rankings (列组菜单展开)",
+   "note": "列组下拉：核心 10 列 / ＋风险比率 / ＋区间收益 / 全部字段（headless 用 listbox 呈现）",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 132871,
+   "sha256": "3c150ef2844ec283b35aa03952e5966452cd7b7fb138760cb723740ad496d4f2"
+  },
+  {
+   "file": "a3_navmore_open_1440x900.png",
+   "route": "#/rankings (面板展开)",
+   "note": "1440×900 展开「研究与系统」：研究 6 项 + 系统 6 项全部可见",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 156758,
+   "sha256": "932c5e68c6ec3abcdb737a139a70b321068785f8ac3b39cc536f131ece9788b8"
+  },
+  {
+   "file": "a4_navmore_closed_1440x900.png",
+   "route": "#/rankings (Esc 后)",
+   "note": "Esc 关闭后：面板不可见、12 项不可 Tab 聚焦",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 145327,
+   "sha256": "9e639c21c7ef64b8696b818b250ad36e85c0dfa4e663e00cdf86956a38e8be9f"
+  },
+  {
+   "file": "a5_fund_472007_1440x900.png",
+   "route": "#/fund/472007",
+   "note": "详情 472007：首屏 h1 = 名称 + 代码，kicker 含类型与公司",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 197443,
+   "sha256": "f24790c35c2e6654d0f2bdba8c1abef5361c814c6d552d783ce8850a7ddfd331"
+  },
+  {
+   "file": "a6_compare_default_tr_1440x900.png",
+   "route": "#/compare?codes=472007,013492",
+   "note": "对比默认口径=复投累计指数（含分红再投）：图例 +10.24% / +7.65%，与 metrics[1095] 同源",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 101463,
+   "sha256": "694e85c7c616602ef3c4b79fb8efb7e316caac9dd65f1726a4fc8ac4afcbb21b"
+  },
+  {
+   "file": "a6b_compare_basis_unit_1440x900.png",
+   "route": "#/compare?codes=472007,013492 (切价格路径)",
+   "note": "切到价格路径：图例 +2.33% / +7.05%，标注不含分红再投资",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 100292,
+   "sha256": "6b5bf70b50a03187baa91fcbdea3d7f4f20293f6aa6d0e6ccba269182b5d471b"
+  },
+  {
+   "file": "a7_mobile_rankings_390x844.png",
+   "route": "#/rankings (390 宽，面板展开)",
+   "note": "390×844：两行导航 + 整宽下拉面板，无横向溢出",
+   "viewport": [
+    390,
+    844
+   ],
+   "bytes": 42258,
+   "sha256": "f3d5b9bd364a348e2b8d0fd1b6f200d97ac560f6a81e83e3f8ce650db9b71d79"
+  },
+  {
+   "file": "a8_watchlist_1440x900.png",
+   "route": "#/watchlist",
+   "note": "我的自选：只读渲染（h1 与导航标签一致）",
+   "viewport": [
+    1440,
+    900
+   ],
+   "bytes": 69990,
+   "sha256": "6399591fc3fc2c0708ffd804826b5a5766054705f4c86c2a5d74b767a8e371fb"
+  }
+ ],
+ "meta": {
+  "csv_tmp": "C:\\Users\\nick\\AppData\\Local\\Temp\\fundana_rankings_stage620.csv",
+  "web_files": {
+   "index.html": {
+    "sha256": "4b649e65e8b7493997809bfa12de0a4bf066ba3af7c6e5bf4d40521e95ca088c",
+    "bytes": 3314
+   },
+   "app.js": {
+    "sha256": "e330828f233bafa25e518bbb12f1f0bf12f78e9fc34fd498e2ee87de1bd7c638",
+    "bytes": 287987
+   },
+   "styles.css": {
+    "sha256": "18e3170c622552111c39cea6f131d0359eb96d17cbd3aefa662a25cfadc07125",
+    "bytes": 41750
+   }
+  },
+  "git_head": "6f5627e79bbdef02d5e9698024f5e2312671c140",
+  "git_status_note": "只改 web/（未提交）；后端 fundana/** 与容器未动"
+ },
+ "all_pass": false,
+ "ok": true
+}

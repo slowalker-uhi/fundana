@@ -60,8 +60,8 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.0.31`（`sha256:fd280401edf91e5c241afaee35930f281e24959c0ebf53f3676431804acbc49e`，GIT_SHA `cff435f`，由 GitHub Actions run `49151467626` 构建），schema 0077（77 迁移 / 96 表），双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.30`（`bd6c4123…`）、1.0.29、1.0.28。
-- 发布基线：gen102 `414f6da355584fa7be935d61eb20e5ff`（nav/metric 2026-12-11，全量 95.76% 冻结口径 / 95.49% 实时、到期 99.06%）；12-12 / 12-13 为非交易日，未产生新 generation。
+- 生产镜像：`fundana:1.0.32`（`sha256:67f098f2cddee69e23320fed38c076be4982b7c10bef4e61a5d7eb0d305d57ee`，GIT_SHA `6f5627e`，由 GitHub Actions run `49199666828` 构建，2026-12-14 10:52 部署），schema 0077（77 迁移 / 94 表），双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.31`（`fd280401…`）、1.0.30、1.0.29。
+- 发布基线：gen102 `414f6da355584fa7be935d61eb20e5ff`（nav/metric 2026-12-11，全量 95.49%、到期 99.06%、strict 98.35%）；12-12 / 12-13 为非交易日，未产生新 generation；1.0.32 的自然窗口从 2026-12-14 22:50 起算。
 - 覆盖率口径（D-122，2026-12-14 起）：strict 分母 = 真实到期义务 + 未知生命周期，**不含** `grace_new_fund`（成立未满宽限期、从未有净值）；门槛 97%。12-11 实测 8,295/8,434 = 98.35%（slack 114）→ qualified，旧口径 96.17%（缺 72）是分母错误而非覆盖不足。`due`/`full` 口径只作诊断，不得用于放行；strict 不达标时如实 `controlled_skip`，禁止调阈值或 `--force`。
 - 日历口径（D-123）：无官方年表的年份（2027 / 2028）返回 `calendar_unknown_year` 并阻断放行，不得默认「是交易日」。
 - 比率口径（RATIO-01，2026-12-14 起）：Sharpe / Sortino / Calmar 的截断只认存储的 `*_cap_hit`，显示 `≥10（评分截断）` + 原始值 + 可靠性；禁止从「数值等于 cap」反推截断，禁止为降低 cap 命中率而抬高 cap（待 D-131 证据）。

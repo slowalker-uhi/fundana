@@ -31822,5 +31822,1472 @@
    "D-133 share_class inference",
    "D-134 historical fee terms backfill"
   ]
+ },
+ "stage620": {
+  "stage": "6.20",
+  "generated_at": "2026-12-14T11:14:35+08:00",
+  "scope": {
+   "task_source": "Fundana_Stage_6.20_Complete_Codex_Prompt.md（用户上传，261 行；§10/§11 缺失）",
+   "p0_ratio": "F-131/F-144 中间量真实填充 + 独立复算 200 只 + A/B/C/D 四候选真实跑",
+   "p0_ui": "桌面三入口 / 主榜任务化 / 自选工作台 / 对比三口径 / 详情首屏身份",
+   "d132": "publication_metric_snapshot 1,547 行来源核验",
+   "d122_d123": "strict 覆盖率语义统一 + 三态日历",
+   "d133": "份额族合并可行性",
+   "d134": "历史费率条款回填首批 200 只"
+  },
+  "environment": {
+   "repo": "C:/Users/nick/Documents/fund/fund",
+   "branch": "main",
+   "head_before": "c8cd351",
+   "head_after": "6f5627e79bbdef02d5e9698024f5e2312671c140",
+   "tag": "v1.0.32 -> 4a9c19a226966ba7c418f622185ef3c60d3b8992",
+   "image": "fundana:1.0.32",
+   "image_id": "sha256:67f098f2cddee69e23320fed38c076be4982b7c10bef4e61a5d7eb0d305d57ee",
+   "schema": "0077（77 迁移 / 94 表，本轮无新迁移）",
+   "publication": "414f6da355584fa7be935d61eb20e5ff（gen 102，nav/metric 2026-12-11）"
+  },
+  "tests": {
+   "host": {
+    "ran": 2062,
+    "skipped": 12,
+    "result": "OK",
+    "elapsed_s": 251.478,
+    "log": ".tmp/tests620c.log"
+   },
+   "github_actions_backend": {
+    "ran": 2062,
+    "skipped": 1,
+    "result": "OK",
+    "elapsed_s": 90.872,
+    "run": 49199666828
+   },
+   "related_suite": {
+    "ran": 82,
+    "result": "OK"
+   },
+   "new_tests": [
+    "tests/test_stage620_d122.py（12 项）",
+    "tests/test_stage620_fund_identity.py（3 项）"
+   ],
+   "note": "宿主 skip 12 与云端 skip 1 的差异沿用既有口径（.github/ 与镜像形状相关），不是丢测试。"
+  },
+  "ratio_middle_fill": {
+   "command": "docker exec -i fundana-api python -m fundana metrics --as-of 2026-12-11",
+   "elapsed_s": 118.7,
+   "before": {
+    "rows": 76032,
+    "funds": 8448,
+    "four_columns_null_pct": 100.0
+   },
+   "after": {
+    "rows": 80055,
+    "funds": 8895,
+    "four_columns_null": 22475,
+    "four_columns_non_null": 57580,
+    "downside_dev_zero_rows": 6002
+   },
+   "identity_check": {
+    "rows": 20000,
+    "violations": 0,
+    "expr": "raw_sortino == (annual_dec - mar_annual) / downside_dev_dec"
+   },
+   "dry_run_diff": {
+    "funds": 30,
+    "max_abs_diff": 0.0,
+    "fields": [
+     "annual",
+     "vol",
+     "mdd",
+     "sharpe",
+     "sortino",
+     "calmar"
+    ]
+   },
+   "cap_symmetry": {
+    "rows_cap_hit_value_not_10": 93,
+    "all_are_minus_10": true,
+    "example": "000736 7 日 raw -10.0269"
+   },
+   "null_distribution": {
+    "365": 1510,
+    "1095": 3795,
+    "1825": 5439,
+    "note": "全部落在窗口证据不足行"
+   }
+  },
+  "cap_study": {
+   "pool": {
+    "run": "20261212T225733-screen-d8fcf4",
+    "as_of": "2026-12-11",
+    "pool": 3132
+   },
+   "fidelity": {
+    "n": 161,
+    "spearman": 0.9993,
+    "max_abs_diff": 0.6756,
+    "within_0.5": 153
+   },
+   "cap_effect": {
+    "sortino": {
+     "n": 3131,
+     "cap_hits": 743,
+     "mean_abs_pct_delta": 21.176,
+     "p90_delta": 43.589,
+     "gt5pts": 2563,
+     "spearman_capped_vs_raw_pct": 0.5558
+    },
+    "calmar": {
+     "n": 3131,
+     "cap_hits": 170,
+     "mean_abs_pct_delta": 19.53,
+     "p90_delta": 43.681,
+     "gt5pts": 2428,
+     "spearman_capped_vs_raw_pct": 0.616
+    }
+   },
+   "short_style": {
+    "n": 626,
+    "sortino_hit": 383,
+    "calmar_hit": 79
+   },
+   "coverage": {
+    "with_risk_score": 3132,
+    "with_rank": 3132
+   },
+   "candidates": {
+    "A": "现行：Sortino/Calmar 按 ±10 截断后进评分（复现生产 rank_score）",
+    "B": "消融：去掉 Sortino 与 Calmar，只用未截断指标",
+    "C": "替代：直接下行风险 / MDD / 亏损频率",
+    "D": "可靠性筛选后，在同风格内用未截断值分位"
+   },
+   "impact": {
+    "n_ranked": 3132,
+    "spearman_A_B": 0.9875,
+    "spearman_A_D": 0.9959,
+    "spearman_A_C": 0.2665,
+    "overlap_top10": {
+     "B": 0.9,
+     "D": 0.7,
+     "C": 0.0
+    },
+    "overlap_top20": {
+     "B": 0.95,
+     "D": 0.65,
+     "C": 0.0
+    },
+    "overlap_top50": {
+     "B": 0.94,
+     "D": 0.78,
+     "C": 0.06
+    },
+    "overlap_top100": {
+     "B": 0.94,
+     "D": 0.78,
+     "C": 0.07
+    }
+   },
+   "boards": {
+    "bond_stable": {
+     "members": 36,
+     "scored": 36,
+     "spearman_A_B": 0.8708,
+     "top10_overlap_B": 0.9,
+     "top10_overlap_D": 0.8,
+     "left_B": [
+      "020083"
+     ],
+     "entered_B": [
+      "013864"
+     ]
+    },
+    "bond_core": {
+     "members": 42,
+     "scored": 42,
+     "spearman_A_B": 0.9723,
+     "top10_overlap_B": 0.9,
+     "top10_overlap_D": 1.0,
+     "left_B": [
+      "007616"
+     ],
+     "entered_B": [
+      "011658"
+     ]
+    },
+    "bond_core10": {
+     "members": 10,
+     "scored": 10,
+     "spearman_A_B": 0.9758,
+     "top10_overlap_B": 1.0,
+     "top10_overlap_D": 1.0,
+     "left_B": [],
+     "entered_B": []
+    }
+   }
+  },
+  "refcalc200": {
+   "summary": {
+    "n_sampled": 200,
+    "n_ok": 200,
+    "n_replay_match_1e-9": 200,
+    "n_replay_mismatch": 0,
+    "n_unexplained": 1,
+    "n_ungoverned": 29
+   },
+   "attribution": {
+    "gap_splice": 36,
+    "basis_chain_vs_accnav": 152,
+    "aligned": 8,
+    "sample_edges": 3,
+    "unexplained": 1
+   },
+   "conclusion": {
+    "verdict": "partial",
+    "verdict_zh": "部分可确认",
+    "formula_layer": {
+     "confirmable": true,
+     "evidence": "独立复刻 window.build_window+resolve_returns+risk.compute 与库内 7 项指标逐只比对：200/200 全等，max abs diff = 0.0（tolerance 1e-9）；rf=1.64%/freq=n/years/caps 反解一致。"
+    },
+    "return_layer": {
+     "confirmable": false,
+     "evidence": "同一 200 只里 ref(unit+事件) 与 prod 的 total 绝对差 P50 0.1609pp / P90 2.6259pp / max 7.5642pp；|Δ|>1pp 54 只、>2pp 30 只、>5pp 3 只。"
+    },
+    "ungoverned_items": [
+     {
+      "id": "U1",
+      "kind": "split_drop_real_move",
+      "scope": "sample 3/200；全库 51/8895 只、122/128 个被丢弃日 growth 与净值变动一致",
+      "detail": "window.py:236-239 对 |split_ratio-1|>0.05 且 split_kind!=clean 的观测直接丢弃；对 acc==unit 的基金任何 >5% 真实涨跌都满足 unit/acc 同比例。020845 2026-01-07 丢 -7.49%%，008897/000080 2026-11-27 各丢 +5.27%%/+5.15%%（同日两只独立可转债基金同向，属行情）。",
+      "impact_pp": {
+       "sample_max": 7.5642,
+       "population_p50": 6.3426,
+       "population_max": 226.1003,
+       "population_n_gt2": 47
+      }
+     },
+     {
+      "id": "U2",
+      "kind": "acc_identity_gap",
+      "scope": "sample 26/200（>0.5pp）",
+      "detail": "prod 走 growth/acc，ref 只走 unit；55/200 只存在 unit 与 acc 单日分叉 >0.3pp 而 growth 跟 acc（分红/折算未进 fund_corporate_action）。此类 prod 正确、ref 结构性错误，但事件表缺失本身是数据治理项。",
+      "impact_pp": {
+       "sample_max": 7.5642,
+       "note": "U1 与 U2 在 020845/008897/000080 上重叠"
+      }
+     },
+     {
+      "id": "U3",
+      "kind": "unexplained",
+      "scope": "sample 1/200（024300，0.0557pp）",
+      "detail": "basis_part 0.0258 / recon_part 0.0299，无分红日、无丢弃日，量级低于材料性地板附近，未归因。"
+     }
+    ],
+    "ref_limitations": [
+     "refcalc 只用 unit_nav + fund_corporate_action，事件按除息日精确匹配；55/200 只的分红未入事件表 → ref 把分红记成亏损。",
+     "refcalc 用 sqrt(252) 与首末点跨度，prod 用 freq=max(1,min(252,n/years)) 与 return_span_days（window.py:77-82）。",
+     "refcalc mdd 为负、prod 为正，200/200 全部符号相反；本次统一取 |x| 后 mdd 差 P50 0.000105。",
+     "refcalc 窗口含 >= as_of-365，prod 窗口为 > start 且带 anchor，首日差 1 天（sample_edges 3 只，最大 0.066pp）。"
+    ]
+   },
+   "split_impact": {
+    "n_funds_marker": 56,
+    "n_funds_with_split_drops": 56,
+    "n_drop_days": 128,
+    "impact_pp": {
+     "p50": 6.3426,
+     "p90": 17.6059,
+     "max": 226.1003,
+     "n_gt_0.5": 47,
+     "n_gt_2": 47
+    },
+    "market_days_corroborated": {
+     "2026-11-27": [
+      [
+       "025048",
+       13.1418
+      ],
+      [
+       "007955",
+       11.9065
+      ],
+      [
+       "025055",
+       11.8988
+      ],
+      [
+       "005246",
+       10.6384
+      ]
+     ],
+     "2026-11-04": [
+      [
+       "025048",
+       9.7442
+      ],
+      [
+       "025055",
+       8.1125
+      ],
+      [
+       "007955",
+       8.1022
+      ],
+      [
+       "022568",
+       8.0816
+      ]
+     ],
+     "2026-04-08": [
+      [
+       "014336",
+       6.9343
+      ],
+      [
+       "022568",
+       6.9303
+      ],
+      [
+       "005246",
+       5.8284
+      ],
+      [
+       "025464",
+       5.8218
+      ]
+     ],
+     "2026-07-21": [
+      [
+       "022568",
+       6.4824
+      ],
+      [
+       "014336",
+       6.4766
+      ],
+      [
+       "006031",
+       6.2741
+      ],
+      [
+       "005246",
+       6.1732
+      ]
+     ],
+     "2026-07-28": [
+      [
+       "005246",
+       -6.6178
+      ],
+      [
+       "025464",
+       -6.6174
+      ],
+      [
+       "014336",
+       -5.4244
+      ],
+      [
+       "022568",
+       -5.4207
+      ]
+     ],
+     "2026-11-16": [
+      [
+       "005246",
+       -6.6209
+      ],
+      [
+       "025464",
+       -6.6209
+      ],
+      [
+       "025048",
+       -6.424
+      ],
+      [
+       "007955",
+       -6.2728
+      ]
+     ]
+    },
+    "day_class": {
+     "n_days": 128,
+     "n_days_growth_agrees_real_move": 122,
+     "n_days_growth_disagrees_split_like": 6,
+     "funds_with_any_real_move": 51
+    },
+    "impact_real_move_only": {
+     "n": 48,
+     "p50": 6.3426,
+     "max": 226.1003
+    },
+    "worst10": [
+     {
+      "fcode": "013835",
+      "prod": 2.0934,
+      "basis": "daily_growth_pct",
+      "n_drop": 1,
+      "drops": [
+       {
+        "d": "2026-10-09",
+        "lvl": 221.4641,
+        "g": 221.46,
+        "ratio": 3.214641,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": 228.1937,
+      "impact_pp": 226.1003
+     },
+     {
+      "fcode": "001045",
+      "prod": -26.9094,
+      "basis": "daily_growth_pct",
+      "n_drop": 6,
+      "drops": [
+       {
+        "d": "2026-04-08",
+        "lvl": 5.6763,
+        "g": 5.68,
+        "ratio": 1.056763,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-06-15",
+        "lvl": 5.6593,
+        "g": 5.66,
+        "ratio": 1.056593,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-02",
+        "lvl": -5.0345,
+        "g": -5.03,
+        "ratio": 0.949655,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 5.1489,
+        "g": 5.15,
+        "ratio": 1.051489,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 5.493,
+        "g": 5.49,
+        "ratio": 1.05493,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 7.3396,
+        "g": 7.34,
+        "ratio": 1.073396,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -7.7214,
+      "impact_pp": 19.188
+     },
+     {
+      "fcode": "012887",
+      "prod": -27.2329,
+      "basis": "daily_growth_pct",
+      "n_drop": 6,
+      "drops": [
+       {
+        "d": "2026-04-08",
+        "lvl": 5.6694,
+        "g": 5.67,
+        "ratio": 1.056694,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-06-15",
+        "lvl": 5.6587,
+        "g": 5.66,
+        "ratio": 1.056587,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-02",
+        "lvl": -5.0362,
+        "g": -5.04,
+        "ratio": 0.949638,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 5.1465,
+        "g": 5.15,
+        "ratio": 1.051465,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 5.4935,
+        "g": 5.49,
+        "ratio": 1.054935,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 7.3438,
+        "g": 7.34,
+        "ratio": 1.073438,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -8.1361,
+      "impact_pp": 19.0968
+     },
+     {
+      "fcode": "002924",
+      "prod": 13.6485,
+      "basis": "daily_growth_pct",
+      "n_drop": 2,
+      "drops": [
+       {
+        "d": "2026-01-09",
+        "lvl": 8.7302,
+        "g": 0.0,
+        "ratio": 1.087302,
+        "growth_agrees": false
+       },
+       {
+        "d": "2026-06-18",
+        "lvl": 6.3082,
+        "g": 0.0,
+        "ratio": 1.063082,
+        "growth_agrees": false
+       }
+      ],
+      "adj_total": 31.3653,
+      "impact_pp": 17.7168
+     },
+     {
+      "fcode": "005246",
+      "prod": -21.685,
+      "basis": "daily_growth_pct",
+      "n_drop": 9,
+      "drops": [
+       {
+        "d": "2026-02-03",
+        "lvl": 5.5409,
+        "g": 5.54,
+        "ratio": 1.055409,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-03-03",
+        "lvl": -5.1169,
+        "g": -5.12,
+        "ratio": 0.948831,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-04-08",
+        "lvl": 5.8284,
+        "g": 5.83,
+        "ratio": 1.058284,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 6.1732,
+        "g": 6.17,
+        "ratio": 1.061732,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-28",
+        "lvl": -6.6178,
+        "g": -6.62,
+        "ratio": 0.933822,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 7.3518,
+        "g": 7.35,
+        "ratio": 1.073518,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-16",
+        "lvl": -6.6209,
+        "g": -6.62,
+        "ratio": 0.933791,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 10.6384,
+        "g": 10.64,
+        "ratio": 1.106384,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-30",
+        "lvl": 5.1244,
+        "g": 5.12,
+        "ratio": 1.051244,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -4.059,
+      "impact_pp": 17.626
+     },
+     {
+      "fcode": "025464",
+      "prod": -21.7722,
+      "basis": "daily_growth_pct",
+      "n_drop": 9,
+      "drops": [
+       {
+        "d": "2026-02-03",
+        "lvl": 5.5465,
+        "g": 5.55,
+        "ratio": 1.055465,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-03-03",
+        "lvl": -5.1169,
+        "g": -5.12,
+        "ratio": 0.948831,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-04-08",
+        "lvl": 5.8218,
+        "g": 5.82,
+        "ratio": 1.058218,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 6.1732,
+        "g": 6.17,
+        "ratio": 1.061732,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-28",
+        "lvl": -6.6174,
+        "g": -6.62,
+        "ratio": 0.933826,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 7.3518,
+        "g": 7.35,
+        "ratio": 1.073518,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-16",
+        "lvl": -6.6209,
+        "g": -6.62,
+        "ratio": 0.933791,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 10.6384,
+        "g": 10.64,
+        "ratio": 1.106384,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-30",
+        "lvl": 5.1244,
+        "g": 5.12,
+        "ratio": 1.051244,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -4.1663,
+      "impact_pp": 17.6059
+     },
+     {
+      "fcode": "022568",
+      "prod": -35.5013,
+      "basis": "daily_growth_pct",
+      "n_drop": 7,
+      "drops": [
+       {
+        "d": "2026-04-08",
+        "lvl": 6.9303,
+        "g": 6.93,
+        "ratio": 1.069303,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-06-15",
+        "lvl": 5.0541,
+        "g": 5.05,
+        "ratio": 1.050541,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 6.4824,
+        "g": 6.48,
+        "ratio": 1.064824,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-28",
+        "lvl": -5.4207,
+        "g": -5.42,
+        "ratio": 0.945793,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 8.0816,
+        "g": 8.08,
+        "ratio": 1.080816,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-16",
+        "lvl": -5.8733,
+        "g": -5.87,
+        "ratio": 0.941267,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 10.5863,
+        "g": 10.59,
+        "ratio": 1.105863,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -17.9072,
+      "impact_pp": 17.594
+     },
+     {
+      "fcode": "014336",
+      "prod": -35.7441,
+      "basis": "daily_growth_pct",
+      "n_drop": 7,
+      "drops": [
+       {
+        "d": "2026-04-08",
+        "lvl": 6.9343,
+        "g": 6.93,
+        "ratio": 1.069343,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-06-15",
+        "lvl": 5.0462,
+        "g": 5.05,
+        "ratio": 1.050462,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 6.4766,
+        "g": 6.48,
+        "ratio": 1.064766,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-28",
+        "lvl": -5.4244,
+        "g": -5.42,
+        "ratio": 0.945756,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 8.079,
+        "g": 8.08,
+        "ratio": 1.08079,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-16",
+        "lvl": -5.8763,
+        "g": -5.88,
+        "ratio": 0.941237,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 10.5941,
+        "g": 10.59,
+        "ratio": 1.105941,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -18.2259,
+      "impact_pp": 17.5182
+     },
+     {
+      "fcode": "006031",
+      "prod": -28.9554,
+      "basis": "daily_growth_pct",
+      "n_drop": 5,
+      "drops": [
+       {
+        "d": "2026-04-08",
+        "lvl": 5.7806,
+        "g": 5.78,
+        "ratio": 1.057806,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-07-21",
+        "lvl": 6.2741,
+        "g": 6.27,
+        "ratio": 1.062741,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-04",
+        "lvl": 6.7967,
+        "g": 6.8,
+        "ratio": 1.067967,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-16",
+        "lvl": -5.6526,
+        "g": -5.65,
+        "ratio": 0.943474,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 9.8894,
+        "g": 9.89,
+        "ratio": 1.098894,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": -11.5682,
+      "impact_pp": 17.3871
+     },
+     {
+      "fcode": "022510",
+      "prod": -6.4035,
+      "basis": "daily_growth_pct",
+      "n_drop": 2,
+      "drops": [
+       {
+        "d": "2026-11-23",
+        "lvl": 5.7254,
+        "g": 5.73,
+        "ratio": 1.057254,
+        "growth_agrees": true
+       },
+       {
+        "d": "2026-11-27",
+        "lvl": 6.7497,
+        "g": 6.75,
+        "ratio": 1.067497,
+        "growth_agrees": true
+       }
+      ],
+      "adj_total": 5.6344,
+      "impact_pp": 12.038
+     }
+    ]
+   },
+   "artifacts": [
+    "refcalc200.py",
+    "refcalc200_result.json",
+    "refcalc200_findings.md"
+   ]
+  },
+  "snapshot_d132": {
+   "verdict": "HOLDS_WITH_GAPS",
+   "one_line": "publication_metric_snapshot 的 1547 行确为发布前计算、发布后被 basis_reset 归档的真实历史值（1547/1547 与 fund_metric_invalid 归档行逐值相等），不是 fund_metric 现算副本；但 1475/1547 行数值与当前 fund_metric 完全相同，只有 72 行可与当前值区分，且快照缺少 return_basis 证据。",
+   "write_path": {
+    "live": "fundana/publish/metric_snapshot.py:129 write_snapshot（commit.py:474 同事务调用，source='live'）→ :150 SQL 取 fund_metric WHERE fcode/period/formula_contract [AND end_date<=metric_as_of]",
+    "backfill": "fundana/cli.py:753 cmd_publish_metric_snapshot --backfill → metric_snapshot.py:455 reconstruct → :432 _candidate（fund_metric computed_at<=published_at / fund_metric_invalid computed_at<=published_at<invalid_at）→ :499 provenance='backfill'",
+    "uses_fund_metric_daily": false,
+    "provenance_source": "write_snapshot 默认 source='live'（metric_snapshot.py:131,:160-161）；reconstruct 硬编码 'backfill'（:499）。'backfill' 只能由 CLI 补数据路径写入，运行时 commit 路径不产生该值。"
+   },
+   "evidence": {
+    "snapshot_rows": 1547,
+    "snapshot_codes": 221,
+    "provenance": [
+     {
+      "run_id": "20261212T225733-screen-d8fcf4",
+      "provenance": "backfill",
+      "formula_contract": "fundana-risk-2026.12.1",
+      "n": 1547,
+      "codes": 221,
+      "s0": "2026-12-12T22:53:56+08:00",
+      "s1": "2026-12-12T22:55:49+08:00"
+     }
+    ],
+    "archive_matched_rows": 1547,
+    "archive_values_equal_json": 1547,
+    "archive_invalidated_after_publish": 1547,
+    "invalid_reason": [
+     {
+      "invalid_reason": "basis_reset",
+      "n": 1547,
+      "codes": 221
+     }
+    ],
+    "invalid_at_hours": [
+     {
+      "hour": "2026-12-13T17",
+      "n": 1547
+     }
+    ],
+    "publication_created_at": "2026-12-12T22:58:33+08:00",
+    "snapshot_at_range": [
+     "2026-12-12T22:53:56+08:00",
+     "2026-12-12T22:55:49+08:00"
+    ],
+    "metric_computed_after_publish": 1547,
+    "metric_computed_before_publish": 0,
+    "metric_nav_sig_vs_archive": [
+     {
+      "sig": "nav_sig_same",
+      "vals": "values_same",
+      "rows": 1475
+     },
+     {
+      "sig": "nav_sig_same",
+      "vals": "values_differ",
+      "rows": 72
+     }
+    ]
+   },
+   "artifacts": [
+    "d132_probe.py",
+    "d132_result.json",
+    "d132_findings.md"
+   ]
+  },
+  "calendar_d122": {
+   "decision": "D-122 strict 分母 = 真实到期义务 + 未知生命周期（不含 grace_new_fund），门槛 97%；D-123 无官方年表年份返回 calendar_unknown_year 并阻断放行",
+   "code": [
+    "fundana/cn_calendar.py:99-115 三态",
+    "fundana/ops_health.py:678-705 _expected_business_day",
+    "fundana/ops_health.py:845-862 _coverage_semantics",
+    "fundana/coverage_policy.py:499-516 / :722-733",
+    "fundana/health.py:80-86",
+    "fundana/universe.py:12-13 / :342-348"
+   ],
+   "tests": "tests/test_stage620_d122.py 12 项 OK",
+   "production": {
+    "health_daily_business_state": "blocked",
+    "consecutive_blocked_windows": 3,
+    "reasons": [
+     "no_new_effective_date"
+    ],
+    "calendar": {
+     "official_years": [
+      2026
+     ],
+     "missing_years": [
+      2027,
+      2028
+     ],
+     "missing_days": 383,
+     "first_missing": "2027-01-01",
+     "gate_effect": "blocked: calendar_unknown_year"
+    },
+    "new_keys_present": [
+     "expected_business_date_state",
+     "coverage_semantics",
+     "min_coverage_basis",
+     "calendar_unknown"
+    ]
+   }
+  },
+  "shares_d133": {
+   "verdict": {
+    "choice": "可以合并（family rep 单列）",
+    "divergent_family_ratio": 0.0156,
+    "numbers": {
+     "families_total": 5079,
+     "multi_member_families": 3065,
+     "families_assessed": 2884,
+     "families_no_nav_overlap": 181,
+     "families_r_growth_ge_098": 1942,
+     "families_fail_unit_criterion": 950,
+     "families_fail_growth_criterion": 942,
+     "families_real_divergence": 45,
+     "pairs_fail_growth": 1561,
+     "pairs_fail_growth_with_gap_gt_1.5pp": 65
+    },
+    "conditions": [
+     "代表份额必须先过净值质量闸门（frozen_nav / growth_spike / stale_nav 排除后取最低费率），否则该族不参与评分",
+     "合并前修 family_id 三类缺陷：A/B 只剥 B（41 族含 '/'）、'(后端)' 独立成族（32 族）、清盘回填把 family_id 写成 fcode（445 族）",
+     "T/I 等机构份额 mgmt fee 更低（0.09/0.18 vs 0.15/0.30），属可解释差异；但若按最低费率选代表，需先确认其可申购状态，不可让机构份额代表零售榜"
+    ]
+   },
+   "inventory": {
+    "as_of_nav": "2026-12-11",
+    "fund_rows": 9219,
+    "fund_family_rows": 5079,
+    "singleton_families": 2014,
+    "singleton_share_pct": 39.65,
+    "multi_member_families": 3065,
+    "size_distribution": {
+     "1": 2014,
+     "2": 2221,
+     "3": 643,
+     "4": 176,
+     "5": 20,
+     "6": 5
+    },
+    "class_letter_counts": {
+     "A": 3064,
+     "C": 2978,
+     "NULL": 1153,
+     "T": 555,
+     "E": 405,
+     "D": 402,
+     "B": 138,
+     "8": 53,
+     "6": 49,
+     "0": 49,
+     "3": 47,
+     "2": 45,
+     "4": 44,
+     "F": 42,
+     "7": 42,
+     "5": 42,
+     "1": 38,
+     "9": 36,
+     "I": 17,
+     "Y": 15,
+     "H": 3,
+     "Z": 1,
+     "R": 1
+    }
+   },
+   "full_scan": {
+    "scanned_families": 3065,
+    "scanned_members": 7205,
+    "pairs": 4664,
+    "families_assessed": 2884,
+    "families_no_data": 181,
+    "fam_fail_unit": 950,
+    "fam_fail_growth": 942,
+    "pairs_fail_growth_and_gap": 65,
+    "families_with_quality_flag": 288,
+    "members_with_quality_flag": 516,
+    "flag_counts": {
+     "frozen_nav": 152,
+     "growth_spike": 325,
+     "stale_nav": 55
+    },
+    "mgr_fee_conflict_families": 248,
+    "fam_divergent": 45,
+    "fam_same_fee_diff_letter": 31
+   },
+   "impact": {
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "decisions_total": 8696,
+    "picks_total": 268,
+    "pick_families_multi": 46,
+    "picks_family_dup_rows": 115,
+    "decisions_reason_family": 0
+   },
+   "artifacts": [
+    "d133_shares.py",
+    "d133_result.json",
+    "d133_raw.json",
+    "d133_findings.md"
+   ]
+  },
+  "fees_d134": {
+   "verdict": {
+    "contract_effective_date_history": "not_backfillable",
+    "reason_effective_date": "em_jjfl 页面无任何日期字段（实测 0 个 20xx-xx-xx 日期串、0 处“生效/更新”文案）；source_registry 无公告/合同源",
+    "observation_time_pit_history": "backfilled_partial",
+    "reason_observation": "raw_object 存了 8,899 份 em_jjfl 原始响应（7 个抓取日），可按真实 fetched_at 还原观测时点条款",
+    "fabrication": "none: effective_from 全 NULL；available_at 全部取自 raw_object.fetched_at"
+   },
+   "numbers": {
+    "fund_total": 9219,
+    "fund_fee_meta_rows": 8644,
+    "fund_fee_meta_funds": 8644,
+    "funds_without_fee_meta": 776,
+    "funds_without_fee_meta_active": 634,
+    "funds_without_fee_meta_liquidated": 142,
+    "orphan_fee_meta_rows": 201,
+    "meta_null_mgr": 580,
+    "meta_null_redemption_1y": 1701,
+    "archive_jjfl_rows": 8899,
+    "archive_jjfl_funds": 8644,
+    "archive_multi_obs_funds": 254,
+    "archive_changed_funds": 5,
+    "backfilled_funds": 200,
+    "backfilled_observations": 401,
+    "backfilled_rows": 4580,
+    "backfilled_rows_attempted": 4624,
+    "duplicate_fetch_rows_collapsed": 44,
+    "term_rows_before": 28,
+    "term_rows_after": 4608,
+    "term_available_dates": [
+     "2026-10-31",
+     "2026-11-01",
+     "2026-12-11"
+    ],
+    "redeem_rows_not_day_addressable": 164,
+    "redeem_rows_total": 1062
+   },
+   "diffs": {
+    "api_fee_schedule_changed_codes": [],
+    "api_note": "/api/v1/funds/{code} 的 fee_schedule 读 fund_fee_meta + fund_fee_tier；本次只写 fund_fee_term，故 0 变化",
+    "meta_vs_archive_mgr_trust_sales": [],
+    "meta_vs_archive_redemption_1y_day_addressable": [
+     {
+      "code": "001968",
+      "archive": 0.5,
+      "meta": null,
+      "meta_observed_at": "2026-12-11T07:38:55+08:00"
+     }
+    ],
+    "redemption_not_day_addressable_codes": 47
+   },
+   "limitations": [
+    "jjfl 只有“当前条款”，没有生效日；effective_from 全 NULL，任何“自某日起执行”的说法都缺证据",
+    "观测窗口只有 2026-10-31 ~ 2026-12-11 的 3 个归档日（另有 11-01/11-03/11-05/11-06 零星），不能还原更早的费率历史",
+    "254 只多观测基金里只有 5 只出现过真实数值变化，其余是同一份条款被重复抓取",
+    "赎回条款 164/1062 行档位无 days_lo/days_hi（页面用“持续持有期少于7日”这类文案），不可按天定位",
+    "terms_from_fee_term 消费侧把 NULL band 当作无区间限制，对上述不可定位条款会给出过宽结论（回填未改消费侧）"
+   ],
+   "rollback": "DELETE FROM fund_fee_term WHERE source='em_jjfl_archive';  -- 回填前 fund_fee_term 共 28 行（source='em_jjfl'，3 只基金），未被本次触碰",
+   "artifacts": [
+    "d134_backfill.py",
+    "d134_result.json",
+    "d134_findings.md"
+   ]
+  },
+  "ui": {
+   "local_static": {
+    "stage": "6.20",
+    "served_from": "http://127.0.0.1:8099/",
+    "captured_at": "2026-12-14T01:47:15.490Z",
+    "all_pass": true,
+    "assertions": {
+     "a1_1280_rankings": true,
+     "a2_1440_rankings": true,
+     "a2b_column_menu": true,
+     "a3_navmore_open": true,
+     "a4_navmore_closed": true,
+     "a5_fund_detail": true,
+     "a6_compare_default": true,
+     "a6b_compare_basis_unit": true,
+     "a7_mobile": true,
+     "a8_watchlist": true,
+     "a9_csv": true
+    },
+    "shots": [
+     {
+      "file": "a1_rankings_1280x720.png",
+      "viewport": [
+       1280,
+       720
+      ],
+      "route": "#/rankings"
+     },
+     {
+      "file": "a2_rankings_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings"
+     },
+     {
+      "file": "a2b_column_menu_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings (列组菜单展开)"
+     },
+     {
+      "file": "a3_navmore_open_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings (面板展开)"
+     },
+     {
+      "file": "a4_navmore_closed_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings (Esc 后)"
+     },
+     {
+      "file": "a5_fund_472007_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/fund/472007"
+     },
+     {
+      "file": "a6_compare_default_tr_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/compare?codes=472007,013492"
+     },
+     {
+      "file": "a6b_compare_basis_unit_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/compare?codes=472007,013492 (切价格路径)"
+     },
+     {
+      "file": "a7_mobile_rankings_390x844.png",
+      "viewport": [
+       390,
+       844
+      ],
+      "route": "#/rankings (390 宽，面板展开)"
+     },
+     {
+      "file": "a8_watchlist_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/watchlist"
+     }
+    ],
+    "artifact": {
+     "zip": "ui_screenshots_stage620.zip",
+     "zip_sha256": "f72820a8accccadb0714b5c7496725136dc0b008a214f51a78cd7c77567d3b69",
+     "zip_bytes": 1136102,
+     "zip_members": 12,
+     "facts_sha256": "8136288056385aa312d89d95e8ab6340ecc4e7d43dbd43e87c10e2604ea4dcd8",
+     "readme_sha256": "8774701f3db2ee6ecd4f20ba37f2d2d3e85a1156d37bb101a82fb6524968eb7f",
+     "png_sha256": {
+      "a1_rankings_1280x720.png": "2d89fb4fd3e3f26cea0b05371ffd5a7b65668ae68b8b63019353d16177ebe4dd",
+      "a2_rankings_1440x900.png": "b243ce5c88f67dc19f3e620483dc35ce5596f834c93ba554d6f007883bd9746d",
+      "a2b_column_menu_1440x900.png": "3c150ef2844ec283b35aa03952e5966452cd7b7fb138760cb723740ad496d4f2",
+      "a3_navmore_open_1440x900.png": "932c5e68c6ec3abcdb737a139a70b321068785f8ac3b39cc536f131ece9788b8",
+      "a4_navmore_closed_1440x900.png": "9e639c21c7ef64b8696b818b250ad36e85c0dfa4e663e00cdf86956a38e8be9f",
+      "a5_fund_472007_1440x900.png": "f24790c35c2e6654d0f2bdba8c1abef5361c814c6d552d783ce8850a7ddfd331",
+      "a6_compare_default_tr_1440x900.png": "694e85c7c616602ef3c4b79fb8efb7e316caac9dd65f1726a4fc8ac4afcbb21b",
+      "a6b_compare_basis_unit_1440x900.png": "6b5bf70b50a03187baa91fcbdea3d7f4f20293f6aa6d0e6ccba269182b5d471b",
+      "a7_mobile_rankings_390x844.png": "f3d5b9bd364a348e2b8d0fd1b6f200d97ac560f6a81e83e3f8ce650db9b71d79",
+      "a8_watchlist_1440x900.png": "c230bcb61539693657f14d3921e3604dbd8c1c0551892340fd46a27f8778d6f6"
+     },
+     "built_at": "2026-12-14T09:50:26"
+    }
+   },
+   "production_deployed": {
+    "stage": "6.20-deployed",
+    "served_from": "http://127.0.0.1:8091/",
+    "captured_at": "2026-12-14T02:57:26.654Z",
+    "all_pass": true,
+    "assertions": {
+     "a1_1280_rankings": true,
+     "a2_1440_rankings": true,
+     "a2b_column_menu": true,
+     "a3_navmore_open": true,
+     "a4_navmore_closed": true,
+     "a5_fund_detail": true,
+     "a6_compare_default": true,
+     "a6b_compare_basis_unit": true,
+     "a7_mobile": true,
+     "a8_watchlist": true,
+     "a9_csv": true
+    },
+    "shots": [
+     {
+      "file": "a1_rankings_1280x720.png",
+      "viewport": [
+       1280,
+       720
+      ],
+      "route": "#/rankings"
+     },
+     {
+      "file": "a2_rankings_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings"
+     },
+     {
+      "file": "a2b_column_menu_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings (列组菜单展开)"
+     },
+     {
+      "file": "a3_navmore_open_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings (面板展开)"
+     },
+     {
+      "file": "a4_navmore_closed_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/rankings (Esc 后)"
+     },
+     {
+      "file": "a5_fund_472007_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/fund/472007"
+     },
+     {
+      "file": "a6_compare_default_tr_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/compare?codes=472007,013492"
+     },
+     {
+      "file": "a6b_compare_basis_unit_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/compare?codes=472007,013492 (切价格路径)"
+     },
+     {
+      "file": "a7_mobile_rankings_390x844.png",
+      "viewport": [
+       390,
+       844
+      ],
+      "route": "#/rankings (390 宽，面板展开)"
+     },
+     {
+      "file": "a8_watchlist_1440x900.png",
+      "viewport": [
+       1440,
+       900
+      ],
+      "route": "#/watchlist"
+     }
+    ],
+    "artifact": {
+     "zip": "ui_screenshots_stage620_deployed.zip",
+     "zip_sha256": "b78e460b154ffe3b2fd98f726b52c77a5c2a7b282f380a0c900f8c87856e29a7",
+     "zip_bytes": 1136190,
+     "zip_members": 12,
+     "facts_sha256": "a40e3b3f451380ddc0334b0bc7888d2e1c111275c7ac760ac2cb5bf9562295f2",
+     "readme_sha256": "f2a6c06fc74b93e6be1d3956449091f59cd42cfa66b04d1b64a4e6a5590d0568",
+     "png_sha256": {
+      "a1_rankings_1280x720.png": "2d89fb4fd3e3f26cea0b05371ffd5a7b65668ae68b8b63019353d16177ebe4dd",
+      "a2_rankings_1440x900.png": "b243ce5c88f67dc19f3e620483dc35ce5596f834c93ba554d6f007883bd9746d",
+      "a2b_column_menu_1440x900.png": "3c150ef2844ec283b35aa03952e5966452cd7b7fb138760cb723740ad496d4f2",
+      "a3_navmore_open_1440x900.png": "932c5e68c6ec3abcdb737a139a70b321068785f8ac3b39cc536f131ece9788b8",
+      "a4_navmore_closed_1440x900.png": "9e639c21c7ef64b8696b818b250ad36e85c0dfa4e663e00cdf86956a38e8be9f",
+      "a5_fund_472007_1440x900.png": "f24790c35c2e6654d0f2bdba8c1abef5361c814c6d552d783ce8850a7ddfd331",
+      "a6_compare_default_tr_1440x900.png": "694e85c7c616602ef3c4b79fb8efb7e316caac9dd65f1726a4fc8ac4afcbb21b",
+      "a6b_compare_basis_unit_1440x900.png": "6b5bf70b50a03187baa91fcbdea3d7f4f20293f6aa6d0e6ccba269182b5d471b",
+      "a7_mobile_rankings_390x844.png": "f3d5b9bd364a348e2b8d0fd1b6f200d97ac560f6a81e83e3f8ce650db9b71d79",
+      "a8_watchlist_1440x900.png": "6399591fc3fc2c0708ffd804826b5a5766054705f4c86c2a5d74b767a8e371fb"
+     },
+     "built_at": "2026-12-14T11:04:23"
+    }
+   },
+   "web_assets_in_image": {
+    "index.html": {
+     "bytes": 3314,
+     "sha256": "4b649e65e8b7493997809bfa12de0a4bf066ba3af7c6e5bf4d40521e95ca088c"
+    },
+    "app.js": {
+     "bytes": 287987,
+     "sha256": "e330828f233bafa25e518bbb12f1f0bf12f78e9fc34fd498e2ee87de1bd7c638"
+    },
+    "styles.css": {
+     "bytes": 41750,
+     "sha256": "18e3170c622552111c39cea6f131d0359eb96d17cbd3aefa662a25cfadc07125"
+    }
+   },
+   "csv": {
+    "url": "/api/v1/rankings?board=bond_stable&fmt=csv&sort=rank&order=asc",
+    "bytes": 16659,
+    "rows": 36,
+    "columns": 60,
+    "duplicate_headers": 0,
+    "pct_headers_with_unit": 17
+   }
+  },
+  "deploy": {
+   "image": "fundana:1.0.32",
+   "image_id": "sha256:67f098f2cddee69e23320fed38c076be4982b7c10bef4e61a5d7eb0d305d57ee",
+   "git_sha": "6f5627e79bbdef02d5e9698024f5e2312671c140",
+   "actions_run": 49199666828,
+   "artifact_sha256": "b0df2b07d78d884e27ad2806be0ef86c0a6ec1ec22730db55a1fb19b1c808843",
+   "backup": {
+    "dir": "backups/20261214T095215-pre-1.0.32",
+    "total_bytes": 9612663599,
+    "elapsed_s": 1936.0,
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "recovery_point": "07b783310678d4a66d8374bf235883be"
+   },
+   "migrate": {
+    "risk": "none",
+    "pending": [],
+    "ledger_available": true,
+    "ok": true
+   },
+   "window": "2026-12-14 10:44-10:52（约 8 分钟）",
+   "healthz": {
+    "status": "ok",
+    "tables": 94,
+    "code_version": "1.0.32"
+   },
+   "publication_unchanged": true
+  },
+  "verdicts": {
+   "git": "PUSHED（6f5627e + tag v1.0.32；Actions run 49199666828 五 job success）",
+   "production": "DEPLOYED（1.0.32，schema 0077，双容器 healthy）",
+   "date_integrity": "PASS（F-39 未证实行不进指标；生产 12-11 为最后有效净值日）",
+   "metric_integrity": "PARTIAL（中间量已真实填充且恒等式 0 违例；冻结快照 72 行漂移 F-146、拆分启发式 U1 未修）",
+   "backup_restore": "PASS（状态包 9.61GB 含 raw、verify ok、PROTECTED；Stage 6.18 恢复演练仍有效）",
+   "source_pilot": "PARTIAL（DJ-03 / TX-01 / EID 均未开新写；本轮无新增源）",
+   "resource_governance": "PASS（单候选镜像、并发 1、无 prune）",
+   "natural_window": "PENDING 0/3（1.0.32 自 2026-12-14 22:50 起算）"
+  },
+  "open_findings": [
+   "F-146 冻结快照算式漂移（72/1,547）",
+   "F-147 同类分位用截断值",
+   "F-148 拆分启发式误删真实涨跌（U1）",
+   "F-149 分红事件表缺失（U2）",
+   "F-150 份额族 family_id 三类缺陷",
+   "F-151 费率 effective_from 不可回溯",
+   "F-152 快照缺 return_basis 证据",
+   "F-153 自选工作台未深化"
+  ]
  }
 }

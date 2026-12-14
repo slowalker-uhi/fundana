@@ -1102,3 +1102,44 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 资源 | 本轮单候选构建（前两次作废候选 16e7e21d / eff5ef86 未部署）；临时容器 ≤2；未 prune 生产卷；宿主可用磁盘 ≥30% |
 | 自然窗口 | 12-12 / 12-13 为非交易日不计；**连续交易日 0/3**，12-14 起重新计数 |
 | 待决 | D-131 短债 Sortino 分母、D-132 快照回填范围、D-133 份额族推断、D-134 历史费率回填 |
+
+
+## §34 Stage 6.20（2026-12-14）比率科学性、PC 任务与口径统一
+
+### 34.1 本轮做了什么（按任务书 P0 顺序）
+
+| 项 | 结果 | 生产生效 |
+|---|---|---|
+| P0-RATIO 中间量（F-131/F-144） | fund_metric 四列 100% NULL → 非空 57,580；恒等式 20,000 行 0 违例 | 是（重算写库，1m58.7s） |
+| P0-RATIO 截断实证 | A/B/C/D 四候选真实跑；cap 命中 Sortino 23.7% / Calmar 5.4%；分位均值偏移 21.18 / 19.53 | 不适用（研究结论） |
+| P0-RATIO 独立复算 | 公式层 200/200 全等（max diff 0.0）；收益口径层 P50 0.1609pp / max 7.5642pp，归因 152 basis + 36 gap | 不适用 |
+| P0-UI 五项 | 三入口 / 主榜核心 10 列 / 自选工作台 / 对比复投累计 / 详情首屏身份 | 是（1.0.32 部署后生产复采 11/11 断言通过） |
+| D-132 快照来源 | 1,547 行全部来自归档，1475 行与当前值相同；4 条缺口记录 | 不适用 |
+| D-122/D-123 语义 | 三态日历 + calendar_unknown_year 阻断 + 全仓文本清除；12 项测试 | 是（health/daily 已返回 calendar.gate_effect 与新键） |
+| D-133 份额族 | 可合并，三前置（质量闸门 / family_id 修复 / T-I 隔离） | 未启用（有意） |
+| D-134 历史费率 | fund_fee_term 28 → 4,608 行（200 只），available_at 真实、effective_from 全 NULL | 是（已写生产库） |
+
+### 34.2 生产部署
+
+| 项 | 事实 |
+| --- | --- |
+| 镜像 | fundana:1.0.32，sha256:67f098f2cddee69e23320fed38c076be4982b7c10bef4e61a5d7eb0d305d57ee，GIT_SHA 6f5627e79bbdef02d5e9698024f5e2312671c140，GitHub Actions run 49199666828（image + image-verify 均 success），制品 sha256 b0df2b07d78d884e27ad2806be0ef86c0a6ec1ec22730db55a1fb19b1c808843 |
+| 版本自证 | 容器内 import fundana 打印 1.0.32；镜像 label fundana.build.version=v1.0.32 |
+| 状态包 | backups/20261214T095215-pre-1.0.32：9,612,663,599B / elapsed 1,936.0s / valid / PROTECTED / 含 raw；schema 0077、gen 102、publication 414f6da3…、funds 9,219、nav_rows 10,468,776；recovery_point 07b78331… verified |
+| 迁移 | {"risk":"none","pending":[],"ledger_available":true,"ok":true} —— 本轮无新迁移，schema 仍 0077（77 迁移 / 94 表） |
+| 容器 | fundana-api / fundana-scheduler 均 fundana:1.0.32 healthy；维护窗口 10:44–10:52（约 8 分钟） |
+| healthz | {"ok":true,"data":{"status":"ok","tables":94,"code_version":"1.0.32"}} |
+| publication | 未变：414f6da355584fa7be935d61eb20e5ff、gen 102、nav/metric 2026-12-11、coverage 95.7559、gate warning |
+| 生产接口 | /funds/472007 data.fund 恢复身份语义（name 汇添富利率债、type_text 债券型-利率债、period_days=null）；/rankings 首行 472007 annual_1y 0.029754 / sharpe_text 3.04；/health/daily business.state=blocked、consecutive_blocked_windows=3、reasons=[no_new_effective_date]、calendar.gate_effect=blocked: calendar_unknown_year |
+| 生产 UI | audit/ui/stage620/deployed/：11/11 断言通过，CSV 36 行 / 60 列，ZIP sha256 b78e460b154ffe3b2fd98f726b52c77a5c2a7b282f380a0c900f8c87856e29a7 |
+| 测试 | 宿主 2,062 / skip 12 / OK（251.5s）；Actions backend 2,062 / skip 1 / OK（90.9s）；镜像内本轮未单独重跑（镜像由 Actions 构建，image-verify 做版本与健康检查） |
+
+### 34.3 自然窗口
+
+- 12-12 / 12-13 为非交易日；12-14 07:30 窗口 run 20261214T073000-daily-018b35 = controlled_skip / no_new_effective_date（预期：12-11 已是最后有效净值日）。
+- 1.0.32 于 2026-12-14 10:52 上线，连续 3 个真实交易日从 **2026-12-14 22:50** 窗口起算（12-14 / 12-15 / 12-16）；12-12、12-13 为周末不计。
+
+### 34.4 本轮事故与偏差
+
+- 无部署事故。执行期唯一偏差：全量测试在 UI 改动进行中跑过一次，1 项静态断言失败（test_stage614_ui_p1.NavGroupingTest 读 web/*），属并行编辑时序，非缺陷；UI 定稿后复跑。
+- 生产库写入只有两处，均有回滚口径：metrics 重算（可再算）、fund_fee_term 200 只（DELETE WHERE source='em_jjfl_archive'）。

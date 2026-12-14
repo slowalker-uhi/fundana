@@ -44,7 +44,8 @@ Stage 6.20（P0-RATIO / P0-UI / D-132 / D-122 / D-123 / D-133 / D-134）的软�
 - 宿主全量（版本 bump 后）：**2,062 tests / skipped 12 / OK / 251.5s**。
 - 前端：audit/ui/stage620/ 10 张截图 + 11 项断言 all_pass=true（1280×720、1440×900、390×844）；
   CSV 用标准 csv 解析 60 列 / 36 行 / 行宽一致 / 无重复表头。
-- 云端与镜像内全量：PENDING（部署后由 Actions image-verify 与本机复跑补齐，见 production_acceptance_log §34）。
+- 云端（GitHub Actions run 49199666828）：backend **2,062 tests / skipped 1 / OK / 90.9s**；frontend-static-verified / browser / image / image-verify 全 success。
+- 生产（fundana:1.0.32，2026-12-14 10:52 部署）：healthz 自报 1.0.32 / 94 表；`/funds/472007` 身份行恢复；`/health/daily` 返回 calendar.gate_effect；生产 UI 复采 11/11 断言通过（audit/ui/stage620/deployed/）。
 
 ### 追溯
 Stage 6.20；决策 P0-RATIO / P0-UI / D-122 / D-123 / D-132 / D-133 / D-134。
