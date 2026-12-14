@@ -237,13 +237,18 @@ class FrontendContractTest(unittest.TestCase):
         self.assertIn('history.replaceState(null, "", "#/rankings")', APP)
 
     def test_compare_page_chart_first(self):
-        body = APP[APP.index("function loadCompare("):]
+        """Stage 6.20：图表渲染搬进 renderCompareBody（loadCompare 只负责取数）。
+
+        断言仍然锁同一件事：图表在前、指标表折叠在后。
+        """
+        body = APP[APP.index("function renderCompareBody("):]
         body = body[:body.index("\nfunction ")]
         self.assertIn("cmp-chart", body)
         self.assertLess(body.index("cmp-chart"), body.index("cmp-table"),
                         "对比页必须图表在前、指标表在后")
         self.assertIn('details class="inline-help cmp-table"', body,
                       "指标对照表必须折叠，避免把图表挤到首屏之外")
+        self.assertIn("cmpBasisToggle()", body, "口径切换必须挂在图表卡片里")
 
 
 class SnapshotEvidenceTest(unittest.TestCase):

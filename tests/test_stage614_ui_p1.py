@@ -123,12 +123,30 @@ class NavGroupingTest(unittest.TestCase):
         self.assertIn('classList.remove("open")', body)
         self.assertIn('classList.toggle("active", inMore)', _block("function syncNavMore("))
 
-    def test_nav_helpers_and_desktop_inline(self):
+    def test_nav_helpers_and_desktop_dropdown(self):
+        """Stage 6.20 反转：桌面端也必须是「按钮 + 下拉」，不再内联 12 个链接。
+
+        6.14 的旧契约（宽屏内联、按钮 display:none）导致 1440 下顶栏仍有 15 个
+        链接、审计的 j03/j04 同图。现在锁住新契约：
+          · 按钮任意宽度可见（inline-flex）；
+          · 面板默认 display:none，[hidden] 强制隐藏，只有 .open 才 flex；
+          · 面板绝对定位，靠右，不参与顶栏宽度计算。
+        """
         for fn in ("function toggleNavMore(", "function closeNavMore(", "function syncNavMore("):
             self.assertIn(fn, APP)
         self.assertIn("syncNavMore(state.view)", APP)
-        self.assertRegex(CSS, r"\.nav-more-btn \{\s*display: none;", "桌面端「更多」按钮应隐藏")
-        self.assertRegex(CSS, r"\.nav-more \{\s*display: flex;", "桌面端「更多」分组应内联展开")
+        self.assertRegex(CSS, r"\.nav-more-btn \{\s*display: inline-flex;",
+                         "「更多」按钮必须在宽屏也可见")
+        self.assertRegex(CSS, r"\.nav-more \{\s*display: none;",
+                         "下拉面板必须默认隐藏")
+        self.assertRegex(CSS, r"\.nav-more\[hidden\] \{ display: none !important; \}",
+                         "面板必须由 [hidden] 强制隐藏")
+        self.assertRegex(CSS, r"\.nav-more\.open \{ display: flex; \}",
+                         "只有 .open 才展开面板")
+        self.assertNotRegex(CSS, r"(?<![\.\w])\.nav-more \{\s*display: flex;",
+                            "宽屏不得再把面板内联展开（Stage 6.20 回归点）")
+        self.assertIn("position: absolute;", CSS[CSS.index(".nav-more {"):CSS.index(".nav-more {") + 400],
+                      "下拉必须绝对定位，不能撑开顶栏")
 
 
 class OverviewHeroTest(unittest.TestCase):

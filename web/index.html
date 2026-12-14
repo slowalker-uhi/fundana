@@ -9,7 +9,7 @@
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#/overview">Fund-ANA <small>债券型基金研究台</small></a>
+    <a class="brand" href="#/rankings" title="回到基金榜单">Fund-ANA <small>债券型基金研究台</small></a>
     <div class="searchbox">
       <input id="global-search" type="search" placeholder="搜索基金代码或名称，如 000032 / 易方达信用债" autocomplete="off" aria-label="搜索基金">
       <div id="search-results" class="search-results" hidden></div>
@@ -27,7 +27,8 @@
               aria-controls="nav-more" aria-haspopup="true"
               aria-label="研究与系统（概览、跟踪、研究、前瞻、报告、持有期、诊断、质量、告警、API健康、运行、数据库）"
               onclick="toggleNavMore(event)">研究与系统<span class="nav-more-caret" aria-hidden="true">▾</span></button>
-      <div id="nav-more" class="nav-more">
+      <!-- Stage 6.20：面板默认 hidden + inert —— 关闭时既不可见，也不会被 Tab 聚焦到。 -->
+      <div id="nav-more" class="nav-more" hidden inert>
         <div class="nav-group" role="group" aria-label="研究与观察">
           <span class="nav-group-title">研究</span>
           <a href="#/overview" data-view="overview">概览</a>

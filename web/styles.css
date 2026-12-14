@@ -531,41 +531,57 @@ html, body { max-width: 100%; }
   .status-line { font-size: 12px; }
 }
 
-/* ── Stage 6.14 §9.3 移动导航：桌面全内联，窄屏收进「更多」抽屉 ── */
+/* ── Stage 6.20：三入口 +「研究与系统」下拉（全宽度同一套语义） ──
+   6.14 把「按钮可见 + 面板抽屉」只写进 @media (max-width:760px)，桌面端反而把
+   .nav-more 设成内联 flex、把按钮设成 display:none —— 1440 下顶栏于是仍是
+   3 + 12 = 15 个链接，审计的 j03 / j04 完全同图。现在：
+     · 按钮在任意宽度可见（宽屏靠右，窄屏换行后的第二行右侧）；
+     · 面板默认 display:none + [hidden] + inert，只有 .open 时才 flex；
+     · 面板是绝对定位下拉（宽屏两列、窄屏单列整宽），不再参与顶栏宽度计算。 */
 nav { position: relative; }
-.nav-more { display: flex; align-items: center; gap: 2px; min-width: 0; }
+/* 桌面端导航不滚动，否则 overflow 会把绝对定位的下拉裁掉（窄屏仍在下面的媒体查询里覆写）。 */
+@media (min-width: 761px) { nav { overflow: visible; } }
+.nav-more {
+  display: none; position: absolute; top: calc(100% + 8px); right: 0;
+  flex-direction: row; align-items: flex-start; gap: 4px; padding: 10px 12px;
+  min-width: 250px; max-width: min(92vw, 430px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 16px 34px rgba(16,24,40,.18); z-index: 45;
+}
+.nav-more[hidden] { display: none !important; }
+.nav-more.open { display: flex; }
+.nav-more .nav-group {
+  flex-direction: column; align-items: stretch; gap: 2px;
+  border-left: 0; padding-left: 0; margin-left: 0;
+}
+.nav-more .nav-group + .nav-group {
+  border-left: 1px solid var(--line); padding-left: 10px; margin-left: 0;
+}
+.nav-more .nav-group-title { display: block; padding: 2px 4px 4px; }
+.nav-more a { padding: 7px 10px; font-size: 13px; border-radius: 9px; }
 .nav-more-btn {
-  display: none; align-items: center; gap: 4px; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line);
   background: var(--panel); color: var(--muted); border-radius: 9px; padding: 6px 10px;
   font-size: 13.5px; cursor: pointer; white-space: nowrap;
 }
 .nav-more-btn:hover { color: var(--ink); border-color: var(--line-strong); }
-.nav-more-btn[aria-expanded="true"], .nav-more-btn.active {
+/* aria-expanded 是唯一的状态源：视觉（高亮 + 箭头翻转）跟着它走，不再另设类名。 */
+.nav-more-btn[aria-expanded="true"] {
   color: var(--accent); border-color: var(--accent); background: var(--accent-soft);
 }
-.nav-more-caret { font-size: 9px; opacity: .8; }
-.nav-more .nav-group { flex-wrap: nowrap; }
+.nav-more-btn.active:not([aria-expanded="true"]) { color: var(--accent); border-color: var(--line-strong); }
+.nav-more-caret { font-size: 9px; opacity: .8; transition: transform .12s ease; }
+.nav-more-btn[aria-expanded="true"] .nav-more-caret { transform: rotate(180deg); opacity: 1; }
 @media (max-width: 760px) {
-  /* 导航自身不再横向滚动，改为两行：4 个常用入口 + 「更多」 */
+  /* 窄屏：导航换两行（3 个常用入口 + 「更多」），面板改成整宽单列抽屉。 */
   nav { flex-wrap: wrap; overflow: visible; gap: 6px; }
   .nav-primary { flex: 1 1 auto; }
-  .nav-more-btn { display: inline-flex; margin-left: auto; }
-  .nav-more {
-    display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0;
-    flex-direction: column; align-items: stretch; gap: 8px; padding: 10px;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    box-shadow: 0 16px 34px rgba(16,24,40,.18); z-index: 45;
-  }
-  .nav-more.open { display: flex; }
-  .nav-more .nav-group {
-    flex-direction: column; align-items: stretch; gap: 2px;
-    border-left: 0; padding-left: 0; margin-left: 0;
-  }
+  .nav-more-btn { margin-left: auto; }
+  .nav-more { left: 0; right: 0; min-width: 0; max-width: none; flex-direction: column; gap: 8px; }
   .nav-more .nav-group + .nav-group {
-    border-top: 1px solid var(--line); padding-top: 7px; margin-top: 3px;
+    border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 7px; margin-top: 3px;
   }
-  .nav-more .nav-group-title { display: block; padding: 2px 4px 4px; }
-  .nav-more a { padding: 9px 10px; font-size: 14px; border-radius: 9px; }
+  .nav-more a { padding: 9px 10px; font-size: 14px; }
 }
 
 /* ── Stage 6.14 §9.4/§9.5 hero 右侧信息区（概览 / 基金详情共用）── */
@@ -677,6 +693,24 @@ details.cmp-table .table-wrap { margin-top: 8px; max-height: 420px; }
 .hero-facts > summary { cursor: pointer; line-height: 1.7; }
 .hero-facts-body { margin-top: 6px; line-height: 1.7; }
 .hero-facts-body code { background: var(--panel-2); padding: 0 3px; border-radius: 4px; font-size: 11.5px; }
+/* ── Stage 6.20：对比曲线口径切换（复投累计 / 累计净值 / 价格路径）─────────────
+   三段式 segmented control，放在图表卡片内部左上；按钮内小字是口径说明，
+   与图注、图例后缀、指标表三行共用同一份 CMP_BASES 文案，不另写一套说法。 */
+.seg { display: inline-flex; align-items: stretch; margin: 2px 0 8px; border: 1px solid var(--line);
+  border-radius: 9px; overflow: hidden; background: var(--panel); }
+.seg-btn { appearance: none; border: 0; border-right: 1px solid var(--line); background: transparent;
+  color: var(--ink); font: inherit; font-size: 12.5px; padding: 5px 10px; cursor: pointer;
+  display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover { background: var(--bg); }
+.seg-btn.on { background: var(--accent); color: #fff; }
+.seg-btn.on .seg-note { color: rgba(255, 255, 255, .82); }
+.seg-note { font-size: 11px; opacity: .72; }
+@media (max-width: 720px) {
+  .seg { display: flex; width: 100%; }
+  .seg-btn { flex: 1 1 0; justify-content: center; padding: 5px 6px; font-size: 12px; }
+  .seg-note { display: none; }
+}
 @media (max-width: 720px) {
   .hero-facts > summary { white-space: normal; }
   .cmp-chart { padding: 2px; }
