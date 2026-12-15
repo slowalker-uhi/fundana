@@ -1,0 +1,311 @@
+{
+ "generated_at": "2026-12-15T17:40:35+08:00",
+ "production": {
+  "image": "fundana:1.0.40",
+  "image_id": "sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b",
+  "git_sha": "95ed9464d3a5d048827844973b99fc79cefc7470",
+  "version": "1.0.40",
+  "schema": "0081",
+  "migrations": {
+   "count": 81,
+   "last": {
+    "version": "0081_publish_hold.sql",
+    "applied_at": "2026-12-15T11:50:22+08:00",
+    "sha256": "3daa47f8e26a365d036a1f176e75242d511ce26d68bc50d9f99c42e0a2cfd11b"
+   }
+  },
+  "tables": 100
+ },
+ "publication": {
+  "generation": 103,
+  "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+  "run_id": "20261215T165239-screen-6dc802",
+  "nav_as_of": "2026-12-14",
+  "metric_as_of": "2026-12-14",
+  "created_at": "2026-12-15T16:53:37+08:00",
+  "formula_contract": "fundana-risk-2026.12.2",
+  "screen_contract": "screen-bond-v12.1-2026.12.15",
+  "status": "committed"
+ },
+ "previous_publication": {
+  "generation": 102,
+  "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+  "nav_as_of": "2026-12-11",
+  "metric_as_of": "2026-12-11",
+  "created_at": "2026-12-12T22:58:33+08:00"
+ },
+ "screen_run": {
+  "run_id": "20261215T165239-screen-6dc802",
+  "nav_as_of": "2026-12-14",
+  "metric_as_of": "2026-12-14",
+  "formal_count": 11,
+  "locked_count": 14,
+  "status": "done",
+  "created_at": "2026-12-15T16:52:56+08:00"
+ },
+ "nav_counts": {
+  "2026-12-14": 7833,
+  "2026-12-11": 8353
+ },
+ "metric_daily": {
+  "as_of": "2026-12-14",
+  "rows": 58982,
+  "funds": 8426
+ },
+ "coverage": {
+  "status": "qualified",
+  "qualified": true,
+  "full_88": {
+   "den": 8746,
+   "num": 7832,
+   "pass": true,
+   "pct": 89.5495,
+   "source": "policy_exact",
+   "threshold": 88.0
+  },
+  "due_97": {
+   "den": 7925,
+   "num": 7762,
+   "pct": 97.9432,
+   "pass": true,
+   "threshold": 97.0,
+   "unknown_or_unverified_due": 163
+  },
+  "blocked_by": []
+ },
+ "daily_report": {
+  "kind": "formal_publication",
+  "business_date": "2026-12-15",
+  "generated_at": "2026-12-15T16:54:17+08:00",
+  "facts": {
+   "latest_nav_date": "2026-12-14",
+   "latest_nav_count": 7833,
+   "current_metric_date": "2026-12-14",
+   "current_metric_count": 8426,
+   "formal_publication": {
+    "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+    "generation": 103,
+    "nav_as_of": "2026-12-14",
+    "metric_as_of": "2026-12-14",
+    "created_at": "2026-12-15T16:53:37+08:00",
+    "run_id": "20261215T165239-screen-6dc802"
+   },
+   "gaps": {
+    "open": 586,
+    "resolved_today": 39
+   }
+  },
+  "changes": [
+   "首次生成每日更新报告"
+  ]
+ },
+ "watchlist": [
+  {
+   "fcode": "472007",
+   "ret_3m_pct": 1.4102920385753004,
+   "ret_1y_pct": 3.066020229712363,
+   "mdd_1y_dec": 0.0014994798381150476,
+   "metric_as_of": "2026-12-14",
+   "nav_date": "2026-12-14"
+  },
+  {
+   "fcode": "004401",
+   "ret_3m_pct": -16.010534125657916,
+   "ret_1y_pct": -13.106359614287166,
+   "mdd_1y_dec": 0.1662131515232056,
+   "metric_as_of": "2026-12-14",
+   "nav_date": "2026-12-14"
+  },
+  {
+   "fcode": "485119",
+   "ret_3m_pct": -0.46893476101284026,
+   "ret_1y_pct": 2.34664221570986,
+   "mdd_1y_dec": 0.011927449621567998,
+   "metric_as_of": "2026-12-14",
+   "nav_date": "2026-12-14"
+  },
+  {
+   "fcode": "000003",
+   "ret_3m_pct": -7.375005535944945,
+   "ret_1y_pct": -8.707611035867247,
+   "mdd_1y_dec": 0.23808520252777898,
+   "metric_as_of": "2026-12-14",
+   "nav_date": "2026-12-14"
+  },
+  {
+   "fcode": "000032",
+   "ret_3m_pct": 1.447726430447016,
+   "ret_1y_pct": 4.22263867814483,
+   "mdd_1y_dec": 0.005886963470498219,
+   "metric_as_of": "2026-12-14",
+   "nav_date": "2026-12-14"
+  }
+ ],
+ "review": {
+  "run_id": "20261215T165239-screen-6dc802",
+  "as_of": "2026-12-14",
+  "count": 200,
+  "states": {
+   "holdings_unknown": 194,
+   "holdings_violation": 6
+  }
+ },
+ "fund472007": {
+  "latest_nav": {
+   "nav_date": "2026-12-14",
+   "unit_nav": 1.0845,
+   "acc_nav": 1.219,
+   "growth_pct": 0.08
+  },
+  "metric_as_of": "2026-12-14",
+  "m1": {
+   "total_return_pct": 3.066020229712363,
+   "annual_dec": 0.030511794410417847,
+   "mdd_dec": 0.0014994798381150476,
+   "sharpe": 3.1872377465128654,
+   "n_obs": 241,
+   "end_date": "2026-12-14"
+  },
+  "buyable": {
+   "business_date": "2026-12-15",
+   "purchase_status": "开放申购",
+   "redemption_status": "开放赎回",
+   "buyable_state": "confirmed_yes",
+   "next_open_date": null,
+   "min_purchase": "10.0",
+   "fee_pct": "0.06%"
+  },
+  "decision": {
+   "layer_reached": "L8H",
+   "passed": 0,
+   "reasons": "[\"holdings_unknown:convertible\", \"holdings_unknown:credit_issuer\", \"holdings_unknown:credit_top3\"]"
+  },
+  "pick": {
+   "board": "bond_stable",
+   "rank": 1,
+   "formal_score": 78.1301,
+   "confidence": 79.325
+  }
+ },
+ "gap_queue": [
+  {
+   "schedule_class": "weekly",
+   "reason": "missing_on_as_of",
+   "last_status": null,
+   "n": 383,
+   "resolved": 0,
+   "min_att": 0,
+   "max_att": 0
+  },
+  {
+   "schedule_class": "lifecycle_pending",
+   "reason": "never_nav",
+   "last_status": null,
+   "n": 62,
+   "resolved": 0,
+   "min_att": 0,
+   "max_att": 0
+  },
+  {
+   "schedule_class": "daily",
+   "reason": "missing_on_as_of",
+   "last_status": "still_missing",
+   "n": 59,
+   "resolved": 0,
+   "min_att": 1,
+   "max_att": 1
+  },
+  {
+   "schedule_class": "unknown_schedule",
+   "reason": "never_nav",
+   "last_status": "fetch_failed",
+   "n": 47,
+   "resolved": 0,
+   "min_att": 1,
+   "max_att": 1
+  },
+  {
+   "schedule_class": "daily",
+   "reason": "missing_on_as_of",
+   "last_status": "ok",
+   "n": 39,
+   "resolved": 39,
+   "min_att": 1,
+   "max_att": 1
+  },
+  {
+   "schedule_class": "lifecycle_pending",
+   "reason": "missing_on_as_of",
+   "last_status": null,
+   "n": 14,
+   "resolved": 0,
+   "min_att": 0,
+   "max_att": 0
+  },
+  {
+   "schedule_class": "irregular",
+   "reason": "missing_on_as_of",
+   "last_status": "still_missing",
+   "n": 10,
+   "resolved": 0,
+   "min_att": 1,
+   "max_att": 1
+  },
+  {
+   "schedule_class": "unknown_schedule",
+   "reason": "missing_on_as_of",
+   "last_status": "still_missing",
+   "n": 6,
+   "resolved": 0,
+   "min_att": 1,
+   "max_att": 1
+  },
+  {
+   "schedule_class": "weekly",
+   "reason": "missing_on_as_of",
+   "last_status": "still_missing",
+   "n": 5,
+   "resolved": 0,
+   "min_att": 1,
+   "max_att": 1
+  }
+ ],
+ "hold": {
+  "hold_id": 1,
+  "active": 0,
+  "scope": "formal_publication",
+  "reason": "Stage 6.22: 正式发布待逐约束持仓证据与日期证据复核（D-157/F-156）",
+  "set_at": "2026-12-15T11:51:12+08:00",
+  "set_by": "stage6.22-lead",
+  "released_at": "2026-12-15T16:46:44+08:00",
+  "released_by": "stage6.24-lead",
+  "updated_at": "2026-12-15T16:46:44+08:00"
+ },
+ "forward": {
+  "cohorts": 27,
+  "observations": 226336,
+  "latest_cohort": {
+   "cohort_id": "20261215T165239-screen-6dc802",
+   "run_id": "20261215T165239-screen-6dc802",
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+   "business_date": "2026-12-14",
+   "source": "live",
+   "strategy_version": "bond_v1",
+   "formula_contract": "fundana-risk-2026.12.2",
+   "universe_count": 8724,
+   "investable_count": 3082,
+   "freeze_json": "{\"formula_contract\": \"fundana-risk-2026.12.2\", \"risk_free_rate\": 0.0164, \"config_hash\": \"5fbfbd95f0fd6214a71510ac1df9fd3acebb0b7184e6912c0d20fcbf039a202b\", \"code_version\": \"1.0.37\", \"formal\": 9, \"control_style\": 2059, \"control_risk\": 27, \"frozen_at\": \"2026-12-15T16:54:08+08:00\", \"source\": \"live\", \"is_revision\": 0, \"revision_of\": null}",
+   "created_at": "2026-12-15T16:54:08+08:00",
+   "is_revision": 0,
+   "revision_of": null
+  }
+ },
+ "publication_summary": {
+  "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+  "generation": 103,
+  "nav_as_of": "2026-12-14",
+  "metric_as_of": "2026-12-14",
+  "committed_at": "2026-12-15T16:53:37+08:00",
+  "files": 184
+ }
+}

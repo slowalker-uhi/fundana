@@ -66,19 +66,15 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.0.33`（`sha256:60d61e42add3ecf2a030afbd7e42fb83b3fa541b5b459d4637aa4fb78b23ac95`，GIT_SHA `e6e0728`，由 GitHub Actions run `49242325897` 构建，2026-12-14 16:52 部署），schema 0080（80 迁移 / 96 表）；**`fundana-api` 单容器运行，`fundana-scheduler` 停机待 F-156 裁决**；回滚镜像 `fundana:1.0.32`（`67f098f2…`）、1.0.31、1.0.30。
-- 发布基线：仍为 gen102 `414f6da355584fa7be935d61eb20e5ff`（nav/metric 2026-12-11，全量 95.49%、到期 99.06%、strict 98.35%）；12-12 / 12-13 为非交易日。
-  **F-156 阻断**：1.0.33 在 12-11 复算时正式榜从 161 只降到 2 只（155 只卡在持仓证据门 L8H，scope 达标仅 1 只、覆盖率中位数 30.23%）。口径未裁决前不发布新 generation、不重开 scheduler；自然窗口 1.0.33 为 0/3 未起算，裁决并发布后从下一交易日 22:50 重新起算。
-- 覆盖率口径（D-122，2026-12-14 起）：strict 分母 = 真实到期义务 + 未知生命周期，**不含** `grace_new_fund`（成立未满宽限期、从未有净值）；门槛 97%。12-11 实测 8,295/8,434 = 98.35%（slack 114）→ qualified，旧口径 96.17%（缺 72）是分母错误而非覆盖不足。`due`/`full` 口径只作诊断，不得用于放行；strict 不达标时如实 `controlled_skip`，禁止调阈值或 `--force`。
-- 日历口径（D-123）：无官方年表的年份（2027 / 2028）返回 `calendar_unknown_year` 并阻断放行，不得默认「是交易日」。
-- 算式契约（D-146，2026-12-14 起）：`FORMULA_CONTRACT = fundana-risk-2026.12.2`（同比例跳变规则变更，数值会变）。指标身份用 `fundana/metrics/identity.py::calc_sha`（实现指纹 + 经济输入 + 配置 + 冻结引用），`formula_contract` 字符串本身不足以证明算式一致。
-- 单步证据（F-148，2026-12-14 起）：每次净值跳变按 `fundana/metrics/evidence.py` 判 USE_EVENT / USE_GROWTH / ZERO_SPLIT / DROP_UNCONFIRMED / NORMAL，DROP 时该周期指标整体置 NULL（`return_evidence=unconfirmed`、`unconfirmed_steps:N`），禁止把未证实跳变计入收益、禁止补造净值。
-- 比率口径（RATIO-01，2026-12-14 起）：Sharpe / Sortino / Calmar 的截断只认存储的 `*_cap_hit`，显示 `≥10（评分截断）` + 原始值 + 可靠性；禁止从「数值等于 cap」反推截断，禁止为降低 cap 命中率而抬高 cap（待 D-131 证据）。
-- CI：`.github/workflows/ci.yml` 五 job（backend / frontend-static-verified / browser / image / image-verify），镜像构建走 Actions，本地只做部署与恢复演练（见 §2）。
-- 备份目录以只读方式挂进 `fundana-api`（`./backups:/backup:ro`），否则写守卫无法在台账路径上确认恢复点存在（F-98）。
-- 数据卷：`fundana-var`（库 `/app/var/db/fundana.db`）、`fundana-reports`（发布产物）。
-- 备份：宿主 `backups/`（含 raw），失败包标记无效且不占保留位；重大变更前状态包标 PROTECTED。
-- 定时：scheduler 容器 07:30 与 22:50 两窗口，`--source auto`，catch-up 12 小时（22:50 是 F-95 结论：21:30 主源批量文件未更新完）。
+- 生产镜像：`fundana:1.0.40`（image `sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b`，GIT_SHA `95ed946`，GitHub Actions run `49508879182` 构建，2026-12-15 17:40 部署），schema 0081（81 迁移 / 98 表）；`fundana-api` 与 `fundana-scheduler` healthy；回滚镜像 1.0.39 / 1.0.38 / 1.0.37 / 1.0.36。
+- 发布基线：gen103 `4558915fb1a141fba3e161ef68ddab5c`（nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，screen `screen-bond-v12.1-2026.12.15`；正式 9 只：稳健 9 / 核心 3 / 核心10 1 / 长期 1 / 观察 102 / 持有期受限 14 / 新锐 30，增强 0）。旧 gen102 `414f6da3…`（12-11）保留。
+- hold：已于 2026-12-15 16:46:44 由 `stage6.24-lead` 按真实全门证据解除（release run `20261215T163131-screen-ad4ba6`，到期 7762/7925=97.9432%，全量 7832/8746=89.5495%，日期未证 0%，gate blocks=[]，恢复点 `15d281a4a892b107e80c15bee13b9b0b`）；随后 16:47 手工 daily 无 force 发布 gen103。**自然 3/3 与 policy 5 日仍未起算**，12-15 22:50 窗口以实际运行记录为准。
+- 数据（2026-12-14）：最新 NAV **7,833** 只（12-11 8,353）；指标日表 `fund_metric_daily` as_of 12-14 共 **8,426** 只 / 58,982 行；严格到期 7762/7925=**97.9432%**，全量 7832/8746=**89.5495%**，日期未证 0%。12-14 缺口队列 625 行（已解决 39；未解决含 weekly 383 未到期、lifecycle 62、daily 59、unknown fetch_failed 47 等）；strict 仍有 163 未覆盖/未证实，不是可忽略噪声。
+- 日更：手工 run `20261215T164717-daily-cfd12f` 16:53:37 success（380.5s），screen run `20261215T165239-screen-6dc802`，publication gen103；每日业务报告 `/app/reports/daily/daily_update_2026-12-15.{json,md}`（kind=formal_publication）。scheduler 07:30/22:50 +08:00、catch-up 12h；自然窗口以实际 run/heartbeat 为准。
+- 口径：strict 分母 = 真实到期义务 + 未知生命周期（12-14 含 62），不含 `grace_new_fund`（187）；门槛 97%，全量 88%，日期未证 ≤5%。`fundana-risk-2026.12.2`；D-157 排序披露上界、F-148 单步证据、RATIO-01 截断标记继续生效。
+- CI：五 job（backend / frontend-static-verified / browser / image / image-verify）；最近 run `49508879182` head `95ed946` 五 job 成功，制品 `fundana-image.tar.gz` 54,958,299 bytes / sha256 `47b133486da323b8a53ff8980c8c725ede58aafb7caf8d7893f49b604efa26f4`。
+- 备份：`backups/20261215T171439` 已完成（manifest valid=true，gen103/12-14，9.3GB，elapsed 1751s，**includes_raw=false**；全量 re-hash verify 未跑完）；上一个含 raw 的有效 `backups/20261215T115344-daily`（gen102，point `15d281a4a892b107e80c15bee13b9b0b`）；有效保护包 `backups/20261215T110431-pre-1.0.34`（0080）。
+- 卷与入口：`fundana-var`（`/app/var/db/fundana.db`）、`fundana-reports`（`/app/reports`）、宿主 `./backups`；Web/API `http://127.0.0.1:8091`。
 
 ## 9. 变更流程
 

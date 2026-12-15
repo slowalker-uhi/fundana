@@ -6,7 +6,7 @@
 
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-2,112%20passed-brightgreen)](#测试与验证)
-[![schema](https://img.shields.io/badge/schema-0080-blue)](#架构与目录)
+[![schema](https://img.shields.io/badge/schema-0081-blue)](#架构与目录)
 [![image](https://img.shields.io/badge/image-fundana%3A1.0.40-informational)](#维护升级与恢复)
 
 ---
@@ -61,6 +61,13 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 - 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
   影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
+**当前生产（2026-12-15 17:30 +08:00）**：正式榜单 generation **103**，净值日/指标日
+**2026-12-14**（9 只正式入榜；稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30；
+增强榜 0）。严格到期覆盖 7762/7925 = **97.94%**、全量 7832/8746 = **89.55%**、日期未证 0%。
+最新可靠净值 12-14 共 **7,833** 只，当前指标日 12-14 共 **8,426** 只；每日业务报告
+`/api/v1/report/daily`（2026-12-15，kind=formal_publication）。hold 已按真实全门证据解除，
+自然窗口 22:50 仍待实际运行验收。
+
 ## 4. 快速开始
 
 ### 4.1 Docker Compose（推荐）
@@ -68,7 +75,7 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 前置：Docker Desktop / Docker Engine + Compose v2。
 
 ```bash
-git clone https://github.com/lebond2021/fundana.git
+git clone https://github.com/slowalker-uhi/fundana.git
 cd fundana
 
 # 1) 配置（只需端口与绑定地址；密钥类配置不要提交）
@@ -152,7 +159,7 @@ python -m fundana migrate --apply --backup-root /backups/x
 * 分红事件存公告原文金额与"每 N 份"基准，标准化到每份；拆分用 `split_factor`（份额倍数），不把因子当收益率；
 * 缺失就是缺失：不补造、不插值、不用今日日期回填。跨缺口只在两端净值水平可比时还原整段，并标 `dropped_obs`。
 
-**指标口径**：公式契约 `fundana-risk-2026.12.1`。年化按实际跨度、Sharpe/Sortino 用无风险利率与最小可接受收益（MAR）逐期折算，超界值按契约对称截断并标 `cap_hit`。契约变更会归档旧指标（`fund_metric_invalid`）而不是就地覆盖。
+**指标口径**：公式契约 `fundana-risk-2026.12.2`。年化按实际跨度、Sharpe/Sortino 用无风险利率与最小可接受收益（MAR）逐期折算，超界值按契约对称截断并标 `cap_hit`。契约变更会归档旧指标（`fund_metric_invalid`）而不是就地覆盖。
 
 **发布口径**：一轮发布必须同时满足
 
@@ -178,7 +185,7 @@ fundana/
 ├── guards.py                      迁移与重大写入的技术前置守卫（F-80）
 ├── runcontext.py                  运行上下文（不可变，绑定证据）
 ├── api/server.py                  HTTP API + 静态前端
-├── migrations/                    75 个有序迁移（schema 0075）
+├── migrations/                    81 个有序迁移（schema 0081）
 └── web/                           原生 JS 前端（无构建步骤）
 deploy/docker/                     Dockerfile / entrypoint / scheduler / healthcheck
 audit/deliverables/stageNNN/ 每轮一个交付文件夹：五份固定报告 + 截图 ZIP + README 索引
@@ -225,9 +232,11 @@ docker run --rm --user 0 -v fundana-var:/app/var -v "$PWD/backups:/backups" \
 
 * 变更记录：[CHANGELOG.md](CHANGELOG.md)
 * 版本追溯：`git tag -n` / GitHub Releases（每个 tag 附验证方式与已知限制）
-* 当前生产：见 `audit/deliverables/stage622/audit_report.md` §0.0（镜像、GIT_SHA、schema、generation、自然验收进度）
+* 当前生产：见 `audit/deliverables/stage624/audit_report.md`（镜像、GIT_SHA、schema、generation、自然验收进度）
 
-本仓库**不使用 GitHub Actions**：测试、构建、验证全部在开发机与既有 Docker 环境完成（见 [AGENTS.md](AGENTS.md) §2）。
+本仓库使用 **GitHub Actions 做云端验证与候选镜像构建**（backend / frontend / browser / image /
+image-verify 五个 job），不在 Actions 里部署或写生产；部署、迁移与恢复演练仍在开发机与既有
+Docker 环境执行（见 [AGENTS.md](AGENTS.md) §2）。
 
 ---
 

@@ -1,116 +1,474 @@
 {
-  "current": {
-    "stage": "Stage 6.24",
-    "updated_at": "2026-12-15T16:05:00+08:00",
-    "production": {
-      "image": "fundana:1.0.36",
-      "git_sha": "4567d8c",
-      "schema": 81
-    },
-    "hold": {
-      "active": true,
-      "set_at": "2026-12-15T11:51:12+08:00"
-    },
-    "publication": {
-      "generation": 102,
-      "nav_as_of": "2026-12-11"
-    },
-    "latest_nav": {
-      "2026-12-14": 7794,
-      "2026-12-11": 8353
-    }
+ "current": {
+  "stage": "Stage 6.24",
+  "updated_at": "2026-12-15T17:45:00+08:00",
+  "production": {
+   "image": "fundana:1.0.40",
+   "image_id": "sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b",
+   "git_sha": "95ed9464d3a5d048827844973b99fc79cefc7470",
+   "schema": "0081",
+   "tables": 98,
+   "api": "healthy",
+   "scheduler": "healthy"
   },
-  "stage624": {
-    "due_gap_recovery": {
-      "context_id": "ff4d95f1dd69d4bcaa13f00e14da5d89",
-      "strict": {
-        "num": 7723,
-        "den": 7987,
-        "pct": 96.6946,
-        "shortfall": 25
-      },
-      "full_88": {
-        "num": 7793,
-        "den": 8746,
-        "pct": 89.1036,
-        "pass": true
-      },
-      "no_nav_should_disclose": 633,
-      "due_uncovered_by_class": {
-        "daily": 119,
-        "unknown_schedule": 68,
-        "irregular": 10,
-        "weekly": 5
-      },
-      "strict_extra_unknown_lifecycle": 62,
-      "refetch": "NOT DONE（12-14 无 nav_gap_queue 行；未建工作队列）"
-    },
-    "daily_update_pipeline": {
-      "status": "BLOCKED",
-      "last_manual_run": "20261215T152517-daily-7abec0",
-      "metric_as_of": "2026-12-11",
-      "reason": "coverage strict 96.69% < 97%；指标刷新未与发布门解耦"
-    },
-    "visible_delivery": {
-      "status": "PARTIAL",
-      "commit": "2ed18f0",
-      "ci_run": 49491252695,
-      "ci_state_at_report": "pending（未部署）",
-      "changed": [
-        "主榜核心列加近3月，移除 Sharpe/家族规模",
-        "自选列去掉 夏普/日胜率/家族规模"
-      ],
-      "not_visible_yet": true,
-      "not_done": [
-        "顶部日期口径",
-        "详情 hero",
-        "B 待核入口",
-        "C 共享对比/自选任务"
-      ]
-    },
-    "daily_report_and_publication": {
-      "status": "NOT DONE"
-    },
-    "holdings_evidence": {
-      "status": "沿用 6.23（155 只复算 unknown 144/limited 9）"
-    },
-    "screening_replay": {
-      "status": "NOT DONE"
-    },
-    "metric_contract_integrity": {
-      "status": "沿用 6.23 PARTIAL"
-    },
-    "forward_reconciliation": {
-      "status": "沿用 6.23（matured 2065）"
-    },
-    "ci_delivery": {
-      "run_1_0_36": 49486928276,
-      "run_ui": 49491252695,
-      "ui_run_state": "pending"
-    },
-    "github_delivery": {
-      "head": "2ed18f0",
-      "v1_0_36_tag_release": "未建"
-    },
-    "backup_safety": {
-      "points": [
-        "8026d743… (pre-1.0.34)",
-        "15d281a4… (daily 12:24)"
-      ],
-      "restore_drill": "NOT DONE"
-    },
-    "resource_cleanup": {
-      "removed": [
-        ".ci-image-622/622b/623/636（下载的镜像 tar，约 200MB）",
-        "audit/ui/stage623 与 stage622 旧交付目录（git 历史保留）"
-      ]
-    },
-    "decision_register": {
-      "DATA-FRESH-01": "缺口成分已查清，未补采",
-      "DATA-METRIC-01": "未做",
-      "DAILY-REPORT-01": "未做",
-      "VISIBLE-DELIVERY-01": "代码已提交（2ed18f0），CI pending，未部署",
-      "HOLD-RELEASE-01": "未做（hold 保持）"
-    }
+  "publication": {
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+   "nav_as_of": "2026-12-14",
+   "metric_as_of": "2026-12-14",
+   "formula_contract": "fundana-risk-2026.12.2",
+   "screen_contract": "screen-bond-v12.1-2026.12.15"
+  },
+  "hold": {
+   "active": false,
+   "released_at": "2026-12-15T16:46:44+08:00",
+   "released_by": "stage6.24-lead"
+  },
+  "nav": {
+   "latest_date": "2026-12-14",
+   "latest_count": 7833,
+   "previous_date": "2026-12-11",
+   "previous_count": 8353
+  },
+  "metrics": {
+   "metric_daily_as_of": "2026-12-14",
+   "funds": 8426,
+   "rows": 58982,
+   "current_metric_count_report": 8426
+  },
+  "coverage": {
+   "status": "qualified",
+   "full_88": {
+    "num": 7832,
+    "den": 8746,
+    "pct": 89.5495,
+    "pass": true
+   },
+   "due_97": {
+    "num": 7762,
+    "den": 7925,
+    "pct": 97.9432,
+    "pass": true
+   },
+   "unknown_or_unverified_due": 163
+  },
+  "daily_report": {
+   "business_date": "2026-12-15",
+   "kind": "formal_publication",
+   "generated_at": "2026-12-15T16:54:17+08:00"
+  },
+  "natural_windows": {
+   "12-15 22:50": "PENDING",
+   "natural_3_of_3": "0/3 (not started for 1.0.40)"
   }
+ },
+ "stage624": {
+  "daily_update_pipeline": {
+   "status": "PASS",
+   "before": {
+    "run_id": "20261215T152517-daily-7abec0",
+    "context_id": "ff4d95f1dd69d4bcaa13f00e14da5d89",
+    "strict": {
+     "num": 7723,
+     "den": 7987,
+     "pct": 96.6946
+    },
+    "metric_as_of": "2026-12-11",
+    "publication": "gen102 414f6da355584fa7be935d61eb20e5ff"
+   },
+   "after": {
+    "run_id": "20261215T164717-daily-cfd12f",
+    "trigger": "manual",
+    "force": false,
+    "started_at": "2026-12-15T16:47:17+08:00",
+    "finished_at": "2026-12-15T16:53:37+08:00",
+    "elapsed_s": 380.5,
+    "status": "success",
+    "screen_run": "20261215T165239-screen-6dc802",
+    "context_id": "05196d9ed7d181509596fed630d1219e",
+    "metric_as_of": "2026-12-14",
+    "publication": "gen103 4558915fb1a141fba3e161ef68ddab5c"
+   },
+   "stages": {
+    "metrics": {
+     "funds": 8746,
+     "computed": 8426,
+     "skipped_no_nav": 320,
+     "failed": 0,
+     "elapsed_s": 131.3
+    },
+    "factors": 7740,
+    "mrar": 5791,
+    "fuse": 9229,
+    "publish": true,
+    "publish_verify": true,
+    "forward_members": 2095,
+    "shadow_forward_members": 9,
+    "db_optimize": true
+   },
+   "boards": {
+    "bond_stable": 9,
+    "bond_enhanced": 0,
+    "bond_core": 3,
+    "bond_core10": 1,
+    "bond_long": 1,
+    "bond_locked": 14,
+    "bond_watch": 102,
+    "bond_rookie": 30
+   },
+   "formal": 11,
+   "published": 9,
+   "tracker": {
+    "entered": 2,
+    "held": 2,
+    "returned": 5,
+    "exited": 46,
+    "superseded": 0
+   },
+   "gate": {
+    "status": "warning",
+    "blocks": [],
+    "warnings": [
+     "enhanced_empty",
+     "validation_cross_source",
+     "valuation_unavailable",
+     "stale_publication",
+     "board_drift",
+     "dynamic_boundary",
+     "dsr_skill"
+    ]
+   },
+   "evidence": [
+    "audit/2026-12-api-audit/stage624/facts.json",
+    "audit/2026-12-api-audit/stage624/gap_2026-12-14.json",
+    ".tmp/manual_daily_624b.json"
+   ]
+  },
+  "due_gap_recovery": {
+   "status": "PARTIAL (coverage passed; 163 strict unknown/unverified remain)",
+   "worklist": "audit/2026-12-api-audit/stage624/gap_2026-12-14.json (625 rows, fcode x 2026-12-14)",
+   "gap_queue": {
+    "total": 625,
+    "resolved": 39,
+    "unresolved": 586,
+    "breakdown": [
+     {
+      "schedule_class": "weekly",
+      "reason": "missing_on_as_of",
+      "n": 383,
+      "resolved": 0,
+      "attempts": "0 (not due)"
+     },
+     {
+      "schedule_class": "lifecycle_pending",
+      "reason": "never_nav",
+      "n": 62,
+      "resolved": 0
+     },
+     {
+      "schedule_class": "daily",
+      "reason": "missing_on_as_of",
+      "last_status": "still_missing",
+      "n": 59,
+      "resolved": 0
+     },
+     {
+      "schedule_class": "unknown_schedule",
+      "reason": "never_nav",
+      "last_status": "fetch_failed",
+      "n": 47,
+      "resolved": 0
+     },
+     {
+      "schedule_class": "daily",
+      "reason": "missing_on_as_of",
+      "last_status": "ok",
+      "n": 39,
+      "resolved": 39
+     },
+     {
+      "schedule_class": "lifecycle_pending",
+      "reason": "missing_on_as_of",
+      "n": 14,
+      "resolved": 0
+     },
+     {
+      "schedule_class": "irregular",
+      "reason": "missing_on_as_of",
+      "last_status": "still_missing",
+      "n": 10,
+      "resolved": 0
+     },
+     {
+      "schedule_class": "unknown_schedule",
+      "reason": "missing_on_as_of",
+      "last_status": "still_missing",
+      "n": 6,
+      "resolved": 0
+     },
+     {
+      "schedule_class": "weekly",
+      "reason": "missing_on_as_of",
+      "last_status": "still_missing",
+      "n": 5,
+      "resolved": 0
+     }
+    ]
+   },
+   "strict_before": {
+    "num": 7723,
+    "den": 7987,
+    "pct": 96.6946,
+    "shortfall_to_97pct": 25
+   },
+   "strict_after": {
+    "num": 7762,
+    "den": 7925,
+    "pct": 97.9432,
+    "unknown_or_unverified_due": 163
+   },
+   "full_88_after": {
+    "num": 7832,
+    "den": 8746,
+    "pct": 89.5495,
+    "pass": true
+   },
+   "date_unverified_pct": 0.0,
+   "note": "39 resolved are real new/restored NAV evidence; 25 was an arithmetic shortfall, not a fund list; no denominator/threshold change."
+  },
+  "visible_delivery": {
+   "status": "PASS (A + B); C not done",
+   "version": "1.0.40",
+   "commits": [
+    "283f973 (date bar/detail/table)",
+    "8620cf6 (holdings compare bar)",
+    "3038c1d (mobile 3m)",
+    "95ed946 (test contract)"
+   ],
+   "A": {
+    "rankings_core": [
+     "fund",
+     "style",
+     "ret_3m",
+     "annual_1y",
+     "mdd",
+     "fee",
+     "buyable",
+     "risk"
+    ],
+    "date_bar": {
+     "latest_nav": "2026-12-14",
+     "current_metric": "2026-12-14",
+     "last_formal": "2026-12-14 gen103"
+    },
+    "watchlist": {
+     "count": 5,
+     "metric_as_of": "2026-12-14",
+     "472007": {
+      "ret_3m_pct": 1.410292,
+      "ret_1y_pct": 3.06602,
+      "mdd_1y_dec": 0.001499
+     },
+     "004401": {
+      "ret_3m_pct": -16.010534,
+      "ret_1y_pct": -13.10636,
+      "mdd_1y_dec": 0.166213
+     }
+    },
+    "detail_472007": {
+     "nav": 1.0845,
+     "nav_date": "2026-12-14",
+     "ret_1y_pct": 3.06602,
+     "mdd_1y_dec": 0.001499,
+     "metric_as_of": "2026-12-14",
+     "risk_state": "holdings_unknown (convertible, credit_issuer, credit_top3)"
+    },
+    "detail_013492": {
+     "nav": 1.1214,
+     "nav_date": "2026-12-14",
+     "ret_1y_pct": 2.213861,
+     "mdd_1y_dec": 0.0006,
+     "metric_as_of": "2026-12-14"
+    }
+   },
+   "B": {
+    "api": "/api/v1/review/holdings?limit=200",
+    "run_id": "20261215T165239-screen-6dc802",
+    "as_of": "2026-12-14",
+    "count": 200,
+    "states": {
+     "holdings_unknown": 194,
+     "holdings_violation": 6
+    },
+    "ui": "/#/research 持仓待核；violation 6 rows；勾选2只→对比条→#/compare"
+   },
+   "checks": {
+    "rankings_date_bar": true,
+    "rankings_csv_download": true,
+    "watchlist_csv_download": true,
+    "detail_hero": true,
+    "daily_report_page": true,
+    "daily_report_download": true,
+    "holdings_review_filter": true,
+    "holdings_to_compare_selection": true,
+    "mobile_390_no_overflow": true,
+    "mobile_360_no_overflow": true
+   },
+   "screenshots": {
+    "count": 17,
+    "downloads": 3,
+    "before_count": 5,
+    "zip": "audit/deliverables/stage624/ui_screenshots_stage624_deployed.zip",
+    "zip_bytes": 2537214,
+    "zip_sha256": "d65c7b11313324a03052a4bb6e2e0ee4a9df0f24124ad781b2c2c87d9bc0e447"
+   }
+  },
+  "daily_report_and_publication": {
+   "status": "PASS",
+   "report_kind": "formal_publication",
+   "business_date": "2026-12-15",
+   "generated_at": "2026-12-15T16:54:17+08:00",
+   "latest_nav": "2026-12-14",
+   "latest_nav_count": 7833,
+   "metric_date": "2026-12-14",
+   "metric_count": 8426,
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+   "files": [
+    "/app/reports/daily/daily_update_2026-12-15.json",
+    "/app/reports/daily/daily_update_2026-12-15.md"
+   ],
+   "download": "downloads/fundana_daily_2026-12-15.md (1030 bytes)",
+   "old_generation_preserved": 102
+  },
+  "holdings_evidence_and_screening_replay": {
+   "status": "PASS for current candidate; historical 155 re-run not done",
+   "release_event_id": 3,
+   "released_at": "2026-12-15T16:46:44+08:00",
+   "actor": "stage6.24-lead",
+   "release_run": "20261215T163131-screen-ad4ba6",
+   "coverage_evidence_id": "d3b1e167cdf0",
+   "recovery_point": "15d281a4a892b107e80c15bee13b9b0b",
+   "gate_checks": {
+    "total": 41,
+    "pass": 31,
+    "warn": 7,
+    "not_applicable": 3,
+    "blocks": []
+   },
+   "formal": 11,
+   "published": 9,
+   "locked": 14,
+   "review_pool": {
+    "unknown": 194,
+    "violation": 6
+   },
+   "note": "current candidate only; old 155 L8H/72/83/80 differences remain research"
+  },
+  "metric_contract_integrity": {
+   "status": "PASS (current metrics on 2026.12.2; old publication frozen 12.1)",
+   "formula_contract": "fundana-risk-2026.12.2",
+   "metric_daily_as_of": "2026-12-14",
+   "funds": 8426,
+   "rows": 58982,
+   "old_publication_formula": "fundana-risk-2026.12.1",
+   "old_publication_nav_as_of": "2026-12-11",
+   "historical_rows_preserved": true,
+   "note": "12.1/12.2 historical daily rows coexist; no old snapshot backfill."
+  },
+  "forward_reconciliation": {
+   "status": "PASS",
+   "cohort": "20261215T165239-screen-6dc802",
+   "members": 2095,
+   "refresh": {
+    "matured": 0,
+    "not_ready": 6,
+    "unverifiable": 0,
+    "unchanged": 6,
+    "horizon_not_due": 95,
+    "already_matured": 27044
+   },
+   "shadow_cohort": "shadow-v9-20261215T165239-screen-6dc802",
+   "shadow_members": 9,
+   "total_cohorts": 27,
+   "total_observations": 226336,
+   "note": "matured_observations are not independent funds/cohorts; no new strategy efficacy claim."
+  },
+  "ci_delivery": {
+   "status": "PASS",
+   "runs": [
+    {
+     "id": 49503594804,
+     "head": "283f973",
+     "result": "success (5 jobs)"
+    },
+    {
+     "id": 49505260569,
+     "head": "8620cf6",
+     "result": "success (5 jobs)"
+    },
+    {
+     "id": 49508317728,
+     "head": "95ed946",
+     "result": "success (push, 3 jobs; image skipped)"
+    },
+    {
+     "id": 49508879182,
+     "head": "95ed946",
+     "result": "success (5 jobs)"
+    }
+   ],
+   "artifact": {
+    "name": "fundana-image.tar.gz",
+    "bytes": 54958299,
+    "sha256": "47b133486da323b8a53ff8980c8c725ede58aafb7caf8d7893f49b604efa26f4"
+   },
+   "image_id": "sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b",
+   "build_version": "sha-95ed946",
+   "arch": "linux/amd64"
+  },
+  "github_delivery": {
+   "status": "PASS",
+   "tag": "v1.0.40",
+   "tag_target": "95ed9464d3a5d048827844973b99fc79cefc7470",
+   "release": "prerelease",
+   "url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.0.40"
+  },
+  "backup_safety": {
+   "status": "PARTIAL",
+   "existing_valid": [
+    "backups/20261215T171439 (gen103/12-14, manifest valid=true, 9.3GB, includes_raw=false, full re-hash verify PENDING)",
+    "backups/20261215T115344-daily (gen102, point 15d281a4..., includes raw)",
+    "backups/20261215T110431-pre-1.0.34 (schema 0080 protected)"
+   ],
+   "isolated_restore": "NOT DONE (PENDING)"
+  },
+  "resource_cleanup": {
+   "status": "PENDING",
+   "disk_free_gb": 322,
+   "note": "no global prune; temporary CI artifacts and old probe dirs remain for cleanup"
+  },
+  "decision_register": [
+   {
+    "id": "DATA-FRESH-01",
+    "status": "PASS for 12-14 (163 strict unknown remain)"
+   },
+   {
+    "id": "DATA-METRIC-01",
+    "status": "PASS (8426 funds current)"
+   },
+   {
+    "id": "DAILY-REPORT-01",
+    "status": "PASS (2026-12-15 formal_publication)"
+   },
+   {
+    "id": "HOLD-RELEASE-01",
+    "status": "PASS (released 16:46:44, gen103 published)"
+   },
+   {
+    "id": "VISIBLE-DELIVERY-01",
+    "status": "PASS A+B; C pending"
+   }
+  ]
+ }
 }

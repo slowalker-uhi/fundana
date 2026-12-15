@@ -1,44 +1,55 @@
 # Fundana 当前 Session 断点（新会话先读本文件）
 
-- 更新时间：2026-12-15 16:25 +08:00
-- 阶段：**Stage 6.24（进行中，未完成）**；上两轮 Stage 6.22 / 6.23 已交付（见 git 与 `audit/deliverables/stage623/`）
-- 仓库与提交：`C:\Users\nick\Documents\fund\fund`，`main@77aa4d1`（已推送）
-  - `2ed18f0` UI 核心默认列（近3月入列，Sharpe/规模移出默认；自选列精简）
-  - `77aa4d1` 修 `tests/test_stage619.FrontendContractTest` 旧契约（原断言 sharpe 在核心列）
-  - 之前：`4567d8c`(1.0.36 forward 修复)、`ded44d3`(stage623 交付)、`e465c9a`(1.0.35 UI hold 状态)
-- CI：run **49496088359**（head 77aa4d1，build_image=true）已派发，**开工先查其结论**；
-  上一次 49491252695 因 test_stage619 失败（已修）。
+- 更新时间：2026-12-15 17:50 +08:00
+- 阶段：**Stage 6.24 已交付（A+B；C/自然验收/隔离恢复仍 PENDING）**；交付 `audit/deliverables/stage624/`。
+- 仓库与提交：`C:\Users\nick\Documents\fund\fund`，`main@95ed946`（已推送）
+  - `95ed946` 更新 stage618 移动契约测试；`3038c1d` 移动卡片近3月（1.0.40）；`8620cf6` 待核对比条（1.0.39）；
+    `283f973` 主榜日期口径/详情 hero/九周期表（1.0.38）；`43ad95f` 每日业务报告；`b27a9fe` 指标解耦/日期/待核（1.0.37）。
+- tag/release：annotated tag `v1.0.40` -> `95ed946`，GitHub prerelease 已创建。
+- CI：**49508879182**（head 95ed946）五 job 全部成功；制品 `fundana-image.tar.gz` 54,958,299 bytes，sha256
+  `47b133486da323b8a53ff8980c8c725ede58aafb7caf8d7893f49b604efa26f4`；image `sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b`。
+  之前：49503594804(283f973)、49505260569(8620cf6) 均五 job 成功；49508317728(95ed946 push) 三 job 成功。
 - 生产（本文件写下时）：
-  - `fundana:1.0.36`（image `effb1f93ea913e1df763c121f77b25cc6e19c25d1623481e8fb602ddb5002b1a`，GIT_SHA 4567d8c），api/scheduler healthy
-  - schema 0081（81 迁移 / 98 表）；**publish hold active**（2026-12-15T11:51:12+08:00，actor stage6.22-lead，blocked_attempts=1）
-  - publication 仍 gen102 `414f6da3…`，nav/metric **2026-12-11**（101 行）；scheduler 07:30/22:50；22:50 窗口尚未到（12-15）
-- 关键真实数据（12-14）：
-  - NAV 12-14 = **7,794 只**（DB），12-11 = 8,353；日表 `.2` max_as_of 仍 12-11
-  - context `ff4d95f1dd69d4bcaa13f00e14da5d89`（15:25 手工 daily）：**strict 7723/7987 = 96.6946%**（needed 7748，**差 25**），full_88 7793/8746 = 89.1036% 通过
-  - `universe_scope_v2`：`included/disclosure_expected=yes/active` 且 `nav_on_date=0` = **633 只**
-  - due-uncovered **202**：daily 119 / unknown_schedule 68 / irregular 10 / weekly 5；strict 分母含 **62 unknown_lifecycle**；grace 187 不进分母
-  - 12-14 **没有** `nav_gap_queue` 行（早退在 gap_discover 之前）；nav_gap_queue 现有 5,895 行多为历史
-- 已做但未上线：`2ed18f0` 的 UI 核心列改动（未部署，用户不可见）
-- 未做（Stage 6.24 任务书）：DATA-FRESH-01 缺口清单 + 有界补采/复评；DATA-METRIC-01 指标独立刷新（12-14 → 12.2）；
-  DAILY-REPORT-01 每日业务报告；HOLD-RELEASE-01（全门通过后带证据 release + 无 force 发布）；
-  一次匹配隔离 restore；顶部日期口径/详情 hero/B 待核入口/C 共享对比；`ui_screenshots_stage624_deployed.zip`；
-  1.0.36 tag/prerelease；删除旧 `audit/deliverables/stage623/`（保留 stage624 为唯一当前交付）。
+  - `fundana:1.0.40`（= 同一 CI image），api/scheduler healthy，端口 8091；schema 0081（81 迁移/98 表）。
+  - **hold inactive**：2026-12-15 16:46:44 由 stage6.24-lead 解除（event_id=3，run 20261215T163131-screen-ad4ba6，
+    coverage evidence d3b1e167cdf0，recovery point 15d281a4a892b107e80c15bee13b9b0b）。
+  - 正式 **gen103** `4558915fb1a141fba3e161ef68ddab5c`，nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，
+    screen `screen-bond-v12.1-2026.12.15`；正式 9（稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30、增强 0）；
+    tracker entered2/held2/returned5/exited46；旧 gen102 保留。
+  - 最新 NAV 12-14 **7,833** 只（12-11 8,353）；指标日表 12-14 **8,426** 只 / 58,982 行；strict **7762/7925=97.9432%**，
+    full **7832/8746=89.5495%**，date 0%，gate blocks=[]，7 warning（enhanced_empty/validation_cross_source/
+    valuation_unavailable/stale_publication/board_drift/dynamic_boundary/dsr_skill）。
+  - 12-14 缺口清单：`audit/2026-12-api-audit/stage624/gap_2026-12-14.json`（625 行，已解决 39；未解决含 weekly383 未到期、
+    lifecycle62、daily59、unknown fetch_failed47 等）；strict 仍余 163 unknown/unverified。
+  - 手工 daily `20261215T164717-daily-cfd12f` 16:47:17→16:53:37 success（380.5s，force=False，trigger=manual）；screen
+    `20261215T165239-screen-6dc802`；metrics 8426/8746、failed 0；forward cohort members 2095（matured0/not_ready6/
+    unchanged6/horizon_not_due95/already_matured27044）；shadow_forward 9；报告 16:54:17 生成
+    `/app/reports/daily/daily_update_2026-12-15.{json,md}`，kind=formal_publication。
+- 本轮可见交付（生产实测 17 图 + 3 下载，全部断言通过）：
+  - A：主榜/自选核心列（近3月/近1年/回撤/费用/可投/风险）；顶部日期 12-14/12-14/12-14(103)；详情 hero 去重 + 持有条件/风险状态；
+    默认九周期表改累计+回撤；移动卡片近3月（无 Sharpe）；390/360 无横向溢出。
+  - B：研究页“持仓待核”（200 条：194 unknown / 6 violation），按状态筛选，勾选 2 只→对比条→对比页。
+  - 每日报告页面 + MD 下载；榜单 CSV 5618B、自选 CSV 1159B。
+- 交付物：`audit/deliverables/stage624/` 五报告 + README + `ui_screenshots_stage624_deployed.zip`
+  （2,537,214 bytes，sha256 `d65c7b11313324a03052a4bb6e2e0ee4a9df0f24124ad781b2c2c87d9bc0e447`）；
+  截图工作目录 `audit/ui/stage624/deployed` 与 `before`；旧 `stage623` 本地目录待删除（见下一步）。
+- 备份：`backups/20261215T171439` 完成（manifest valid=true，gen103/12-14，9.3GB，includes_raw=false，
+  全量 re-hash verify 未跑完）；上一个含 raw 有效 `backups/20261215T115344-daily`（gen102，point 15d281a4…）；
+  `backups/20261215T110431-pre-1.0.34`（0080 保护包）。**隔离 restore 未做（PENDING）**。
 - 下一步（按序）：
-  1. 查 CI 49496088359 → 成功则下载 fundana-image、sha256 校验、load、tag `fundana:1.0.37`（或 1.0.36 新构建；版本号需同步 config/app.yaml、__init__.py、Dockerfile、README badge）→ 部署 api/scheduler → 截图确认主榜核心列（近3月、无 Sharpe/规模）。
-  2. 建 12-14 缺口清单（`fcode×target_nav_date`，202 due-uncovered + 62 unknown_lifecycle），首批 ≤40 补采并复评；62 unknown 用真实生命周期证据核实；不得改分母/门槛。
-  3. DATA-METRIC-01：先 472007、013492、自选 5 只；再批量 12.2 指标（`as_of=2026-12-14`），不改旧 publication 12.1。
-  4. DAILY-REPORT-01 每日报告；全门满足后 `publish-hold release --evidence ...` + 立即 `publish`（无 force）；否则如实 BLOCKED 保留 hold。
-  5. 交付 `audit/deliverables/stage624/` 五报告 + `ui_screenshots_stage624_deployed.zip` + README（真实 bytes/sha256）；旧目录按约定本地清除。
+  1. 12-15 22:50 自然窗口：核对自动触发/run/trigger/exit/新发布或合法 skip/报告/页面；自然 3/3 从 1.0.40 起算。
+  2. 继续 12-14 剩余 163 strict unknown/unverified：按缺口清单有限补采/生命周期证据核实；不改分母/门槛。
+  3. 下一轮可见目标 C：统一对比经济路径（后台 return/window/event + .2 隔离）与自选分组/备注真实工作流；生产只读。
+  4. 隔离 restore（F-129）一次：用有效 0081 包（171439 或 115344），独立卷/临时容器，禁生产写；记录 RPO/RTO。
+  5. 清理：临时 CI 下载包、旧 probe 目录、无依赖中间镜像；保留当前+回滚镜像、PROTECTED、历史备份/原始证据；禁全局 prune。
 - 工具/环境注意：
-  - **`compress` 工具在本会话持续返回 404**（`bili proxy tool compress failed (404): unknown plugin conversation`）→ 上下文涨到 ~470K，新会话请重新开；各轮状态都写在本文件与 git。
-  - PowerShell 里 `python -c "..."` 带引号/中文易碎：**改动文件用 write 工具或 python 脚本文件**；提交信息写 `.tmp/msg.txt` 再 `git commit -F`；`>` 重定向会让日志变 UTF-16LE。
-  - `edit` 工具会写 CRLF，提交前用 python 归一 LF（.gitattributes 要求 .py/.md/.json eol=lf）。
-  - 备份命令必须挂 `-v fundana-var:/app/var -v fundana-reports:/app/reports:ro -v backups:/backup`（否则 reports_empty → FAILED）；
-    只读挂 var 时恢复点登记会失败，需在 api 容器内 `backup.verify` + `guards.record(kind="protected")`。
-  - 新交付约定：`audit/deliverables/stageNNN/`（5 报告 + ZIP + README），旧轮本地清除（git 保留）；截图 ZIP 被 .gitignore 忽略。
-- 关键文件：`AGENTS.md`（§7 目录约定、§8 生产事实）、`audit/reports` 已不存在；
-  证据脚本在 `.tmp/`（`due_gap_624.py`、`collect_facts_623.py`、`capture_stage623.py`、`manual_daily_636.log`）；
-  代码关键：`fundana/coverage_policy.py` `decide()`/`summarize()`、`fundana/coverage_evidence.py` `build()`、
-  `fundana/daily.py` `_early_exit_tasks()`/`_post_publish_independent()`、`fundana/holdings_evidence.py` `evaluate_constraints()`、
-  `fundana/forward.py` `_f()`、`fundana/publish/hold.py`、`web/app.js` `RANK_CORE_KEYS`/`getHold()`。
-- 自然窗口：0/3（1.0.36；hold 未解除无新发布）。12-14 22:50、12-15 07:30 为历史漏跑；11:51 为 catch-up。
+  - **`compress` 工具本会话持续 404**（bili proxy unknown plugin conversation），上下文已大；新会话请重开。
+  - 浏览器：Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`；Playwright 用
+    `C:/Users/nick/.dsh/profiles/desktop/node_modules/playwright-core`（1.64.1，absolute require）；
+    npm shim 不可用。截图脚本 `.tmp/capture_stage624.cjs`，打包 `.tmp/finalize_ui_624.py`。
+  - 备份容器写 Windows bind mount 很慢：9.6GB 约 29 分钟；verify 全量 re-hash 超过 120s，谨慎设长超时。
+  - 备份命令挂 `-v fundana-var:/app/var -v fundana-reports:/app/reports:ro -v backups:/backup`；只读挂 var 时登记需 api 内 `backup.verify` + `guards.record(kind="protected")`。
+  - 新交付约定：`audit/deliverables/stageNNN/`（5 报告 + ZIP + README），旧轮本地清除（git 保留）；ZIP 被 .gitignore 忽略。
+- 关键文件：`AGENTS.md`（§8 已更新到 1.0.40/gen103/12-14/backup 171439）、`README.md`（当前生产/链接/schema/公式已更新）、
+  `CHANGELOG.md`（1.0.38/39/40）、`audit/deliverables/stage624/`、`audit/2026-12-api-audit/stage624/`。
+- 自然窗口：12-15 22:50 **PENDING**；自然 3/3 未起算；policy 5 日独立。
