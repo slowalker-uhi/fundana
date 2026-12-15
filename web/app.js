@@ -5040,11 +5040,13 @@ async function renderResearch() {
     "<option value='holdings_limited'>有限披露（limited）</option>" +
     "<option value='holdings_violation'>违规（violated）</option>" +
     "<option value='holdings_no_data'>无持仓数据</option></select>" +
-    "<span class='muted' id='review-meta'></span></div>" +
+    "<span class='muted' id='review-meta'></span>" +
+    "<span class='muted small' id='cmp-bar'></span></div>" +
     "<div id='review-holdings-body'><p class='loading'>加载中…</p></div>" +
     "<h2>v9/v10 排序影子（最新一轮）</h2><div id='shadow-rank-body'><p class='loading'>加载中…</p></div>" +
     "<h2>v9/v10 影子前瞻</h2><div id='shadow-forward-body'><p class='loading'>加载中…</p></div>";
   const sel = document.getElementById("shadow-win");
+  renderCompareBar();
   sel.addEventListener("change", function () {
     state.shadowWindow = Number(sel.value);
     loadShadow();

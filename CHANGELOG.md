@@ -6,6 +6,18 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.39] - 2026-12-15
+
+Stage 6.24 持仓待核工作流收尾：研究页的「持仓待核」勾选加入对比后显示对比条，可直接进入对比页。
+
+### Fixed
+- `renderResearch()` 增加 `#cmp-bar` 并在渲染后调用 `renderCompareBar()`；此前待核表格的
+  复选框只改本地 `state.compareCodes`，研究页没有对比条/去对比按钮，用户无法从待核直接对比。
+- 与主榜共用 `toggleCompare` / `goCompare`，不写生产自选。
+
+### 验证
+- Playwright 真实生产：待核页勾选 2 只 → 对比条显示已选 2/3 → 点击去对比 → 跳转 `#/compare`。
+
 ## [1.0.38] - 2026-12-15
 
 Stage 6.24 可见交付收尾：修正主榜顶部日期口径，精简详情 hero 与默认九周期表。
