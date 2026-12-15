@@ -565,6 +565,10 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                   "coverage_gate_blocked_by": _gate.get("blocked_by"),
                   "published_nav_as_of": published_nav}
         stages.append({"stage": "deferred_pending_disclosure", "ok": True, **detail})
+        # DATA-METRIC-01：全市场发布门禁未通过 ≠ 单基金最新指标停更。
+        # 先按已写入的可信 NAV 刷新当前指标，再跑与发布无关的维护任务。
+        _early_exit_tasks(cfg, conn, run_id, as_of or nav_date, stages, say,
+                          verbose=verbose, fetcher=fetcher)
         db.finish_run(conn, run_id, "skipped",
                       notes=json.dumps(detail, ensure_ascii=False)[:900])
         say(f"有效日 {as_of} 全量覆盖 {detail['candidate_coverage_pct']}% < "
@@ -1243,6 +1247,54 @@ def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: st
     return {"ok": True}
 
 
+def _refresh_current_metrics(cfg, conn, target_date: str | None, *, stages: list, say,
+                             limit: int | None = None) -> dict[str, Any]:
+    """DATA-METRIC-01：发布门禁未通过时，仍对已有可信净值的最新日计算当前指标。
+
+    只针对 target_date 当天有 unit_nav 的基金（逐只调用同一 metrics_engine），
+    不写 publication、不改冻结快照、不伪造日期证据；窗口无效/经济证据不足的基金
+    仍由 compute_fund 自己判 undefined，不在这里放宽任何口径。
+    """
+    if not target_date:
+        return {"ok": False, "reason": "no_target_date"}
+    formula = cfg.get("risk", "formula_contract", default="fundana-risk-2026.11.3")
+    codes = [r[0] for r in conn.execute(
+        "SELECT DISTINCT n.fcode FROM fund_nav_daily n"
+        " WHERE n.nav_date=? AND n.unit_nav IS NOT NULL ORDER BY n.fcode",
+        (target_date,))]
+    if limit:
+        codes = codes[:max(0, int(limit))]
+    t0 = time.monotonic()
+    ok = fail = stale = 0
+    for code in codes:
+        try:
+            res = metrics_engine.compute_fund(conn, cfg, code, target_date)
+        except Exception:                                   # noqa: BLE001
+            fail += 1
+            continue
+        if res.get("ok"):
+            ok += 1
+        elif res.get("reason") == "no_nav":
+            stale += 1
+        else:
+            fail += 1
+    conn.commit()
+    comp = {}
+    try:
+        from .metrics import comparability
+        comp = comparability.refresh(conn, as_of=target_date, formula_contract=formula)
+    except Exception as exc:                                # noqa: BLE001
+        comp = {"error": str(exc)[:200]}
+    detail = {"stage": "metrics_current", "ok": fail == 0, "as_of": target_date,
+              "funds": len(codes), "computed": ok, "skipped_no_nav": stale,
+              "failed": fail, "elapsed_s": round(time.monotonic() - t0, 1),
+              "comparability": comp,
+              "note": "发布门禁未通过时的独立当前指标刷新；不改正式发布/冻结快照"}
+    stages.append(detail)
+    say(f"当前指标独立刷新 {target_date}：{ok}/{len(codes)} 只完成，失败 {fail}")
+    return detail
+
+
 def _early_exit_tasks(cfg, conn, run_id: str, as_of: str | None, stages: list, say, *,
                       verbose: bool = False, fetcher=None) -> None:
     """HOLD-02：受控跳过/等待披露等**早退**分支也要跑的独立任务。
@@ -1254,6 +1306,11 @@ def _early_exit_tasks(cfg, conn, run_id: str, as_of: str | None, stages: list, s
     没有 screen_run 时不冻结新 cohort、不做 shadow 排序，只做与发布无关的事实更新。
     失败只记 stage，不影响本轮 skip 结论。
     """
+    # DATA-METRIC-01：先按最新可信 NAV 刷新当前指标（与发布门禁解耦）。
+    try:
+        _refresh_current_metrics(cfg, conn, as_of, stages=stages, say=say)
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "metrics_current", "ok": False, "error": str(exc)[:200]})
     try:
         _post_publish_independent(cfg, conn, run_id, as_of or "", None, stages, say,
                                   publication_id=None, verbose=verbose, fetcher=fetcher)

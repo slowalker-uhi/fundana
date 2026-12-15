@@ -187,9 +187,8 @@ async function getHold() {
 }
 function holdBannerText(hold) {
   if (!hold || !hold.active) return null;
-  const since = String(hold.set_at || "").slice(0, 16).replace("T", " ");
-  return "当前正式榜暂停更新（" + (hold.reason || "未注明原因") +
-    (since ? "，自 " + since : "") + "）";
+  /* 用户可见的短句：不铺内部理由/编号（完整 reason 在 title 里）。 */
+  return "正式榜暂停更新 · 最新数据与基金指标照常每日更新";
 }
 function markHeldStatus(text) {
   return String(text || "").replace("状态：合格", "状态：发布当时通过 · 当前暂停更新");
@@ -240,12 +239,19 @@ function statusBarHtml(cov, ds) {
   const pub = (ds && ds.publication) || {};
   const navAsOf = pub.nav_as_of || (cov && cov.nav_as_of) || null;
   const metricAsOf = pub.metric_as_of || null;
+  /* 最新可靠数据日 / 当前指标日来自数据集清单（当前库内可用日期），
+     与上面的「发布冻结」日期分开显示，不再把净值日当指标日。 */
+  const liveDs = (ds && ds.datasets) || [];
+  const liveNav = (liveDs.filter(function (d) { return d.dataset === "nav"; })[0] || {}).as_of || null;
+  const liveMetric = (liveDs.filter(function (d) { return d.dataset === "metric_daily"; })[0] || {}).as_of || null;
   const full = cov && cov.full_88;
   const due = cov && cov.due_97;
   const ev = coverageEvidenceText(cov);
   const bits = [];
-  bits.push('<span><span class="status-key">正式净值日</span> ' + esc(navAsOf || "未发布") + "</span>");
-  bits.push('<span><span class="status-key">指标日</span> ' +
+  bits.push('<span><span class="status-key">最新可靠数据日</span> ' + esc(liveNav || "未提供") + "</span>");
+  bits.push('<span><span class="status-key">当前指标日</span> ' + esc(liveMetric || "未提供") + "</span>");
+  bits.push('<span><span class="status-key">上次正式榜单日</span> ' + esc(navAsOf || "未发布") + "</span>");
+  bits.push('<span><span class="status-key">榜单指标日</span> ' +
     (metricAsOf ? esc(metricAsOf) + '<span class="status-key">（发布冻结）</span>' : "未发布") + "</span>");
   let covTxt = (full && full.pct != null) ? "覆盖 " + fmtNum(full.pct, 2) + "%" : "覆盖 未就绪";
   const paren = [];
@@ -1663,7 +1669,7 @@ function riskBadge(r) { return '<td class="small">' + riskInner(r) + "</td>"; }
    - 「所在榜单」在单榜页面恒为常数，移出核心视图（仍在全部字段里）。
    旧的 35 列一个都没删：全部字段 / 列组选择 / CSV 导出仍然拿得到。 */
 var RANK_CORE_KEYS = ["idx", "rank", "fund", "style", "ret_3m", "annual_1y", "mdd",
-  "fee", "buyable"];
+  "fee", "buyable", "risk"];
 
 /* 列组：核心（默认）/ +风险比率 / +区间收益 / 全部字段。
    组只是「多显示几列」，不改变任何一列的计算或排序语义。 */
@@ -1880,7 +1886,7 @@ var RANK_COLUMN_SPECS = [
       }
       return { html: '<span class="muted">—</span>' };
     } },
-  { key: "risk", label: "风险", cls: "small", core: false,
+  { key: "risk", label: "风险", cls: "small", core: true,
     title: "独立风险门：持仓集中度与压力测试；关注/未知只展示，拦截已退出正式榜",
     cell: function (r) { return { html: riskInner(r) }; } },
   { key: "worst90", label: "最差90日", cls: "num", core: false, sortable: true,
@@ -1897,11 +1903,11 @@ var RANK_COLUMN_SPECS = [
     cell: function (r) {
       return { html: r.manager_tenure_min_days == null ? "—" : fmtInt(r.manager_tenure_min_days) };
     } },
-  { key: "fee", label: "费率%（1/3/5年）", cls: "num", core: true, sortable: true,
+  { key: "fee", label: "1年持有成本", cls: "num", core: true, sortable: true,
     cell: function (r) {
       var title = "持有 1 年 " + fmtNum(r.cost_1y_pct) + "%；3 年 " + fmtNum(r.cost_3y_pct) +
         "%；5 年 " + fmtNum(r.cost_5y_pct) + "%；满 1 年赎回费 " + fmtNum(r.redemption_1y_pct) + "%";
-      return { html: fmtNum(r.cost_1y_pct) + " / " + fmtNum(r.cost_3y_pct) + " / " + fmtNum(r.cost_5y_pct), title: title };
+      return { html: (r.cost_1y_pct == null ? "—" : fmtNum(r.cost_1y_pct) + "%"), title: title };
     } },
   { key: "buyable", label: "可申购", cls: "small", core: true,
     title: "当日申赎快照；榜单接口未提供时显示「未提供」",
@@ -2309,14 +2315,22 @@ async function loadRankings() {
       var bits = [];
       const hold = await getHold();
       const covParts = coverageParts(await getCoverage(), { nav_as_of: meta.nav_as_of });
+      const cur = meta.freshness_current || {};
       if (hold && hold.active) {
         // 历史发布的"合格"必须与当前状态分开：当前已暂停正式更新
         covParts.text = markHeldStatus(covParts.text);
-        bits.push(holdBannerText(hold));
+        el.title = (covParts.title ? covParts.title + " · " : "") +
+          "hold: " + (hold.reason || "") + "（自 " + (hold.set_at || "—") + "）";
+      } else {
+        el.title = covParts.title;
       }
+      bits.push("最新可靠数据日 " + (cur.nav_as_of || meta.nav_as_of || "—"));
+      bits.push("当前指标日 " + (cur.metric_as_of || meta.metric_as_of || "—"));
+      bits.push("上次正式榜单日 " + (meta.nav_as_of || "—") +
+        (meta.generation ? "（第 " + meta.generation + " 版）" : ""));
+      bits.push(hold && hold.active ? "更新状态：正式榜暂停，数据与指标照常更新" : "更新状态：正常");
+      if (hold && hold.active) bits.push(holdBannerText(hold));
       bits.push(covParts.text);
-      el.title = covParts.title;
-      if (meta.metric_as_of) bits.push("指标 " + meta.metric_as_of);
       if (meta.freshness_status && meta.freshness_status !== "ok") bits.push("新鲜度 " + meta.freshness_status);
       if ((meta.freshness_warnings || []).length) bits.push(meta.freshness_warnings.length + " 项提示");
       el.textContent = (meta.total
@@ -2510,14 +2524,14 @@ function fundHeroSide(d) {
   const ms = d.metrics || [];
   const m1 = ms.filter(function (m) { return m.period_days === 365; })[0] || {};
   const m3 = ms.filter(function (m) { return m.period_days === 1095; })[0] || {};
+  const ma = d.metric_as_of || m1.end_date || null;
   return '<div class="hero-side" aria-label="关键指标与口径说明">' +
+    heroKv("当前指标截至", esc(ma || "未提供"), "fund_metric_daily.as_of · 指标日 ≠ 最新净值日") +
     heroKv("近 1 年累计", '<span class="' + trendCls(m1.total_return_pct) + '">' +
       signPctPoint(m1.total_return_pct) + "</span>", "metrics[365].total_return_pct · 区间累计，未年化") +
-    heroKv("近 1 年年化", '<span class="' + trendCls(m1.annual_dec) + '">' +
-      signPctDec(m1.annual_dec) + "</span>", "metrics[365].annual_dec · 按 365 天外推，短窗口会被放大") +
-    heroKv("近 3 年年化", '<span class="' + trendCls(m3.annual_dec) + '">' +
-      signPctDec(m3.annual_dec) + "</span>", "metrics[1095].annual_dec · 按 365 天外推") +
-    heroKv("近 1 年最大回撤", fmtPct(m1.mdd_dec), "metrics[365].mdd_dec") +
+    heroKv("同窗 1 年最大回撤", fmtPct(m1.mdd_dec), "metrics[365].mdd_dec · 与近 1 年同窗") +
+    heroKv("持续计提费", p.recurring_fee_pct == null ? "未提供" : fmtNum(p.recurring_fee_pct) + " %",
+      "profile.recurring_fee_pct · 不重复扣申购/赎回费") +
     "</div>";
 }
 
@@ -2547,6 +2561,7 @@ function fundHeroFacts(d) {
 function fundHero(d) {
   const f = fundIdent(d), p = d.profile || {}, L = d.labels || {}, n = d.latest_nav || {};
   const m1 = (d.metrics || []).filter(function (m) { return m.period_days === 365; })[0] || {};
+  const ma = d.metric_as_of || m1.end_date || "—";
   const pick = d.pick
     ? '<span class="badge good">' + esc(L.board || "入选") + " #" + (d.pick.rank == null ? "—" : d.pick.rank) + "</span>"
     : '<span class="badge">未入选</span>';
@@ -2578,7 +2593,7 @@ function fundHero(d) {
       '<div><b class="' + trendCls(m1.total_return_pct) + '">' + signPctPoint(m1.total_return_pct) +
         "</b><span>近一年累计（未年化）</span></div>" +
       "<div><b>" + fmtPct(m1.mdd_dec) + "</b><span>近一年最大回撤</span></div>" +
-      "<div><b>" + fmtNum(p.asset_scale_billion) + "</b><span>家族规模（亿元）</span></div>" +
+      "<div><b>" + esc(ma) + "</b><span>当前指标日（指标 ≤ 该日）</span></div>" +
     "</div>" + fundHeroFacts(d) + "</div>" + fundHeroSide(d) + "</div>";
 }
 
@@ -4467,13 +4482,15 @@ function setWatchGroup(name) {
 
 /* 客户端排序：自选通常几十只，不需要服务端排序参数。 */
 function watchSortRows(rows) {
-  var key = state.watchSort || "annual_1y";
+  var key = state.watchSort || "ret_1y";
   var desc = (state.watchOrder || "desc") === "desc";
-  var numeric = ["annual_1y", "sharpe", "mdd", "positive", "scale", "added"];
+  var numeric = ["ret_1y", "ret_3m", "annual_1y", "sharpe", "mdd", "positive", "scale", "added"];
   var copy = rows.slice();
   copy.sort(function (a, b) {
     var va, vb;
-    if (key === "annual_1y") { va = a.annual_1y_dec; vb = b.annual_1y_dec; }
+    if (key === "ret_1y") { va = a.ret_1y_pct; vb = b.ret_1y_pct; }
+    else if (key === "ret_3m") { va = a.ret_3m_pct; vb = b.ret_3m_pct; }
+    else if (key === "annual_1y") { va = a.annual_1y_dec; vb = b.annual_1y_dec; }
     else if (key === "sharpe") { va = a.sharpe_1y; vb = b.sharpe_1y; }
     else if (key === "mdd") { va = a.mdd_1y_dec; vb = b.mdd_1y_dec; }
     else if (key === "positive") { va = a.positive_1y_pct; vb = b.positive_1y_pct; }
@@ -4494,14 +4511,14 @@ function watchSortRows(rows) {
 }
 
 function watchTh(key, label) {
-  var on = (state.watchSort || "annual_1y") === key;
+  var on = (state.watchSort || "ret_1y") === key;
   var arrow = on ? ((state.watchOrder || "desc") === "desc" ? " ↓" : " ↑") : "";
   return '<th class="num sortable' + (on ? " sorted" : "") + '" onclick="setWatchSort(\'' + key + '\')">' +
     label + arrow + "</th>";
 }
 
 function setWatchSort(key) {
-  if ((state.watchSort || "annual_1y") === key) {
+  if ((state.watchSort || "ret_1y") === key) {
     state.watchOrder = (state.watchOrder || "desc") === "desc" ? "asc" : "desc";
   } else {
     state.watchSort = key;
@@ -4530,8 +4547,14 @@ async function loadWatchlist() {
     const meta = document.getElementById("watch-meta");
     if (meta) {
       var total = res.data.total || all.length;
+      var mdates = all.map(function (x) { return x.metric_as_of; }).filter(Boolean).sort();
+      var mdateTxt = "";
+      if (mdates.length) {
+        mdateTxt = " · 指标日 " + (mdates[0] === mdates[mdates.length - 1] ? mdates[0]
+          : mdates[0] + " ~ " + mdates[mdates.length - 1]);
+      }
       meta.textContent = all.length
-        ? "当前 " + fmtInt(all.length) + " 只" + (g === null ? "" : "（共 " + fmtInt(total) + " 只）")
+        ? "当前 " + fmtInt(all.length) + " 只" + (g === null ? "" : "（共 " + fmtInt(total) + " 只）") + mdateTxt
         : "";
     }
     if (!rows.length) {
@@ -4546,22 +4569,26 @@ async function loadWatchlist() {
         cmpBox(r.fcode) +
         '<td class="mono">' + esc(r.fcode) + '</td><td>' + esc(r.name || "—") + '</td>' +
         '<td><span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + '</span></td>' +
+        '<td class="num ' + trendCls(r.ret_3m_pct) + '">' + signPctPoint(r.ret_3m_pct) + '</td>' +
+        '<td class="num ' + trendCls(r.ret_1y_pct) + '">' + signPctPoint(r.ret_1y_pct) + '</td>' +
+        '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
+        '<td class="num">' + (r.cost_1y_pct == null ? "—" : fmtNum(r.cost_1y_pct) + "%") + '</td>' +
+        '<td>' + esc(r.buyable_label || labelOf("buyable", r.buyable_state)) + '</td>' +
+        '<td class="mono small">' + esc(r.metric_as_of || r.metric_end_date || "—") + '</td>' +
         '<td><input class="mini watch-group-input" type="text" list="watch-group-list" value="' +
           esc(r.group_name || "") + '" placeholder="未分组" onclick="event.stopPropagation()" ' +
           'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'group_name\',this.value)"></td>' +
         '<td><input class="mini watch-note-input" type="text" maxlength="200" value="' +
           esc(r.note || "") + '" placeholder="（无备注）" onclick="event.stopPropagation()" ' +
           'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'note\',this.value)"></td>' +
-        '<td class="num">' + fmtPct(r.annual_1y_dec) + '</td>' +
-        '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
-        '<td>' + esc(r.buyable_label || labelOf("buyable", r.buyable_state)) + '</td>' +
         '<td><button class="ghost" onclick="event.stopPropagation();toggleWatch(\'' +
           esc(r.fcode) + '\',\'watchlist\',null)">移除</button></td></tr>';
     });
     body.innerHTML = '<div class="table-wrap"><table><thead><tr><th data-col="cmp"></th><th>代码</th><th>名称</th>' +
-      '<th>风格</th><th>分组</th><th>备注</th>' + watchTh("annual_1y", "1年年化") +
-      watchTh("mdd", "1年回撤") +
-      '<th>当日申购</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
+      '<th>风格</th>' + watchTh("ret_3m", "近3月累计") + watchTh("ret_1y", "近1年累计") +
+      watchTh("mdd", "1年最大回撤") +
+      '<th>1年持有成本</th><th>可投</th><th>指标截至日</th>' +
+      '<th>分组</th><th>备注</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
       '<p class="sub">勾选左列可加入对比（最多 3 只）；分组与备注在行内直接改，回车即保存。</p>';
   } catch (err) {
     body.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
@@ -4961,6 +4988,15 @@ async function renderResearch() {
     "回答“换 3 年会不会有人通过”，不改变正式结论。</p></div>" +
     "<div id='shadow-body'><p class='loading'>加载中…</p></div>" +
     "<h2>增强观察池</h2><div id='watch-body'><p class='loading'>加载中…</p></div>" +
+    "<h2>持仓待核（研究观察，不占正式榜位）</h2>" +
+    "<div class='toolbar' style='margin:0 0 8px'><label for='review-state'>筛选</label>" +
+    "<select id='review-state'><option value=''>全部</option>" +
+    "<option value='holdings_unknown'>证据不足（unknown）</option>" +
+    "<option value='holdings_limited'>有限披露（limited）</option>" +
+    "<option value='holdings_violation'>违规（violated）</option>" +
+    "<option value='holdings_no_data'>无持仓数据</option></select>" +
+    "<span class='muted' id='review-meta'></span></div>" +
+    "<div id='review-holdings-body'><p class='loading'>加载中…</p></div>" +
     "<h2>v9/v10 排序影子（最新一轮）</h2><div id='shadow-rank-body'><p class='loading'>加载中…</p></div>" +
     "<h2>v9/v10 影子前瞻</h2><div id='shadow-forward-body'><p class='loading'>加载中…</p></div>";
   const sel = document.getElementById("shadow-win");
@@ -4969,7 +5005,10 @@ async function renderResearch() {
     loadShadow();
   });
   document.getElementById("shadow-reload").addEventListener("click", loadShadow);
-  await Promise.all([loadShadow(), loadWatchPool(), loadShadowRank(), loadShadowForward()]);
+  const reviewSel = document.getElementById("review-state");
+  if (reviewSel) reviewSel.addEventListener("change", loadHoldingsReview);
+  await Promise.all([loadShadow(), loadWatchPool(), loadHoldingsReview(),
+    loadShadowRank(), loadShadowForward()]);
 }
 
 async function loadShadow() {
@@ -5148,6 +5187,72 @@ async function loadWatchPool() {
       "</tbody></table></div>";
   } catch (err) {
     body.innerHTML = notice("观察池不可用：" + esc(err.message), "warn");
+  }
+}
+
+/* Stage 6.24 B：持仓待核入口（复用 GET /api/v1/review/holdings，只读、研究观察）。
+   证据不足/有限/违规分开筛选；不占正式榜位、不计正式排名。 */
+function reviewStateLabel(st) {
+  return ({ holdings_unknown: "证据不足", holdings_limited: "有限披露",
+    holdings_violation: "已知违规", holdings_no_data: "无持仓数据",
+    holdings_qualified: "证据完整" }[st] || (st || "—"));
+}
+function reviewConstraintText(r) {
+  const bits = [];
+  if ((r.violated_constraints || []).length) bits.push("违规 " + r.violated_constraints.length + " 项");
+  if ((r.unknown_constraints || []).length) bits.push("待核 " + r.unknown_constraints.length + " 项");
+  if ((r.limited_constraints || []).length) bits.push("有限 " + r.limited_constraints.length + " 项");
+  return bits.length ? bits.join(" · ") : "—";
+}
+async function loadHoldingsReview() {
+  const body = document.getElementById("review-holdings-body");
+  if (!body) return;
+  const sel = document.getElementById("review-state");
+  const want = sel ? sel.value : "";
+  try {
+    const res = await api("/review/holdings?limit=200");
+    const d = res.data || {};
+    const all = d.items || [];
+    const rows = want ? all.filter(function (r) { return (r.state || "") === want; }) : all;
+    const metaEl = document.getElementById("review-meta");
+    if (metaEl) {
+      metaEl.textContent = "筛选轮次 " + (d.run_id || "—") + " · 指标日 " + (d.as_of || "—") +
+        " · 共 " + fmtInt(d.count == null ? all.length : d.count) + " 只（当前显示 " + fmtInt(rows.length) + " 只）";
+    }
+    if (!rows.length) {
+      body.innerHTML = notice(all.length
+        ? "当前筛选条件下没有记录。"
+        : "最新筛选轮次没有持仓待核记录（可能为 0 只，或尚未运行筛选）。", "warn");
+      return;
+    }
+    const trs = rows.map(function (r) {
+      const st = r.state || "";
+      const cls = st === "holdings_violation" ? "bad" : (st === "holdings_unknown" || st === "holdings_no_data" ? "warn" : "good");
+      const codes = (r.violated_constraints || []).concat(r.unknown_constraints || [])
+        .concat(r.limited_constraints || []);
+      return '<tr>' +
+        '<td class="mono"><a href="#/fund/' + esc(r.fcode) + '">' + esc(r.fcode) + '</a></td>' +
+        '<td>' + esc(r.name || "—") + '</td>' +
+        '<td><span class="badge">' + esc(styleCn(r.style)) + '</span></td>' +
+        '<td><span class="badge ' + cls + '" title="' + esc(r.label || "") + '">' + esc(reviewStateLabel(st)) + '</span></td>' +
+        '<td class="small" title="' + esc(codes.join(", ")) + '">' + esc(reviewConstraintText(r)) +
+          (r.error ? ' <span class="badge warn">计算异常</span>' : "") + '</td>' +
+        '<td class="mono small">' + esc(r.report_period || "—") + '</td>' +
+        '<td class="num">' + (r.coverage_pct == null ? "—" : fmtNum(r.coverage_pct, 1) + "%") + '</td>' +
+        '<td><input type="checkbox" class="cmp" ' + (state.compareCodes.indexOf(r.fcode) >= 0 ? "checked" : "") +
+          ' onclick="toggleCompare(\'' + esc(r.fcode) + '\')" title="加入对比（最多 3 只）">' +
+          starBtn(r.fcode) + '</td></tr>';
+    }).join("");
+    body.innerHTML =
+      "<div class='notice warn' style='margin-bottom:10px'><b>这不是正式榜单。</b>" +
+      "本组是证据不足/有限/违规的基金，不占正式榜位、不计正式排名；" +
+      "已知违规单独标红，不等同于通过。记录只对应当前筛选轮次与指标日。</div>" +
+      "<div class='table-wrap'><table><thead><tr><th>代码</th><th>名称</th><th>风格</th>" +
+      "<th>结论</th><th>约束</th><th>报告期</th><th class='num'>持仓覆盖</th><th>操作</th>" +
+      "</tr></thead><tbody>" + trs + "</tbody></table></div>" +
+      "<p class='code-hint'>" + esc(d.note || "") + " 点击代码进入详情；勾选加入对比，☆ 加入自选。</p>";
+  } catch (err) {
+    body.innerHTML = notice("持仓待核暂不可用：" + esc(err.message), "warn");
   }
 }
 

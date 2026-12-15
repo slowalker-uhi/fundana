@@ -6,6 +6,33 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.37] - 2026-12-15
+
+Stage 6.24：恢复每日最新净值/指标链路，并把可见成果做到 PC 主榜与自选页。
+
+### Data / Daily
+- **DATA-METRIC-01**：`daily` 在发布门禁（coverage/hold）未通过时仍对当日已有可信 NAV
+  的基金刷新当前指标（`metrics_current`，同一 `metrics_engine.compute_fund` 与
+  2026.12.2 契约）；发布冻结合同/旧 publication 不改。`deferred_pending_disclosure`
+  早退分支补跑 `_early_exit_tasks`，不再冻结全部独立任务。
+- **DATA-FRESH-01（本轮真实）**：按缺口清单对 12-14 补采 `em_pzd`（39/40 可补），
+  到期覆盖 7723/7987 -> 7762/7925（97.94%）、全量 7832/8746（89.55%），
+  screen_run `20261215T163131-screen-ad4ba6` nav/metric as_of 2026-12-14，gate blocks=[]。
+
+### API / Web（VISIBLE-DELIVERY-01 A + B）
+- 主榜核心默认列：基金代码与名称、风格、近3月累计、近1年累计、1年最大回撤、
+  1年持有成本（单值）、可申购、风险；Sharpe/Sortino/Calmar/规模移入列组。
+- 主榜 meta 与概览状态栏：最新可靠数据日 / 当前指标日 / 上次正式榜单日（版本）/
+  更新状态 / 榜单指标日（发布冻结）分开显示，不再把净值日当指标日。
+- 自选默认列：近3月累计、近1年累计、1年最大回撤、1年持有成本、指标截至日，
+  并支持按累计收益/回撤排序；`/api/v1/watchlist` 增加 `ret_3m_pct`、`ret_1y_pct`、
+  `metric_end_date`、`metric_as_of`。
+- 基金详情 hero：当前指标截至日、同窗1年回撤、持续计提费；/api/v1/funds 增加
+  `metric_as_of` 与指标 `start_date/end_date/computed_at`。
+- 研究页新增「持仓待核」观察分组（复用 `/api/v1/review/holdings`，按 unknown /
+  limited / violation / no_data 筛选，可进详情/加自选/加对比），不占正式榜位；
+  接口项补基金名称。
+
 ## [1.0.36] - 2026-12-15
 
 Stage 6.23 修正：成熟前瞻刷新长期被配置读取 bug 挡住（`unhashable type: 'dict'`），

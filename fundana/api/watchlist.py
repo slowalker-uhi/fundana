@@ -26,8 +26,15 @@ _SELECT_TAIL = (
     " s.style_code, p.asset_scale_billion, p.recurring_fee_pct,"
     " " + _COST_1Y + " AS cost_1y_pct,"
     " b.buyable_state, b.business_date,"
-    " m.annual_dec AS annual_1y_dec, m.sharpe AS sharpe_1y, m.mdd_dec AS mdd_1y_dec,"
+    " m.annual_dec AS annual_1y_dec, m.total_return_pct AS ret_1y_pct,"
+    " m.sharpe AS sharpe_1y, m.mdd_dec AS mdd_1y_dec,"
     " m.positive_ratio_pct AS positive_1y_pct,"
+    " m.end_date AS metric_end_date,"
+    " m3.total_return_pct AS ret_3m_pct,"
+    # 同一只基金的最新指标日期：来自按日截面 fund_metric_daily，而不是净值日。
+    " (SELECT MAX(md.as_of) FROM fund_metric_daily md"
+    "   WHERE md.fcode=w.fcode AND md.period_days=365"
+    "   AND md.formula_contract=?) AS metric_as_of,"
     " n.nav_date, n.unit_nav"
     " FROM fund_watchlist w"
     " JOIN fund f ON f.fcode=w.fcode"
@@ -38,10 +45,30 @@ _SELECT_TAIL = (
     "   AND b.business_date=(SELECT MAX(business_date) FROM fund_buyable_daily)"
     " LEFT JOIN fund_metric m ON m.fcode=w.fcode AND m.period_days=365"
     "   AND m.formula_contract=?"
+    " LEFT JOIN fund_metric m3 ON m3.fcode=w.fcode AND m3.period_days=90"
+    "   AND m3.formula_contract=?"
     " LEFT JOIN (SELECT fcode, MAX(nav_date) AS nav_date FROM fund_nav_daily GROUP BY fcode) d"
     "   ON d.fcode=w.fcode"
     " LEFT JOIN fund_nav_daily n ON n.fcode=w.fcode AND n.nav_date=d.nav_date"
 )
+
+
+def _has_table(conn, name: str) -> bool:
+    try:
+        return conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
+        ).fetchone() is not None
+    except Exception:                                     # noqa: BLE001
+        return False
+
+
+def _contract_params(conn, formula_contract: str) -> tuple[str, ...]:
+    """_SELECT_TAIL 的 formula_contract 占位符（m / m3 / 指标日期子查询）。
+
+    旧库/测试桩没有 fund_metric_daily 时子查询整段换成 NULL，占位符少一个。
+    """
+    n = 3 if _has_table(conn, "fund_metric_daily") else 2
+    return (formula_contract,) * n
 
 
 def has_group_cols(conn) -> bool:
@@ -53,8 +80,28 @@ def has_group_cols(conn) -> bool:
     return {"group_name", "updated_at"} <= cols
 
 
+def _columns(conn, table: str) -> set[str]:
+    try:
+        return {r[1] for r in conn.execute("PRAGMA table_info(%s)" % table)}
+    except Exception:                                     # noqa: BLE001
+        return set()
+
+
 def _select(conn) -> str:
-    return (_SELECT_HEAD if has_group_cols(conn) else _SELECT_HEAD_LEGACY) + _SELECT_TAIL
+    """按实际库结构拼 SELECT：老库/测试桩缺列时用 NULL 占位，不整块报错。"""
+    tail = _SELECT_TAIL
+    fm = _columns(conn, "fund_metric")
+    if "total_return_pct" not in fm:
+        tail = tail.replace("m.total_return_pct AS ret_1y_pct,", "NULL AS ret_1y_pct,")
+        tail = tail.replace("m3.total_return_pct AS ret_3m_pct,", "NULL AS ret_3m_pct,")
+    if "end_date" not in fm:
+        tail = tail.replace("m.end_date AS metric_end_date,", "NULL AS metric_end_date,")
+    if not _has_table(conn, "fund_metric_daily"):
+        tail = tail.replace(
+            " (SELECT MAX(md.as_of) FROM fund_metric_daily md"
+            "   WHERE md.fcode=w.fcode AND md.period_days=365"
+            "   AND md.formula_contract=?) AS metric_as_of,", " NULL AS metric_as_of,")
+    return (_SELECT_HEAD if has_group_cols(conn) else _SELECT_HEAD_LEGACY) + tail
 
 
 class WatchlistError(ValueError):
@@ -65,12 +112,13 @@ def list_items(conn, formula_contract: str) -> list[dict[str, Any]]:
     """按加入时间倒序列出收藏，附带当前口径下的关键指标。"""
     # 同一秒内连续添加时 added_at 相同，用 rowid 兜底保证"后加的在前面"
     rows = conn.execute(_select(conn) + " ORDER BY w.added_at DESC, w.rowid DESC",
-                        (formula_contract,)).fetchall()
+                        _contract_params(conn, formula_contract)).fetchall()
     return [dict(r) for r in rows]
 
 
 def get(conn, fcode: str, formula_contract: str) -> dict[str, Any] | None:
-    row = conn.execute(_select(conn) + " WHERE w.fcode=?", (formula_contract, fcode)).fetchone()
+    row = conn.execute(_select(conn) + " WHERE w.fcode=?",
+                       _contract_params(conn, formula_contract) + (fcode,)).fetchone()
     return dict(row) if row else None
 
 

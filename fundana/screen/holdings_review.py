@@ -41,8 +41,10 @@ def pending(conn, run_id: str | None = None, *, limit: int = 200,
     run = dict(run)
     as_of = run.get("metric_as_of") or run.get("nav_as_of")
     rows = conn.execute(
-        "SELECT fcode, style_code, layer_reached, reason_codes_json FROM screen_decision"
-        " WHERE run_id=? AND reason_codes_json LIKE ? ORDER BY fcode LIMIT ?",
+        "SELECT d.fcode, d.style_code, d.layer_reached, d.reason_codes_json,"
+        " (SELECT name FROM fund f WHERE f.fcode=d.fcode) AS name"
+        " FROM screen_decision d"
+        " WHERE d.run_id=? AND d.reason_codes_json LIKE ? ORDER BY d.fcode LIMIT ?",
         (run_id, "%" + REASON_PREFIX + "%", int(limit))).fetchall()
 
     if style_limits is None:
@@ -63,6 +65,7 @@ def pending(conn, run_id: str | None = None, *, limit: int = 200,
                                limits=limits)
         except Exception as exc:                         # noqa: BLE001
             items.append({"fcode": r["fcode"], "style": style,
+                          "name": r["name"],
                           "layer_reached": r["layer_reached"],
                           "unknown_constraints": [c.split(REASON_PREFIX, 1)[1]
                                                   for c in codes],
@@ -70,6 +73,7 @@ def pending(conn, run_id: str | None = None, *, limit: int = 200,
             continue
         items.append({
             "fcode": r["fcode"], "style": style,
+            "name": r["name"],
             "layer_reached": r["layer_reached"],
             "state": el["constraint_state"],
             "label": el["label"],

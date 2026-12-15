@@ -1117,7 +1117,7 @@ class Handler(BaseHTTPRequestHandler):
             "SELECT r.run_id, r.business_date,"
             " COALESCE(p.nav_as_of, r.nav_as_of) AS nav_as_of,"
             " COALESCE(p.metric_as_of, r.metric_as_of) AS metric_as_of,"
-            " r.freshness_json, p.generation"
+            " r.freshness_json, p.generation, p.created_at AS published_at"
             " FROM publication p JOIN screen_run r ON r.run_id=p.run_id"
             " WHERE p.status='committed' ORDER BY p.generation DESC LIMIT 1").fetchone()
         if not run:
@@ -1251,6 +1251,8 @@ class Handler(BaseHTTPRequestHandler):
                          "board_label": labels_mod.label_board(board), "total": total,
                          "limit": limit, "offset": offset, "dedupe": dedupe or None,
                          "nav_as_of": nav_as_of, "metric_as_of": metric_as_of,
+                         "generation": run["generation"],
+                         "published_at": run["published_at"],
                          # freshness_status 仍指"发布时点是否及时"，保留旧键名兼容；
                          # 当前时效另给 freshness_current，不再混为一谈。
                          "freshness_status": fresh.get("status"),
@@ -1760,6 +1762,7 @@ class Handler(BaseHTTPRequestHandler):
             " raw_sharpe, raw_sortino, raw_calmar,"
             " sharpe_cap_hit, sortino_cap_hit, calmar_cap_hit,"
             " risk_estimable, risk_estimable_reason, max_gap_days, obs_freq_days,"
+            " start_date, end_date, computed_at,"
             " undefined_reasons_json"
             " FROM fund_metric WHERE fcode=? AND formula_contract=?"
             " ORDER BY period_days", (fcode, self._contract()))]
@@ -1799,6 +1802,11 @@ class Handler(BaseHTTPRequestHandler):
         latest_nav = conn.execute(
             "SELECT nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily"
             " WHERE fcode=? ORDER BY nav_date DESC LIMIT 1", (fcode,)).fetchone()
+        # 最新指标日期（按日截面），不是最新净值日；两者可能不同，页面必须分开写。
+        metric_as_of_row = conn.execute(
+            "SELECT MAX(as_of) FROM fund_metric_daily WHERE fcode=? AND period_days=365"
+            " AND formula_contract=?", (fcode, self._contract())).fetchone()
+        metric_as_of = metric_as_of_row[0] if metric_as_of_row else None
         buyable = conn.execute(
             "SELECT business_date, purchase_status, redemption_status, buyable_state,"
             " next_open_date, min_purchase, fee_pct FROM fund_buyable_daily"
@@ -1869,6 +1877,7 @@ class Handler(BaseHTTPRequestHandler):
                                "holding_history": exposure_mod.fund_history(conn, fcode),
                                "buyable": dict(buyable) if buyable else None,
                                "latest_nav": dict(latest_nav) if latest_nav else None,
+                               "metric_as_of": metric_as_of,
                                "nav_bounds": dict(nav_bounds) if nav_bounds else None,
                                "labels": labels,
                                "tail": dict(tail) if tail else None,

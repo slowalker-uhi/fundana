@@ -7,7 +7,7 @@
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-2,112%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0080-blue)](#架构与目录)
-[![image](https://img.shields.io/badge/image-fundana%3A1.0.36-informational)](#维护升级与恢复)
+[![image](https://img.shields.io/badge/image-fundana%3A1.0.37-informational)](#维护升级与恢复)
 
 ---
 
@@ -50,6 +50,16 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 | ![概览](docs/images/overview.png) | ![榜单](docs/images/rankings.png) | ![详情](docs/images/fund.png) |
 
 概览顶部只有**一条**状态栏：正式净值日、指标日、覆盖状态、陈旧度。点开才看到每个数据集的 as_of / available_at / 是否冻结——这三个值不允许互相回填。
+
+### 每日更新与可见交付（长期原则）
+
+- **最新可靠数据日 / 当前指标日 / 上次正式榜单日** 分开显示：净值日不是指标日，当前指标日
+  也不是发布冻结日；榜单行使用发布冻结口径，自选/详情使用最新可信指标并标出指标截至日。
+- 每日任务在主窗口（07:30 / 22:50 +08:00）自动更新：最新可信 NAV -> 单基金当前指标 ->
+  当日数据/指标状态；只有覆盖（全量 ≥88% 且严格到期 ≥97%）、日期证据、风险等全部门通过
+  才更新正式榜单与日报。门禁未过时保留上一版正式榜并在页面如实标注，不降门槛、不伪造日期。
+- 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
+  影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
 ## 4. 快速开始
 
