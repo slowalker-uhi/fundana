@@ -6,6 +6,37 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.35] - 2026-12-15
+
+Stage 6.23 第一批：修 strict due 证据链（DUE-01）与早退分支的独立任务（HOLD-02），
+按排序披露收紧持仓集中度上界（D-157 数学），并在主榜显示发布暂停状态。
+
+### Fixed
+- **DUE-01 strict due 读数丢失**：`coverage_policy.decide()` 只把 summarize() 的子集拷进
+  policy 顶层，漏了 `due_strict`，`coverage_evidence.build()` 读不到 → 证据写成
+  `due_strict_97={den:0, source:"unavailable"}`。真实 12-14 读数是 7723/7987=96.6946%
+  （needed 7748，shortfall 25），门禁仍是阻断，但理由从"无法计算"变成真实缺口。
+  build() 顶层优先、缺失回落同一份 `params.due_strict` 并记 `source_path`。
+- **HOLD-02 早退分支独立任务停摆**：daily 在 run_context 覆盖门禁、deferred_pending_disclosure、
+  coverage_evidence 不合格、skip_decision（no_new_effective_date）四处提前 return，到不了
+  hold 分支。新增 `_early_exit_tasks()` 复用 `_post_publish_independent(screen_run=None,
+  publication_id=None)`，四处早退都跑维护采集/raw 证据/生命周期/成熟前瞻刷新；
+  无 screen_run 时 shadow_rank 记 `skipped:no_screen_run`。
+
+### Changed
+- **D-157 排序披露收紧集中度上界**：季报前五/半年报前十是按权重排序的披露，未披露单券不可能
+  大于已披露末位 → top1 上界=下界；top10 上界=已披露合计+min(未观测质量,(10-k)×末位权重)。
+  155 只 L8H 只读复算：unknown 148→144、limited 5→9、no_data 2、violation 0。
+- **主榜显示发布暂停**：`web/app.js` 读取 `GET /api/v1/publish/hold`，hold 生效时在榜单
+  meta 行显示「当前正式榜暂停更新（原因，自 …）」，并把历史"状态：合格"改写为
+  「发布当时通过 · 当前暂停更新」——历史发布与当前状态分开。
+
+### 验证（实际执行）
+- 新增 tests/test_stage623_due_strict_evidence.py（4）、test_stage623_hold02_early_exit.py（3）、
+  test_stage623_holdings_math.py（7）全部通过；holdings/daily/policy_skip 相关用例通过。
+- 只读重建 12-15 context 证据：due_strict_97=7723/7987=96.6946%，source=policy_due_strict。
+- 前端：node --check、scripts/ci/static_assets.py、scripts/check_ui_contract.py 通过。
+
 ## [1.0.34] - 2026-12-15
 
 Stage 6.22 的第一批软件载体：把「暂停发布」与「采集停摆」拆开，纠正上一轮把比率

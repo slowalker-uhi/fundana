@@ -174,6 +174,27 @@ function coverageHtml(parts) {
   return '<span class="' + (parts.legacy ? "muted" : "") + '" title="' + esc(parts.title) + '">' +
     esc(parts.text) + "</span>";
 }
+/* ── 发布暂停（OPS-01 / D-157）：hold 生效时榜单上的"合格"只代表发布当时 ──
+   /api/v1/publish/hold 是唯一真源；不缓存失败结果，页面降级为不显示暂停条。 */
+var _holdCache;
+async function getHold() {
+  if (_holdCache !== undefined) return _holdCache;
+  try {
+    const res = await api("/publish/hold");
+    _holdCache = res.data || null;
+  } catch (e) { _holdCache = null; }
+  return _holdCache;
+}
+function holdBannerText(hold) {
+  if (!hold || !hold.active) return null;
+  const since = String(hold.set_at || "").slice(0, 16).replace("T", " ");
+  return "当前正式榜暂停更新（" + (hold.reason || "未注明原因") +
+    (since ? "，自 " + since : "") + "）";
+}
+function markHeldStatus(text) {
+  return String(text || "").replace("状态：合格", "状态：发布当时通过 · 当前暂停更新");
+}
+
 /* 榜单 meta 没有 coverage，单独取一次并缓存（404 时留 null，页面降级） */
 var _coverageCache;
 async function getCoverage() {
@@ -2286,7 +2307,13 @@ async function loadRankings() {
     const el = document.getElementById("rank-meta");
     if (el) {
       var bits = [];
+      const hold = await getHold();
       const covParts = coverageParts(await getCoverage(), { nav_as_of: meta.nav_as_of });
+      if (hold && hold.active) {
+        // 历史发布的"合格"必须与当前状态分开：当前已暂停正式更新
+        covParts.text = markHeldStatus(covParts.text);
+        bits.push(holdBannerText(hold));
+      }
       bits.push(covParts.text);
       el.title = covParts.title;
       if (meta.metric_as_of) bits.push("指标 " + meta.metric_as_of);
