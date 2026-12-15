@@ -98,13 +98,19 @@ class Top5ScopeTest(Base):
 
         el = H.eligibility(self.conn, "016662", "2026-12-13", kind=risk_gate.bond_kind)
         self.assertFalse(el["qualified"])
-        self.assertEqual(el["state"], H.QUALITY_INSUFFICIENT)
-        self.assertIn("scope_top5", el["reasons"])
+        # D-157：不再用"scope 不是 full"当结论，而是逐约束给出无法证明的原因。
+        self.assertEqual(el["state"], H.HOLDINGS_UNKNOWN)
+        self.assertIn("holdings_unknown:convertible", el["reasons"])
         self.assertEqual(el["holdings_scope"], H.SCOPE_TOP5)
         self.assertEqual(el["holdings_evidence_quality"], H.QUALITY_INSUFFICIENT)
         self.assertAlmostEqual(el["holdings_coverage_pct"], 20.68 / 95.59 * 100, places=2)
-        self.assertIn("证据不足", el["label"])
+        self.assertIn("持仓待核", el["label"])
         self.assertEqual(el["detail"]["certified_absence"], False)
+        # 转债下界 0、上界 = 未观测质量（95.59-20.68）+ 身份未知 0 → 远大于 5% 限值
+        conv = next(c for c in el["constraints"] if c["name"] == "convertible")
+        self.assertEqual(conv["verdict"], H.VERDICT_UNKNOWN)
+        self.assertAlmostEqual(conv["known_lb"], 0.0, places=4)
+        self.assertGreater(conv["upper_bound"], conv["limit"])
 
     def test_top10_is_insufficient(self):
         self.fund(alloc=ALLOC)
@@ -115,7 +121,7 @@ class Top5ScopeTest(Base):
                                ("240013", "23国债13", 2.0, "rate")])
         el = H.eligibility(self.conn, "016662", "2026-12-13", kind=risk_gate.bond_kind)
         self.assertEqual(el["holdings_scope"], H.SCOPE_TOP10)
-        self.assertIn("scope_top10", el["reasons"])
+        self.assertIn("holdings_unknown:convertible", el["reasons"])
         self.assertFalse(el["qualified"])
 
 
@@ -135,7 +141,9 @@ class FullDisclosureTest(Base):
 
         el = H.eligibility(self.conn, "016662", "2026-12-13", kind=risk_gate.bond_kind)
         self.assertTrue(el["qualified"], el["reasons"])
-        self.assertEqual(el["state"], H.QUALITY_QUALIFIED)
+        self.assertEqual(el["state"], H.HOLDINGS_QUALIFIED)
+        self.assertEqual(el["constraint_state"], H.HOLDINGS_QUALIFIED)
+        self.assertIn(el["label"], ("持仓证据完整",))
         self.assertEqual(el["holdings_scope"], H.SCOPE_FULL)
         self.assertEqual(el["holdings_identity_state"], H.IDENTITY_STATE_RESOLVED)
         self.assertGreaterEqual(el["holdings_coverage_pct"], 95.0)
@@ -218,9 +226,11 @@ class IdentityTest(Base):
         self.assertAlmostEqual(ev["classes"]["unknown"]["pct"], 6.99)
 
         el = H.eligibility(self.conn, "016662", "2026-12-13", kind=risk_gate.bond_kind)
-        self.assertIn("insufficient_identity", el["reasons"])
-        self.assertEqual(el["holdings_identity_state"], H.IDENTITY_STATE_INSUFFICIENT)
+        # 身份未知 6.99% 不能默认成 0：转债下界 0、上界 6.99% > 5% 限值 → 无法证明通过
+        self.assertIn("holdings_unknown:convertible", el["reasons"])
+        self.assertEqual(el["holdings_identity_state"], H.IDENTITY_STATE_BOUNDED)
         self.assertFalse(el["qualified"])
+        self.assertEqual(el["state"], H.HOLDINGS_UNKNOWN)
 
     def test_resolved_identity_clears_insufficiency(self):
         self._full_with_unknown()
@@ -275,10 +285,9 @@ class Real472007Test(Base):
 
         el = H.eligibility(self.conn, "472007", "2026-12-13", kind=risk_gate.bond_kind)
         self.assertFalse(el["qualified"])
-        self.assertIn("scope_top5", el["reasons"])
-        self.assertIn("insufficient_identity", el["reasons"])
+        self.assertIn("holdings_unknown:convertible", el["reasons"])
         self.assertEqual(el["holdings_scope"], H.SCOPE_TOP5)
-        self.assertEqual(el["holdings_identity_state"], H.IDENTITY_STATE_INSUFFICIENT)
+        self.assertEqual(el["holdings_identity_state"], H.IDENTITY_STATE_BOUNDED)
 
     def test_472007_rate_like_style_ignores_identity_worst_case(self):
         # 利率/指数类只查集中度：身份未知不可能翻转结论，不该被身份判死。
@@ -289,8 +298,12 @@ class Real472007Test(Base):
                            limits={"convertible_block": float("inf"),
                                    "credit_issuer_block": float("inf"),
                                    "credit_top3_block": float("inf")})
-        self.assertNotIn("insufficient_identity", el["reasons"])
-        self.assertIn("scope_top5", el["reasons"])       # 口径不足仍然隔离
+        # 利率类没有转债/信用集中度这两条硬门 → not_applicable，不是 unknown
+        conv = next(c for c in el["constraints"] if c["name"] == "convertible")
+        self.assertEqual(conv["verdict"], H.VERDICT_NA)
+        # 但债券集中度（top1/top10）仍然因为披露不全而无法证明 → 依旧隔离
+        self.assertIn("holdings_unknown:top1", el["reasons"])
+        self.assertEqual(el["state"], H.HOLDINGS_UNKNOWN)
 
 
 class MigrationTest(unittest.TestCase):
@@ -405,7 +418,8 @@ class EngineWiringTest(Base):
         elig, blocked = engine._holdings_gate(self.conn, "016662", "bond_pure",
                                               "2026-12-13", risk)
         self.assertTrue(blocked)
-        self.assertIn("scope_top5", elig["reasons"])
+        self.assertIn("holdings_unknown:convertible", elig["reasons"])
+        self.assertEqual(risk["summary"]["holdings_constraint_state"], H.HOLDINGS_UNKNOWN)
         self.assertEqual(risk["summary"]["holdings_scope"], H.SCOPE_TOP5)
         self.assertEqual(risk["summary"]["holdings_evidence_quality"],
                          H.QUALITY_INSUFFICIENT)

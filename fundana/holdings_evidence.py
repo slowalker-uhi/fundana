@@ -633,52 +633,261 @@ def _worst_case_identity(ev: dict, limits: dict) -> list:
     return out
 
 
-def eligibility(conn, fcode: str, as_of: str, *, kind=None, bond_alloc_pct=None,
-                limits=None, max_age_days: int = DEFAULT_MAX_AGE_DAYS,
-                lookback: int = DEFAULT_LOOKBACK) -> dict:
-    """把持仓证据压成资格结论：qualified / insufficient（不进榜）。
+# ── 逐约束证据（D-157 / Stage 6.22）────────────────────────────
+# 旧实现把「披露范围」当唯一结论：scope != full 一律 insufficient。这会让
+# 016662 这类"前五披露但上限可靠"的基金被永久拒之门外，也让真正的风险结论
+# （转债上界、单发行人上界）看不见。这里改成**逐约束**给三样东西：
+#   * 可靠已知下界 known_lb（只含已披露且身份已知的部分，只会偏低）；
+#   * 保守上界 upper_bound = known_lb + 未观测质量 + 身份未知质量；
+#   * 判定 verified_pass / limited_pass / unknown / known_violation / not_applicable。
+# 规则：不得超过 X —— 下界已超 X 即 known_violation；只有上界 ≤ X 才 pass；
+# 其余 unknown（进观察池，不占正式榜位）。不允许把未知默认成 0 或 credit。
+VERDICT_PASS = "verified_pass"
+VERDICT_LIMITED = "limited_pass"
+VERDICT_UNKNOWN = "unknown"
+VERDICT_VIOLATION = "known_violation"
+VERDICT_NA = "not_applicable"
 
-    证据不足（披露深度不够、版本对不上、身份可能翻转硬门）一律 insufficient，
-    不再默认「没有风险信号 = 通过」。
+HOLDINGS_QUALIFIED = "holdings_qualified"
+HOLDINGS_LIMITED = "holdings_limited"
+HOLDINGS_UNKNOWN = "holdings_unknown"
+HOLDINGS_VIOLATION = "holdings_violation"
+HOLDINGS_NO_DATA = "holdings_no_data"
+
+# 约束名 -> (limit 键, 取值方式)：class=类别权重；issuer=发行人集中度；
+# bond_top1/bond_top10=单券/前十券集中度。单位一律"占基金资产净值的百分点"。
+CONSTRAINT_KINDS = {
+    "convertible": ("convertible_block", "class"),
+    "credit_issuer": ("credit_issuer_block", "issuer"),
+    "credit_top3": ("credit_top3_block", "issuer_top3"),
+    "top1": ("top1_block", "bond_top1"),
+    "top10": ("top10_block", "bond_top10"),
+}
+
+
+def _issuer_tops(conn, rows, cache: dict) -> dict:
+    """已披露债券按发行人聚合：最大单一发行人、前三合计、可归因质量。
+
+    发行人只认身份台账/名称锚点给出的 `issuer`；没有 issuer 的行属于"身份未知"，
+    既不并入 credit，也不当作 0 —— 它们单独计进身份未知质量。
     """
+    per_issuer: dict[str, float] = {}
+    known_mass = 0.0
+    for r in rows:
+        pct = float(r.get("pct") or 0.0)
+        key = (r.get("code") or "", r.get("name") or "")
+        info = cache.get(key)
+        if info is None:
+            info = resolve_bond_identity(conn, key[0], key[1])
+            cache[key] = info
+        issuer = (info or {}).get("issuer")
+        if issuer:
+            per_issuer[issuer] = per_issuer.get(issuer, 0.0) + pct
+            known_mass += pct
+    if not per_issuer:
+        return {"top1": 0.0, "top3": 0.0, "known_mass": 0.0, "issuers": 0}
+    vals = sorted(per_issuer.values(), reverse=True)
+    return {"top1": round(vals[0], 4), "top3": round(sum(vals[:3]), 4),
+            "known_mass": round(known_mass, 4), "issuers": len(vals)}
+
+
+def _limit_value(limits: dict, key: str):
+    """取硬门限值；inf 表示该风格没有这条约束（not_applicable），不是 0。"""
+    val = limits.get(key)
+    if val is None:
+        return None
+    try:
+        val = float(val)
+    except (TypeError, ValueError):
+        return None
+    if val == float("inf"):
+        return None
+    return val
+
+
+def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
+                         bond_alloc_pct=None, limits=None,
+                         max_age_days: int = DEFAULT_MAX_AGE_DAYS,
+                         lookback: int = DEFAULT_LOOKBACK) -> dict:
+    """逐约束给出下界/上界/判定；输入与 evidence() 同一份（同 as_of、同版本）。"""
     limits = dict(DEFAULT_LIMITS, **(limits or {}))
     alloc = bond_alloc_pct if bond_alloc_pct is not None else bond_alloc_pct_of(conn, fcode, as_of)
     ev = evidence(conn, fcode, as_of, kind=kind, bond_alloc_pct=alloc,
                   max_age_days=max_age_days, lookback=lookback)
-    reasons = []
     if not ev.get("available"):
-        reasons.append(str(ev.get("reason") or "no_holdings"))
+        reason = str(ev.get("reason") or "no_holdings")
+        out = []
+        for name, (key, _mode) in CONSTRAINT_KINDS.items():
+            limit = _limit_value(limits, key)
+            out.append({"name": name, "limit": limit,
+                        "verdict": VERDICT_NA if limit is None else VERDICT_UNKNOWN,
+                        "known_lb": None, "upper_bound": None, "unknown_mass": None,
+                        "basis": "no_holdings", "reason": reason,
+                        "period": ev.get("report_period")})
+        return {"fcode": fcode, "as_of": str(as_of)[:10], "available": False,
+                "reason": reason, "scope": ev.get("scope"),
+                "evidence_quality": ev.get("evidence_quality"),
+                "constraints": out, "state": HOLDINGS_NO_DATA,
+                "bond_alloc_pct": alloc if alloc is not None else ev.get("bond_alloc_pct")}
+
+    rows = _period_rows(conn, fcode, ev["report_period"])
+    cache: dict = {}
+    classes = ev.get("classes") or {}
+    sum_pct = ev.get("sum_pct")
+    ident_unknown = float(ev.get("identity_unknown_pct") or 0.0)
+    full = ev.get("scope") == SCOPE_FULL
+    pcts = sorted((float(r.get("pct") or 0.0) for r in rows), reverse=True)
+    top1_bond = pcts[0] if pcts else 0.0
+    top10_bond = sum(pcts[:10]) if pcts else 0.0
+    issuer = _issuer_tops(conn, rows, cache)
+
+    # 未观测质量 = 债券占净比 - 已披露合计。两者缺一就 unknown，绝不"用 100 减"。
+    unobserved = None
+    if alloc is not None and sum_pct is not None:
+        unobserved = max(0.0, float(alloc) - float(sum_pct))
+    max_mass = float(alloc) if alloc is not None and alloc > 100.0 else 100.0
+
+    def _unknown_mass():
+        if unobserved is None:
+            return None
+        return round(unobserved + ident_unknown, 4)
+
+    def _bound(lb):
+        unknown = _unknown_mass()
+        if unknown is None:
+            return None
+        return round(min(max_mass, lb + unknown), 4)
+
+    out = []
+    for name, (key, mode) in CONSTRAINT_KINDS.items():
+        limit = _limit_value(limits, key)
+        entry = {"name": name, "limit": limit, "period": ev.get("report_period"),
+                 "basis": ("holdings_full" if full else "holdings_partial"),
+                 "unknown_mass": _unknown_mass(), "scope": ev.get("scope")}
+        if limit is None:
+            entry.update({"verdict": VERDICT_NA, "known_lb": None, "upper_bound": None,
+                          "reason": "not_applicable_for_style"})
+            out.append(entry)
+            continue
+        if mode == "class":
+            cls = classes.get(name) or {}
+            lb = float(cls.get("pct") or 0.0)
+            entry["class_basis"] = cls.get("basis")
+        elif mode == "issuer":
+            lb = issuer["top1"]
+        elif mode == "issuer_top3":
+            lb = issuer["top3"]
+        elif mode == "bond_top1":
+            lb = top1_bond
+        else:
+            lb = top10_bond
+        ub = _bound(lb)
+        entry["known_lb"] = round(lb, 4)
+        entry["upper_bound"] = ub
+        if lb > limit + 1e-9:
+            entry["verdict"] = VERDICT_VIOLATION
+            entry["reason"] = "known_lower_bound_exceeds_limit"
+        elif ub is None:
+            entry["verdict"] = VERDICT_UNKNOWN
+            entry["reason"] = "unbounded_unknown_mass"
+        elif ub <= limit + 1e-9:
+            exact = (full and ident_unknown <= 1e-9 and unobserved is not None
+                     and unobserved <= 1e-9)
+            entry["verdict"] = VERDICT_PASS if exact else VERDICT_LIMITED
+            entry["reason"] = None if exact else "limited_disclosure_bound_satisfied"
+        else:
+            entry["verdict"] = VERDICT_UNKNOWN
+            entry["reason"] = "unknown_mass_may_exceed_limit"
+        out.append(entry)
+
+    verdicts = [c["verdict"] for c in out]
+    if VERDICT_VIOLATION in verdicts:
+        state = HOLDINGS_VIOLATION
+    elif VERDICT_UNKNOWN in verdicts:
+        state = HOLDINGS_UNKNOWN
+    elif VERDICT_LIMITED in verdicts:
+        state = HOLDINGS_LIMITED
+    elif VERDICT_PASS in verdicts:
+        state = HOLDINGS_QUALIFIED
     else:
-        scope = ev.get("scope")
-        if scope != SCOPE_FULL:
-            reasons.append("scope_%s" % (scope or "unknown"))
-        if ev.get("version_state") == "mismatch":
-            reasons.append("version_unavailable")
-        if ev.get("content_hash_match") is False:
-            reasons.append("content_hash_mismatch")
-        if _worst_case_identity(ev, limits):
-            reasons.append("insufficient_identity")
-    identity_state = ev.get("identity_state") or IDENTITY_STATE_INSUFFICIENT
-    if "insufficient_identity" in reasons:
-        identity_state = IDENTITY_STATE_INSUFFICIENT
-    if reasons:
-        quality = QUALITY_INSUFFICIENT
-    elif (ev.get("coverage_pct") is not None and float(ev["coverage_pct"]) < 95.0) \
-            or identity_state == IDENTITY_STATE_BOUNDED:
-        quality = QUALITY_LIMITED
+        state = HOLDINGS_UNKNOWN      # 全 not_applicable：没有可证明结论，不冒充通过
+    return {"fcode": fcode, "as_of": str(as_of)[:10], "available": True,
+            "report_period": ev.get("report_period"), "scope": ev.get("scope"),
+            "evidence_quality": ev.get("evidence_quality"),
+            "bond_alloc_pct": alloc, "sum_pct": sum_pct,
+            "unobserved_pct": None if unobserved is None else round(unobserved, 4),
+            "identity_unknown_pct": ident_unknown,
+            "issuer": issuer, "top1_bond_pct": round(top1_bond, 4),
+            "top10_bond_pct": round(top10_bond, 4),
+            "constraints": out, "state": state,
+            "version": ev.get("version"), "version_state": ev.get("version_state"),
+            "available_at": ev.get("available_at"),
+            "detail": ev}
+
+
+def eligibility(conn, fcode: str, as_of: str, *, kind=None, bond_alloc_pct=None,
+                limits=None, max_age_days: int = DEFAULT_MAX_AGE_DAYS,
+                lookback: int = DEFAULT_LOOKBACK) -> dict:
+    """把逐约束证据压成资格结论（D-157）。
+
+    * known_violation → 不进榜（可复现：哪条约束、下界多少、限值多少）；
+    * unknown         → 进观察池「持仓待核」，不占正式榜位；
+    * limited_pass    → 允许正式，标"有限披露，适用约束证据满足"；
+    * verified_pass   → 完整披露且身份闭环。
+
+    旧口径（scope != full 一律 insufficient）不再作为判定，但 detail 仍保留
+    scope/coverage/identity，供报告解释与对照。
+    """
+    ce = evaluate_constraints(conn, fcode, as_of, kind=kind, bond_alloc_pct=bond_alloc_pct,
+                              limits=limits, max_age_days=max_age_days, lookback=lookback)
+    violations = [c["name"] for c in ce["constraints"] if c["verdict"] == VERDICT_VIOLATION]
+    unknowns = [c["name"] for c in ce["constraints"] if c["verdict"] == VERDICT_UNKNOWN]
+    limited = [c["name"] for c in ce["constraints"] if c["verdict"] == VERDICT_LIMITED]
+    reasons: list = []
+    if not ce.get("available"):
+        reasons.append("holdings:%s" % (ce.get("reason") or "no_holdings"))
+    reasons.extend("holdings_violation:%s" % n for n in violations)
+    reasons.extend("holdings_unknown:%s" % n for n in unknowns)
+    ev = ce.get("detail") or {}
+    if ev.get("version_state") == "mismatch":
+        reasons.append("version_unavailable")
+    if ev.get("content_hash_match") is False:
+        reasons.append("content_hash_mismatch")
+
+    qualified = bool(ce.get("available")) and not violations and not unknowns
+    if violations:
+        state = HOLDINGS_VIOLATION
+    elif not ce.get("available"):
+        state = HOLDINGS_NO_DATA
+    elif unknowns:
+        state = HOLDINGS_UNKNOWN
+    elif limited:
+        state = HOLDINGS_LIMITED
     else:
-        quality = QUALITY_QUALIFIED
+        state = HOLDINGS_QUALIFIED
+    quality = (QUALITY_QUALIFIED if state == HOLDINGS_QUALIFIED else
+               QUALITY_LIMITED if state == HOLDINGS_LIMITED else QUALITY_INSUFFICIENT)
+    if violations:
+        label = "持仓风险已知超限（%s）" % "、".join(violations)
+    elif unknowns:
+        label = "持仓待核（无法证明满足：%s）" % "、".join(unknowns)
+    elif not ce.get("available"):
+        label = "持仓证据不可用（%s）" % (ce.get("reason") or "no_holdings")
+    elif limited:
+        label = "有限披露，适用约束证据满足（%s）" % "、".join(limited)
+    else:
+        label = "持仓证据完整"
     return {
         "fcode": fcode,
         "as_of": str(as_of)[:10],
-        "qualified": not reasons,
-        "state": QUALITY_QUALIFIED if not reasons else QUALITY_INSUFFICIENT,
+        "qualified": qualified,
+        "state": state,
         "reasons": reasons,
-        "label": ("持仓证据不足（%s）" % "、".join(reasons)) if reasons else "持仓证据完整",
-        # 最小字段（榜单/详情/审计共用）
+        "label": label,
+        # 最小字段（榜单/详情/审计共用，保持既有键名不破坏消费者）
         "holdings_scope": ev.get("scope"),
         "holdings_coverage_pct": ev.get("coverage_pct"),
-        "holdings_identity_state": identity_state,
+        "holdings_identity_state": ev.get("identity_state"),
         "holdings_evidence_quality": quality,
         "report_period": ev.get("report_period"),
         "available_at": ev.get("available_at"),
@@ -687,7 +896,16 @@ def eligibility(conn, fcode: str, as_of: str, *, kind=None, bond_alloc_pct=None,
         "items_count": ev.get("items_count"),
         "sum_pct": ev.get("sum_pct"),
         "unknown_pct": ev.get("identity_unknown_pct"),
+        "constraints": ce["constraints"],
+        "constraint_state": ce["state"],
+        "unknown_constraints": unknowns,
+        "violated_constraints": violations,
+        "limited_constraints": limited,
         "detail": ev,
+        "constraint_evidence": {k: ce.get(k) for k in
+                                ("unobserved_pct", "identity_unknown_pct", "issuer",
+                                 "top1_bond_pct", "top10_bond_pct", "bond_alloc_pct",
+                                 "sum_pct", "scope")},
     }
 
 
