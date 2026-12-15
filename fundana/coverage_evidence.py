@@ -141,12 +141,19 @@ def build(report: dict[str, Any] | None, *, business_date: str,
         full["source"] = "unavailable"
         full["pass"] = False
     by_class = policy.get("by_class") or {}
-    _strict = policy.get("due_strict") or {}
+    # DUE-01：strict 读数历史上只写在 policy["params"]["due_strict"] 里（decide()
+    # 顶层漏拷），导致 build() 读不到 → source=unavailable / den=0。顶层优先，
+    # 缺失时回落到同一份 params（同一 summarize 输出，不是另一套数字）。
+    _strict = policy.get("due_strict") or (policy.get("params") or {}).get("due_strict") or {}
     due_strict = _gate(_strict.get("covered"), _strict.get("denominator"), DUE_THRESHOLD,
                        extra={"needed": _strict.get("needed"),
                               "shortfall": _strict.get("shortfall"),
+                              "slack": _strict.get("slack"),
                               "reasons": policy.get("due_strict_reasons"),
-                              "source": "policy_due_strict" if _strict else "unavailable"})
+                              "source": "policy_due_strict" if _strict else "unavailable",
+                              "source_path": ("policy.due_strict" if policy.get("due_strict")
+                                              else ("policy.params.due_strict" if _strict
+                                                    else None))})
     due = _gate(policy.get("verified_due_covered"), policy.get("due_universe_size"),
                 DUE_THRESHOLD, extra={"by_class": by_class,
                                       "unknown_or_unverified_due":

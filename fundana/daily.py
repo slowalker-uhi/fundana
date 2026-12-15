@@ -584,6 +584,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         detail.pop("defer", None)
         if decision["defer"]:
             stages.append({"stage": "deferred_pending_disclosure", "ok": True, **detail})
+            _early_exit_tasks(cfg, conn, run_id, as_of or nav_date, stages, say,
+                              verbose=verbose, fetcher=fetcher)
             db.finish_run(conn, run_id, "skipped",
                           notes=json.dumps(detail, ensure_ascii=False)[:900])
             say(f"快照 {nav_date} 当日披露未完成（候选 {detail.get('candidate_date')} "
@@ -598,6 +600,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
             # 采集已完成、只是当日数据不满足发布资格：受控跳过，不记 failed。
             detail.update(block)
             stages.append({"stage": "run_context", "ok": True, "blocked": True, **detail})
+            _early_exit_tasks(cfg, conn, run_id, as_of or nav_date, stages, say,
+                              verbose=verbose, fetcher=fetcher)
             db.finish_run(conn, run_id, "skipped",
                           notes=json.dumps(detail, ensure_ascii=False)[:900])
             say(f"快照 {nav_date} 覆盖门禁未通过（{','.join(block['blocked_by'])}），"
@@ -619,6 +623,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                            "coverage_evidence_blocked_by": _ev_codes,
                            "target_nav_date": _ev.get("target_nav_date")})
             stages.append({"stage": "run_context", "ok": True, "blocked": True, **detail})
+            _early_exit_tasks(cfg, conn, run_id, as_of or nav_date, stages, say,
+                              verbose=verbose, fetcher=fetcher)
             db.finish_run(conn, run_id, "skipped",
                           notes=json.dumps(detail, ensure_ascii=False)[:900])
             say(f"快照 {nav_date} 覆盖证据不合格（{','.join(_ev_codes)}），"
@@ -686,6 +692,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                       "same_day_revisions": rev_n,
                       "reason": skip_reason}
             stages.append({"stage": "controlled_skip", "ok": True, **detail})
+            _early_exit_tasks(cfg, conn, run_id, as_of or nav_date, stages, say,
+                              verbose=verbose, fetcher=fetcher)
             db.finish_run(conn, run_id, "skipped", notes=json.dumps(detail, ensure_ascii=False))
             return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
                     "as_of": as_of, "prev_max_nav_date": prev_max,
@@ -1097,7 +1105,7 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     return out
 
 
-def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: str,
+def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: str | None,
                               stages: list, say, *, publication_id: str | None,
                               verbose: bool = False, fetcher=None) -> dict[str, Any]:
     """发布之后（或发布被 hold 时）仍然必须跑完的独立任务。
@@ -1186,20 +1194,24 @@ def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: st
         stages.append({"stage": "forward", "ok": False, "error": str(exc)[:200]})
         say(f"前瞻刷新失败（不阻断）：{exc}")
 
-    # v9 同池影子排序（只读复算）
+    # v9 同池影子排序（只读复算）。早退路径（覆盖/日期门禁跳过、无新有效日）没有
+    # screen_run，跳过并留 stage，不把“没有可影子复算的榜单”当成失败。
     shadow_result = None
-    try:
-        from .screen import shadow_rank
-        shadow_result = shadow_rank.run(conn, cfg, screen_run)
-        meta = shadow_result["meta"]
-        stages.append({"stage": "shadow_rank", "ok": True,
-                       "core10_overlap": meta["core10"]["overlap"],
-                       "core50_overlap": meta["core50"]["overlap"]})
-        say(f"v9 shadow：core10 重叠 {meta['core10']['overlap']}/10，"
-            f"core50 重叠 {meta['core50']['overlap']}/50")
-    except Exception as exc:                                 # noqa: BLE001
-        stages.append({"stage": "shadow_rank", "ok": False, "error": str(exc)[:200]})
-        say(f"v9 shadow 失败（不阻断）：{exc}")
+    if not screen_run:
+        stages.append({"stage": "shadow_rank", "ok": True, "skipped": "no_screen_run"})
+    else:
+        try:
+            from .screen import shadow_rank
+            shadow_result = shadow_rank.run(conn, cfg, screen_run)
+            meta = shadow_result["meta"]
+            stages.append({"stage": "shadow_rank", "ok": True,
+                           "core10_overlap": meta["core10"]["overlap"],
+                           "core50_overlap": meta["core50"]["overlap"]})
+            say(f"v9 shadow：core10 重叠 {meta['core10']['overlap']}/10，"
+                f"core50 重叠 {meta['core50']['overlap']}/50")
+        except Exception as exc:                             # noqa: BLE001
+            stages.append({"stage": "shadow_rank", "ok": False, "error": str(exc)[:200]})
+            say(f"v9 shadow 失败（不阻断）：{exc}")
 
     # 影子前瞻：冻结需要 publication_id；hold 期间只保留已有 cohort 的刷新
     try:
@@ -1229,6 +1241,26 @@ def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: st
         stages.append({"stage": "db_optimize", "ok": False, "error": str(exc)[:200]})
         say(f"SQLite optimize 失败（不阻断）：{exc}")
     return {"ok": True}
+
+
+def _early_exit_tasks(cfg, conn, run_id: str, as_of: str | None, stages: list, say, *,
+                      verbose: bool = False, fetcher=None) -> None:
+    """HOLD-02：受控跳过/等待披露等**早退**分支也要跑的独立任务。
+
+    Stage 6.22 只把发布后任务抽成共用函数，但 daily 在 run_context 覆盖门禁、
+    deferred_pending_disclosure、no_new_effective_date 等位置**提前 return**，
+    这些分支到不了 hold 分支，导致维护采集 / raw 证据巡检 / 生命周期 /
+    已到期前瞻刷新 全部停摆。这里复用同一个 `_post_publish_independent`：
+    没有 screen_run 时不冻结新 cohort、不做 shadow 排序，只做与发布无关的事实更新。
+    失败只记 stage，不影响本轮 skip 结论。
+    """
+    try:
+        _post_publish_independent(cfg, conn, run_id, as_of or "", None, stages, say,
+                                  publication_id=None, verbose=verbose, fetcher=fetcher)
+        stages.append({"stage": "independent_tasks_on_early_exit", "ok": True})
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "independent_tasks_on_early_exit", "ok": False,
+                       "error": str(exc)[:200]})
 
 
 def main(cfg=None, conn=None, **kw) -> dict[str, Any]:

@@ -957,6 +957,16 @@ def decide(conn, cfg, report: dict[str, Any], business_date: str, *,
         "full_threshold": res.get("full_threshold"),
         "due_pass": res.get("due_pass"),
         "full_pass": res.get("full_pass"),
+        # DUE-01（Stage 6.23）：strict 到期的结构化读数必须出现在 policy 顶层。
+        # 之前只放在 params 里，coverage_evidence.build() 读 policy["due_strict"]
+        # 读不到 → 证据写成 due_strict_97 unavailable/den=0，把"真实 96.7% 差 25 只"
+        # 说成了"无法计算"。读数齐全后，证据里的 num/den/shortfall 才是真的。
+        "due_strict": res.get("due_strict"),
+        "due_strict_pass": res.get("due_strict_pass"),
+        "due_attainment": res.get("due_attainment"),
+        "full_attainment": res.get("full_attainment"),
+        "grace_not_due": res.get("grace_not_due"),
+        "due_obligation_mix": res.get("due_obligation_mix"),
         "by_class": res.get("by_class"),
         "params": res.get("params"),
     })
