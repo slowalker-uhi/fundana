@@ -916,7 +916,7 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         say("正式发布处于独立暂停：%s（自 %s）。本轮只做采集/研究，不写 publication。"
             % (hold_state.get("reason") or "unspecified", hold_state.get("set_at") or "?"))
         _post_publish_independent(cfg, conn, run_id, as_of, screen_run, stages, say,
-                                  publication_id=None)
+                                  publication_id=None, verbose=verbose, fetcher=fetcher)
         db.finish_run(conn, run_id, "skipped",
                       notes="publish_hold:" + str(hold_state.get("reason") or "")[:120])
         out.update({"status": "held",
