@@ -386,8 +386,14 @@ def _ledger_conn() -> sqlite3.Connection:
     return conn
 
 
-def _write_manifest(path: Path, *, created_at="2026-12-12T12:27:59+08:00",
+def _write_manifest(path: Path, *, created_at=None,
                     sha="a" * 64, generation=101):
+    if created_at is None:
+        # 相对当前时间：固定日期会在 72h 后越过 RISK_MEDIUM 的 max_age_hours，
+        # 让这条恢复点测试随日历“变坏”（CI 2026-12-15 真实失败）。
+        from datetime import datetime, timedelta
+        created_at = (datetime.now().astimezone()
+                      - timedelta(hours=1)).isoformat(timespec="seconds")
     path.mkdir(parents=True, exist_ok=True)
     (path / "fundana.db").write_bytes(b"db")
     (path / backup_mod.MANIFEST).write_text(json.dumps({

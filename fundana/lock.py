@@ -256,17 +256,20 @@ class Lease:
             self.lost = True
             self.lost_reason = "no_owner"
             return False
+        # 同一个 now 既写库又记内存：两次 _now() 跨秒会让 last_beat_at 与
+        # daily_lock.heartbeat_at 不一致（CI 偶发断言失败的真实原因）。
+        now = _now()
         cur = self.conn.execute(
             "UPDATE daily_lock SET heartbeat_at=? WHERE lock_name=? AND owner=?"
             " AND fence=? AND released_at IS NULL",
-            (_now(), self.name, self.owner, int(self.fence or 0)))
+            (now, self.name, self.owner, int(self.fence or 0)))
         self.conn.commit()
         if not cur.rowcount:
             self.lost = True
             self.lost_reason = "heartbeat_rejected"
             return False
         self.beats += 1
-        self.last_beat_at = _now()
+        self.last_beat_at = now
         return True
 
     def check(self) -> bool:
