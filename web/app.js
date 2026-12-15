@@ -1662,8 +1662,8 @@ function riskBadge(r) { return '<td class="small">' + riskInner(r) + "</td>"; }
    - code/name 合并成「基金」一列（原两列 22 字符宽，只装一个代码）；
    - 「所在榜单」在单榜页面恒为常数，移出核心视图（仍在全部字段里）。
    旧的 35 列一个都没删：全部字段 / 列组选择 / CSV 导出仍然拿得到。 */
-var RANK_CORE_KEYS = ["idx", "rank", "fund", "style", "annual_1y", "mdd",
-  "sharpe", "fee", "buyable", "scale"];
+var RANK_CORE_KEYS = ["idx", "rank", "fund", "style", "ret_3m", "annual_1y", "mdd",
+  "fee", "buyable"];
 
 /* 列组：核心（默认）/ +风险比率 / +区间收益 / 全部字段。
    组只是「多显示几列」，不改变任何一列的计算或排序语义。 */
@@ -1816,7 +1816,7 @@ var RANK_COLUMN_SPECS = [
     title: function (ctx) { return rankPeriodTitle(ctx); },
     cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_1m_pct, r.annual_1m_dec); } },
   { key: "ret_3m", label: function (ctx) { return rankPeriodLabel(ctx, "近3月"); },
-    cls: "num", core: false, sortable: true,
+    cls: "num", core: true, sortable: true,
     title: function (ctx) { return rankPeriodTitle(ctx); },
     cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_3m_pct, r.annual_3m_dec); } },
   { key: "ret_6m", label: function (ctx) { return rankPeriodLabel(ctx, "近6月"); },
@@ -1829,7 +1829,7 @@ var RANK_COLUMN_SPECS = [
     cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y); } },
   { key: "mdd", label: "1年最大回撤", cls: "num", core: true, sortable: true,
     cell: function (r) { return { html: fmtPct(r.mdd_1y) }; } },
-  { key: "sharpe", label: "Sharpe", cls: "num", core: true, sortable: true, group: "risk",
+  { key: "sharpe", label: "Sharpe", cls: "num", core: false, sortable: true, group: "risk",
     title: "风险调整收益（年化超额/年化波动）。≥5 显示为「≥5」并标 *，表示评分截断值；悬停看原始值",
     cell: function (r) { return { html: fmtRatio(r, "sharpe"), cls: "num" }; } },
   { key: "sortino", label: "Sortino", cls: "num", core: false, sortable: true, group: "risk",
@@ -1887,7 +1887,7 @@ var RANK_COLUMN_SPECS = [
     cell: function (r) {
       return { cls: "num " + trendCls(r.worst_rolling90d), html: signPctPoint(r.worst_rolling90d) };
     } },
-  { key: "scale", label: "家族规模(亿)", cls: "num", core: true, sortable: true,
+  { key: "scale", label: "家族规模(亿)", cls: "num", core: false, sortable: true,
     title: "家族口径规模，投资决策的容量/清盘风险维度；规模过小、缩水本身已是告警规则（见质量页）",
     cell: function (r) { return { html: fmtNum(r.asset_scale_billion) }; } },
   { key: "share_scale", label: "份额规模(亿)", cls: "num", core: false, sortable: true,
@@ -4553,18 +4553,14 @@ async function loadWatchlist() {
           esc(r.note || "") + '" placeholder="（无备注）" onclick="event.stopPropagation()" ' +
           'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'note\',this.value)"></td>' +
         '<td class="num">' + fmtPct(r.annual_1y_dec) + '</td>' +
-        '<td class="num">' + fmtSnapRatio(r.sharpe_1y, 5, r.sharpe_cap_hit) + '</td>' +
         '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
-        '<td class="num">' + fmtPctPoint(r.positive_1y_pct, 1) + '</td>' +
-        '<td class="num">' + fmtNum(r.asset_scale_billion) + '</td>' +
         '<td>' + esc(r.buyable_label || labelOf("buyable", r.buyable_state)) + '</td>' +
         '<td><button class="ghost" onclick="event.stopPropagation();toggleWatch(\'' +
           esc(r.fcode) + '\',\'watchlist\',null)">移除</button></td></tr>';
     });
     body.innerHTML = '<div class="table-wrap"><table><thead><tr><th data-col="cmp"></th><th>代码</th><th>名称</th>' +
       '<th>风格</th><th>分组</th><th>备注</th>' + watchTh("annual_1y", "1年年化") +
-      watchTh("sharpe", "夏普") + watchTh("mdd", "1年回撤") + watchTh("positive", "日胜率") +
-      watchTh("scale", "家族规模(亿)") +
+      watchTh("mdd", "1年回撤") +
       '<th>当日申购</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
       '<p class="sub">勾选左列可加入对比（最多 3 只）；分组与备注在行内直接改，回车即保存。</p>';
   } catch (err) {
