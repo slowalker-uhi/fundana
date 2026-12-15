@@ -194,7 +194,11 @@ class FrontendContractTest(unittest.TestCase):
         keys = re.findall(r'"([a-z0-9_]+)"', m.group(1))
         self.assertNotIn("sortino", keys)
         self.assertNotIn("calmar", keys)
-        self.assertIn("sharpe", keys, "Sharpe 保留在核心视图（归入风险列组）")
+        # Stage 6.24 / VISIBLE-DELIVERY-01：核心视图改为 名称/风格/近3月/近1年/回撤/费用/可投；
+        # Sharpe 与家族规模移入风险/全部列组（仍可从列组与 CSV 取），不再占默认首屏。
+        self.assertNotIn("sharpe", keys)
+        self.assertNotIn("scale", keys)
+        self.assertIn("ret_3m", keys)
         self.assertTrue(7 <= len(keys) <= 10, keys)
 
     def test_default_route_is_rankings(self):
