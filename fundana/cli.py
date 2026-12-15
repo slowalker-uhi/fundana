@@ -1137,6 +1137,42 @@ def cmd_publish_hold(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ratio_shadow(args: argparse.Namespace) -> int:
+    """RATIO-02 比率口径影子（只读）：量化 capped 与 raw 对分位/截断的影响。
+
+    正式当前口径是 capped；本命令**不会**改榜单、不写 screen_* 表，只输出差异，
+    用来证明"raw 与 capped 最终结果相同"不等于两种口径等价。
+    """
+    from .screen import ratio_shadow
+    cfg = load_config()
+    conn = db.connect(cfg)
+    run_id = getattr(args, "run_id", None)
+    if not run_id:
+        row = conn.execute(
+            "SELECT run_id FROM screen_run ORDER BY created_at DESC LIMIT 1").fetchone()
+        if not row:
+            print("没有可用的 screen_run", file=sys.stderr)
+            return 2
+        run_id = row[0]
+    try:
+        out = ratio_shadow.profile(conn, run_id, period_days=int(args.period or 365))
+    except ValueError as exc:
+        print("[FAIL] %s" % exc, file=sys.stderr)
+        return 1
+    out_path = None
+    if args.out:
+        try:
+            p = Path(args.out)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+            out_path = str(p)
+        except OSError as exc:
+            print("[WARN] 影子结果未落盘：%s" % exc, file=sys.stderr)
+    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+    print(f"run_id={run_id}" + (f" out={out_path}" if out_path else ""))
+    return 0
+
+
 def cmd_resolve_nav(args: argparse.Namespace) -> int:
     """复核某日未证实的净值行（P0-2）。默认取库内最新净值日。"""
     from . import db as db_mod, navresolve
@@ -2679,6 +2715,13 @@ def build_parser() -> argparse.ArgumentParser:
     ph.add_argument("--run-id", default=None)
     ph.add_argument("--limit", type=int, default=10)
     ph.set_defaults(func=cmd_publish_hold)
+
+    rs = sub.add_parser("ratio-shadow",
+                        help="RATIO-02 比率口径影子：capped(正式) 与 raw(候选) 的差异（只读）")
+    rs.add_argument("--run-id", default=None, help="默认取最新 screen_run")
+    rs.add_argument("--period", type=int, default=365)
+    rs.add_argument("--out", default=None, help="影子结果 JSON 落盘路径")
+    rs.set_defaults(func=cmd_ratio_shadow)
 
     nt = sub.add_parser("notify", help="P1-10 写运维告警（可选 webhook）")
     nt.add_argument("--unit", default=None)

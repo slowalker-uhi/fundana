@@ -19,7 +19,15 @@ v2 相对 v1 的语义变更（见 docs/decisions.md ADR-050 ~ ADR-055）：
 from __future__ import annotations
 
 SCREEN_PROFILE = "bond_v1"
-SCREEN_CONTRACT = "screen-bond-v12-2026.12.14"  # v12（D-147）：比率分位/阈值/滞回改用 raw_* 原始值，截断值只留在展示层；v11：P1 长期核心观察榜 bond_long（3y 完整/5y 覆盖>=60%/经理>=730天/份额>=2亿/long_score）；P0（non_negative/3y显式/无条件q70/固定62/k=5/指标日容忍7天/规模45天滞后）；v10：周期覆盖/3y5y风险/分位母体/规模份额/经理 tenure/cap 治理；v9：增强债严格门 5/7（ADR-080）；v8：滚动持有期（ADR-073）；v7：中文数字持有期；v6：收益精选 10（ADR-072）；v5：核心精选 50（ADR-071）；v4：排序分（ADR-062）
+# v12.1（RATIO-02，2026-12-15）：正式控制组回到 **capped** 比率口径（与原 v11 同尺度，
+#   但复用 v12 已修好的分位计算 bug），2% 相对滞回不叠加；raw 口径降为独立研究影子，
+#   用独立 batch_id 与独立契约 id，不写正式榜。v12（D-147，2026-12-14）：曾把分位/
+#   动态阈值/滞回全切到 raw_*，属于超出授权的正式业务规则变更，本轮纠正。
+SCREEN_CONTRACT = "screen-bond-v12.1-2026.12.15"
+# 研究/影子契约（不发布）：raw 比率口径 + 2% 相对滞回，必须独立 batch_id。
+SCREEN_SHADOW_CONTRACTS = {"raw": "screen-bond-v12raw-2026.12.14"}
+# 历史契约：v11 正式冻结（screen-bond-v11-2026.12.7）仍按原版本冻结值复现，不复用其阈值。
+SCREEN_CONTRACT_V11 = "screen-bond-v11-2026.12.7"
 # v3：L5.5/L6C/动态费率改持有期总成本（ADR-059）；v4 只改排序键，准入不变。
 
 # ── 风格与分组 ──────────────────────────────────────────────
@@ -125,11 +133,18 @@ DYNAMIC_GATE_RULE = "composite_and_k_of_n"
 DYNAMIC_MIN_DIMENSIONS_PASSED = 5
 DYNAMIC_DIMENSIONS = ("annual_1y", "sharpe", "sortino", "calmar", "non_negative", "fee")
 
-# ── 比率指标口径（D-147，2026-12-14 起）────────────────────────
-# raw：分位、动态阈值、滞回全部用 raw_sharpe / raw_sortino / raw_calmar；
-#      截断值只用于展示与 cap_hit 标注。旧口径（capped）会把截断当成同风格中位。
-RATIO_BASIS = "raw"
-# 原始值尺度上的相对滞回带宽（与 DYNAMIC_HYSTERESIS 的绝对量取 max）
+# ── 比率指标口径（RATIO-02 / D-147 / D-158，2026-12-15 起）──────
+# 正式当前计算（FORMAL）用 **capped**：分位、动态阈值、滞回都用被 cap 截断后的
+# sharpe / sortino / calmar_dec，与原 v11 正式控制组同口径。这是 D-147 原本授权的
+# 范围（只修分位计算错误 + 专业展示），不是把 raw 扶正为正式评分。
+# raw 与「原始值尺度上的 2% 相对滞回」属于**独立候选**：只在研究/影子批次里跑，
+# 必须用独立 batch_id（例如 shadow-raw-<date>）从而不复用正式冻结阈值，
+# 且必须有完整消融与预声明研究才可能晋级（D-89 必要条件不降）。
+RATIO_BASIS = "capped"
+# 研究/影子口径：仅供显式传参（run_screen(..., ratio_basis="raw") 或 CLI --ratio-basis raw）。
+RATIO_SHADOW_BASIS = "raw"
+RATIO_BASES = ("capped", "raw")
+# 原始值尺度上的相对滞回带宽（只在 basis=raw 时生效；capped 正式口径不叠加）
 RATIO_HYSTERESIS_REL = {"sharpe_min": 0.02, "sortino_min": 0.02, "calmar_min": 0.02}
 
 # ── 双侧带滞回（ADR-050）────────────────────────────────────

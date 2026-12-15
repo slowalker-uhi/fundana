@@ -402,6 +402,18 @@ def _raw(cand: Candidate, key: str, ratio_basis: str | None = None) -> float | N
     return _m(cand, period, field)
 
 
+def _ratio_basis(value: str | None = None) -> str:
+    """解析比率口径：None -> 正式口径（capped）；只接受 T.RATIO_BASES 内的值。
+
+    正式路径不允许“猜”：传错值必须直接报错，而不是静默回落到 raw 或 capped。
+    """
+    basis = value or T.RATIO_BASIS
+    if basis not in T.RATIO_BASES:
+        raise ValueError("ratio_basis unknown: %r (allowed %s)"
+                         % (basis, T.RATIO_BASES))
+    return basis
+
+
 def compute_percentiles(cands: list[Candidate], use_style: bool = True,
                         pool_codes: set[str] | None = None,
                         dist_codes: set[str] | None = None,
@@ -564,9 +576,14 @@ def scale_pit_check(cand: Candidate) -> dict[str, Any]:
             "reason": None if ok else "not_pit"}
 
 
-def _ratio_value(cand: Candidate, period: int, field: str) -> float | None:
-    """比率指标取值：T.RATIO_BASIS=="raw" 时取 raw_*，否则取截断列（历史兼容）。"""
-    if T.RATIO_BASIS == "raw" and field in RAW_RATIO_FIELDS:
+def _ratio_value(cand: Candidate, period: int, field: str,
+                 ratio_basis: str | None = None) -> float | None:
+    """比率指标取值：basis=="raw" 时取 raw_*，否则取截断列（正式 capped 口径）。
+
+    basis 由调用方从 `dyn["ratio_basis"]` 传入——阈值是哪个尺度，比较就必须用哪个
+    尺度，不能一边用 raw 阈值一边拿 capped 数值比（会把整段基金误判为没达标）。
+    """
+    if (ratio_basis or T.RATIO_BASIS) == "raw" and field in RAW_RATIO_FIELDS:
         raw = _m(cand, period, RAW_RATIO_FIELDS[field])
         if raw is not None:
             return raw
@@ -715,6 +732,12 @@ def _holdings_gate(conn, code: str, style: str, as_of: str, risk: dict) -> tuple
         "holdings_identity_state": elig["holdings_identity_state"],
         "holdings_evidence_quality": elig["holdings_evidence_quality"],
         "holdings_eligible": elig["qualified"],
+        # D-157：逐约束结论要能被榜单/观察池/详情直接读到，而不是只剩 blocked=True
+        "holdings_constraint_state": elig.get("constraint_state"),
+        "holdings_unknown_constraints": elig.get("unknown_constraints") or [],
+        "holdings_violated_constraints": elig.get("violated_constraints") or [],
+        "holdings_limited_constraints": elig.get("limited_constraints") or [],
+        "holdings_label": elig.get("label"),
     })
     blocked = not elig["qualified"]
     if blocked:
@@ -868,8 +891,13 @@ def enhanced_relative_checks(cand: Candidate, style: str, peers: dict[str, Any] 
     return checks
 
 
-def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]],
+                       ratio_basis: str | None = None) -> dict[str, Any]:
     """按风格（样本≥15）或全局估计分位阈值；收益取 max(底线,分位)，风险费用取 min(上限,分位)。
+
+    ratio_basis（RATIO-02）：None = 正式口径 T.RATIO_BASIS（capped）；研究影子显式传
+    "raw"，此时才叠加 RATIO_HYSTERESIS_REL 的 2% 相对带宽。正式 capped 路径不叠相对
+    带宽——那是 raw 候选方案的一部分，不是已批准规则。
 
     v2（ADR-050/052）：
     * 母体由调用方传入"可投域"（L1–L5.5 通过），不再先留固定线通过者再估分位——
@@ -877,13 +905,16 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
     * 维度去掉 mdd/vol（与 calmar/vol 相关 0.62–0.89，且固定线已覆盖），保留 6 项；
     * 每条线同时给出 exit 档（enter ∓ DYNAMIC_HYSTERESIS），供已上榜者保留席位。
     """
+    basis = _ratio_basis(ratio_basis)
     out: dict[str, Any] = {"by_style": {}, "global": None, "note": "winsor 5%-95% 仅用于估阈值",
-                           "ratio_basis": T.RATIO_BASIS,
+                           "ratio_basis": basis,
                            "params": {"winsor": list(WINSOR_RANGE),
-                                      "ratio_basis": T.RATIO_BASIS,
+                                      "ratio_basis": basis,
                                       "quantiles": dict(T.DYNAMIC_QUANTILES),
                                       "min_style_n": T.DYNAMIC_MIN_STYLE_N,
-                                      "hysteresis": T.DYNAMIC_HYSTERESIS,
+                                      "hysteresis": dict(T.DYNAMIC_HYSTERESIS),
+                                      "hysteresis_rel": (dict(T.RATIO_HYSTERESIS_REL)
+                                                         if basis == "raw" else {}),
                                       "fixed": {"composite_min": T.FIXED["composite_min"]},
                                       "mother_n": len(mother)}}
     groups: dict[str, list[Candidate]] = {}
@@ -892,7 +923,7 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
 
     def estimate(members: list[Candidate], label: str) -> dict[str, Any]:
         def vals(key: str) -> list[float]:
-            raw = [_raw(c, key, T.RATIO_BASIS) for c in members]
+            raw = [_raw(c, key, basis) for c in members]
             return [v for v in raw if v is not None]
 
         def q(key: str, qq: float) -> float | None:
@@ -951,7 +982,7 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
             "dynamic_inactive": bool(comp_q is not None and comp_q < T.FIXED["composite_min"]),
             "style_floor": floor,
             "mother_n": len(members),
-            "ratio_basis": T.RATIO_BASIS,
+            "ratio_basis": basis,
             "raw_fallback_rows": {"sharpe": raw_fallback("sharpe"),
                                   "sortino": raw_fallback("sortino"),
                                   "calmar": raw_fallback("calmar")},
@@ -1000,7 +1031,10 @@ def with_band(th: dict[str, Any]) -> dict[str, Any]:
         "non_negative_min_pct": h["non_negative_1y"],
         "fee_max_pct": h["fee"],
     }
-    if T.RATIO_BASIS == "raw":
+    # 相对带宽属于 raw 候选方案：只在这份阈值确实是 raw 口径时才叠加。
+    # 用阈值自带的口径（dyn["ratio_basis"]）而不是全局常量，否则研究影子批次
+    # 传了 ratio_basis="raw" 却拿不到 2% 带，消融实验会得出错误结论。
+    if (th.get("ratio_basis") or T.RATIO_BASIS) == "raw":
         for key, rel in T.RATIO_HYSTERESIS_REL.items():
             v = out.get(key)
             if v is not None:
@@ -1050,14 +1084,15 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
     used = "global" if use_global else "style"
     suffix = "_exit" if incumbent else ""
     annual = _m(cand, 365, "annual_dec")
-    # D-147：阈值是原始值尺度，比较也必须用原始值，否则 cap=10 的基金在
-    # sortino_min=10.35 下会全部"没达标"，门禁从截断退化变成整段拒绝。
+    # D-147/RATIO-02：比较尺度必须与阈值尺度一致。阈值来自 dyn（可能是研究影子的
+    # raw 口径），这里就用同一口径取值，否则 cap=10 的基金在 raw 阈值下会被整段误拒。
+    dyn_basis = (dyn or {}).get("ratio_basis") or T.RATIO_BASIS
     values = {
         "composite": scores["composite"],
         "annual_1y": None if annual is None else annual * 100,
-        "sharpe": _ratio_value(cand, 365, "sharpe"),
-        "sortino": _ratio_value(cand, 365, "sortino"),
-        "calmar": _ratio_value(cand, 365, "calmar_dec"),
+        "sharpe": _ratio_value(cand, 365, "sharpe", dyn_basis),
+        "sortino": _ratio_value(cand, 365, "sortino", dyn_basis),
+        "calmar": _ratio_value(cand, 365, "calmar_dec", dyn_basis),
         "non_negative": _m(cand, 365, "non_negative_ratio_pct"),
         "fee": _cost_1y(cand),
     }
@@ -1088,7 +1123,7 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
         checks[name] = c
     checks["_meta"] = {"threshold_source": used, "style_n": style_dyn.get("n"),
                        "band": "exit" if incumbent else "enter",
-                       "ratio_basis": T.RATIO_BASIS,
+                       "ratio_basis": (dyn or {}).get("ratio_basis") or T.RATIO_BASIS,
                        "missing_dims": [name for name, _k, _d in DYNAMIC_FIELDS
                                         if (th or {}).get(_k + suffix) is None
                                         and (th or {}).get(_k) is None]}
@@ -1591,7 +1626,8 @@ def quality_of(cand: Candidate, sc: dict[str, Any], dyn: dict[str, Any],
 
 def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str,
                batch_id: str | None = None,
-               ctx: dict[str, Any] | None = None) -> dict[str, Any]:
+               ctx: dict[str, Any] | None = None,
+               ratio_basis: str | None = None) -> dict[str, Any]:
     """跑一轮完整筛选。
 
     batch_id 给定时：分位阈值优先取该批次冻结值（同日重跑必须一致），
@@ -1602,6 +1638,8 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     （freshness.warnings 里的 as_of_frozen_drift）。
     """
     types = fundtypes.resolve(cfg=cfg)
+    # RATIO-02：正式口径 capped；研究影子显式 ratio_basis="raw"（须独立 batch_id）。
+    basis = _ratio_basis(ratio_basis)
     # 有效净值日：回看窗口内覆盖率 >=90% 的最新日期。11-03 只有 185 只
     # 披露 11-02 净值时，as_of 必须是 10-30，而不是 MAX(nav_date)=11-02。
     universe = set(ctx["included"]) if ctx and ctx.get("included") else None
@@ -1682,11 +1720,13 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     # P0-4：正式榜分位只在可投域（L1–L5.5 通过者）内计算；观察/受限榜用
     # L1 通过者分布评分，避免 87/88 个月摊余成本定开债把 q70/q85 抬高。
     clean_mother = {c["fcode"] for c in mother if c.get("metric_comparable", True)}
-    pcts = compute_percentiles(mother, use_style=True, dist_codes=clean_mother)
+    pcts = compute_percentiles(mother, use_style=True, dist_codes=clean_mother,
+                              ratio_basis=basis)
     scores = {c["fcode"]: score_candidate(c, pcts[c["fcode"]], rank_weights, risk_cap)
               for c in mother}
     clean_l1 = {c["fcode"] for c in l1_pass if c.get("metric_comparable", True)}
-    pcts_all = compute_percentiles(l1_pass, use_style=True, dist_codes=clean_l1)
+    pcts_all = compute_percentiles(l1_pass, use_style=True, dist_codes=clean_l1,
+                                  ratio_basis=basis)
     scores_all = {c["fcode"]: score_candidate(c, pcts_all[c["fcode"]], rank_weights, risk_cap)
                   for c in l1_pass}
     for c in cands:
@@ -1754,7 +1794,7 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     freeze_skipped: str | None = None
     freeze_avail: dict[str, Any] | None = None
     if not frozen:
-        dyn = dynamic_thresholds(dyn_mother, scores)
+        dyn = dynamic_thresholds(dyn_mother, scores, ratio_basis=basis)
         freeze_avail = threshold_availability(dyn)
         if batch_id:
             # 母体为空、或 7 条必要阈值有一条没算出来，都不能固化：写进去就是
@@ -1873,7 +1913,8 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
                 passed = 0
                 risk_block = True
             if hold_block:
-                reasons.extend("holdings:%s" % r for r in hold_elig["reasons"])
+                reasons.extend((r if r.startswith("holdings") else "holdings:%s" % r)
+                               for r in hold_elig["reasons"])
                 passed = 0
         if passed:
             layer_reached = "L9"
@@ -1957,7 +1998,8 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         d["risk"] = risk
         if hold_block:
             d["reasons"] = list(d.get("reasons") or []) + [
-                "holdings:%s" % r for r in hold_elig["reasons"]]
+                (r if r.startswith("holdings") else "holdings:%s" % r)
+                     for r in hold_elig["reasons"]]
         # 观察榜/受限榜不是正式推荐：风险门 block 只记录风险原因，不把基金从
         # 观察榜里删掉。否则一只基金因缺最新持仓就被藏起来，用户看不到“它为什么
         # 被风险门拦住”；正式榜的 block 已在 L8R 单独执行，不在这里重复淘汰。
