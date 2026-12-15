@@ -1970,7 +1970,7 @@ function rankColumnCounts(ctx) {
 /* ── Stage 6.18 §11：移动端卡片视图 ─────────────────────
    390px 宽下七列数字表必然横向滚出视口，收益/回撤/可申购读不到。
    窄屏（≤760px、且未开启「全部字段」）改成卡片：每只基金一张卡，
-   收益、回撤、Sharpe、可申购四格同屏可读，点卡片进详情，
+   收益、回撤、近3月、可申购四格同屏可读，点卡片进详情，
    卡片内保留对比勾选。桌面端与「全部字段」模式仍是完整表格。 */
 /* §5.3：指标口径徽章。fund_metric 无 as_of，发布后重算会原地改值，
    必须让读者一眼看出屏幕上的数是"发布时的数"还是"后来重算的数"。 */
@@ -2005,7 +2005,7 @@ function rankCard(r, i, ctx) {
   var periodCell = rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y);
   var annual = periodCell.html;
   var mdd = fmtPct(r.mdd_1y);
-  var sharpe = fmtRatio(r, "sharpe");
+  var ret3m = signPctPoint(r.ret_3m_pct);
   var board = ctx.boardLabel ? '<span class="badge">' + esc(ctx.boardLabel) + "</span>" : "";
   var checked = state.compareCodes.indexOf(r.fcode) >= 0 ? " checked" : "";
   return '<div class="rc" data-fcode="' + esc(r.fcode) + '">' +
@@ -2017,7 +2017,7 @@ function rankCard(r, i, ctx) {
     '<div class="rc-metrics">' +
       rankMetricCell(rankPeriodLabel(ctx, "近1年"), annual, periodCell.cls) +
       rankMetricCell("最大回撤", mdd, "down") +
-      rankMetricCell("Sharpe", sharpe, "") +
+      rankMetricCell("近3月", ret3m, trendCls(r.ret_3m_pct)) +
       rankMetricCell("申赎", buyableInner(r), "") +
     "</div>" +
     '<div class="rc-actions">' +
@@ -2032,7 +2032,7 @@ function rankCards(rows, start, showRank, opts) {
   return '<div class="rank-cards">' +
     rows.map(function (r, i) { return rankCard(r, i, ctx); }).join("") +
     "</div><p class=\"muted small rank-caption\">移动端卡片视图：" +
-    "近 1 年收益、最大回撤、Sharpe、可申购同屏可读；完整表格请在桌面端查看，" +
+    "近 3 月、近 1 年收益、最大回撤、可申购同屏可读；完整表格请在桌面端查看，" +
     "或点「全部字段」切换。收益口径：" + (ctx.annual ? "年化（365 天外推）" : "区间累计（未年化）") +
     "，与桌面表格完全一致。</p>";
 }

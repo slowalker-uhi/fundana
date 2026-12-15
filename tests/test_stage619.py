@@ -214,7 +214,9 @@ class FrontendContractTest(unittest.TestCase):
         body = APP[APP.index("function rankCard("):]
         body = body[:body.index("\nfunction ")]
         self.assertIn("rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y)", body)
-        self.assertIn('fmtRatio(r, "sharpe")', body)
+        # Stage 6.24：移动卡片与桌面核心列一致，默认不再展示 Sharpe，改为近3月。
+        self.assertIn("r.ret_3m_pct", body)
+        self.assertNotIn('fmtRatio(r, "sharpe")', body)
 
     def test_mobile_card_buyable_label_not_duplicated(self):
         body = APP[APP.index("function rankCard("):]
