@@ -315,6 +315,8 @@ class Handler(BaseHTTPRequestHandler):
             self._summary()
         elif path == "/api/v1/publish/hold":
             self._publish_hold()
+        elif path == "/api/v1/review/holdings":
+            self._review_holdings(qs)
         elif path == "/api/v1/report/current":
             self._report_current()
         elif path == "/api/v1/methodology":
@@ -480,6 +482,24 @@ class Handler(BaseHTTPRequestHandler):
                    error=None if healthy else
                    {"code": "daily_unhealthy",
                     "message": _daily_unhealthy_message(data)})
+
+    def _review_holdings(self, qs) -> None:
+        """D-157：持仓待核分组（只读）。证据不足以证明每条适用硬门满足的基金，
+        不占正式榜位、不参与正式排名；返回逐约束的下界/上界/限值与原因。
+        """
+        from ..screen import holdings_review
+        conn = db.connect(self.cfg)
+        run_id = (qs.get("run_id") or [None])[0]
+        try:
+            limit = int((qs.get("limit") or ["100"])[0])
+        except (TypeError, ValueError):
+            limit = 100
+        try:
+            data = holdings_review.pending(conn, run_id, limit=limit)
+        except ValueError as exc:
+            self._json(404, False, error={"code": "unknown_run", "message": str(exc)})
+            return
+        self._json(200, True, data)
 
     def _publish_hold(self) -> None:
         """正式发布暂停状态（OPS-01 / D-157）。只读：切换只允许走 CLI 的显式 release。

@@ -1137,6 +1137,31 @@ def cmd_publish_hold(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_holdings_review(args: argparse.Namespace) -> int:
+    """D-157：持仓待核分组（只读）。列出证据不足以证明硬门满足的基金与逐约束明细。"""
+    from .screen import holdings_review
+    cfg = load_config()
+    conn = db.connect(cfg)
+    try:
+        out = holdings_review.pending(conn, getattr(args, "run_id", None),
+                                      limit=int(getattr(args, "limit", 100) or 100))
+    except ValueError as exc:
+        print("[FAIL] %s" % exc, file=sys.stderr)
+        return 1
+    summary = {k: out.get(k) for k in ("run_id", "as_of", "formula_contract",
+                                       "screen_contract", "count", "note")}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if getattr(args, "full", False):
+        print(json.dumps(out.get("items") or [], ensure_ascii=False, indent=2, default=str))
+    if getattr(args, "out", None):
+        p = Path(args.out)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str),
+                     encoding="utf-8")
+        print("out=%s" % p)
+    return 0
+
+
 def cmd_contract_audit(args: argparse.Namespace) -> int:
     """D-158：日表多契约盘点（只读）。给出每契约行数/日期范围/跨契约重复键。
 
@@ -2746,6 +2771,14 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--period", type=int, default=365)
     rs.add_argument("--out", default=None, help="影子结果 JSON 落盘路径")
     rs.set_defaults(func=cmd_ratio_shadow)
+
+    hr = sub.add_parser("holdings-review",
+                        help="D-157 持仓待核分组：证据不足以证明硬门满足的基金与逐约束明细（只读）")
+    hr.add_argument("--run-id", default=None, help="默认最新 screen_run")
+    hr.add_argument("--limit", type=int, default=100)
+    hr.add_argument("--full", action="store_true", help="输出每条明细")
+    hr.add_argument("--out", default=None, help="明细 JSON 落盘路径")
+    hr.set_defaults(func=cmd_holdings_review)
 
     ca = sub.add_parser("contract-audit",
                         help="D-158 日表多契约盘点：每契约行数/日期范围/跨契约重复键（只读）")
