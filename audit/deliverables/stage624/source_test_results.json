@@ -1,0 +1,116 @@
+{
+  "current": {
+    "stage": "Stage 6.24",
+    "updated_at": "2026-12-15T16:05:00+08:00",
+    "production": {
+      "image": "fundana:1.0.36",
+      "git_sha": "4567d8c",
+      "schema": 81
+    },
+    "hold": {
+      "active": true,
+      "set_at": "2026-12-15T11:51:12+08:00"
+    },
+    "publication": {
+      "generation": 102,
+      "nav_as_of": "2026-12-11"
+    },
+    "latest_nav": {
+      "2026-12-14": 7794,
+      "2026-12-11": 8353
+    }
+  },
+  "stage624": {
+    "due_gap_recovery": {
+      "context_id": "ff4d95f1dd69d4bcaa13f00e14da5d89",
+      "strict": {
+        "num": 7723,
+        "den": 7987,
+        "pct": 96.6946,
+        "shortfall": 25
+      },
+      "full_88": {
+        "num": 7793,
+        "den": 8746,
+        "pct": 89.1036,
+        "pass": true
+      },
+      "no_nav_should_disclose": 633,
+      "due_uncovered_by_class": {
+        "daily": 119,
+        "unknown_schedule": 68,
+        "irregular": 10,
+        "weekly": 5
+      },
+      "strict_extra_unknown_lifecycle": 62,
+      "refetch": "NOT DONE（12-14 无 nav_gap_queue 行；未建工作队列）"
+    },
+    "daily_update_pipeline": {
+      "status": "BLOCKED",
+      "last_manual_run": "20261215T152517-daily-7abec0",
+      "metric_as_of": "2026-12-11",
+      "reason": "coverage strict 96.69% < 97%；指标刷新未与发布门解耦"
+    },
+    "visible_delivery": {
+      "status": "PARTIAL",
+      "commit": "2ed18f0",
+      "ci_run": 49491252695,
+      "ci_state_at_report": "pending（未部署）",
+      "changed": [
+        "主榜核心列加近3月，移除 Sharpe/家族规模",
+        "自选列去掉 夏普/日胜率/家族规模"
+      ],
+      "not_visible_yet": true,
+      "not_done": [
+        "顶部日期口径",
+        "详情 hero",
+        "B 待核入口",
+        "C 共享对比/自选任务"
+      ]
+    },
+    "daily_report_and_publication": {
+      "status": "NOT DONE"
+    },
+    "holdings_evidence": {
+      "status": "沿用 6.23（155 只复算 unknown 144/limited 9）"
+    },
+    "screening_replay": {
+      "status": "NOT DONE"
+    },
+    "metric_contract_integrity": {
+      "status": "沿用 6.23 PARTIAL"
+    },
+    "forward_reconciliation": {
+      "status": "沿用 6.23（matured 2065）"
+    },
+    "ci_delivery": {
+      "run_1_0_36": 49486928276,
+      "run_ui": 49491252695,
+      "ui_run_state": "pending"
+    },
+    "github_delivery": {
+      "head": "2ed18f0",
+      "v1_0_36_tag_release": "未建"
+    },
+    "backup_safety": {
+      "points": [
+        "8026d743… (pre-1.0.34)",
+        "15d281a4… (daily 12:24)"
+      ],
+      "restore_drill": "NOT DONE"
+    },
+    "resource_cleanup": {
+      "removed": [
+        ".ci-image-622/622b/623/636（下载的镜像 tar，约 200MB）",
+        "audit/ui/stage623 与 stage622 旧交付目录（git 历史保留）"
+      ]
+    },
+    "decision_register": {
+      "DATA-FRESH-01": "缺口成分已查清，未补采",
+      "DATA-METRIC-01": "未做",
+      "DAILY-REPORT-01": "未做",
+      "VISIBLE-DELIVERY-01": "代码已提交（2ed18f0），CI pending，未部署",
+      "HOLD-RELEASE-01": "未做（hold 保持）"
+    }
+  }
+}
