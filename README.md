@@ -171,7 +171,7 @@ fundana/
 ├── migrations/                    75 个有序迁移（schema 0075）
 └── web/                           原生 JS 前端（无构建步骤）
 deploy/docker/                     Dockerfile / entrypoint / scheduler / healthcheck
-audit/reports/             五份固定报告（审计结论、缺陷矩阵、下一阶段、验收日志）
+audit/deliverables/stageNNN/ 每轮一个交付文件夹：五份固定报告 + 截图 ZIP + README 索引
 docs/                              运维手册与截图
 ```
 
@@ -215,7 +215,7 @@ docker run --rm --user 0 -v fundana-var:/app/var -v "$PWD/backups:/backups" \
 
 * 变更记录：[CHANGELOG.md](CHANGELOG.md)
 * 版本追溯：`git tag -n` / GitHub Releases（每个 tag 附验证方式与已知限制）
-* 当前生产：见 `audit/reports/audit_report.md` §0.0（镜像、GIT_SHA、schema、generation、自然验收进度）
+* 当前生产：见 `audit/deliverables/stage622/audit_report.md` §0.0（镜像、GIT_SHA、schema、generation、自然验收进度）
 
 本仓库**不使用 GitHub Actions**：测试、构建、验证全部在开发机与既有 Docker 环境完成（见 [AGENTS.md](AGENTS.md) §2）。
 

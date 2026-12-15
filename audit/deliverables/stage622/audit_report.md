@@ -3839,7 +3839,7 @@ UI 取证包：audit/ui/stage621/deployed/ui_screenshots_stage621_deployed.zip�
 
 > 承接 §30。本批只完成 P0 中可在一个会话内闭环的部分，其余在 §31.7 逐项标 PENDING，
 > 不把未做的写成完成。所有数字来自实际执行的命令与只读查询，脚本在 `.tmp/` 与
-> `audit/reports/source_test_results.json` 的 `stage622` 段。
+> `audit/deliverables/stage622/source_test_results.json` 的 `stage622` 段（2026-12-15 起报告与截图 ZIP 统一放在 `audit/deliverables/stageNNN/`，旧轮次本地清除）。
 
 ### 31.1 开工核验（2026-12-15 09:50–10:05 +08:00，只读）
 

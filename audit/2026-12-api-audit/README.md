@@ -1,13 +1,11 @@
-# 报告已统一到 `audit/reports/`
+# 证据目录（报告已移至 `audit/deliverables/stageNNN/`）
 
-本目录（`audit/2026-12-api-audit/`）现在只保留**证据、数据与脚本**：原始 HTTP 响应、库副本、回放与探针脚本、逐阶段 JSON 明细。
+本目录是 `audit/2026-12-api-audit/`：只保留**证据、探针脚本、原始响应、本地/回放/探针脚本、阶段 JSON 明细**。
 
-所有**报告**（主报告、结构化结果、缺陷矩阵、下一阶段计划、生产验收台账）已迁至：
+报告**不在这里**。2026-12-15 起每轮的审计报告与截图 ZIP 统一放在：
 
 ```
-fund/audit/reports/
+fund/audit/deliverables/stageNNN/
 ```
 
-历史阶段报告已于 2026-12-14 本地清除（只保留 git 历史）。更新规则见 `fund/audit/reports/README.md`。
-
-迁移时间：2026-12-10。
+旧轮次报告（含 2026-12-14 之前的 `audit/reports/` 与 `audit/ui/stageNNN/`）已于 2026-12-15 本地清除（只保留 git 历史）。更新规则见 `fund/audit/deliverables/stage622/README.md`。

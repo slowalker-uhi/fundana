@@ -136,7 +136,7 @@ class WorkflowShapeTest(unittest.TestCase):
             ignored = cfg.get("paths-ignore") or []
             self.assertTrue(ignored, "%s 应显式声明 paths-ignore（只忽略纯文档）" % event)
             for pattern in ignored:
-                self.assertTrue(pattern.endswith(".md") or pattern.startswith("audit/reports"),
+                self.assertTrue(pattern.endswith(".md") or pattern.startswith("audit/deliverables"),
                                 "paths-ignore 不该忽略可能影响测试的路径：%s" % pattern)
             self.assertNotIn("paths", cfg,
                              "%s 用 paths 白名单容易漏测；改用 paths-ignore 只排除文档" % event)

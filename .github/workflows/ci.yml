@@ -14,12 +14,12 @@ on:
     # 只忽略"不可能影响测试结果"的纯文档改动；代码/依赖/CI/Dockerfile/前端/契约一律触发。
     paths-ignore:
       - "**.md"
-      - "audit/reports/**"
+      - "audit/deliverables/**"
   pull_request:
     branches: [main]
     paths-ignore:
       - "**.md"
-      - "audit/reports/**"
+      - "audit/deliverables/**"
   workflow_dispatch:
     inputs:
       build_image:

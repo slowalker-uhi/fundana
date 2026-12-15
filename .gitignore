@@ -65,3 +65,7 @@ audit/ui/**/profile*/
 # 本地临时构建上下文（CI 镜像验证用的 sqlite fixture，不入库）
 build/
 .tmp/
+
+# 每轮交付文件夹里的截图与 ZIP 属于交付物，不进 git（报告与 README 仍提交）
+audit/deliverables/**/*.png
+audit/deliverables/**/*.zip

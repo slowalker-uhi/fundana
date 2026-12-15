@@ -10,7 +10,7 @@
 
 Stage 6.22 的第一批软件载体：把「暂停发布」与「采集停摆」拆开，纠正上一轮把比率
 口径正式切到 raw 的越界，并把持仓证据从"scope 是不是 full"改成逐风险约束的上下界。
-生产状态、遮断与真实窗口见 `audit/reports/`（本轮报告生成时点另行标注）。
+生产状态、遮断与真实窗口见 `audit/deliverables/stage622/`（本轮报告生成时点另行标注）。
 
 ### Added
 - **独立发布暂停（0081 / OPS-01 / D-157）**：`publish_hold` + `publish_hold_event`

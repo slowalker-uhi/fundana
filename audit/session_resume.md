@@ -27,3 +27,9 @@
   - 备份命令必须同时挂 `-v fundana-reports:/app/reports:ro`，否则 reports_empty → 包被标 FAILED
   - 备份容器只读挂 var 时恢复点登记会失败，需在 api 容器内 verify+record
   - CI 的 `test_batch_e.LockTest.test_lease_beat_advances_without_background_thread` 偶发（1.1s 定时断言），rerun 可过，待后续改成确定性断言
+
+## 2026-12-15 交付结构变更（用户指令 m01099）
+- 每轮报告 + 截图 ZIP 统一放 `audit/deliverables/stage622/`（本轮：5 报告 + README + ZIP），`audit/reports/` 已移除。
+- 旧轮次本地清除：`audit/ui/stage612..621`（含旧截图 ZIP）、`audit/ui/stage622`、旧报告草稿 `audit/2026-12-api-audit/stage65/_report_part*.md`。
+- 保留：`audit/2026-12-api-audit/` 原始证据/探针脚本；`audit/ui/ci/` 工具。
+- 约定已写入 AGENTS.md §7、README.md、ci.yml paths-ignore、test_ci_meta、.gitignore。
