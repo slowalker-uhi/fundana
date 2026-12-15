@@ -1033,6 +1033,15 @@ def _cmd_publish(args: argparse.Namespace, cfg, conn, lease=None) -> int:
             print("没有可发布的 screen_run")
             return 2
         run_id = row["run_id"]
+    # OPS-01：hold 生效时，手工发布连构建都不做——否则会往 reports 卷写一份
+    # “永远没人用的 revision”，并让后续 verify 看到不一致的产物。
+    from .publish import hold as hold_mod
+    try:
+        hold_mod.enforce(conn, entrypoint="cli.publish", run_id=run_id)
+    except hold_mod.PublicationHeld as exc:
+        print("[HELD] %s" % exc)
+        print(json.dumps({"hold": hold_mod.status(conn)}, ensure_ascii=False, indent=2))
+        return 3
     # P1-10：同一 screen_run 重复发布必须显式 --allow-republish，避免误触
     # 生成一个内容相同、generation 递增的“新发布”，把跟踪榜/换手统计搅乱。
     if not getattr(args, "allow_republish", False):
@@ -1072,6 +1081,59 @@ def _cmd_publish(args: argparse.Namespace, cfg, conn, lease=None) -> int:
     print(json.dumps({"run_id": run_id, "revision": built["revision_path"],
                       "generation": out["generation"], "counts": built["manifest"]["counts"],
                       "tracker": trk}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _parse_evidence(raw: str | None):
+    """release 的证据：JSON 字符串、文件路径或一句可读说明，都原样留进事件台账。"""
+    if not raw:
+        return None
+    text = str(raw).strip()
+    if text.startswith("{"):
+        return json.loads(text)
+    try:
+        p = Path(text)
+        if p.exists():
+            return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    return {"note": text}
+
+
+def cmd_publish_hold(args: argparse.Namespace) -> int:
+    """正式发布暂停状态的读取与显式切换（OPS-01 / D-157）。
+
+    * `status`：当前是否暂停、理由、谁在何时设的、最近事件与 blocked 次数；
+    * `activate`：带理由打开。采集/指标/备份/前瞻照常，只是不写新 publication；
+    * `release`：必须给 actor + reason + evidence，缺一项拒绝，并写事件。
+
+    刻意不提供“--force 解除”：暂停的解除本身必须留下证据，否则它和
+    “没人记得为什么停”没有区别。
+    """
+    from .publish import hold as hold_mod
+    cfg = load_config()
+    conn = db.connect(cfg)
+    action = getattr(args, "action", "status")
+    if action == "status":
+        out = hold_mod.status(conn)
+        out["blocked_attempts"] = hold_mod.blocked_attempts(conn)
+        out["events"] = hold_mod.events(conn, limit=int(getattr(args, "limit", 10) or 10))
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+    try:
+        if action == "activate":
+            out = hold_mod.activate(conn, args.reason, actor=args.actor, entrypoint="cli",
+                                    run_id=getattr(args, "run_id", None),
+                                    release_conditions=getattr(args, "release_conditions", None))
+        else:
+            evidence = _parse_evidence(getattr(args, "evidence", None))
+            out = hold_mod.release(conn, actor=args.actor, reason=args.reason,
+                                   entrypoint="cli", run_id=getattr(args, "run_id", None),
+                                   evidence=evidence)
+    except (ValueError, RuntimeError) as exc:
+        print("[FAIL] %s" % exc)
+        return 1
+    print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -2602,6 +2664,21 @@ def build_parser() -> argparse.ArgumentParser:
                     help="回放用：指定业务日（YYYY-MM-DD），默认取今天（Asia/Shanghai）。"
                          "只影响本轮业务日，不改变已发布历史")
     dl.set_defaults(func=cmd_daily)
+
+    ph = sub.add_parser("publish-hold",
+                        help="正式发布暂停状态（OPS-01 / D-157）：status / activate / release")
+    ph.add_argument("action", nargs="?", default="status",
+                    choices=["status", "activate", "release"])
+    ph.add_argument("--reason", default=None, help="activate / release 必填：暂停或解除的理由")
+    ph.add_argument("--actor", default=os.environ.get("FUNDANA_ACTOR") or "cli",
+                    help="操作者标识；默认取环境变量 FUNDANA_ACTOR，否则 cli")
+    ph.add_argument("--release-conditions", default=None,
+                    help="activate 时写明的解除条件（覆盖/风险/恢复点等真实依据）")
+    ph.add_argument("--evidence", default=None,
+                    help="release 证据：JSON 字符串或 JSON 文件路径（必填）")
+    ph.add_argument("--run-id", default=None)
+    ph.add_argument("--limit", type=int, default=10)
+    ph.set_defaults(func=cmd_publish_hold)
 
     nt = sub.add_parser("notify", help="P1-10 写运维告警（可选 webhook）")
     nt.add_argument("--unit", default=None)

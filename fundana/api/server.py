@@ -313,6 +313,8 @@ class Handler(BaseHTTPRequestHandler):
             self._publication()
         elif path == "/api/v1/publications/summary":
             self._summary()
+        elif path == "/api/v1/publish/hold":
+            self._publish_hold()
         elif path == "/api/v1/report/current":
             self._report_current()
         elif path == "/api/v1/methodology":
@@ -478,6 +480,19 @@ class Handler(BaseHTTPRequestHandler):
                    error=None if healthy else
                    {"code": "daily_unhealthy",
                     "message": _daily_unhealthy_message(data)})
+
+    def _publish_hold(self) -> None:
+        """正式发布暂停状态（OPS-01 / D-157）。只读：切换只允许走 CLI 的显式 release。
+
+        `active=true` 表示“采集照常、正式发布暂停”。前端据此显示
+        「上次正式发布 X；当前暂停更新/风险证据复核中」，而不是笼统的“合格”。
+        """
+        from ..publish import hold as hold_mod
+        conn = db.connect(self.cfg)
+        st = hold_mod.status(conn)
+        st["blocked_attempts"] = hold_mod.blocked_attempts(conn)
+        st["events"] = hold_mod.events(conn, limit=10)
+        self._json(200, True, st)
 
     def _publication(self) -> None:
         try:

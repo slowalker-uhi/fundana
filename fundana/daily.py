@@ -897,6 +897,37 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         db.finish_run(conn, run_id, "success")
         return out
 
+    # OPS-01 / D-157：正式发布与数据流解耦。hold 生效时本轮照常把采集、日期证据、
+    # 缺口、指标、筛选、维护采集、raw 证据巡检、成熟前瞻刷新做完，只是不写新
+    # publication、不切指针。这里必须早于签名判定：否则“榜单没变”会被记成
+    # controlled_skip，把“暂停发布”悄悄变成“无实质变化”，看不出真实原因。
+    from .publish import hold as publish_hold
+    hold_state = publish_hold.status(conn)
+    if hold_state.get("active"):
+        stages.append({"stage": "publish_hold", "ok": True,
+                       "reason": hold_state.get("reason"),
+                       "set_at": hold_state.get("set_at"),
+                       "set_by": hold_state.get("set_by"),
+                       "release_conditions": hold_state.get("release_conditions"),
+                       "screen_run": screen_run,
+                       "universe": result.get("universe"),
+                       "formal": result.get("formal"),
+                       "locked_qualified": result.get("locked_qualified")})
+        say("正式发布处于独立暂停：%s（自 %s）。本轮只做采集/研究，不写 publication。"
+            % (hold_state.get("reason") or "unspecified", hold_state.get("set_at") or "?"))
+        _post_publish_independent(cfg, conn, run_id, as_of, screen_run, stages, say,
+                                  publication_id=None)
+        db.finish_run(conn, run_id, "skipped",
+                      notes="publish_hold:" + str(hold_state.get("reason") or "")[:120])
+        out.update({"status": "held",
+                    "hold": {"reason": hold_state.get("reason"),
+                             "set_at": hold_state.get("set_at"),
+                             "set_by": hold_state.get("set_by"),
+                             "release_conditions": hold_state.get("release_conditions")},
+                    "stages": stages,
+                    "elapsed_s": round(time.monotonic() - started, 1)})
+        return out
+
     beat()
     # F-30 第二层判定（m07700 §十一）：采集与筛选都已完成，按"发布内容签名"判断
     # 这一轮是否真的改变了发布内容。签名只含净值日/指标日/配置/代码版本/各榜成员，
@@ -1000,6 +1031,18 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         # 也会让同日修正报告因 nav_as_of 更旧而被 tracker 拒绝。
         trk = tracker.update_after_publish(conn, built["revision_id"], as_of, screen_run,
                                            picks, generation=committed["generation"])
+    except publish.PublicationHeld as exc:
+        # 竞争窗口：本轮开头 hold 还是关闭的，提交前被打开。按 held 收尾，
+        # 不记成“发布异常”——否则监控会把正常的暂停判成故障。
+        publish.attempt.finish(conn, attempt_id, "held", stage="publish",
+                               detail=str(exc))
+        stages.append({"stage": "publish_hold", "ok": True, "late": True,
+                       "reason": exc.status.get("reason")})
+        db.finish_run(conn, run_id, "skipped",
+                      notes="publish_hold:" + str(exc.status.get("reason") or "")[:120])
+        out.update({"status": "held", "hold": exc.status, "stages": stages,
+                    "elapsed_s": round(time.monotonic() - started, 1)})
+        return out
     except Exception as exc:                                 # noqa: BLE001
         publish.attempt.finish(conn, attempt_id, "failed", stage="publish",
                                detail=str(exc))
@@ -1046,9 +1089,31 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         f"跟踪：新增 {trk.get('entered')} 保持 {trk.get('held')} 退出 {trk.get('exited')}"
         + (f"，替换同日快照 {len(trk.get('superseded') or [])} 份" if trk.get("superseded") else ""))
 
-    # P1-5：维护采集按到期触发（持仓/规模季度，档案/费率/经理月度）。
-    # 放在发布之后：它更新的是下一轮筛选/风险门的事实，不应回滚已发布报告；
-    # 失败只记 stage，不阻断 forward/shadow。
+    # 发布后独立任务：维护采集 / raw 证据 / 生命周期 / 前瞻 / shadow / DB optimize。
+    # 与 hold 分支共用同一实现，避免「暂停发布」和「正常发布」两条路径各自漂移。
+    _post_publish_independent(cfg, conn, run_id, as_of, screen_run, stages, say,
+                              publication_id=built["revision_id"], verbose=verbose,
+                              fetcher=fetcher)
+    return out
+
+
+def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: str,
+                              stages: list, say, *, publication_id: str | None,
+                              verbose: bool = False, fetcher=None) -> dict[str, Any]:
+    """发布之后（或发布被 hold 时）仍然必须跑完的独立任务。
+
+    这些任务都不是发布的前置条件，也都不能因为「本轮不发榜」而停：
+    * 维护采集（持仓/规模季度、档案/费率/经理月度）更新的是下一轮的事实；
+    * raw 证据巡检 + 有限重取（F-10）；
+    * 生命周期公告按月增量（清盘/合并 = 是否可投资的事实）；
+    * 前瞻：publication_id 存在时冻结新 cohort；**无论有没有新发布**都要刷新已到期的
+      老 cohort（F-67：只评估新 cohort 会让老 cohort 永远不成熟）；
+    * v9 shadow 排序（只读复算）；影子前瞻冻结需要 publication_id，hold 期间跳过；
+    * SQLite 规划器统计收尾（不做 VACUUM）。
+
+    每一步失败只记 stage，不抛出：它们都不是发布门禁。
+    """
+    # P1-5：维护采集按到期触发
     try:
         mt = maintenance.run(cfg, conn, verbose=verbose)
         stages.append({"stage": "maintenance", "ok": bool(mt.get("ok")),
@@ -1061,11 +1126,11 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         stages.append({"stage": "maintenance", "ok": False, "error": str(exc)[:200]})
         say(f"维护采集失败（不阻断）：{exc}")
 
-    # F-10：raw 证据巡检 + 有限重取。只在缺失时才动，且新响应走新身份，
-    # 不改写旧 sha；失败只记 stage。
+    # F-10：raw 证据巡检 + 有限重取（只在缺失时动，新响应走新身份，不改旧 sha）
     try:
         from .audit import raw_evidence
-        scanned = raw_evidence.scan(conn, cfg, limit=int(cfg.get("collect", "raw_gap_limit", default=500)))
+        scanned = raw_evidence.scan(conn, cfg,
+                                     limit=int(cfg.get("collect", "raw_gap_limit", default=500)))
         refetched = {"attempted": 0, "ok": 0, "failed": 0}
         if scanned.get("missing"):
             refetched = raw_evidence.refetch_missing(
@@ -1082,26 +1147,30 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         stages.append({"stage": "raw_evidence", "ok": False, "error": str(exc)[:200]})
         say(f"raw 证据巡检失败（不阻断）：{exc}")
 
-    # 生命周期公告按月增量：清盘/合并是“是否可投资”的事实，必须定期刷新；
-    # 失败只记 stage，不影响已发布报告。
-    _maybe_collect_lifecycle(conn, fetcher, today=db.today_cn(), stages=stages)
+    # 生命周期公告按月增量
+    try:
+        _maybe_collect_lifecycle(conn, fetcher, today=db.today_cn(), stages=stages)
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "lifecycle", "ok": False, "error": str(exc)[:200]})
 
-    # §15 前瞻：发布成功后冻结 cohort（正式 vs 同风格对照 vs 风险匹配对照）。
-    # 新 cohort 当天必然 not_ready；**老 cohort 必须每次日更重新评估**，否则永远不成熟（F-67）。
+    # §15 前瞻
     try:
         from . import forward as forward_mod
-        co = forward_mod.create_cohort(conn, cfg, screen_run, business_date=as_of,
-                                       publication_id=built["revision_id"], source="live")
-        # §8：本轮用哪一版输入算的，必须落进修订台账。这里能拿到的真实版本就是本次
-        # publication_id；它同时是 cohort 的冻结依据，语义一致。
-        version = built["revision_id"]
-        ev_new = forward_mod.evaluate(conn, cfg, cohort_id=co.get("cohort_id"),
-                                      inputs_version=version, reason="cohort_freeze")
+        version = publication_id or ("hold:%s" % as_of)
+        ev_new = {}
+        if publication_id:
+            co = forward_mod.create_cohort(conn, cfg, screen_run, business_date=as_of,
+                                           publication_id=publication_id, source="live")
+            ev_new = forward_mod.evaluate(conn, cfg, cohort_id=co.get("cohort_id"),
+                                          inputs_version=version, reason="cohort_freeze")
+        else:
+            co = {"cohort_id": None, "members": 0, "skipped": "publication_hold"}
         ev_due = forward_mod.evaluate(conn, cfg, due_only=True,
                                       inputs_version=version, reason="due_only_refresh")
         stages.append({"stage": "forward", "ok": True, "cohort": co.get("cohort_id"),
                        "members": co.get("members"), "matured": ev_new.get("matured"),
                        "not_ready": ev_new.get("not_ready"),
+                       "cohort_skipped": co.get("skipped"),
                        "refresh_matured": ev_due.get("matured"),
                        "refresh_not_ready": ev_due.get("not_ready"),
                        "refresh_unverifiable": ev_due.get("unverifiable"),
@@ -1109,15 +1178,15 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                        "refresh_revisions": ev_due.get("revisions"),
                        "refresh_unchanged": ev_due.get("unchanged"),
                        "refresh_trail_missing": ev_due.get("trail_missing")})
-        say(f"前瞻 cohort {co.get('cohort_id')}：成员 {co.get('members')} 只；"
+        say(f"前瞻：cohort {co.get('cohort_id') or '（hold 期间不冻结新 cohort）'}；"
             f"历史 cohort 刷新——新成熟 {ev_due.get('matured')} 条、"
             f"未到期 {ev_due.get('not_ready')} 条、不可验证 {ev_due.get('unverifiable')} 条、"
             f"留痕 {ev_due.get('revisions')} 条（同值未变 {ev_due.get('unchanged')} 条）")
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "forward", "ok": False, "error": str(exc)[:200]})
-        say(f"前瞻 cohort 建立失败（不阻断）：{exc}")
+        say(f"前瞻刷新失败（不阻断）：{exc}")
 
-    # v9 同池影子排序：只读复算，不改变发布；每日留一份 core10/core50 差异。
+    # v9 同池影子排序（只读复算）
     shadow_result = None
     try:
         from .screen import shadow_rank
@@ -1132,22 +1201,26 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         stages.append({"stage": "shadow_rank", "ok": False, "error": str(exc)[:200]})
         say(f"v9 shadow 失败（不阻断）：{exc}")
 
-    # 影子前瞻：与正式 forward_* 分表，只观察同池 v9/v10 的 core10/core50。
+    # 影子前瞻：冻结需要 publication_id；hold 期间只保留已有 cohort 的刷新
     try:
         from . import shadow_forward
-        sf = shadow_forward.record(conn, cfg, screen_run, shadow=shadow_result,
-                                   publication_id=built["revision_id"], business_date=as_of)
-        se = shadow_forward.evaluate(conn, cfg, cohort_id=sf["cohort_id"])
-        stages.append({"stage": "shadow_forward", "ok": True,
-                       "cohort": sf["cohort_id"], "members": sf["members"],
-                       "matured": se.get("matured"), "not_ready": se.get("not_ready")})
-        say(f"影子前瞻 cohort {sf['cohort_id']}：成员 {sf['members']} 条，"
-            f"已到期 {se.get('matured')} 条，未到期 {se.get('not_ready')} 条")
+        if publication_id:
+            sf = shadow_forward.record(conn, cfg, screen_run, shadow=shadow_result,
+                                       publication_id=publication_id, business_date=as_of)
+            se = shadow_forward.evaluate(conn, cfg, cohort_id=sf["cohort_id"])
+            stages.append({"stage": "shadow_forward", "ok": True,
+                           "cohort": sf["cohort_id"], "members": sf["members"],
+                           "matured": se.get("matured"), "not_ready": se.get("not_ready")})
+            say(f"影子前瞻 cohort {sf['cohort_id']}：成员 {sf['members']} 条，"
+                f"已到期 {se.get('matured')} 条，未到期 {se.get('not_ready')} 条")
+        else:
+            stages.append({"stage": "shadow_forward", "ok": True,
+                           "skipped": "publication_hold"})
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "shadow_forward", "ok": False, "error": str(exc)[:200]})
         say(f"影子前瞻失败（不阻断）：{exc}")
 
-    # SQLite 规划器统计信息收尾；很轻，不做 VACUUM（重写 8GB 库必须人工低峰执行）。
+    # SQLite 规划器统计信息收尾（不做 VACUUM）
     try:
         from . import db_maint
         db_maint.optimize(conn)
@@ -1155,7 +1228,7 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "db_optimize", "ok": False, "error": str(exc)[:200]})
         say(f"SQLite optimize 失败（不阻断）：{exc}")
-    return out
+    return {"ok": True}
 
 
 def main(cfg=None, conn=None, **kw) -> dict[str, Any]:

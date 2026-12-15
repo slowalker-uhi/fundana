@@ -328,6 +328,12 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
     传 {"reason": ..., "supersedes": <publication_id>} 时把替代关系与原因写进
     publication；不传则按常规发布（supersedes 为 NULL）。历史行不覆盖、不删除。
     """
+    # OPS-01 / D-157：独立发布闸门。hold 生效时任何入口（daily / CLI publish /
+    # 同日 revision / recovery republish）都不得写新 publication、不得切指针。
+    # 这里不接受 force：`--force` 只影响“无实质变化是否跳过”，不解除 hold。
+    # 抛 PublicationHeld 而不是返回布尔：调用方必须显式处理失败，不能继续往下走。
+    from . import hold as hold_mod
+    hold_mod.enforce(conn, entrypoint="publish.commit", run_id=run_id)
     # 门禁阻断时绝不切换 current：旧 publication 继续对外提供服务（失败保旧）
     gate = (built.get("manifest") or {}).get("gate") or {}
     if gate.get("status") == "blocked":
