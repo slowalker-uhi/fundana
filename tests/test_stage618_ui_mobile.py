@@ -35,7 +35,7 @@ class MobileCardLayoutTest(unittest.TestCase):
 
     def test_cards_cover_core_metrics(self):
         body = _fn("rankCard")
-        for label in ("近1年", "最大回撤", "Sharpe", "申赎"):
+        for label in ("近1年", "最大回撤", "近3月", "申赎"):
             self.assertIn(label, body, "卡片必须显示 %s" % label)
         self.assertIn("buyableInner(r)", body, "可申购必须复用 buyableInner，不能另写判断")
         # buyableInner 返回 {html,title}；误把它当字符串拼进模板会显示 [object Object]
@@ -43,7 +43,7 @@ class MobileCardLayoutTest(unittest.TestCase):
         self.assertIn('typeof spec === "object"', helper, "rankMetricCell 必须识别 {html,title} 对象")
         self.assertNotIn('+ html + "</b>"', helper.replace('spec.html : spec', ''), "不得直接拼未解包的对象")
         self.assertIn("fmtPct(r.mdd_1y)", body, "回撤按既有小数→百分比口径渲染")
-        self.assertIn('fmtRatio(r, "sharpe")', body, "Sharpe 必须走 ratio 三态，不得自己猜截断")
+        self.assertIn("r.ret_3m_pct", body, "Stage 6.24：移动卡片与核心列一致，显示近3月累计")
         self.assertNotIn("fmtCap", body, "旧 fmtCap 用 |v|>=cap 反推截断，已废弃")
         self.assertIn("rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y)", body,
                       "卡片收益必须与桌面表格同一口径（F-132）")
