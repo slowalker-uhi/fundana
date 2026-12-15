@@ -3928,7 +3928,7 @@ UI 取证包：audit/ui/stage621/deployed/ui_screenshots_stage621_deployed.zip�
 - GitHub Actions：run 49447093437（b53be2e）五 job success，含 **image-verify 的同一候选镜像内全量回归**
   （Stage 6.20/6.21 退化为只查健康/版本，本轮恢复）；随后 1.0.34 版本提交的 run 见 §36。
 - 提交：`18d05ac`（hold）、`37ccb3d`（RATIO-02）、`b53be2e`（逐约束持仓）、`a246e7b`/`10cb6b8`/`33b24ac`（版本与修复）。
-- 生产部署与 hold 状态见 §36；截图 ZIP 本轮未重拍（UI 未改，旧 ZIP 仍是 1.0.33 的证据）。
+- 生产部署与 hold 状态见 §36。截图：本轮未改前端，只重拍了 3 张真实生产页（榜单/自选/对比，1440×900）并打包为 ui_screenshots_stage622_deployed.zip（313,531B，sha256 dc8f2c34e54fbada199482992cfd2477d67760bb986c7d59f7fb6e83f4b9c15a），内含 facts.json 与 README，明确标注「不是完整交付包」；完整 10 场景/下载/手机回归图未重拍，旧 1.0.33 ZIP 仍是更完整证据。榜单仍显示历史「合格」而未显示 hold（已知 P0，见 §31.7）。
 
 ### 31.7 未完成（如实记录，不冒充完成）
 
