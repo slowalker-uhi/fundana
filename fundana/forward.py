@@ -28,8 +28,16 @@ NON_FORMAL_LAYERS = ("L6C", "L7", "L8")
 def _f(cfg, key: str, default):
     # F-115: dict.get 的关键字 default 只对配置对象成立，纯 dict 会抛
     # TypeError: dict.get() takes no keyword arguments。统一走位置参数。
-    v = (cfg.get("forward", {}) or {}) if cfg is not None else {}
-    return v.get(key, default)
+    # 2026-12-15（Stage 6.23）：Config.get(*keys, default=None) 的第二个位置参数
+    # 是"下一级键"而不是 default —— 传 {} 会触发 `k not in node` 的
+    # TypeError: unhashable type: 'dict'（生产 HOLD-02 早退任务 forward 失败根因）。
+    if cfg is None:
+        return default
+    if isinstance(cfg, dict):
+        v = cfg.get("forward") or {}
+    else:
+        v = cfg.get("forward", default={}) or {}
+    return v.get(key, default) if isinstance(v, dict) else default
 
 
 def _cols(conn, table: str) -> set:

@@ -6,6 +6,27 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.36] - 2026-12-15
+
+Stage 6.23 修正：成熟前瞻刷新长期被配置读取 bug 挡住（`unhashable type: 'dict'`），
+HOLD-02 早退独立任务首次真实跑通后暴露出来；同时修两条不稳定测试。
+
+### Fixed
+- **`forward._f()` 配置读取**：`cfg.get("forward", {})` 把 `{}` 当作第二个键传给
+  `Config.get(*keys, default=None)` → `TypeError: unhashable type: 'dict'`（`config/app.yaml`
+  有 `forward:` 段时必现）。所有 daily 的 forward 刷新都被 try/except 吞成 stage 失败。
+  改为：None 返回 default；dict 用 `cfg.get("forward") or {}`；Config 用
+  `cfg.get("forward", default={}) or {}`。
+- **`Lease.beat()` 心跳时间一致**：两次 `_now()` 跨秒会让 `last_beat_at` 与
+  `daily_lock.heartbeat_at` 不一致（CI 1.1s 定时断言偶发失败的真实机制）→ 用同一个 now。
+- **`test_stage616._write_manifest`** 默认 `created_at` 固定日期已超 RISK_MEDIUM 72h →
+  默认改为 now-1h，避免测试随日历腐烂（CI 2026-12-15 真实失败）。
+
+### 验证
+- tests/test_stage623_forward_config.py（4）、test_stage623_hold02_early_exit（3）、
+  test_stage623_due_strict_evidence（4）、test_stage623_holdings_math（7）通过；
+  tests.test_stage616.RecoveryIdentityTest、tests.test_batch_e.LockTest 15 项通过。
+
 ## [1.0.35] - 2026-12-15
 
 Stage 6.23 第一批：修 strict due 证据链（DUE-01）与早退分支的独立任务（HOLD-02），
