@@ -554,7 +554,18 @@ def assert_migrations_applied(conn, cfg=None, *, pending: list[str] | None = Non
     """scheduler/daily 启动时调用：有未应用迁移就拒绝跑，不替用户迁移。"""
     if pending is None:
         from . import db as db_mod
-        pending = db_mod.pending_migrations(cfg) if cfg is not None else []
+        if cfg is None:
+            pending = []
+        else:
+            try:
+                pending = db_mod.pending_migrations(cfg)
+            except db_mod.MigrationStateError as exc:
+                # F-129：台账不可判定时必须安全拒绝，不能当成"全部待迁移"继续跑。
+                raise GuardBlocked(
+                    BLOCK_IMPLICIT_MIGRATION,
+                    "迁移台账不可判定（%s）：%s；拒绝启动/日更，先人工核验数据库与备份，"
+                    "确认后用 fundana migrate --apply 显式迁移" % (exc.state, exc.detail)
+                ) from None
     if pending:
         raise GuardBlocked(BLOCK_IMPLICIT_MIGRATION,
                            "库里有 %d 个未应用迁移（%s）：日更/定时任务不做隐式迁移，"

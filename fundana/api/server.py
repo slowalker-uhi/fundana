@@ -1993,7 +1993,11 @@ def prepare_schema(cfg) -> list[str]:
     except guards.GuardBlocked as exc:
         print("服务拒绝启动：%s: %s" % (exc.code, exc.detail), flush=True)
         raise SystemExit(3) from None
-    pending = db.pending_migrations(cfg)
+    try:
+        pending = db.pending_migrations(cfg)
+    except db.MigrationStateError as exc:
+        print("启动拒绝：迁移台账不可判定（%s）：%s" % (exc.state, exc.detail), flush=True)
+        raise SystemExit(3) from None
     if not pending:
         return []
     risk = guards.classify_pending(pending)

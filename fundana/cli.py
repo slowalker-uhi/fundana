@@ -1276,7 +1276,12 @@ def cmd_migrate(args: argparse.Namespace) -> int:
             res = guards.backfill_ledger(conn, root)
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
-        pending = db_mod.pending_migrations(cfg)
+        try:
+            pending = db_mod.pending_migrations(cfg)
+        except db_mod.MigrationStateError as exc:
+            print("[FAIL] 迁移台账不可判定（%s）：%s" % (exc.state, exc.detail))
+            print("拒绝在不可判定的库上执行迁移；先核验数据库完整性与备份")
+            return 4
         info = guards.assess(conn, pending)
         info["db_path"] = str(cfg.db_path)
         if not args.apply:

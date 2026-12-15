@@ -67,26 +67,74 @@ def ensure_schema(cfg) -> list[str]:
         conn.close()
 
 
+class MigrationStateError(RuntimeError):
+    """迁移台账不可判定（损坏 / 无权限 / 有表但没有 ledger）。
+
+    F-129：这类情况**不能**退化成「全部迁移都 pending」——那会让 `migrate --apply`
+    在坏库上硬跑一遍，或者让启动检查以为"只是没迁移"。必须显式拒绝并说清是哪一种。
+    """
+
+    def __init__(self, state: str, detail: str, *, pending=None):
+        self.state = state
+        self.detail = detail
+        self.pending = pending
+        super().__init__("migration_state=%s: %s" % (state, detail))
+
+
+def migration_state(cfg) -> dict:
+    """迁移台账的三态（F-129）：ok / no_ledger / unreadable（另有 missing_db / fresh）。
+
+    * `ok`          —— ledger 可读，pending 是真实差集；
+    * `missing_db`  —— 库文件不存在（全新环境），pending=全部，走显式 migrate --apply；
+    * `fresh`       —— 库存在但**没有任何表**（空库），同样按全新初始化处理；
+    * `no_ledger`   —— 库里有表却没有 `schema_migration`：旧库/半套 schema/被删台账，
+                       这是异常，不是"全部待迁移"；
+    * `unreadable`  —— 打不开/读不了/损坏/无权限：拒绝给出 pending。
+    """
+    files = [p.name for p in sorted(MIGRATIONS.glob("*.sql"))]
+    path = Path(cfg.db_path)
+    if not path.is_file():
+        return {"state": "missing_db", "pending": files, "error": None, "tables": 0}
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=5)
+    except sqlite3.Error as exc:
+        return {"state": "unreadable", "pending": None,
+                "error": "%s: %s" % (type(exc).__name__, exc), "tables": None}
+    try:
+        try:
+            tables = [r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+                " AND name NOT LIKE 'sqlite_%'")]
+        except sqlite3.Error as exc:
+            return {"state": "unreadable", "pending": None,
+                    "error": "%s: %s" % (type(exc).__name__, exc), "tables": None}
+        if "schema_migration" not in tables:
+            if not tables:
+                return {"state": "fresh", "pending": files, "error": None, "tables": 0}
+            return {"state": "no_ledger", "pending": None, "tables": len(tables),
+                    "error": "库内有 %d 张表但没有 schema_migration 台账" % len(tables)}
+        try:
+            applied = {r[0] for r in conn.execute("SELECT version FROM schema_migration")}
+        except sqlite3.Error as exc:
+            return {"state": "unreadable", "pending": None, "tables": len(tables),
+                    "error": "schema_migration 读取失败: %s: %s" % (type(exc).__name__, exc)}
+        return {"state": "ok", "pending": [n for n in files if n not in applied],
+                "error": None, "tables": len(tables), "applied": len(applied)}
+    finally:
+        conn.close()
+
+
 def pending_migrations(cfg) -> list[str]:
     """还没应用到库里的迁移文件名（只读，不建表、不改 schema）。
 
-    serve 启动时用它判断"新代码 + 旧库"。Stage 6.9 起服务默认**拒绝**自动迁移：
-    2026-12-10 16:19 的事故就是一次性备份容器漏了 --entrypoint，入口起了 serve，
-    serve 顺手把 0056–0058 迁到了没有事前备份的生产库上。迁移必须走显式维护流程，
-    由人确认恢复点之后再执行。
+    F-129：台账不可读（unreadable）或有表但没有 ledger（no_ledger）时**抛
+    MigrationStateError**，而不是吞掉异常返回"全部迁移都 pending"——后者会让
+    调用方以为只是没迁移，进而在坏库上执行迁移或把健康状态说成"待迁移"。
     """
-    path = Path(cfg.db_path)
-    if not path.is_file():
-        return [p.name for p in sorted(MIGRATIONS.glob("*.sql"))]
-    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
-    try:
-        try:
-            applied = {r[0] for r in conn.execute("SELECT version FROM schema_migration")}
-        except sqlite3.Error:
-            applied = set()
-        return [p.name for p in sorted(MIGRATIONS.glob("*.sql")) if p.name not in applied]
-    finally:
-        conn.close()
+    st = migration_state(cfg)
+    if st["state"] in ("unreadable", "no_ledger"):
+        raise MigrationStateError(st["state"], st.get("error") or "unknown")
+    return list(st.get("pending") or [])
 
 
 def split_statements(sql: str) -> list[str]:
