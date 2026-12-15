@@ -758,6 +758,27 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
             return None
         return round(min(max_mass, lb + unknown), 4)
 
+    # D-157 §4.3：披露表若确为「按权重排序的前 N 名」（top5/top10/partial_deep），
+    # 未披露的单券不可能大于已披露末位 —— 这可以收紧单券集中度上界，且不放宽限值：
+    #   * top1：已披露最大者就是全部持仓最大者 → ub = lb（不再加未知质量）；
+    #   * top10：最多还有 (10 - k) 个名额，每个 ≤ 末位权重，且总量不超过未观测质量
+    #     → ub = lb + min(未观测质量, (10-k) × 末位权重)。
+    # 完整披露（scope=full）不套这条（不是排序表语义），保留保守上界。
+    ranked = bool(pcts)   # 披露表本身就是按权重排序的前 N 名（季报前五/半年报前十）
+    last_pct = pcts[-1] if pcts else 0.0
+    n_disclosed = len(pcts)
+
+    def _bond_bound(mode, lb):
+        unknown = _unknown_mass()
+        if unknown is None:
+            return None
+        if not ranked:
+            return round(min(max_mass, lb + unknown), 4)
+        if mode == "bond_top1":
+            return round(min(max_mass, lb), 4)
+        extra_slots = max(0, 10 - n_disclosed) * last_pct
+        return round(min(max_mass, lb + min(unknown, extra_slots)), 4)
+
     out = []
     for name, (key, mode) in CONSTRAINT_KINDS.items():
         limit = _limit_value(limits, key)
@@ -781,7 +802,7 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
             lb = top1_bond
         else:
             lb = top10_bond
-        ub = _bound(lb)
+        ub = _bond_bound(mode, lb) if mode in ("bond_top1", "bond_top10") else _bound(lb)
         entry["known_lb"] = round(lb, 4)
         entry["upper_bound"] = ub
         if lb > limit + 1e-9:

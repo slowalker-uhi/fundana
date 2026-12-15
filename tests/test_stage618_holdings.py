@@ -301,9 +301,16 @@ class Real472007Test(Base):
         # 利率类没有转债/信用集中度这两条硬门 → not_applicable，不是 unknown
         conv = next(c for c in el["constraints"] if c["name"] == "convertible")
         self.assertEqual(conv["verdict"], H.VERDICT_NA)
-        # 但债券集中度（top1/top10）仍然因为披露不全而无法证明 → 依旧隔离
-        self.assertIn("holdings_unknown:top1", el["reasons"])
-        self.assertEqual(el["state"], H.HOLDINGS_UNKNOWN)
+        # D-157 §4.3 排序披露收紧后：top1 上界=下界=11.89（≤25），
+        # top10 上界 = 44.75 + min(未观测 45.25, 剩余 5 名额 × 末位 6.99=34.95) = 79.7 ≤ 90
+        # → 有限披露但上界满足，qualified（limited），不再因 6.99% 身份未知被整只隔离。
+        top1 = next(c for c in el["constraints"] if c["name"] == "top1")
+        top10 = next(c for c in el["constraints"] if c["name"] == "top10")
+        self.assertAlmostEqual(top1["upper_bound"], top1["known_lb"], places=4)
+        self.assertAlmostEqual(top10["upper_bound"], 79.7, places=2)
+        self.assertEqual(top10["verdict"], H.VERDICT_LIMITED)
+        self.assertTrue(el["qualified"], el["reasons"])
+        self.assertEqual(el["state"], H.HOLDINGS_LIMITED)
 
 
 class MigrationTest(unittest.TestCase):
