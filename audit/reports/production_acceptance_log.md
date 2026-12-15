@@ -1193,3 +1193,65 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 - 代码 e6e0728（63 文件 / +52,599 / −123）与文档 b84477f（28 文件 / +4,021 / −108）均已推送 slowalker-uhi/fundana main。
 - tag v1.0.33（annotated → e6e0728）已推送；Release https://github.com/slowalker-uhi/fundana/releases/tag/v1.0.33 （prerelease，2026-12-14T10:02:00Z）。
 - CI：run 49242325897 五 job 全 success（含 image 构建）；run 49260087407（b84477f）backend 2,112 / skipped 1 / 64.4s、browser 与 frontend-static-verified success，image 两 job 跳过（手动触发默认关闭）。
+
+## 36. Stage 6.22 第一批生产验收记录（2026-12-15）
+
+### 36.1 接管时的真实状态（只读，09:50–10:05 +08:00）
+
+- api `fundana:1.0.33` healthy（12-14 16:54:33 起）；scheduler exited(0)（FinishedAt 12-14T16:16:35+08）。
+- 漏跑窗口：**2026-12-14 22:50、2026-12-15 07:30**（停机所致，不是受控 skip）。
+- 遗留 2 条 `running` screen run（`20261214T171531-screen-d5393b`、`20261214T170634-screen-bf8b66`），
+  由看门狗在 11:51:20 回收为 `abandoned`（"心跳停止 1115.8 / 1124.8 分钟"）。
+- 发布暂停此前无持久化实现，只能靠停容器。
+
+### 36.2 部署前保护点（10:31–11:36）
+
+- 第一次备份只挂 `fundana-var`、未挂 `fundana-reports` → 一致性检查 `reports_empty=true` →
+  包被标 `FAILED`（invalid）；该无效包与遗留 `.backup.lock` 已清理，未计入保留。
+- 第二次备份挂 `var:ro + reports:ro + backups rw`：`backups/20261215T110431-pre-1.0.34`，
+  **9,853,968,279B，valid=true，PROTECTED，含 raw.tar.gz（153MB）/reports.tar.gz（72.7MB）/
+  state.tar.gz（226MB），schema 0080，gen102，publication_during_backup=false，reports_vs_db=true**。
+- 备份容器 var 为只读 → 恢复点登记失败（`attempt to write a readonly database`）；
+  随后在 api 容器内 `backup.verify` + `guards.record(kind="protected")` 登记成功：
+  **ledger point `8026d743185230539d1b0958e41c18fa`，verified，protected，includes_raw，ledger 共 35 条**。
+- 另清理两个 12-14 旧会话留下的 running screen 状态由看门狗回收（见 36.1）。
+
+### 36.3 迁移与部署（11:49–11:51）
+
+- `docker compose stop api` → 显式迁移：
+  `docker run --rm -e FUNDANA_BACKUP_DIR=/backup -v fundana-var:/app/var -v backups:/backup:ro
+   fundana:1.0.34 -m fundana.cli migrate --apply`
+  → `applied: ["0081_publish_hold.sql"]`，`risk=low`，`ledger_backfill: scanned 21 / recorded 21`。
+- `.env` 更新 `FUNDANA_IMAGE=fundana:1.0.34`、`FUNDANA_IMAGE_ID=sha256:8715b6a1b264…`
+  → `docker compose up -d --no-deps api` → `Up (healthy)`，`/api/v1/healthz` 返回
+  `code_version=1.0.34`、`tables=98`（0081 前为 96）。
+- 镜像身份：`fundana:1.0.34` = `sha256:8715b6a1b264b1a93d8b48e96407983874bcc398c09cb282fd0c8ea2d684c394`，
+  GIT_SHA `67de3bd73d797345dbf6256ce9902ace2db7c4ae`；制品 tar.gz sha256
+  `04d18caf713934a12698c3ec401aafe41e0b5e1503a4ce9ecb90cf0d3d12aa01`，校验后 `docker load`。
+- CI：run **49452418088**（head 67de3bd）五 job；首轮 `image-verify` 的镜像内全量回归在
+  `tests.test_batch_e.LockTest.test_lease_beat_advances_without_background_thread` 上偶发失败
+  （1.1s 定时断言），`gh run rerun 49452418088 --failed` 后五 job 全 success（镜像内 2121 tests）。
+
+### 36.4 独立发布 hold 激活与首轮窗口（11:51–11:54）
+
+- `publish-hold activate --reason "Stage 6.22: 正式发布待逐约束持仓证据与日期证据复核（D-157/F-156）"
+   --actor stage6.22-lead --release-conditions "逐约束持仓证据通过 + 真实日期证据 + 匹配恢复点 + 全门通过后显式 release --evidence"`
+  → `active=true`，set_at `2026-12-15T11:51:12+08:00`；`GET /api/v1/publish/hold` 返回同一状态。
+- `docker compose up -d --no-deps scheduler`（1.0.34）→ 11:51:19 启动，
+  `scheduler up: slots=07:30,22:50 tz=Asia/Shanghai catchup=12.0h`，**触发 07:30 窗口（现在 11:51）**。
+- daily run `20261215T115120-daily-8235ea`：11:51:20 → 11:53:44，`status=skipped`，
+  `notes` 为 `controlled_skip`：`nav_date=2026-12-14`，
+  `full_88 = 7,793/8,746 = 89.1036%`（阈值 88%，**通过**），
+  **`due_strict_97 = unavailable（den=0, source=unavailable）` → `blocked_by=["due_strict_obligation_below_97"]`**。
+  → 本轮没有走到发布阶段，hold 不是本轮的决定性闸门；真正的阻断是 12-14 的"严格到期义务证据不可用"。
+- hold 闸门的真实反例：`docker exec fundana-api python -m fundana.cli publish --run-id 20261214T170125-screen-cd02fc`
+  → `[HELD] publication_held: Stage 6.22: 正式发布待逐约束持仓证据与日期证据复核（D-157/F-156）
+  （自 2026-12-15T11:51:12+08:00，入口 cli.publish）；正式发布被独立暂停，解除需显式 release，force 不能绕过`，
+  `publish_hold_event` 记 `blocked_attempt` 1 条。
+- 发布未被改动：`publication` 仍 101 行、max generation **102**、`414f6da3…`，nav/metric 2026-12-11。
+- 11:53:44 scheduler 启动 `backup --out /backup --label daily --include-raw`（每日备份，按 hold 期间"备份照常"设计）。
+
+### 36.5 本轮未做（与 §31.7 一致）
+
+- 161→2 的逐基金归因与 L1–L10 同输入全链复现；`due_strict_97` 为何在 12-14 变成 unavailable（需查义务池/生命周期证据）；
+- D-159/D-160/D-161/D-119；F-146/F-152/F-153；F-129 的生产验证与一次匹配隔离恢复；PC UI 状态与截图 ZIP。

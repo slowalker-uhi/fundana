@@ -983,3 +983,25 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-150 只修身份后缀，**没有**做族代表切换，也没有改榜单成员。
 - F-156 是**口径结构性不可达**（top5 披露 vs 要求 full），不是采集失败，也不是 raw 口径造成（capped 反事实完全相同）。
 - F-149 的 98.4% 是「派生分红被拒比例」，**不是**「事件覆盖率 98.4%」。
+
+
+## Stage 6.22 更新（2026-12-15，第一批）
+
+状态口径不变：FIXED = 代码已改且有测试/证据；PARTIAL = 部分场景已修；OPEN = 已定位未修。
+本批只做 P0 的第一层，凡未在生产验证的都不写 FIXED。
+
+| 编号 | 级别 | 状态 | 位置 | 问题 | 证据 / 处理 |
+|---|---|---|---|---|---|
+| F-110 | P0 | PARTIAL | fundana/holdings_evidence.py、screen/engine.py | 持仓证据门只认 scope=full | 新增 evaluate_constraints()（五条硬门逐条给下界/上界/限值/判定）；eligibility 输出 qualified/limited/unknown/violation/no_data；新增「持仓待核」查询（holdings_review + GET /api/v1/review/holdings + CLI holdings-review）。**未做**：80 identity / 83 scope / 72 反事实逐只归因与 L1–L10 全链复现 |
+| F-156 | P0 | PARTIAL | 同上 + publish/hold.py + 0081 | 口径结构性不可达导致 161→2 且只能停 scheduler | 真实复算 run 20261214T170125：155 L8H → unknown 148 / limited 5 / no_data 2 / violation 0；发布 hold 与采集解耦（0081 + commit 闸门 + daily held 分支）。**未做**：正式榜在新口径下重新发布与生产验证 |
+| F-157 | P2 | PARTIAL | fundana/fees/model.py | 赎回档双边 NULL 无法区分「未披露」与「全区间」 | 本批未改；仍为 PARTIAL（band_known 只解决双边 NULL 被当覆盖全部天数） |
+| F-159 | P2 | PARTIAL | fundana/metrics/contract_audit.py、metrics/pit.py | 同一 as_of 并存 12.1/12.2 两套行 | 新增只读盘点（12-11 两契约各 62,265 行/8,895 只，跨契约重复键 62,265）与显式选版守卫 read_one；读取侧按 formula_contract 锁定已确认。**未做**：12.2 单契约重算取舍与 thresholds API 身份显式化 |
+| F-129 | P1 | PARTIAL | fundana/db.py、guards.py、cli.py、api/server.py | pending_migrations 吞异常报「全部待迁移」 | 新增 migration_state()（missing_db/fresh/ok/no_ledger/unreadable）与 MigrationStateError；no_ledger/unreadable 时 guards 拒绝启动/日更、CLI/serve 非零退出；6 条反例测试通过。**未做**：生产部署验证与一次匹配隔离恢复 |
+
+**计数（Stage 6.22 第一批）**：处理 5 项 → **PARTIAL 5**（F-110 / F-156 / F-157 / F-159 / F-129），
+无新增 FIXED。原因：代码与隔离测试完成，但生产部署/正式发布/恢复演练未在本批闭环。
+
+**三态提醒**：
+- F-156 的「155 → 148 unknown / 5 limited」是**只读复算**，不是新发布；gen102 仍是 2026-12-11 的历史发布。
+- RATIO-02 把正式口径改回 capped 是**代码层**；生产生效要等 1.0.34 部署与下一次筛选。
+- F-129 的三态拒绝只在隔离库测试过；生产 schema_migration 仍为 0080，0081 需显式迁移。

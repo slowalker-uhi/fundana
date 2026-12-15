@@ -14,21 +14,21 @@
 
 ---
 
-## 0.0 current_summary（Stage 6.21，2026-12-14 17:40 +08:00）
+## 0.0 current_summary（Stage 6.22 第一批，2026-12-15 11:55 +08:00）
 
-| 项 | 当前值 |
+| 维度 | 当前值 |
 | --- | --- |
-| 生产版本 | fundana:1.0.33（sha256:60d61e42add3ecf2a030afbd7e42fb83b3fa541b5b459d4637aa4fb78b23ac95，GIT_SHA e6e0728，由 GitHub Actions run 49242325897 构建）；api healthy，scheduler **停机**（持仓门未校准） |
-| 代码 | HEAD e6e0728 已推送 slowalker-uhi/fundana；文档提交见 §30.15；工作树含 stage621 证据 |
-| 版本一致性 | 镜像标签 / config/app.yaml / fundana.__version__ / Dockerfile / healthz = 1.0.33 |
-| Schema / Generation | **0080**（80 迁移 / 96 表，本轮新增 0078 经济证据、0079 日表 raw、0080 自选分组）/ **102**（414f6da3…，nav 与 metric 均 2026-12-11） |
-| 指标契约 | fundana-risk-2026.12.2；fund_metric 80,055 行 / 8,895 只；return_evidence confirmed 57,560 / no_series 22,413 / unconfirmed 82；calc_sha 无 NULL |
-| 回归 | 宿主 2,112 tests / 12 skipped / OK（292.5s）；Actions run 49242325897 五 job 全绿 |
-| 部署 | 状态包 20261214T161637-pre-1.0.33（9.0G / PROTECTED / valid / recovery_point 79642a13…）；迁移 0078–0080；healthz tables=96 code_version=1.0.33 |
-| 自然验收 | **0/3**（1.0.33 于 12-14 部署；12-12/13 周末；持仓门未校准前不发布） |
-| 缺陷 | 已修 F-146/F-147/F-148/F-149(前半)/F-150/F-152/F-153/F-154；新开 F-156（P0 持仓门）、F-157、F-158、F-159 |
-| 关键结论 | ①单步证据分类取代「同比例即拆分」，013835 的 221.46% 被隔离而不是记成收益；②77 行冻结差异来自发布后重算，不是算式漂移；③raw 分位让 Sortino 平均位移 2.45 点；④**持仓证据门把正式榜从 161 压到 2**，须先裁决 D-157 才能发布 gen103 |
-| 未解决的风险 | 持仓门口径（F-156）、日表 12.1 旧行无 raw（F-159）、公告级分红源缺失（F-149 后半）、自然窗口无法起算 |
+| 软件版本 | **fundana:1.0.34**（sha256:8715b6a1b264b1a93d8b48e96407983874bcc398c09cb282fd0c8ea2d684c394，GIT_SHA 67de3bd73d797345dbf6256ce9902ace2db7c4ae），由 Actions run 49452418088 构建；api healthy |
+| 仓库 | HEAD 67de3bd（main，已推送）；本批提交 18d05ac / 37ccb3d / b53be2e / a246e7b / 10cb6b8 / 33b24ac / 619e59a / 67de3bd |
+| Schema / Generation | **0081**（81 迁移 / 98 表，新增 publish_hold 与 publish_hold_event）/ 仍为 **102**（414f6da3…，nav 与 metric 均为 2026-12-11；本轮无新发布） |
+| 指标契约 | fundana-risk-2026.12.2；筛选正式契约 **screen-bond-v12.1-2026.12.15（capped）**，raw 影子 screen-bond-v12raw-2026.12.14 |
+| 回归 | 新增 stage622 用例 30+ 条通过；本地全量 discover exit=0；Actions run 49452418088 五 job success（含同候选镜像内全量回归 2121 tests；首轮 image-verify 因 test_batch_e 1.1s 定时断言偶发失败，rerun --failed 后通过） |
+| 发布状态 | **publish hold 已激活**（set_at 2026-12-15T11:51:12+08:00，by stage6.22-lead）；scheduler 已恢复（1.0.34，07:30/22:50，catch-up 12h） |
+| 首个恢复后的窗口 | 2026-12-15 11:51 触发 07:30 catch-up：采集到 nav_date 2026-12-14；full_88 7,793/8,746=89.10% 通过；**due_strict_97 = unavailable（den=0）→ controlled_skip**；未写 publication |
+| 恢复点 | `backups/20261215T110431-pre-1.0.34`（9,853,968,279B，valid，PROTECTED，含 raw/reports/state，schema 0080，gen102，ledger point 8026d743185230539d1b0958e41c18fa） |
+| 自然窗口 | **0/3**（1.0.34 起算；hold 激活期间不产生新发布） |
+| 持仓证据 | 155 只 L8H 逐约束复算：unknown 148 / limited 5 / no_data 2 / violation 0（旧口径 formal=2） |
+| 关键残留 | 161→2 逐基金归因与全链影子；D-159/D-160/D-161/D-119；F-146/F-152/F-153；F-129 仅隔离验证；一次匹配隔离恢复；PC UI 状态；截图 ZIP |
 
 ## 0. 判定摘要
 
@@ -3834,3 +3834,111 @@ UI 取证包：audit/ui/stage621/deployed/ui_screenshots_stage621_deployed.zip�
 | CI | run 49242325897（e6e0728）：五 job 全 success（backend / frontend-static-verified / browser / image / image-verify），backend 2,112 tests / skipped 1 / 71.5s；run 49260087407（b84477f）：backend 2,112 / 64.4s、browser、frontend-static-verified success，image 与 image-verify skipped（手动触发默认关闭） |
 | tag | v1.0.33（annotated → e6e0728）已推送 |
 | Release | https://github.com/slowalker-uhi/fundana/releases/tag/v1.0.33 （prerelease，2026-12-14T10:02:00Z） |
+
+## 31. Stage 6.22（2026-12-15，第一批：发布 hold / 逐约束持仓 / RATIO-02 / D-158 盘点）
+
+> 承接 §30。本批只完成 P0 中可在一个会话内闭环的部分，其余在 §31.7 逐项标 PENDING，
+> 不把未做的写成完成。所有数字来自实际执行的命令与只读查询，脚本在 `.tmp/` 与
+> `audit/reports/source_test_results.json` 的 `stage622` 段。
+
+### 31.1 开工核验（2026-12-15 09:50–10:05 +08:00，只读）
+
+| 维度 | 实测 |
+| --- | --- |
+| 仓库 | `C:\Users\nick\Documents\fund\fund`，`main...origin/main` 干净，HEAD `b1aa72e`；6.22 原无任何代码改动 |
+| 生产镜像 | `fundana:1.0.33`，`sha256:60d61e42add3ecf2a030afbd7e42fb83b3fa541b5b459d4637aa4fb78b23ac95`（GIT_SHA e6e0728），api healthy |
+| scheduler | `fundana-scheduler` exited(0)，FinishedAt 2026-12-14T16:16:35+08；heartbeat `next_run 2026-12-14T22:50` |
+| schema / publication | 0080（80 迁移）；gen102 `414f6da355584fa7be935d61eb20e5ff`，nav/metric 2026-12-11 |
+| 日表 | 618,428 行；11.6=317,547 / 12.1=238,616 / 12.2=62,265（仅 12-11） |
+| 锁 / 在途 | `daily_lock` 已释放（run `20261214T170733-daily-29653b`）；遗留 2 条 `running` screen run（`20261214T171531-screen-d5393b`、`20261214T170634-screen-bf8b66`，无 run_stage） |
+| 漏跑窗口 | **2026-12-14 22:50 与 2026-12-15 07:30**（scheduler 停机所致，不是受控 skip） |
+| 备份 / 磁盘 | 13 个 PROTECTED 目录；宿主可用 330.6GB |
+
+结论：旧会话在 413 之前**没有**留下任何代码或数据改动；发布暂停此前只靠"停 scheduler"实现，
+因此采集/指标/备份/前瞻一并停摆，直接造成上述两个窗口漏跑。
+
+### 31.2 §4.1 独立发布 hold（代码实现 + 隔离验证 + 生产生效）
+
+- 迁移 `0081_publish_hold.sql`：`publish_hold`（单行）+ `publish_hold_event`（追加台账）。
+- `publish/hold.py`：`activate` 需 reason+actor；`release` 需 actor+reason+evidence；
+  `enforce()` **没有 force 形参**，任何入口都无法用 `--force` 解除。
+- 闸门装在 `publish/commit.py` 开头——全仓唯一写 `publication` 与切指针的位置，
+  因此 daily / 手工 publish / 同日 revision / recovery republish 全部被同一道闸覆盖。
+- `daily.py` 在 hold 生效时：先于签名判定进入 held 分支（避免被记成 controlled_skip），
+  采集/指标/筛选照跑，发布后独立任务（维护采集、raw 证据、生命周期、成熟前瞻刷新、
+  v9 shadow、DB optimize）抽成 `_post_publish_independent()` 两条路径共用；
+  不冻结新 cohort、不写 publication，`run.notes = publish_hold:<reason>`。
+- CLI `publish-hold status|activate|release`；API `GET /api/v1/publish/hold`（只读）。
+- 生产：**已激活**，reason=`Stage 6.22: 正式发布待逐约束持仓证据与日期证据复核（D-157/F-156）`，
+  scheduler 以 hold 模式恢复；实测见 §36。
+
+### 31.3 §4.2 逐约束持仓证据（D-157 / F-110 / F-156，代码实现 + 隔离验证）
+
+旧 `eligibility()` 的根因是 `if scope != SCOPE_FULL: reasons.append("scope_%s")`——
+把"披露范围"当成唯一结论。改为五条硬门逐条给**可靠下界 / 保守上界 / 限值 / 判定**：
+
+| 约束 | 取值 |
+| --- | --- |
+| convertible | 类别权重下界（完整期精确、部分期只取观测最大值） |
+| credit_issuer / credit_top3 | 按**可归因发行人**聚合（未知发行人不并入 credit） |
+| top1 / top10 | 已披露券的集中度 |
+| 上界 | `min(总质量上限, 下界 + 未观测质量(债券占净比−已披露合计) + 身份未知质量)` |
+
+判定：`lb > limit → known_violation`；`ub ≤ limit → verified_pass（完整且身份闭环）/ limited_pass（有限披露但上界可靠）`；
+其余 `unknown`；风格无此硬门（inf）→ `not_applicable`。`unknown` 进观察池「持仓待核」，
+不占正式榜位；`known_violation` 独立排除；不允许把未知默认成 0 或 credit。
+
+**真实复算**（只读，run `20261214T170125-screen-cd02fc`，as_of 2026-12-11，8,752 决策）：
+
+- 层分布：L9=2、L8=51、L8R=2、**L8H=155**、L7=37、L6C=1,975、L6E=855、L5.5=54、L5=1,991、L3=437、L2=1,360、L1=1,833。
+- 155 只 L8H 逐约束结果：**unknown 148 / limited 5 / no_data 2 / known_violation 0**。
+- unknown 命中约束（可重叠）：top1 150、convertible 146、credit_issuer 145、top10 138、credit_top3 126。
+- limited 命中约束：top10 17、top1 5、credit_top3 4、credit_issuer 1。
+- 含义：旧口径 formal=2；新口径下 **5 只可凭"有限披露 + 上界满足"进入正式候选**（合计 7），
+  148 只明确进入「持仓待核」并给出具体约束与上下界，0 只被判为已知违规。
+  没有放宽任何一条硬门，也没有用数量反推门槛。
+
+### 31.4 §6.2 RATIO-02：正式回到 capped，raw 降为研究影子
+
+- `SCREEN_CONTRACT = screen-bond-v12.1-2026.12.15`、`RATIO_BASIS = "capped"`；
+  2% 相对滞回只在 `basis == "raw"` 时生效；raw 影子契约 `screen-bond-v12raw-2026.12.14`，
+  必须显式 `ratio_basis="raw"` 且用独立 batch_id（否则会复用正式冻结阈值）。
+- 阈值尺度与取值尺度统一（`with_band` 看阈值自带口径；`apply_dynamic`/`_ratio_value` 按 `dyn["ratio_basis"]`）。
+- 新工具 `screen/ratio_shadow.py` + CLI `ratio-shadow`（只读，不写 screen_* 表）。
+- **真实影子**（同 run，8,428 决策，8 个风格，21,750 个配对观测）：
+  - 分位最大位移 **31.46**、均值 0.7944、位移 ≥0.05 的观测 **2,274**、最小 Spearman **0.8658**；
+  - cap_hit：sharpe 165 / sortino 1,592 / calmar 543；raw 缺失 0。
+  - 结论：**最终榜相同不能证明两种口径等价**（L8H 等后置门会掩盖前层变化）；raw 仍为候选，
+    未满足 D-89 准入条件，不晋级。
+
+### 31.5 §6.1 D-158 日表多契约盘点
+
+- 新工具 `metrics/contract_audit.py` + CLI `contract-audit`（只读）。
+- 12-11 实测：`fundana-risk-2026.12.1` 62,265 行 / 8,895 只；`fundana-risk-2026.12.2` 62,265 行 / 8,895 只；
+  **跨契约重复键 62,265**（每个 (fcode, as_of, period) 恰好两份）。
+- 读取侧 `metrics/pit.load_as_of/load_latest`、`api/rankings.py` 本来就按 `formula_contract` 锁定；
+  本轮补的是"混母体可被数出来、可被报告引用"，以及禁止隐式选版的 `read_one()` 守卫。
+- 未做：12.2 单契约的取舍与重算范围、thresholds API 的 published/current_assessment/shadow 身份显式化。
+
+### 31.6 验证与交付
+
+- 新增用例：`test_stage622_publish_hold`（10）、`test_stage622_holdings_constraints`（7）、
+  `test_stage622_ratio_shadow`（3）、`test_stage622_contract`（4）全部通过；
+  holdings / percentile / screen / daily 等既有用例全部通过；本地全量 `unittest discover` exit=0（两次）。
+- GitHub Actions：run 49447093437（b53be2e）五 job success，含 **image-verify 的同一候选镜像内全量回归**
+  （Stage 6.20/6.21 退化为只查健康/版本，本轮恢复）；随后 1.0.34 版本提交的 run 见 §36。
+- 提交：`18d05ac`（hold）、`37ccb3d`（RATIO-02）、`b53be2e`（逐约束持仓）、`a246e7b`/`10cb6b8`/`33b24ac`（版本与修复）。
+- 生产部署与 hold 状态见 §36；截图 ZIP 本轮未重拍（UI 未改，旧 ZIP 仍是 1.0.33 的证据）。
+
+### 31.7 未完成（如实记录，不冒充完成）
+
+| 项 | 状态 | 原因 |
+| --- | --- | --- |
+| 161→2 逐基金归因（80 identity / 83 scope / 72 反事实 / L1–L10 全链） | 未做 | 需专项脚本与逐只对账，本批只做了 155 只的逐约束归因 |
+| 「持仓待核」独立查询分组 | 未做 | 原因码已入库，但没有独立视图；正式榜与观察池的分组仍待接 |
+| D-159 公告级事件 / 10 zero_split / 1,529 use_growth | 未动 | 需真实公告源与事件级分母 |
+| D-160 份额影子 / D-161 费率消费者 / D-119 真实前瞻 | 未动 | 同上，本批未改 |
+| F146 计算指纹 / D-152·D-153 快照 | 未动 | 本批未改 |
+| F129 三态 + 一次匹配隔离恢复 | 未动 | 本批未改；`backups/20261215T103150-pre-1.0.34` 已建，可作恢复源 |
+| PC UI 状态与任务闭环 | 未动 | 前端未改；主榜仍可能被误读为"当前合格" |
+| 自然窗口 | 0/3 | hold 期间不产生新发布；解除后从下一交易日 22:50 起算 |
