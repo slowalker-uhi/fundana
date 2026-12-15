@@ -6,6 +6,49 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.34] - 2026-12-15
+
+Stage 6.22 的第一批软件载体：把「暂停发布」与「采集停摆」拆开，纠正上一轮把比率
+口径正式切到 raw 的越界，并把持仓证据从"scope 是不是 full"改成逐风险约束的上下界。
+生产状态、遮断与真实窗口见 `audit/reports/`（本轮报告生成时点另行标注）。
+
+### Added
+- **独立发布暂停（0081 / OPS-01 / D-157）**：`publish_hold` + `publish_hold_event`
+  两张表与 `fundana/publish/hold.py`；`publish/commit.py`（唯一写 publication 的位置）
+  前置闸门覆盖 daily / 手工 publish / 同日 revision / recovery republish。
+  `force` 不能解除 hold；解除必须 `publish-hold release --actor --reason --evidence`。
+- **CLI**：`publish-hold status|activate|release`、`ratio-shadow`（RATIO-02 只读影子）、
+  `contract-audit`（D-158 日表多契约盘点）。
+- **API**：`GET /api/v1/publish/hold`（只读；切换只走 CLI 显式 release）。
+- **逐约束持仓证据（D-157 / F-110 / F-156）**：`evaluate_constraints()` 对
+  convertible / credit_issuer / credit_top3 / top1 / top10 分别给出可靠下界、保守上界、
+  限值与判定（verified_pass / limited_pass / unknown / known_violation / not_applicable）。
+  未观测与身份未知一律不默认 0、不并入 credit；`unknown` 进观察池「持仓待核」，
+  不占正式榜位；有限披露但上界可靠满足者可正式并标注。
+
+### Changed
+- **正式比率口径回到 capped（RATIO-02）**：`SCREEN_CONTRACT = screen-bond-v12.1-2026.12.15`，
+  `RATIO_BASIS = "capped"`（与原 v11 同尺度，复用已修好的分位算法）；`raw` 与 2% 相对
+  滞回降为独立候选，必须显式 `ratio_basis="raw"` 且用独立 batch_id，不复用正式冻结阈值。
+- **daily 在 hold 期间照常采集**：维护采集 / raw 证据巡检 / 生命周期 / 成熟前瞻刷新 /
+  v9 shadow / DB optimize 抽成 `_post_publish_independent()`，两条路径共用；hold 期间
+  不冻结新 cohort、不写 publication，`run.notes` 记 `publish_hold:<reason>`。
+
+### Fixed
+- CI `image-verify` 恢复「同一候选镜像内全量回归」（Stage 6.20/6.21 退化为只查健康与版本）。
+- 修正 `apply_dynamic` / `with_band` 在 basis 切换时的口径混用（阈值尺度与取值尺度必须一致）。
+
+### 验证（实际执行）
+- `python -m unittest tests.test_stage622_publish_hold`（10）、`tests.test_stage622_holdings_constraints`（7）、
+  `tests.test_stage622_ratio_shadow`（3）、`tests.test_stage622_contract`（4）新增用例通过；
+  holdings / percentile / screen / daily 相关既有用例全部通过；本地全量 discover 通过。
+- GitHub Actions run 49447093437（head b53be2e）五 job success，含**同候选镜像内全量回归**。
+
+### 未完成（如实记录，不放宽门禁）
+- 161→2 的逐基金归因（155 只 L8H / 80 身份 / 83 scope / 72 反事实）与完整影子重筛；
+- 「持仓待核」尚未做成独立可查询分组；D-159 公告级事件、D-160 份额影子、
+  D-161 费率消费者接线、D-161/D-119 真实前瞻、F129 与一次匹配隔离恢复仍待执行。
+
 ## [1.0.33] - 2026-12-14
 
 Stage 6.21（F-148 / F-149 / D-146 / D-147 / D-150 / D-151 / D-152 / D-153 / D-154）的软件载体。

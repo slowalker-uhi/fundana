@@ -1137,6 +1137,25 @@ def cmd_publish_hold(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_contract_audit(args: argparse.Namespace) -> int:
+    """D-158：日表多契约盘点（只读）。给出每契约行数/日期范围/跨契约重复键。
+
+    `--run-id` 时额外报告该轮实际锁定的是哪个契约、与该 as_of 上其它契约的关系，
+    用来回答"这一轮的母体是不是混了 12.1 与 12.2"。
+    """
+    from .metrics import contract_audit as contract_mod
+    cfg = load_config()
+    conn = db.connect(cfg)
+    out: dict = {"inventory": contract_mod.inventory(
+        conn, getattr(args, "as_of", None), period_days=getattr(args, "period", None))}
+    if getattr(args, "run_id", None):
+        out["run"] = contract_mod.run_contract(
+            conn, args.run_id,
+            formal_contract=cfg.get("risk", "formula_contract", default=None))
+    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
 def cmd_ratio_shadow(args: argparse.Namespace) -> int:
     """RATIO-02 比率口径影子（只读）：量化 capped 与 raw 对分位/截断的影响。
 
@@ -2722,6 +2741,13 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--period", type=int, default=365)
     rs.add_argument("--out", default=None, help="影子结果 JSON 落盘路径")
     rs.set_defaults(func=cmd_ratio_shadow)
+
+    ca = sub.add_parser("contract-audit",
+                        help="D-158 日表多契约盘点：每契约行数/日期范围/跨契约重复键（只读）")
+    ca.add_argument("--as-of", default=None)
+    ca.add_argument("--period", type=int, default=None)
+    ca.add_argument("--run-id", default=None, help="附加报告该轮锁定的契约与其它契约关系")
+    ca.set_defaults(func=cmd_contract_audit)
 
     nt = sub.add_parser("notify", help="P1-10 写运维告警（可选 webhook）")
     nt.add_argument("--unit", default=None)
