@@ -2316,6 +2316,14 @@ async function loadRankings() {
       const hold = await getHold();
       const covParts = coverageParts(await getCoverage(), { nav_as_of: meta.nav_as_of });
       const cur = meta.freshness_current || {};
+      /* 当前日期口径以数据集清单为准（nav/metric_daily 的实际最新日）；
+         freshness_current 是旧 90% 有效日口径，在全量 88% 政策下会回退到旧日。 */
+      const dsNow = await getDatasets();
+      const dsList = (dsNow && dsNow.datasets) || [];
+      const liveNav = (dsList.filter(function (d) { return d.dataset === "nav"; })[0] || {}).as_of ||
+        cur.nav_as_of || meta.nav_as_of || "—";
+      const liveMetric = (dsList.filter(function (d) { return d.dataset === "metric_daily"; })[0] || {}).as_of ||
+        cur.metric_as_of || meta.metric_as_of || "—";
       if (hold && hold.active) {
         // 历史发布的"合格"必须与当前状态分开：当前已暂停正式更新
         covParts.text = markHeldStatus(covParts.text);
@@ -2324,8 +2332,8 @@ async function loadRankings() {
       } else {
         el.title = covParts.title;
       }
-      bits.push("最新可靠数据日 " + (cur.nav_as_of || meta.nav_as_of || "—"));
-      bits.push("当前指标日 " + (cur.metric_as_of || meta.metric_as_of || "—"));
+      bits.push("最新可靠数据日 " + liveNav);
+      bits.push("当前指标日 " + liveMetric);
       bits.push("上次正式榜单日 " + (meta.nav_as_of || "—") +
         (meta.generation ? "（第 " + meta.generation + " 版）" : ""));
       bits.push(hold && hold.active ? "更新状态：正式榜暂停，数据与指标照常更新" : "更新状态：正常");
@@ -2523,15 +2531,30 @@ function fundHeroSide(d) {
   const f = d.fund || {}, p = d.profile || {}, b = d.buyable || {}, nb = d.nav_bounds || {};
   const ms = d.metrics || [];
   const m1 = ms.filter(function (m) { return m.period_days === 365; })[0] || {};
-  const m3 = ms.filter(function (m) { return m.period_days === 1095; })[0] || {};
   const ma = d.metric_as_of || m1.end_date || null;
+  /* 持有条件与当前风险状态：与「可投」分开呈现，避免用绿色可申购暗示风控通过。 */
+  const holdBits = [];
+  if (b.purchase_status) holdBits.push(b.purchase_status);
+  if (b.min_purchase != null) holdBits.push("起购 " + fmtNum(b.min_purchase) + " 元");
+  if (b.fee_pct != null) holdBits.push("申购费 " + esc(String(b.fee_pct)));
+  if (b.next_open_date) holdBits.push("下一开放日 " + b.next_open_date);
+  const holdTxt = holdBits.length ? holdBits.join(" · ") : "未提供";
+  let riskTxt = "暂无筛选结论", riskTone = "";
+  try {
+    const rj = JSON.parse((d.decision || {}).risk_json || "{}");
+    const hs = (rj.summary || {}).holdings_label;
+    if (hs) { riskTxt = hs; riskTone = "warn"; }
+    else if (d.pick) { riskTxt = "正式入榜"; riskTone = "good"; }
+    else if ((d.decision || {}).passed) { riskTxt = "通过筛选"; riskTone = "good"; }
+    else if ((d.decision || {}).layer_reached) { riskTxt = "筛选未通过（最远 " + (d.decision || {}).layer_reached + "）"; riskTone = "warn"; }
+  } catch (e) {
+    if (d.pick) { riskTxt = "正式入榜"; riskTone = "good"; }
+    else if ((d.decision || {}).layer_reached) { riskTxt = "筛选未通过（最远 " + (d.decision || {}).layer_reached + "）"; riskTone = "warn"; }
+  }
   return '<div class="hero-side" aria-label="关键指标与口径说明">' +
-    heroKv("当前指标截至", esc(ma || "未提供"), "fund_metric_daily.as_of · 指标日 ≠ 最新净值日") +
-    heroKv("近 1 年累计", '<span class="' + trendCls(m1.total_return_pct) + '">' +
-      signPctPoint(m1.total_return_pct) + "</span>", "metrics[365].total_return_pct · 区间累计，未年化") +
-    heroKv("同窗 1 年最大回撤", fmtPct(m1.mdd_dec), "metrics[365].mdd_dec · 与近 1 年同窗") +
-    heroKv("持续计提费", p.recurring_fee_pct == null ? "未提供" : fmtNum(p.recurring_fee_pct) + " %",
-      "profile.recurring_fee_pct · 不重复扣申购/赎回费") +
+    heroKv("当前指标截至", esc(ma || "未提供"), "指标日 ≤ 该日；与最新净值日分开显示") +
+    heroKv("持有条件", esc(holdTxt), "申购状态 / 起购金额 / 申购费，以最新申赎快照为准") +
+    heroKv("当前风险状态", '<span class="' + riskTone + '">' + esc(riskTxt) + "</span>", "来自最新筛选结论；与「可投」是两回事") +
     "</div>";
 }
 
@@ -2778,18 +2801,17 @@ function overviewMetrics(metrics) {
   if (!metrics || !metrics.length) return noData("九周期风险收益", "接口未返回该基金的周期指标（metrics 为空），可能是净值历史不足或指标尚未计算");
   const rows = (metrics || []).map(function (m) {
     return "<tr><td>" + esc(PERIOD_LABELS[m.period_days] || m.period_days + " 天") + "</td>" +
-      '<td class="num ' + trendCls(m.annual_dec) + '">' + signPctDec(m.annual_dec) + "</td>" +
+      '<td class="num ' + trendCls(m.total_return_pct) + '">' + signPctPoint(m.total_return_pct) + "</td>" +
       '<td class="num">' + fmtPct(m.mdd_dec) + "</td>" +
-      '<td class="num">' + ratioPro(m, "sharpe") + "</td>" +
       '<td class="num">' + (m.n_obs == null ? "—" : m.n_obs) + "</td></tr>";
   }).join("");
   return '<div class="card"><h2 style="margin-top:0">九周期风险收益</h2>' +
     '<div class="table-wrap" style="max-height:none"><table><thead><tr><th>窗口</th>' +
-    sortTh("annual_1y", "年化（365 天外推）") + sortTh("mdd", "最大回撤") + sortTh("sharpe", "夏普") +
+    sortTh("ret_1y", "区间累计（未年化）") + sortTh("mdd", "最大回撤") +
     sortTh("n_obs", "观测") +
     "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
-    '<p class="code-hint">本表只有年化列，是 365.25 天口径的外推值，不是区间累计；' +
-    "要对照区间累计请看「业绩与净值」分组的阶段涨幅表。夏普用 rf=1.64%、为本项目策略口径；未达最小观测数的窗口显示 —。</p></div>";
+    '<p class="code-hint">默认显示各窗口区间累计（未年化）与同窗最大回撤；' +
+    "年化、波动、夏普/索提诺/卡玛和日胜率在「风险与因子」「业绩与净值」分组的专业表中查看。未达最小观测数的窗口显示 —。</p></div>";
 }
 
 function stageTable(metrics) {
