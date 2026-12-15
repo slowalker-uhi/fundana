@@ -4907,17 +4907,40 @@ function probeSummaryMd() {
 }
 
 async function renderReport() {
-  const [pub, summary] = await Promise.all([
+  const [pub, summary, daily] = await Promise.all([
     api("/publications/current").catch((e) => ({ data: null, error: e })),
     api("/publications/summary").catch((e) => ({ data: null, error: e })),
+    api("/report/daily").catch((e) => ({ data: null, error: e })),
   ]);
   if (!pub.data) {
     $main.innerHTML = `<h1>发布报告</h1>${notice("当前没有可用的发布：" + esc(pub.error.message), "warn")}`;
     return;
   }
   const files = pub.data.files || [];
+  const dr = (daily && daily.data && daily.data.report) || null;
+  const drHtml = dr ? (function () {
+    const f = dr.facts || {}, pubf = f.formal_publication || {};
+    const kindTxt = dr.kind === "formal_publication" ? "正式榜单已更新" : "当日数据/指标更新（正式榜未更新）";
+    const link = "/api/v1/report/daily?format=md" + (dr.business_date ? "&date=" + encodeURIComponent(dr.business_date) : "");
+    return '<div class="card" id="daily-report-card">' +
+      '<div class="md-head"><h2 style="margin:0">每日业务更新报告（' + esc(dr.business_date || "—") + '）</h2>' +
+      '<a class="linkbtn" href="' + link + '" download>下载当日报告 md</a></div>' +
+      '<p class="sub">报告类型：' + esc(kindTxt) + ' · 生成于 ' + esc(String(dr.generated_at || "—").slice(0, 19)) + '</p>' +
+      '<div class="grid cols-4">' +
+        stat("最新可靠净值日", esc(f.latest_nav_date || "未提供"), fmtInt(f.latest_nav_count) + " 只（当日有净值）") +
+        stat("当前指标日", esc(f.current_metric_date || "未提供"), fmtInt(f.current_metric_count) + " 只（按日截面）") +
+        stat("正式榜单", "第 " + esc(pubf.generation == null ? "—" : pubf.generation) + " 版",
+          "净值日 " + esc(pubf.nav_as_of || "—") + " · 指标日 " + esc(pubf.metric_as_of || "—")) +
+        stat("更新状态", (f.hold || {}).active ? "正式榜暂停 · 数据/指标照常更新" : "正常",
+          "上次正式发布 " + esc(String(pubf.created_at || "—").slice(0, 19))) +
+      '</div>' +
+      '<ul class="small">' + (dr.changes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>' +
+      '<details><summary>报告原文（Markdown）</summary><pre class="small" style="white-space:pre-wrap">' +
+        esc((daily.data && daily.data.markdown) || "") + '</pre></details></div>';
+  })() : notice("每日业务更新报告尚未生成：" + esc((daily && daily.error && daily.error.message) || "接口无数据"), "warn");
   $main.innerHTML = `
     <h1>发布报告</h1><p class="sub">generation ${pub.data.generation} · ${esc(pub.data.publication_id || "")}</p>
+    ${drHtml}
     <div class="grid cols-3">
       ${stat("文件数", fmtInt(files.length), "validated.json 记录 SHA256")}
       ${stat("发布时刻", esc((pub.data.committed_at || pub.data.generated_at || "").slice(0, 19)), esc(pub.data.run_id || ""))}

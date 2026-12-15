@@ -158,11 +158,20 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         return {"status": "locked_out", "reason": "lock_held",
                 "holder": exc.holder, "stages": []}
     try:
-        return _run_inner(cfg, conn, types=types, force=force, business_date=business_date,
-                          skip_publish=skip_publish, verbose=verbose, source=source,
-                          lease=lease)
+        out = _run_inner(cfg, conn, types=types, force=force, business_date=business_date,
+                         skip_publish=skip_publish, verbose=verbose, source=source,
+                         lease=lease)
     finally:
         lease.__exit__(None, None, None)
+    # DAILY-REPORT-01：每轮 daily 结束都写当日业务数据更新报告（独立于正式 publication）。
+    try:
+        from . import daily_report
+        rep = daily_report.generate(cfg, conn, business_date=business_date or db.today_cn(),
+                                    result=out)
+        say("每日业务报告：%s（%s）" % (rep.get("business_date"), rep.get("kind")))
+    except Exception as exc:                                # noqa: BLE001
+        say(f"每日业务报告生成失败（不阻断日更）：{exc}")
+    return out
 
 
 def previous_effective_date(conn, type_codes, prev_max):

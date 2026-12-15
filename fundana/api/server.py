@@ -319,6 +319,8 @@ class Handler(BaseHTTPRequestHandler):
             self._review_holdings(qs)
         elif path == "/api/v1/report/current":
             self._report_current()
+        elif path == "/api/v1/report/daily":
+            self._daily_report(qs)
         elif path == "/api/v1/methodology":
             self._methodology()
         elif path == "/api/v1/portfolio/diagnostics":
@@ -611,6 +613,38 @@ class Handler(BaseHTTPRequestHandler):
             }, meta={"revision": rev.name})
         except (PublicationError, OSError, ValueError) as exc:
             self._json(503, False, error={"code": "publication_unavailable", "message": str(exc)})
+
+    def _daily_report(self, qs) -> None:
+        """DAILY-REPORT-01：每日业务数据更新报告（正式榜未更新时身份独立）。"""
+        import re as _re
+        date = (qs.get("date") or [""])[0].strip()
+        fmt = (qs.get("format") or [""])[0].strip().lower()
+        if date and not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            self._json(400, False, error={"code": "bad_date", "message": "date 需为 YYYY-MM-DD"})
+            return
+        root = Path(self.cfg.report_root) / "daily"
+        jp = root / (("daily_update_%s.json" % date) if date else "latest.json")
+        mp = root / (("daily_update_%s.md" % date) if date else "latest.md")
+        if not jp.is_file():
+            self._json(404, False, error={"code": "daily_report_not_found",
+                                          "message": "还没有生成每日业务报告"})
+            return
+        try:
+            report = json.loads(jp.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            self._json(503, False, error={"code": "daily_report_unreadable",
+                                          "message": str(exc)[:200]})
+            return
+        md = mp.read_text(encoding="utf-8") if mp.is_file() else ""
+        if fmt == "md":
+            name = "fundana_daily_%s.md" % (report.get("business_date") or date or "latest")
+            self._send(200, md.encode("utf-8"), "text/markdown; charset=utf-8",
+                       {"Content-Disposition": 'attachment; filename="%s"' % name})
+            return
+        history = sorted(p.name[len("daily_update_"):-len(".json")]
+                         for p in root.glob("daily_update_*.json"))[-14:]
+        self._json(200, True, {"report": report, "markdown": md, "history": history},
+                   meta={"source": "reports/daily"})
 
     def _portfolio_diagnostics(self, qs) -> None:
         board = (qs.get("board") or ["bond_core10"])[0]
