@@ -17,11 +17,13 @@ Stage 6.26：缺口补采与候选覆盖脱钩、可信经济对比与真实日�
 - **WATCHLIST-01**：自选行内编辑备注/分组（失败保留输入可重试）、搜索框且 CSV 跟随搜索过滤、分组整组改名/删除（基金保留为未分组）；新 API `PATCH/DELETE /api/v1/watchlist/groups/<name>`、`GET /api/v1/watchlist?q=`。
 - **STATUS-REPORT-01**：`coverage_evidence.latest_status` 以最新 daily 候选 run_context 为准（`scope=candidate`，发布冻结快照在 `formal`）；`daily_report.py` 重写为 `daily-data-report-v2`：run 身份、候选覆盖、gap_recovery、business_status 8 态、跨日 changes（真实 board enter/exit）、`runs/<run>` 不可变 + `daily_update`/`latest` 单调守卫；日报生成在 daily lease 内完成；报告卡/概览状态栏/榜单页读候选覆盖；`fundHero`/`pick` 只展示真实 committed 成员。
 - 配置：`collect.gap_recovery_batch=40`、`gap_recovery_round_cap=100`、`gap_target_max_attempts=2`；`runcontext.build(..., refresh=True)`。
+- 部署后修复（5442ad0 / 0d34c61）：候选覆盖证据未达门槛时保留具体阻塞码 `due_strict_obligation_below_97` 并携带 `due_strict_97`；daily 早退路径回填 `context_id`；日报 Markdown 增加「严格到期 需/差 X 只」与报告标识（report_id · 修订 · schema）；状态栏/概览/榜单/报告卡改用严格到期覆盖率动态显示（96.76%，差 20 只）。
 
 ### 验证
 - 隔离 fixture 真实浏览器 13/13 通过（含 `compare-core-and-dates`、`watchlist-journey`、移动端无横向溢出、0 page error）。
-- 本地定向后端 62 tests OK（`tests.test_stage626` + `test_watchlist` + `test_stage621_watchlist` + `test_ops_health` + `test_daily`）；`compileall`、`check_ui_contract`、`node --check` 通过。
-- CI 全量、生产部署与验收结果见 Stage 6.26 交付记录。
+- 本地定向后端 62 tests OK（`tests.test_stage626` + `test_watchlist` + `test_stage621_watchlist` + `test_ops_health` + `test_daily`），补丁后 92 tests OK；`compileall`、`check_ui_contract`、`node --check` 通过。
+- CI run `49709485906`（head 0d34c61，workflow_dispatch build_image=true）：backend 2178 tests OK skipped=1、browser 13/13、frontend-static、image、image-verify 2151 tests OK skipped=13 全 success。
+- 生产部署 `fundana:1.1.1`（image `sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8`，GIT_SHA 0d34c61）；生产验收与隔离恢复结果见 Stage 6.26 交付记录。
 
 ## [1.1.0] - 2026-12-16
 
