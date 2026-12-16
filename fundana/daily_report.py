@@ -336,6 +336,9 @@ def _md(report: dict[str, Any]) -> str:
                                 else "当日数据/指标更新（正式榜未更新）"),
         "- 更新状态：**%s**" % (st.get("label") or STATE_LABELS["unknown"]),
         "- 生成时间：%s" % report["generated_at"],
+        "- 报告标识：%s · 修订 r%s · 格式 %s" % (
+            report.get("report_id") or "—", report.get("revision") or "—",
+            report.get("schema") or "—"),
         "- 本轮运行：daily=%s · screen=%s · context=%s" % (
             run.get("daily_run_id") or "未关联",
             run.get("screen_run_id") or "无",
@@ -365,6 +368,8 @@ def _md(report: dict[str, Any]) -> str:
         "- 正式发布暂停：%s" % (
             "是（%s）" % hold.get("reason") if hold.get("active") else "否"),
     ]
+    if report.get("previous_report_id"):
+        lines.append("- 上一份报告：%s" % report["previous_report_id"])
     if rec:
         lines.append(
             "- 缺口补采（目标日 %s）：新入队 %s · 尝试 %s · 补上 %s · 仍未补 %s · 抓取失败 %s" % (
