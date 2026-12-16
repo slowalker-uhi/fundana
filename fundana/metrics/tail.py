@@ -16,7 +16,7 @@ from typing import Any, Sequence
 from .. import db
 from . import contract, risk, window as window_mod
 
-TAIL_CONTRACT = "fundana-tail-2026.12.3"
+TAIL_CONTRACT = "fundana-tail-2026.12.4"
 TAIL_WINDOW_DAYS = 1095          # 近 3 年
 ROLLING_TOLERANCE_DAYS = 7       # 自然日锚点允许的边界误差
 CVAR_MIN_OBS = 100               # 架构书要求有效样本 >= 100

@@ -69,7 +69,7 @@ OBSERVATION_FIELDS = ("status", "start_date", "end_date", "n_obs", "max_gap_days
 # 否则"同 hash"会被误读成"同输入"（F-109）。
 # 2026.12.2：指纹从"净值行 + 版本"扩到真实输入全集（公司行为 / 费率 / 窗口规则 /
 # config_hash），旧口径的 hash 与新口径不可比，故进位。
-FORWARD_CONTRACT = "forward-observe-2026.12.3"
+FORWARD_CONTRACT = "forward-observe-2026.12.4"
 
 # 0071 给修订台账补的列（F-109）。旧库/最小 schema 没有这些列时，写入端按
 # PRAGMA table_info 自动降级，绝不因缺列抛异常（与 0065/0069 的兼容策略一致）。
