@@ -1,0 +1,61 @@
+{
+  "current": {
+    "stage": "Stage 6.28",
+    "version": "1.3.0",
+    "git_sha": "dc729b33f8f30a44d736acfa6175d626541870a6",
+    "image": "fundana:1.3.0",
+    "image_id": "sha256:ee07cdd551a959e80ad1a777e3027e2ffe850e06535346c7c578625fb9c2e778",
+    "healthz": "1.3.0",
+    "schema": "0081_publish_hold.sql",
+    "tables": 98
+  },
+  "formula": {
+    "publication_frozen": "fundana-risk-2026.12.3",
+    "current_metrics": "fundana-risk-2026.12.4",
+    "tail": "fundana-tail-2026.12.4",
+    "forward": "forward-observe-2026.12.4",
+    "metrics_rows": 8924,
+    "no_nav": 2,
+    "reference_values_365": {
+      "161626": {"before": 12.937604, "after": -2.65974, "quality": "partial", "reason": "distribution_model_rejected"},
+      "720002": {"before": -7.520621, "after": -14.504751, "quality": "partial", "reason": "distribution_model_rejected"},
+      "159110": {"before": 1.469, "after": 2.465098, "quality": "primary"},
+      "472007": 3.055898,
+      "013492": 1.973265,
+      "019161": 4.005907,
+      "010803": 3.57118,
+      "009615": 3.476539
+    },
+    "forward_008875_dividend_step_pct": 0.084794,
+    "distribution_model_rejected_windows": 1366
+  },
+  "visible_features": {
+    "overview_workbench": {"formal": 4, "returned": 2, "exited": 7, "passed_hidden": 13},
+    "ranking_changes": {"formal": 4, "returned": 2, "held": 2, "exited": 7, "passed_hidden": 13, "l9_passed": 17, "exited_008875_reason": "通过筛选，受正式榜展示配额限制"},
+    "watchlist": {"rows": 5, "api_ms": 22, "previous_ms": [1400, 2000], "duplicate_requests_after_reload": 1, "quick_filters": ["all", "changed", "formal", "unavailable"]}
+  },
+  "report": {
+    "report_id": "20261216T200544-report_fix-7a948a#r6",
+    "kind": "formal_publication",
+    "coverage_status": "qualified",
+    "metric_date": "2026-12-15",
+    "metric_count": 8924,
+    "note": "manual traceable revision of immutable r5; not natural daily"
+  },
+  "tests": {
+    "ci_run": 49793148378,
+    "ci_jobs": {"backend": "success", "browser": "success", "frontend-static-verified": "success", "image": "success", "image-verify": "success"},
+    "local_targeted": ["132 tests OK (stage626/627/628/forward/metrics/tail)", "stage617 scaled dividend guard + stage628 10 OK", "release version OK"],
+    "known_failed_run": 49790353367,
+    "known_failures_fixed": ["scaled vendor dividend test", "mobile first-screen pushed by change center"],
+    "verify_prod": {"ok": true, "checked_files": 176, "problems": []}
+  },
+  "production_checks": {"screenshots": 7, "checks": 16, "failed": 0, "pageerrors": 0},
+  "backup": {
+    "existing_protected_rollback": "backups/20261216T170321-pre-1.2.0/20261216T170322-pre-1.2.0",
+    "new_attempt": "backups/20261216T194917-pre-1.3.0",
+    "new_attempt_valid": false,
+    "note": "new backup timed out at 1200s without manifest; existing protected backup remains rollback point"
+  },
+  "pending": ["history 2026-11-17 gap", "snapshot_guard field semantics", "announcement-level corporate actions", "Gen104 forward cohort", "strategy IC/DSR", "natural 3/3 and stable/latest"]
+}

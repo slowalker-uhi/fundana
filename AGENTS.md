@@ -82,16 +82,13 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.2.0`（image `sha256:b519fd0bc571f1a9a2c4341093998d2918d17825f4d03f3e137e5ee9479ac362`，GIT_SHA `912ecb1`，GitHub Actions run `49766783316` 构建，2026-12-16 17:54 +08:00 部署），schema 0081（81 迁移 / 98 表）；api/scheduler healthy；回滚镜像 1.1.1 / 1.1.0 / 1.0.40 / 1.0.34。
-- 发布基线：gen104 `31882e6c538642bc9c188132cf53e01e`（nav/metric **2026-12-15**，formula `fundana-risk-2026.12.3`，screen `screen-bond-v12.1-2026.12.15`；稳健 3、增强 1、核心 5、核心10 1、长期 3、观察 99、持有期受限 11、新锐 30，八榜去重 148，正式入选 4）。Gen103 与旧契约指标保留。
-- 覆盖：12-15 strict 7752/7991=97.0091%、full 7852/8746=89.7782%、qualified；补齐 20 只 ETF（14,676 行）。17:38 自动 daily 因 snapshot_guard `unverified_snapshot_label/insufficient_sample` controlled_skip；受控恢复发布 Gen104，**自然 3/3、policy 5 日 PENDING**。
-- 指标：`fundana-risk-2026.12.3` 全量 8,924 只（2 no_nav）；365 天 confirmed 7,378、unconfirmed 4、no_series 1,542。472007 3.0559%、013492 1.9733%、008875 3.4839%（partial）、004401 −13.4201%。尾部 `fundana-tail-2026.12.3` 8,924 行，前瞻 `forward-observe-2026.12.3`。
-- 分类/分位：classifier `style-2026.12.3`，472007=bond_rate；active 利率债误分信用债 39→0。同类分位同契约/同截止日/confirmed/raw 比率，472007 n=316、Calmar 21.594。
-- 报告：`20261216T174019-daily-f6a8fd#r5`（formal_publication，正式榜单已更新）。scheduler 07:30/22:50 +08:00。
-- CI：最近 run `49766783316` 五 job 成功；本地全量 2186 tests OK skipped=13；制品 sha256 `de446c19672ccd75ad8cde1bbfea0e13b0cb86ceae25e858a15fd5fd8093d17b`。
-- Release：`v1.2.0` prerelease（→ 912ecb1）；历史 v1.1.1 / v1.1.0 等不移动。
-- 备份：`backups/20261216T170321-pre-1.2.0/20261216T170322-pre-1.2.0` valid=true、10,257,685,821B、includes_raw=true、PROTECTED、恢复点 b26466f7…。
-- 卷与入口：`fundana-var`、`fundana-reports`、宿主 `./backups`；Web/API `http://127.0.0.1:8091`。
+- 生产镜像：`fundana:1.3.0`（image `sha256:ee07cdd551a959e80ad1a777e3027e2ffe850e06535346c7c578625fb9c2e778`，GIT_SHA `dc729b3`，CI `49793148378` 五 job success），schema 0081/98 表；api/scheduler healthy。
+- 发布基线：Gen104 `31882e6c…`（nav/metric 2026-12-15，冻结 `fundana-risk-2026.12.3`；稳健 3、增强 1、八榜去重 148）。
+- 当前指标：`fundana-risk-2026.12.4` 全量 8,924 只（2 no_nav）；161626 −2.6597%、720002 −14.5048%（partial，模型拒绝）、159110 +2.4651%、472007 3.0559%、013492 1.9733%。tail `fundana-tail-2026.12.4`，forward `forward-observe-2026.12.4`。
+- 用户可见：首页今日研究摘要；榜单本期榜单变化/退出原因/13 只合格未展示；自选本期榜单列+快速查看+API 22ms（原 1.4–2.0s）。
+- 报告：r5 不可变保留；新增 `20261216T200544-report_fix-7a948a#r6`（formal_publication，qualified，指标日 2026-12-15），为可追溯修订非自然 daily。
+- 回滚/备份：既有 PROTECTED `backups/20261216T170321-pre-1.2.0/20261216T170322-pre-1.2.0`；本轮新备份尝试 `20261216T194917-pre-1.3.0` 超时无 manifest，不声明成功。
+- PENDING：自动 daily snapshot_guard、11-17 历史断层、公告级事件、Gen104 前瞻 cohort、自然 3/3、策略 IC/DSR。
 
 ## 9. 变更流程
 

@@ -17,6 +17,8 @@ Stage 6.28：收益真实性回归修复、榜单变化中心、退出原因、�
 - 榜单页新增「本期榜单变化」卡片；首页新增「今日研究摘要」工作台（正式候选、自选动态、变化计数）；自选增加本期变化列、快速筛选并消除重复请求与全表 NAV 扫描。
 - 规则：AGENTS.md 新增 VISIBLE-ITERATION-01，每轮必须有生产可见交付，按最新报告与截图调整优先级，限制无意义实验。
 
+- 验证：CI 49793148378 五 job success（backend/browser/frontend/image/image-verify）；生产 7 图 16 checks 全 pass、0 pageerror；日报 r6 qualified；当前指标 12.4 全量 8,924。限制：新备份 1200s 超时无 manifest，不声明成功；自动 daily snapshot_guard、11-17 历史断层、前瞻 cohort 与策略 IC/DSR 未完成。
+
 ## [1.2.0] - 2026-12-16
 
 Stage 6.27：数据完整性、经济收益精度、分类口径与正式榜范围修复。

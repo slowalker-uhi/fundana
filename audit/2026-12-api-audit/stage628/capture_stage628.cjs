@@ -47,6 +47,8 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
   await p.waitForSelector('#cmp-svg path', { timeout: 10000 }).catch(() => {});
   await shot(p, 'compare-fixed-1440.png', { route: '#/compare?codes=161626,720002,159110&days=365', viewport: '1440x900', scenario: '异常累计净值与 ETF 分红修复' });
   await go(p, '/watchlist');
+  /* 只统计一次全新文档加载：SPA 会话中 overview 也读自选（变化摘要），不能算自选页重复请求。 */
+  await p.reload({ waitUntil: 'domcontentloaded' });
   const loaded = await p.waitForFunction(() => { const b = document.querySelector('#watch-body'); return b && !/加载中/.test(b.innerText) && b.querySelectorAll('tbody tr').length === 5; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
   await shot(p, 'watchlist-1440.png', { route: '#/watchlist', viewport: '1440x900', scenario: '自选变化列、快速筛选与加载完成' });
   const wtext = await p.locator('body').innerText();
