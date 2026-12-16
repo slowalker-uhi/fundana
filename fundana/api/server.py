@@ -1151,7 +1151,7 @@ class Handler(BaseHTTPRequestHandler):
             "SELECT r.run_id, r.business_date,"
             " COALESCE(p.nav_as_of, r.nav_as_of) AS nav_as_of,"
             " COALESCE(p.metric_as_of, r.metric_as_of) AS metric_as_of,"
-            " r.freshness_json, p.generation, p.created_at AS published_at"
+            " r.freshness_json, p.generation, p.publication_id, p.created_at AS published_at"
             " FROM publication p JOIN screen_run r ON r.run_id=p.run_id"
             " WHERE p.status='committed' ORDER BY p.generation DESC LIMIT 1").fetchone()
         if not run:
@@ -1275,10 +1275,21 @@ class Handler(BaseHTTPRequestHandler):
             conn, run["run_id"], out, formula_contract=contract,
             metric_as_of=metric_as_of)
         if fmt == "csv":
-            body = csv_export.build(csv_export.RANKING_COLUMNS, out)
+            view = (qs.get("view") or ["core"])[0].strip().lower()
+            if view == "full":
+                body = csv_export.build(csv_export.RANKING_COLUMNS, out)
+                fname = csv_export.filename("bond_rankings_full", board)
+            else:
+                for r in out:
+                    r["publication_generation"] = run["generation"]
+                    r["publication_id"] = run["publication_id"]
+                    r["nav_as_of"] = nav_as_of
+                    r["metric_as_of"] = metric_as_of
+                body = csv_export.build(csv_export.RANKING_CORE_COLUMNS, out)
+                fname = csv_export.filename("bond_rankings_core", board)
             self._send(200, body, "text/csv; charset=utf-8",
                        {"Content-Disposition": 'attachment; filename="%s"'
-                        % csv_export.filename("bond_rankings", board)})
+                        % fname})
             return
         self._json(200, True, out,
                    meta={"run_id": run["run_id"], "board": board,
@@ -1586,7 +1597,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, False, error={"code": "bad_request", "message": "codes 不能为空"})
             return
         conn = db.connect(self.cfg)
-        data = insights_mod.compare(conn, codes, self._contract())
+        raw_days = (qs.get("days") or [""])[0].strip()
+        try:
+            days = int(raw_days) if raw_days else 365
+        except ValueError:
+            days = 365
+        data = insights_mod.compare(conn, codes, self._contract(), days=days, cfg=self.cfg)
         # §5.3：对比页拿到的是**当前**指标（研究口径），必须逐只标注它与最近一次
         # 发布快照的关系，否则"新数配旧分"在对比页上完全没有痕迹。
         states = metric_snapshot.codes_state(
@@ -1807,12 +1823,31 @@ class Handler(BaseHTTPRequestHandler):
         # 响应里的 data.fund 会变成「最后一个周期的指标行」（Stage 6.20 修复）。
         for metric_row in metrics:
             metric_row["ratio"] = reliability_mod.view(metric_row, mar=mar_value)
-        decision = conn.execute(
-            "SELECT * FROM screen_decision WHERE fcode=? ORDER BY run_id DESC LIMIT 1",
-            (fcode,)).fetchone()
-        pick = conn.execute(
-            "SELECT board, rank, formal_score, confidence FROM screen_pick WHERE fcode=?"
-            " ORDER BY run_id DESC LIMIT 1", (fcode,)).fetchone()
+        # FIX-RANK-01：正式榜位/决策必须绑定当前 committed publication 的 run，
+        # 不能按 run_id 字符串取“该基金最后一次入榜”（那会把旧 Gen 的 #1 当成当前榜位）。
+        cur_pub = conn.execute(
+            "SELECT run_id, generation, publication_id FROM publication"
+            " WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
+        pub_run = cur_pub["run_id"] if cur_pub else None
+        if pub_run:
+            decision = conn.execute(
+                "SELECT * FROM screen_decision WHERE fcode=? AND run_id=? LIMIT 1",
+                (fcode, pub_run)).fetchone()
+            pick = conn.execute(
+                "SELECT board, rank, formal_score, confidence FROM screen_pick"
+                " WHERE fcode=? AND run_id=? LIMIT 1", (fcode, pub_run)).fetchone()
+            pick_history = conn.execute(
+                "SELECT board, rank, formal_score, run_id FROM screen_pick"
+                " WHERE fcode=? AND run_id<>? ORDER BY run_id DESC LIMIT 1",
+                (fcode, pub_run)).fetchone()
+        else:
+            decision = conn.execute(
+                "SELECT * FROM screen_decision WHERE fcode=? ORDER BY run_id DESC LIMIT 1",
+                (fcode,)).fetchone()
+            pick = conn.execute(
+                "SELECT board, rank, formal_score, confidence FROM screen_pick WHERE fcode=?"
+                " ORDER BY run_id DESC LIMIT 1", (fcode,)).fetchone()
+            pick_history = None
         # Stage 6.15 §6 P0：持仓必须绑定**单一报告期**。
         # 旧实现按 fcode 把 43 个季度的 pct_nav 加在一起 → 472007 详情环图中心显示
         # 2021.95%（rate 1391.46 + other 380.71 + convertible 249.78）。同期必须
@@ -1905,6 +1940,11 @@ class Handler(BaseHTTPRequestHandler):
                                "quality_profile": quality_mod.profile(conn, self.cfg, fcode),
                                "decision": dict(decision) if decision else None,
                                "pick": dict(pick) if pick else None,
+                               "pick_history": dict(pick_history) if pick_history else None,
+                               "publication_binding": ({"run_id": pub_run,
+                                                        "generation": cur_pub["generation"],
+                                                        "publication_id": cur_pub["publication_id"]}
+                                                       if cur_pub else None),
                                "holdings": holdings,
                                "holding_summary": holding_summary,
                                "holding_meta": holding_meta,

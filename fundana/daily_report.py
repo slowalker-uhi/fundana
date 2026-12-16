@@ -63,7 +63,14 @@ def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict
             board_rows = conn.execute(
                 "SELECT board, COUNT(*) AS n FROM screen_pick WHERE run_id=?"
                 " GROUP BY board ORDER BY board", (screen["run_id"],)).fetchall()
-            screen["boards"] = {r["board"]: int(r["n"]) for r in board_rows}
+            # DAILY-REPORT-01：完整 8 榜，空榜必须显式写 0，不能因缺少行而消失。
+            boards = {"bond_stable": 0, "bond_enhanced": 0, "bond_core": 0,
+                      "bond_core10": 0, "bond_long": 0, "bond_watch": 0,
+                      "bond_locked": 0, "bond_rookie": 0}
+            for r in board_rows:
+                if r["board"] in boards:
+                    boards[r["board"]] = int(r["n"])
+            screen["boards"] = boards
     except Exception:                                         # noqa: BLE001
         screen = None
     hold = {"active": False, "reason": None}
@@ -110,7 +117,10 @@ def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict
             "blocked_by": (coverage or {}).get("blocked_by"),
         } if coverage else None,
         "gaps": gaps,
-        "run": {"run_id": result.get("run_id"), "status": result.get("status"),
+        "run": {"daily_run_id": result.get("daily_run_id"),
+                "screen_run_id": result.get("run_id"),
+                "context_id": result.get("context_id"),
+                "status": result.get("status"),
                 "reason": result.get("reason"), "as_of": result.get("as_of"),
                 "generation": result.get("generation")},
     }
@@ -204,6 +214,10 @@ def generate(cfg, conn, *, business_date: str | None = None,
     root = Path(cfg.report_root) / "daily"
     root.mkdir(parents=True, exist_ok=True)
     prev = load_latest(cfg) if (load_latest(cfg) or {}).get("business_date") == business_date else None
+    # 旧版报告把 screen run 当 daily run（缺 daily_run_id）；同业务日重新生成时
+    # 不拿这份旧身份做“无变化”对照，避免修好运行身份后仍被旧记录压成无变化。
+    if prev is not None and not ((prev.get("facts") or {}).get("run") or {}).get("daily_run_id"):
+        prev = None
     facts = _facts(conn, cfg, result, business_date)
     pub = facts.get("formal_publication") or {}
     new_pub = bool(result and result.get("generation")) or (

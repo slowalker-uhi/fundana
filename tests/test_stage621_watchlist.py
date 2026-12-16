@@ -143,12 +143,14 @@ class ExportColumnTest(_Base):
         self.assertEqual(first[idx["基金代码"]], "000032")
         self.assertEqual(first[idx["分组"]], "核心仓")
         self.assertEqual(first[idx["备注"]], "备注 A")
-        # 小数比率 -> 百分点
-        self.assertEqual(first[idx["1年年化(%)"]], "3.44")
+        # Stage 6.25：自选 CSV 与页面核心列一致（累计收益/回撤/成本/指标日）。
+        for label in ("近3月累计(%)", "近1年累计(%)", "1年最大回撤(%)", "指标截止日"):
+            self.assertIn(label, idx)
 
     def test_watchlist_columns_cover_group_and_note(self):
         fields = [c[0] for c in csv_export.WATCHLIST_COLUMNS]
-        for key in ("fcode", "group_name", "note", "annual_1y_dec", "buyable_label"):
+        for key in ("fcode", "group_name", "note", "ret_3m_pct", "ret_1y_pct",
+                    "mdd_1y_dec", "metric_as_of", "buyable_label"):
             self.assertIn(key, fields)
 
 

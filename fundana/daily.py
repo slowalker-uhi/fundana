@@ -913,7 +913,9 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     say(f"筛选：universe={result.get('universe')} formal={result.get('formal')}"
         f" locked={result.get('locked_qualified')}")
     out: dict[str, Any] = {"status": "ok", "nav_date": nav_date, "as_of": as_of,
-                           "run_id": screen_run, "screen": result, "stages": stages}
+                           "run_id": screen_run, "daily_run_id": run_id,
+                           "context_id": ctx.get("context_id"),
+                           "screen": result, "stages": stages}
     if skip_publish:
         db.finish_run(conn, run_id, "success")
         return out

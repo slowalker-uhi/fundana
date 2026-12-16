@@ -6,6 +6,28 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.1.0] - 2026-12-16
+
+Stage 6.25：正式身份修复、可信对比经济路径、核心导出、每日报告身份与严格覆盖复核。
+
+### Fixed
+- **FIX-RANK-01**：`GET /funds/<code>` 的 `pick`/`decision` 绑定当前 committed publication 的 run_id；
+  472007/013492 不再显示旧 Gen102 的稳健榜 #1/#2（改为未入选 + `pick_history` 标历史轮次）；018594 的
+  watch 仅是受限披露的非阻断关注，holdings_eligible=true。
+- **EXPORT-01**：主榜默认「导出核心 CSV」输出与页面核心列一致的近3月/近1年/回撤/成本/可投/风险 +
+  Gen/publication/nav/metric 日期；「全部字段」保留专业 60 列。自选 CSV 改为核心列 + 指标截止日/净值日；
+  用户文本做 CSV 公式注入防护。
+- **DAILY-REPORT-01**：报告 run 分开记录 `daily_run_id/screen_run_id/context_id`，完整 8 榜含增强 0；
+  旧版缺 daily_run_id 的同日报告重新生成时不做“无变化”对照。
+- **COMPARE-01（后端）**：`/api/v1/compare` 以生产 metrics 同一 `load_series/build_window/resolve_returns`
+  事件路径生成共同窗口财富序列（累计/CAGR/路径回撤/收益依据/质量/缺失），不再用前端 growth 自行复利；
+  end 对齐当前指标日（12-15），窗口 90/365/1095。
+
+### 验证
+- 88 项定向测试（watchlist/UI 合同/stage619）通过；隔离只读生产库核对 472007/013492 的详情绑定与
+  1/3 年经济收益（472007 1y 3.20%、013492 2.2036% 与 fund_metric 一致）。
+- 每日报告隔离生成：daily_run_id/screen_run_id/context 正确、8 榜含增强 0。
+
 ## [1.0.40] - 2026-12-15
 
 Stage 6.24 移动端默认列与 PC 核心列一致：卡片去掉 Sharpe，改为近3月收益。

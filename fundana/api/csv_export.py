@@ -30,7 +30,12 @@ def _cell(value) -> str:
         return "1" if value else "0"
     if isinstance(value, float):
         return "%.10g" % value
-    return str(value)
+    s = str(value)
+    # EXPORT-01：用户文本/备注进入 CSV 时防公式注入（只对字符串首字符处理，
+    # 负数仍是数字类型，不会走到这里）。
+    if s[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
 
 
 def _to_pct(value):
@@ -131,6 +136,32 @@ RANKING_COLUMNS = [
     ("family_members", "家族份额数"),
 ]
 
+
+def _risk_cn(value):
+    return {"ok": "通过", "watch": "关注", "blocked": "未通过"}.get(value, value)
+
+
+# EXPORT-01：默认核心导出，与页面「核心 10 列」同列/同单位/同版本，
+# 专业全字段仍走 RANKING_COLUMNS（独立 view=full）。
+RANKING_CORE_COLUMNS = [
+    ("publication_generation", "正式榜版本(Gen)"),
+    ("publication_id", "publication_id"),
+    ("rank", "排名"),
+    ("fcode", "基金代码"),
+    ("name", "基金名称"),
+    ("style_label", "风格"),
+    ("ret_3m_pct", "近3月累计(%)"),
+    ("ret_1y_pct", "近1年累计(%)"),
+    ("mdd_1y", "1年最大回撤(%)", _to_pct),
+    ("cost_1y_pct", "1年持有成本(%)"),
+    ("buyable_label", "可投"),
+    ("risk_status", "风险状态", _risk_cn),
+    ("nav_date", "净值日"),
+    ("metric_end_date", "指标截止日"),
+    ("nav_as_of", "榜单净值日"),
+    ("metric_as_of", "榜单指标日"),
+]
+
 WATCHLIST_COLUMNS = [
     # D-154：自选导出与页面同源，分组/备注在前（用户自己写的内容优先），
     # 指标列只导出页面上真正展示的那几列，不把 60 列榜单字段抄过来。
@@ -142,16 +173,13 @@ WATCHLIST_COLUMNS = [
     ("note", "备注"),
     ("added_at", "加入时间"),
     ("updated_at", "最后修改"),
-    ("annual_1y_dec", "1年年化(%)", _to_pct),
-    ("sharpe_1y", "1年夏普"),
+    ("ret_3m_pct", "近3月累计(%)"),
+    ("ret_1y_pct", "近1年累计(%)"),
     ("mdd_1y_dec", "1年最大回撤(%)", _to_pct),
-    ("positive_1y_pct", "1年日胜率(%)"),
-    ("asset_scale_billion", "规模(亿)"),
-    ("recurring_fee_pct", "持续计提费(%)"),
     ("cost_1y_pct", "持有1年总成本(%)"),
     ("buyable_label", "可申购"),
+    ("metric_as_of", "指标截止日"),
     ("nav_date", "最新净值日"),
-    ("unit_nav", "单位净值"),
 ]
 
 LOCKED_COLUMNS = [

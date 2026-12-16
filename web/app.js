@@ -2252,7 +2252,8 @@ async function renderRankings() {
         '<label class="chk"><input type="checkbox" id="dedupe"' + (state.dedupe ? " checked" : "") +
           ' onchange="setDedupe(this.checked)"> 同家族只显示一只</label>' +
         (state.board === "bond_enhanced_watch" ? "" :
-          '<button class="ghost" onclick="exportRankingsCsv()" title="按当前筛选与排序导出全部行（最多 5000 行、全部字段，单位见表头；与屏幕上的核心列不是一一对应）">导出 CSV</button>') +
+          '<button class="ghost" onclick="exportRankingsCsv()" title="按当前筛选与排序导出核心列（与页面核心视图一致，含版本/日期）">导出核心 CSV</button>' +
+          '<button class="ghost" onclick="exportRankingsCsv(true)" title="专业全字段导出（含年化/夏普/索提诺/卡玛等，单位见表头）">全部字段</button>') +
       '</div>' +
     '</details>' +
     '<div id="rank-body"><p class="loading">加载中…</p></div>' +
@@ -3733,10 +3734,11 @@ function counterfactualCard(d) {
   return head + table + "</div>";
 }
 
-function exportRankingsCsv() {
+function exportRankingsCsv(full) {
   if (state.board === "bond_enhanced_watch") return;
   var sq = sortQuery();
   var params = new URLSearchParams({ board: state.board, fmt: "csv", sort: sq.sort, order: sq.order });
+  params.set("view", full ? "full" : "core");
   if (state.q) params.set("q", state.q);
   if (state.style) params.set("style", state.style);
   if (state.dedupe) params.set("dedupe", "family");
@@ -4171,6 +4173,8 @@ function pricePathPct(f) {
    对账一致（472007: 10.24% / 10.24%，013492: 7.65% / 7.65%）。
    累计净值（ac_nav）与价格路径（unit_nav）保留为可切换对照，标签各自写清口径。 */
 const CMP_BASES = {
+  economic: { label: "同窗经济收益", note: "后台事件驱动总收益",
+    desc: "后台同一收益引擎（事件/增长率/质量依据逐日记账）；按共同窗口归一化，不是前端自行复利" },
   tr: { label: "复投累计", note: "含分红再投",
     desc: "逐日增长率链式复利、分红再投资；与 fund_metric 的年化/区间收益同源" },
   acc: { label: "累计净值", note: "分红不再投",
@@ -4178,13 +4182,18 @@ const CMP_BASES = {
   unit: { label: "价格路径", note: "不含分红",
     desc: "单位净值 unit_nav 归一化：不含分红的价格路径，低于复投累计的部分即分红" },
 };
-function cmpBasisKey() { return CMP_BASES[state.cmpBasis] ? state.cmpBasis : "tr"; }
+function cmpBasisKey() { return CMP_BASES[state.cmpBasis] ? state.cmpBasis : "economic"; }
 function cmpBasisSeries(f, basis) {
+  if (basis === "economic") {
+    const e = f && f.economic;
+    return (e && e.points) ? e.points.filter(function (p) { return numOk(p.value); }) : [];
+  }
   const b = f && f.__bases && f.__bases[basis];
   if (!b || !b.points) return [];
   return b.points.filter(function (p) { return numOk(p.value); });
 }
 function cmpBasisPct(f, basis) {
+  if (basis === "economic") return (f && f.economic && f.economic.total_return_pct != null) ? f.economic.total_return_pct : null;
   const pts = cmpBasisSeries(f, basis);
   if (pts.length < 2) return null;
   return pts[pts.length - 1].value - 100;
@@ -4253,7 +4262,7 @@ function buildCmpBases(rows) {
 function cmpBasisToggle() {
   const cur = cmpBasisKey();
   return '<div class="seg" role="group" aria-label="对比曲线口径">' +
-    Object.keys(CMP_BASES).map(function (k) {
+    ["economic", "tr", "acc", "unit"].filter(function (k) { return CMP_BASES[k]; }).map(function (k) {
       const on = cur === k;
       return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-basis="' + k +
         '" aria-pressed="' + (on ? "true" : "false") + '" onclick="cmpSetBasis(\'' + k + '\')" title="' +
@@ -4269,18 +4278,40 @@ function cmpSetBasis(b) {
 
 async function renderCompare() {
   const codes = state.compareCodes.slice(0, 3);
+  const days = state.compareDays || 365;
   $main.innerHTML =
-    '<h1>基金对比</h1><p class="sub">最多 3 只。默认曲线是<b>复投累计指数</b>（逐日增长率链式复利，' +
-      '<b>含分红再投资</b>），区间末值 − 100 与详情页 metrics[1095] 同口径；可切换为<b>累计净值</b>' +
-      '（分红计入、不再投）或<b>价格路径</b>（不含分红）。三种口径的区间涨幅都列在指标表里，互不相减。</p>' +
+    '<h1>基金对比</h1><p class="sub">最多 3 只。默认是<b>后台同窗经济收益路径</b>' +
+      '（事件/增长率/质量依据逐日记账，按共同窗口归一化）；旧前端复投/累计净值/价格路径仅作对照。' +
+      '可切换 3月 / 1年 / 3年，点基金旁 × 移除，或在输入框替换代码。</p>' +
+    '<div class="pill-row" id="cmp-chips" style="margin:8px 0">' + codes.map(function (c) {
+      return '<span class="badge">' + esc(c) + ' <a href="#/compare" onclick="event.preventDefault();cmpRemoveCode(\'' + esc(c) + '\')" title="移除">×</a></span>';
+    }).join(" ") + '</div>' +
+    '<div class="toolbar"><div class="seg" role="group" aria-label="对比周期">' +
+      [90, 365, 1095].map(function (d) {
+        return '<button type="button" class="seg-btn' + (days === d ? ' on' : '') + '" onclick="cmpSetDays(' + d + ')">' +
+          (d === 90 ? '3月' : (d === 365 ? '1年' : '3年')) + '</button>';
+      }).join("") + '</div>' +
     '<div class="toolbar">' +
     '<input id="cmp-codes" type="text" placeholder="代码，用逗号分隔，如 000032,000003" value="' +
       esc(codes.join(",")) + '" style="width:340px">' +
     '<button class="primary" onclick="applyCompare()">对比</button>' +
-    '<span class="muted">也可以先在榜单勾选再点「去对比」</span></div>' +
+    '<span class="muted">也可以先在榜单勾选再点「去对比」</span></div></div>' +
     '<div id="cmp-body">' +
       (codes.length >= 2 ? '<p class="loading">加载中…</p>' : notice("至少需要 2 只基金。")) + "</div>";
   if (codes.length >= 2) await loadCompare(codes);
+}
+
+function cmpRemoveCode(code) {
+  state.compareCodes = (state.compareCodes || []).filter(function (c) { return c !== code; });
+  const codes = state.compareCodes.slice(0, 3);
+  try { history.replaceState(null, "", "#/compare" + (codes.length ? "?codes=" + codes.join(",") : "")); } catch (e) {}
+  renderCompare();
+}
+
+function cmpSetDays(days) {
+  state.compareDays = days;
+  const codes = (state.compareCodes || []).slice(0, 3);
+  if (codes.length >= 2) loadCompare(codes); else renderCompare();
 }
 
 function applyCompare() {
@@ -4296,21 +4327,22 @@ async function loadCompare(codes) {
   const body = document.getElementById("cmp-body");
   if (!body) return;
   try {
-    const res = await api("/compare?codes=" + encodeURIComponent(codes.join(",")));
+    const days = state.compareDays || 365;
+    const res = await api("/compare?codes=" + encodeURIComponent(codes.join(",")) + "&days=" + days);
     const d = res.data || {};
     const items = d.items || [];
     if (!items.length) { body.innerHTML = notice("没有取到这些基金的数据"); return; }
-    /* 复投口径需要逐日 growth_pct（compare 的 items[].nav 只有归一化价格路径），
-       所以每只基金再取一次 /nav/rows。失败不阻断页面：退到累计净值/价格路径并标注。 */
-    await Promise.all(items.map(async function (f) {
-      try {
-        const rows = await fetchCmpNavRows(f.fcode, d.start, d.end);
-        f.__rows = rows.length;
-        f.__bases = buildCmpBases(rows);
-      } catch (e) {
-        f.__bases = null;
-      }
-    }));
+    /* 默认经济路径来自后台 compare.economic，不在前端重算；旧口径仅当用户显式切换时按需加载。 */
+    if (cmpBasisKey() !== "economic") {
+      await Promise.all(items.map(async function (f) {
+        if (f.__bases) return;
+        try {
+          const rows = await fetchCmpNavRows(f.fcode, d.start, d.end);
+          f.__rows = rows.length;
+          f.__bases = buildCmpBases(rows);
+        } catch (e) { f.__bases = null; }
+      }));
+    }
     state.__cmpCache = { d: d, items: items };
     renderCompareBody(d, items);
   } catch (e) {
@@ -4330,15 +4362,21 @@ function renderCompareBody(d, items) {
   /* 每一行都写清口径：[标签(可含 HTML), 取值函数, 指标信息键]。
      三条区间收益并列，避免再用「净值归一化」暗示它们可比。 */
   const rows = [
+    ["同窗经济累计" + tagOf("economic") + ' <span class="muted" style="font-size:11px">' + fmtInt(d.days) + " 天</span>",
+      function (f) { return f.economic ? '<span class="' + trendCls(f.economic.total_return_pct) + '">' + signPctPoint(f.economic.total_return_pct) + '</span>' : '<span class="muted">—</span>'; }, null],
+    ["同窗年化（CAGR）", function (f) { return f.economic && f.economic.cagr_pct != null ? signPctPoint(f.economic.cagr_pct) : '<span class="muted">—</span>'; }, null],
+    ["同窗最大回撤（路径）", function (f) { return f.economic && f.economic.mdd_pct != null ? fmtNum(f.economic.mdd_pct) + "%" : '<span class="muted">—</span>'; }, null],
+    ["数据质量 / 依据", function (f) { return f.economic ? esc(f.economic.quality) + ' <span class="muted small">' + esc(Object.keys(f.economic.basis || {}).join(",")) + '</span>' : '<span class="muted">—</span>'; }, null],
+    ["持有1年总成本（%）", function (f) { return f.cost && f.cost["365"] != null ? fmtNum(f.cost["365"].total_pct) : '<span class="muted">—</span>'; }, null],
     ["风格", function (f) { return esc(f.style_label || "—"); }, null],
     ["基金公司", function (f) { return esc(f.company_name || "—"); }, null],
     ["成立日", function (f) { return '<span class="mono">' + esc(f.estab_date || "—") + "</span>"; }, null],
     ["家族规模（亿元）", function (f) { return fmtNum(f.scale_billion); }, null],
     ["持续计提费（%）", function (f) { return fmtNum(f.recurring_fee_pct); }, null],
-    ["区间复投累计" + tagOf("tr") + ' <span class="muted" style="font-size:11px">' + fmtInt(d.days) + " 天</span>",
+    ["旧口径·区间复投累计" + tagOf("tr") + ' <span class="muted" style="font-size:11px">' + fmtInt(d.days) + " 天</span>",
       function (f) { return cmpBasisCell(f, "tr"); }, null],
-    ["区间累计净值" + tagOf("acc"), function (f) { return cmpBasisCell(f, "acc"); }, null],
-    ["区间价格路径" + tagOf("unit"), function (f) { return cmpBasisCell(f, "unit"); }, null],
+    ["旧口径·区间累计净值" + tagOf("acc"), function (f) { return cmpBasisCell(f, "acc"); }, null],
+    ["旧口径·区间价格路径" + tagOf("unit"), function (f) { return cmpBasisCell(f, "unit"); }, null],
     ["近一年年化" + tagRR, function (f) { return '<span class="' + trendCls(f.metrics && f.metrics.annual_dec) + '">' +
       signPctDec(f.metrics && f.metrics.annual_dec) + "</span>"; }, "annual_1y"],
     ["近一年累计" + tagRR, function (f) { return '<span class="' + trendCls(f.metrics && f.metrics.total_return_pct) + '">' +
@@ -4384,13 +4422,12 @@ function renderCompareBody(d, items) {
       note +
       '<div class="table-wrap"><table>' + head + "<tbody>" + bodyRows + "</tbody></table></div>" +
     "</details>" +
-    '<p class="code-hint">区间 ' + esc(d.start || "—") + " → " + esc(d.end || "—") +
+    '<p class="code-hint">共同窗口 ' + esc(d.start || "—") + " → " + esc(d.end || "—") +
     "（" + fmtInt(d.days) + " 天）。当前曲线口径 = <b>" + esc(meta.label) + "</b>：" + esc(meta.desc) + "。" +
-    "<b>复投累计</b>由 /funds/&lt;code&gt;/nav/rows 的逐日 growth_pct 链式复利得到（growth_pct 缺失日按 " +
-    "1 + Δacc/unit_prev 补齐），因此与详情页「九周期风险收益」的 metrics[1095].total_return_pct 同源可对账；" +
-    "<b>累计净值</b>是 ac_nav 归一化（分红计入但不再投），<b>价格路径</b>是 unit_nav 归一化（不含分红）——" +
-    "两者只作对照，<b>不可与复投年化相减或互相校验</b>。年度收益 = periods.chain_return_pct（复投）。" +
-    "年化为 365.25 天口径；比率为评分口径：≥5/≥10/≥20 表示截断，悬停看原始值。</p>";
+    "当前指标日 " + esc(d.metric_as_of || "—") + "（与后台当前指标同窗）。" +
+    "经济路径来自后台 metrics.totalreturn（事件驱动总收益，逐笔记录 event/daily_growth/accum/price 依据）；" +
+    "价格/累计净值旧口径只作对照，不能当作复投收益。回撤为可见路径下界；年化为 365.25 天口径；" +
+    "比率为评分口径：≥5/≥10/≥20 表示截断，悬停看原始值。</p>";
 }
 
 function cmpChart(items, range, basis) {
