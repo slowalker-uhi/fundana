@@ -66,15 +66,16 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.0.40`（image `sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b`，GIT_SHA `95ed946`，GitHub Actions run `49508879182` 构建，2026-12-15 17:40 部署），schema 0081（81 迁移 / 98 表）；`fundana-api` 与 `fundana-scheduler` healthy；回滚镜像 1.0.39 / 1.0.38 / 1.0.37 / 1.0.36。
-- 发布基线：gen103 `4558915fb1a141fba3e161ef68ddab5c`（nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，screen `screen-bond-v12.1-2026.12.15`；正式 9 只：稳健 9 / 核心 3 / 核心10 1 / 长期 1 / 观察 102 / 持有期受限 14 / 新锐 30，增强 0）。旧 gen102 `414f6da3…`（12-11）保留。
-- hold：已于 2026-12-15 16:46:44 由 `stage6.24-lead` 按真实全门证据解除（release run `20261215T163131-screen-ad4ba6`，到期 7762/7925=97.9432%，全量 7832/8746=89.5495%，日期未证 0%，gate blocks=[]，恢复点 `15d281a4a892b107e80c15bee13b9b0b`）；随后 16:47 手工 daily 无 force 发布 gen103。**自然 3/3 与 policy 5 日仍未起算**，12-15 22:50 窗口以实际运行记录为准。
-- 数据（2026-12-14）：最新 NAV **7,833** 只（12-11 8,353）；指标日表 `fund_metric_daily` as_of 12-14 共 **8,426** 只 / 58,982 行；严格到期 7762/7925=**97.9432%**，全量 7832/8746=**89.5495%**，日期未证 0%。12-14 缺口队列 625 行（已解决 39；未解决含 weekly 383 未到期、lifecycle 62、daily 59、unknown fetch_failed 47 等）；strict 仍有 163 未覆盖/未证实，不是可忽略噪声。
-- 日更：手工 run `20261215T164717-daily-cfd12f` 16:53:37 success（380.5s），screen run `20261215T165239-screen-6dc802`，publication gen103；每日业务报告 `/app/reports/daily/daily_update_2026-12-15.{json,md}`（kind=formal_publication）。scheduler 07:30/22:50 +08:00、catch-up 12h；自然窗口以实际 run/heartbeat 为准。
-- 口径：strict 分母 = 真实到期义务 + 未知生命周期（12-14 含 62），不含 `grace_new_fund`（187）；门槛 97%，全量 88%，日期未证 ≤5%。`fundana-risk-2026.12.2`；D-157 排序披露上界、F-148 单步证据、RATIO-01 截断标记继续生效。
-- CI：五 job（backend / frontend-static-verified / browser / image / image-verify）；最近 run `49508879182` head `95ed946` 五 job 成功，制品 `fundana-image.tar.gz` 54,958,299 bytes / sha256 `47b133486da323b8a53ff8980c8c725ede58aafb7caf8d7893f49b604efa26f4`。
-- 备份：`backups/20261215T171439` 已完成（manifest valid=true，gen103/12-14，9.3GB，elapsed 1751s，**includes_raw=false**；全量 re-hash verify 未跑完）；上一个含 raw 的有效 `backups/20261215T115344-daily`（gen102，point `15d281a4a892b107e80c15bee13b9b0b`）；有效保护包 `backups/20261215T110431-pre-1.0.34`（0080）。
-- 卷与入口：`fundana-var`（`/app/var/db/fundana.db`）、`fundana-reports`（`/app/reports`）、宿主 `./backups`；Web/API `http://127.0.0.1:8091`。
+- 生产镜像：`fundana:1.1.0`（image `sha256:05bb5cd7cfcdd153cdbacb9212fb2834d51dcc1e9384030e0bb4fd5dd5ed0589`，GIT_SHA `18f2a68`，GitHub Actions run `49687842636` 构建，2026-12-16 09:00 部署），schema 0081（81 迁移 / 98 表）；api/scheduler healthy；回滚镜像 1.0.40/1.0.39/1.0.38/1.0.37/1.0.36。
+- 发布基线：gen103 `4558915fb1a141fba3e161ef68ddab5c`（nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，screen `screen-bond-v12.1-2026.12.15`；正式 9：稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30、增强 0）。旧 gen102 保留。
+- 自然窗口：12-15 22:50 `20261215T225000-daily-698314` 与 12-16 07:30 `20261216T073000-daily-015eb2` 均真实运行并 `controlled_skip`（blocked_by `due_strict_obligation_below_97`）；12-15 当前重算 strict 7730/7991=96.75% 差 22，full 7830/8746 通过。gen103 冻结 7762/7925=97.94% 保留；12-14 当前重算 7770/7986=97.30% 通过。**自然 3/3、policy 5 日 PENDING**。
+- 当前指标：`fund_metric_daily` max as_of **2026-12-15**，7,829 只；最新 NAV 12-15 7,831（12-14 7,833）。472007 1y 3.200006%、013492 2.203641%（12-16 07:32–07:33 计算）。
+- 日更：手工 run `20261215T164717-daily-cfd12f` 发布 gen103；2026-12-15 每日报告已重生成（daily_run_id 20261215T164717-daily-cfd12f / screen 20261215T165239-screen-6dc802 / context 05196d9ed7d181509596fed630d1219e / 8 榜含增强0）。scheduler 07:30/22:50 +08:00，catch-up 12h。
+- 口径：strict 分母 = 真实到期义务 + unknown_lifecycle，不含 grace_new_fund；门槛 97%、全量 88%、日期未证 ≤5%。`fundana-risk-2026.12.2`；D-157 排序披露上界、F-148 单步证据、RATIO-01 截断标记继续生效。当前 strict 余 163 unknown/unverified。
+- CI：五 job；最近 run `49687842636` head `18f2a68` 五 job 成功，backend 2166 tests OK skipped=1，image-verify 2139 tests OK skipped=13；制品 `fundana-image.tar.gz` 54,968,515 bytes / sha256 `41351812fa793e7c4786e57a2b5e8418e5e8b60b0361eae81d8490b97948a5ce`。
+- Release：`v1.1.0` prerelease id 484108858（peeled 18f2a68）；历史 v1.0.40 prerelease id 482973857（peeled 95ed946）。
+- 备份：`backups/20261215T171439` gen103 manifest valid=true、9.3GB、includes_raw=false（全量 rehash PENDING）；含 raw 有效 `backups/20261215T115344-daily`（gen102，point 15d281a4…）；保护包 `backups/20261215T110431-pre-1.0.34`（0080）。**一次匹配隔离 restore PENDING**。
+- 卷与入口：`fundana-var`、`fundana-reports`、宿主 `./backups`；Web/API `http://127.0.0.1:8091`。
 
 ## 9. 变更流程
 

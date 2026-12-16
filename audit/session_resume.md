@@ -1,55 +1,33 @@
 # Fundana 当前 Session 断点（新会话先读本文件）
 
-- 更新时间：2026-12-15 17:50 +08:00
-- 阶段：**Stage 6.24 已交付（A+B；C/自然验收/隔离恢复仍 PENDING）**；交付 `audit/deliverables/stage624/`。
-- 仓库与提交：`C:\Users\nick\Documents\fund\fund`，`main@95ed946`（已推送）
-  - `95ed946` 更新 stage618 移动契约测试；`3038c1d` 移动卡片近3月（1.0.40）；`8620cf6` 待核对比条（1.0.39）；
-    `283f973` 主榜日期口径/详情 hero/九周期表（1.0.38）；`43ad95f` 每日业务报告；`b27a9fe` 指标解耦/日期/待核（1.0.37）。
-- tag/release：annotated tag `v1.0.40` -> `95ed946`，GitHub prerelease 已创建。
-- CI：**49508879182**（head 95ed946）五 job 全部成功；制品 `fundana-image.tar.gz` 54,958,299 bytes，sha256
-  `47b133486da323b8a53ff8980c8c725ede58aafb7caf8d7893f49b604efa26f4`；image `sha256:888683cb0ba7848eed39a0c7152f7afcce0142b69ce99dc13f37b04e4094b28b`。
-  之前：49503594804(283f973)、49505260569(8620cf6) 均五 job 成功；49508317728(95ed946 push) 三 job 成功。
+- 更新时间：2026-12-16 09:15 +08:00
+- 阶段：**Stage 6.25 主要交付完成；补采/restore/自然3-3 等 PENDING**。
+- 仓库：`C:\Users\nick\Documents\fund\fund`，main@**18f2a68**（已推送；远端 main 同 SHA）
+  - `32223bc` 详情身份绑定 / compare 经济路径 / 核心 CSV / 日报身份（1.1.0）
+  - `18f2a68` browser 契约测试与部分年度标签；之前 `af94acf`(6.24 docs)、`95ed946`(v1.0.40)
+- tag/release：**v1.1.0** annotated（peeled 18f2a68），GitHub prerelease id **484108858**；v1.0.40 id 482973857 保留。
+- CI：**49687842636** attempt 1 五 job 成功（head 18f2a68）；backend 2166 tests OK skipped=1；image-verify 2139 tests OK skipped=13；
+  制品 `fundana-image.tar.gz` 54,968,515B，sha256 `41351812fa793e7c4786e57a2b5e8418e5e8b60b0361eae81d8490b97948a5ce`。
 - 生产（本文件写下时）：
-  - `fundana:1.0.40`（= 同一 CI image），api/scheduler healthy，端口 8091；schema 0081（81 迁移/98 表）。
-  - **hold inactive**：2026-12-15 16:46:44 由 stage6.24-lead 解除（event_id=3，run 20261215T163131-screen-ad4ba6，
-    coverage evidence d3b1e167cdf0，recovery point 15d281a4a892b107e80c15bee13b9b0b）。
-  - 正式 **gen103** `4558915fb1a141fba3e161ef68ddab5c`，nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，
-    screen `screen-bond-v12.1-2026.12.15`；正式 9（稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30、增强 0）；
-    tracker entered2/held2/returned5/exited46；旧 gen102 保留。
-  - 最新 NAV 12-14 **7,833** 只（12-11 8,353）；指标日表 12-14 **8,426** 只 / 58,982 行；strict **7762/7925=97.9432%**，
-    full **7832/8746=89.5495%**，date 0%，gate blocks=[]，7 warning（enhanced_empty/validation_cross_source/
-    valuation_unavailable/stale_publication/board_drift/dynamic_boundary/dsr_skill）。
-  - 12-14 缺口清单：`audit/2026-12-api-audit/stage624/gap_2026-12-14.json`（625 行，已解决 39；未解决含 weekly383 未到期、
-    lifecycle62、daily59、unknown fetch_failed47 等）；strict 仍余 163 unknown/unverified。
-  - 手工 daily `20261215T164717-daily-cfd12f` 16:47:17→16:53:37 success（380.5s，force=False，trigger=manual）；screen
-    `20261215T165239-screen-6dc802`；metrics 8426/8746、failed 0；forward cohort members 2095（matured0/not_ready6/
-    unchanged6/horizon_not_due95/already_matured27044）；shadow_forward 9；报告 16:54:17 生成
-    `/app/reports/daily/daily_update_2026-12-15.{json,md}`，kind=formal_publication。
-- 本轮可见交付（生产实测 17 图 + 3 下载，全部断言通过）：
-  - A：主榜/自选核心列（近3月/近1年/回撤/费用/可投/风险）；顶部日期 12-14/12-14/12-14(103)；详情 hero 去重 + 持有条件/风险状态；
-    默认九周期表改累计+回撤；移动卡片近3月（无 Sharpe）；390/360 无横向溢出。
-  - B：研究页“持仓待核”（200 条：194 unknown / 6 violation），按状态筛选，勾选 2 只→对比条→对比页。
-  - 每日报告页面 + MD 下载；榜单 CSV 5618B、自选 CSV 1159B。
-- 交付物：`audit/deliverables/stage624/` 五报告 + README + `ui_screenshots_stage624_deployed.zip`
-  （2,537,214 bytes，sha256 `d65c7b11313324a03052a4bb6e2e0ee4a9df0f24124ad781b2c2c87d9bc0e447`）；
-  截图工作目录 `audit/ui/stage624/deployed` 与 `before`；旧 `stage623` 本地目录待删除（见下一步）。
-- 备份：`backups/20261215T171439` 完成（manifest valid=true，gen103/12-14，9.3GB，includes_raw=false，
-  全量 re-hash verify 未跑完）；上一个含 raw 有效 `backups/20261215T115344-daily`（gen102，point 15d281a4…）；
-  `backups/20261215T110431-pre-1.0.34`（0080 保护包）。**隔离 restore 未做（PENDING）**。
-- 下一步（按序）：
-  1. 12-15 22:50 自然窗口：核对自动触发/run/trigger/exit/新发布或合法 skip/报告/页面；自然 3/3 从 1.0.40 起算。
-  2. 继续 12-14 剩余 163 strict unknown/unverified：按缺口清单有限补采/生命周期证据核实；不改分母/门槛。
-  3. 下一轮可见目标 C：统一对比经济路径（后台 return/window/event + .2 隔离）与自选分组/备注真实工作流；生产只读。
-  4. 隔离 restore（F-129）一次：用有效 0081 包（171439 或 115344），独立卷/临时容器，禁生产写；记录 RPO/RTO。
-  5. 清理：临时 CI 下载包、旧 probe 目录、无依赖中间镜像；保留当前+回滚镜像、PROTECTED、历史备份/原始证据；禁全局 prune。
-- 工具/环境注意：
-  - **`compress` 工具本会话持续 404**（bili proxy unknown plugin conversation），上下文已大；新会话请重开。
-  - 浏览器：Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`；Playwright 用
-    `C:/Users/nick/.dsh/profiles/desktop/node_modules/playwright-core`（1.64.1，absolute require）；
-    npm shim 不可用。截图脚本 `.tmp/capture_stage624.cjs`，打包 `.tmp/finalize_ui_624.py`。
-  - 备份容器写 Windows bind mount 很慢：9.6GB 约 29 分钟；verify 全量 re-hash 超过 120s，谨慎设长超时。
-  - 备份命令挂 `-v fundana-var:/app/var -v fundana-reports:/app/reports:ro -v backups:/backup`；只读挂 var 时登记需 api 内 `backup.verify` + `guards.record(kind="protected")`。
-  - 新交付约定：`audit/deliverables/stageNNN/`（5 报告 + ZIP + README），旧轮本地清除（git 保留）；ZIP 被 .gitignore 忽略。
-- 关键文件：`AGENTS.md`（§8 已更新到 1.0.40/gen103/12-14/backup 171439）、`README.md`（当前生产/链接/schema/公式已更新）、
-  `CHANGELOG.md`（1.0.38/39/40）、`audit/deliverables/stage624/`、`audit/2026-12-api-audit/stage624/`。
-- 自然窗口：12-15 22:50 **PENDING**；自然 3/3 未起算；policy 5 日独立。
+  - `fundana:1.1.0`（image `sha256:05bb5cd7cfcdd153cdbacb9212fb2834d51dcc1e9384030e0bb4fd5dd5ed0589`），api/scheduler healthy，端口 8091；schema 0081/98 表。
+  - 正式 **gen103** `4558915fb1a141fba3e161ef68ddab5c`，nav/metric **2026-12-14**；hold inactive；旧 gen102 保留。
+  - **12-15 22:50** run `20261215T225000-daily-698314`、**12-16 07:30** run `20261216T073000-daily-015eb2` 均真实 controlled_skip，blocked_by `due_strict_obligation_below_97`。
+  - 12-15 当前重算：due 7730/7938、strict **7730/7991=96.75% 差22（FAIL）**、full 7830/8746 通过。
+  - 12-14 当前重算：due 7770/7933、strict **7770/7986=97.30% 通过**、full 7832/8746；Gen103 冻结 7762/7925=97.94% 保留（差62来自 universe/生命周期分类变化，非删基金）。
+  - 当前指标：`fund_metric_daily` max as_of **2026-12-15**，7,829 只；最新 NAV 12-15 7,831。472007 1y 3.200006%，013492 2.203641%。
+  - 每日报告 2026-12-15 已重生成（09:00:44）：daily_run_id `20261215T164717-daily-cfd12f`、screen_run_id `20261215T165239-screen-6dc802`、context `05196d9ed7d181509596fed630d1219e`、8 榜含增强 0。
+- 本轮代码结果：
+  - 详情：472007/013492 pick=None + pick_history Gen102 #1/#2；008875 current #1；018594 current #4，watch 非阻断（holdings_eligible=true，top1 55.83<60，top10 upper86.22<120）。
+  - compare：生产 metrics 同链经济路径；共同窗口 12-15；1年 472007 3.20% / 013492 2.2036%；3年 10.2436% / 7.5931%；3月 1.532% / 0.5313%；页面 3M/1Y/3Y、移除、economic 默认。
+  - 导出：核心榜单 CSV 16 列（Gen/publication_id/日期/近3月/近1年/回撤/成本/风险）；全部字段独立 view=full；自选 CSV 核心列+指标日；公式注入防护。
+- 交付物：`audit/deliverables/stage625/`（五报告 + README + `ui_screenshots_stage625_deployed.zip` 1,757,098B sha `5b9ed71b…` + `code_review_stage625.zip` 323,182B sha `9e6cfeec…`）。
+  截图工作目录 `audit/ui/stage625/deployed` 9 图 + 3 下载；before 5 图。
+- 证据：`audit/2026-12-api-audit/stage625/strict_reconciliation.json`、`facts.json`、`repo/*.json`（repo/main_commit/commits/releases/ci_49687842636/ls_remote）。
+- 备份：`backups/20261215T171439` gen103 valid manifest、9.3GB、includes_raw=false、rehash PENDING；含 raw 有效 115344-daily；保护包 110431。**隔离 restore PENDING**。
+- 下一步：
+  1. 12-15 strict 差 22：按 fund_code×12-15 有限补采/证据核实，全门过立即无 force 发布。
+  2. 自选生产外隔离真实写验收（WATCHLIST-01）；D159 事件（013835/002924/007616）与 D160 费用/份额下一轮。
+  3. 12-16 22:50 自然窗口；自然 3/3、policy5 继续独立计数。
+  4. 隔离 restore（171439 或 115344）；完成 171439 全量 rehash；清理 .tmp/ci-49687842636、audit/ui/stage625、旧回滚镜像按依赖评估。
+- 工具：compress 工具本会话持续 404；Chrome/Playwright 用 desktop node_modules/playwright-core；截图脚本 `.tmp/capture_stage625.cjs`，源码包脚本 `.tmp/build_code_review_625.py`。
+- 关键文件：AGENTS §8 / README 当前生产 / CHANGELOG 1.1.0 / stage625 交付 / 本断点。

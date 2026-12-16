@@ -1,0 +1,226 @@
+{
+ "generated_at": "2026-12-16T08:55:24+08:00",
+ "cases": {
+  "2026-12-14|2026-12-14": {
+   "qualified": true,
+   "blocked_by": [],
+   "due": {
+    "covered": 7770,
+    "denominator": 7933,
+    "threshold_pct": 97.0,
+    "needed": 7696,
+    "shortfall": 0,
+    "slack": 74,
+    "pass": true
+   },
+   "strict": {
+    "covered": 7770,
+    "denominator": 7986,
+    "threshold_pct": 97.0,
+    "needed": 7747,
+    "shortfall": 0,
+    "slack": 23,
+    "pass": true
+   },
+   "full": {
+    "covered": 7832,
+    "denominator": 8746,
+    "threshold_pct": 88.0,
+    "needed": 7697,
+    "shortfall": 0,
+    "slack": 135,
+    "pass": true
+   },
+   "obligation_mix": {
+    "included": 7888,
+    "no_nav_never": 39,
+    "unknown_lifecycle": 6
+   },
+   "by_class": {
+    "daily": {
+     "due": 7832,
+     "due_covered": 7752,
+     "not_due": 0,
+     "n": 7832,
+     "unknown_or_unverified": 80
+    },
+    "weekly": {
+     "due": 7,
+     "due_covered": 2,
+     "not_due": 462,
+     "n": 469,
+     "unknown_or_unverified": 5
+    },
+    "unknown_schedule": {
+     "due": 72,
+     "due_covered": 4,
+     "not_due": 0,
+     "n": 72,
+     "unknown_or_unverified": 68
+    },
+    "irregular": {
+     "due": 22,
+     "due_covered": 12,
+     "not_due": 0,
+     "n": 22,
+     "unknown_or_unverified": 10
+    },
+    "lifecycle_pending": {
+     "due": 0,
+     "due_covered": 0,
+     "not_due": 351,
+     "n": 351,
+     "unknown_or_unverified": 0
+    }
+   }
+  },
+  "2026-12-15|2026-12-14": {
+   "qualified": true,
+   "blocked_by": [],
+   "due": {
+    "covered": 7770,
+    "denominator": 7933,
+    "threshold_pct": 97.0,
+    "needed": 7696,
+    "shortfall": 0,
+    "slack": 74,
+    "pass": true
+   },
+   "strict": {
+    "covered": 7770,
+    "denominator": 7986,
+    "threshold_pct": 97.0,
+    "needed": 7747,
+    "shortfall": 0,
+    "slack": 23,
+    "pass": true
+   },
+   "full": {
+    "covered": 7832,
+    "denominator": 8746,
+    "threshold_pct": 88.0,
+    "needed": 7697,
+    "shortfall": 0,
+    "slack": 135,
+    "pass": true
+   },
+   "obligation_mix": {
+    "included": 7888,
+    "no_nav_never": 39,
+    "unknown_lifecycle": 6
+   },
+   "by_class": {
+    "daily": {
+     "due": 7832,
+     "due_covered": 7752,
+     "not_due": 0,
+     "n": 7832,
+     "unknown_or_unverified": 80
+    },
+    "weekly": {
+     "due": 7,
+     "due_covered": 2,
+     "not_due": 462,
+     "n": 469,
+     "unknown_or_unverified": 5
+    },
+    "unknown_schedule": {
+     "due": 72,
+     "due_covered": 4,
+     "not_due": 0,
+     "n": 72,
+     "unknown_or_unverified": 68
+    },
+    "irregular": {
+     "due": 22,
+     "due_covered": 12,
+     "not_due": 0,
+     "n": 22,
+     "unknown_or_unverified": 10
+    },
+    "lifecycle_pending": {
+     "due": 0,
+     "due_covered": 0,
+     "not_due": 351,
+     "n": 351,
+     "unknown_or_unverified": 0
+    }
+   }
+  },
+  "2026-12-15|2026-12-15": {
+   "qualified": false,
+   "blocked_by": [
+    "due_strict_obligation_below_97"
+   ],
+   "due": {
+    "covered": 7730,
+    "denominator": 7938,
+    "threshold_pct": 97.0,
+    "needed": 7700,
+    "shortfall": 0,
+    "slack": 30,
+    "pass": true
+   },
+   "strict": {
+    "covered": 7730,
+    "denominator": 7991,
+    "threshold_pct": 97.0,
+    "needed": 7752,
+    "shortfall": 22,
+    "slack": 0,
+    "pass": false
+   },
+   "full": {
+    "covered": 7830,
+    "denominator": 8746,
+    "threshold_pct": 88.0,
+    "needed": 7697,
+    "shortfall": 0,
+    "slack": 133,
+    "pass": true
+   },
+   "obligation_mix": {
+    "included": 7893,
+    "no_nav_never": 39,
+    "unknown_lifecycle": 6
+   },
+   "by_class": {
+    "daily": {
+     "due": 7839,
+     "due_covered": 7712,
+     "not_due": 0,
+     "n": 7839,
+     "unknown_or_unverified": 127
+    },
+    "weekly": {
+     "due": 14,
+     "due_covered": 9,
+     "not_due": 457,
+     "n": 471,
+     "unknown_or_unverified": 5
+    },
+    "unknown_schedule": {
+     "due": 70,
+     "due_covered": 4,
+     "not_due": 0,
+     "n": 70,
+     "unknown_or_unverified": 66
+    },
+    "irregular": {
+     "due": 15,
+     "due_covered": 5,
+     "not_due": 0,
+     "n": 15,
+     "unknown_or_unverified": 10
+    },
+    "lifecycle_pending": {
+     "due": 0,
+     "due_covered": 0,
+     "not_due": 351,
+     "n": 351,
+     "unknown_or_unverified": 0
+    }
+   }
+  }
+ }
+}

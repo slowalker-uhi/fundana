@@ -61,12 +61,12 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 - 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
   影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
-**当前生产（2026-12-15 17:30 +08:00）**：正式榜单 generation **103**，净值日/指标日
-**2026-12-14**（9 只正式入榜；稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30；
-增强榜 0）。严格到期覆盖 7762/7925 = **97.94%**、全量 7832/8746 = **89.55%**、日期未证 0%。
-最新可靠净值 12-14 共 **7,833** 只，当前指标日 12-14 共 **8,426** 只；每日业务报告
-`/api/v1/report/daily`（2026-12-15，kind=formal_publication）。hold 已按真实全门证据解除，
-自然窗口 22:50 仍待实际运行验收。
+**当前生产（2026-12-16 09:10 +08:00，fundana:1.1.0）**：正式榜单 generation **103**，
+净值日/指标日 **2026-12-14**（9 只正式入榜；稳健 9、核心 3、核心10 1、长期 1、观察 102、
+持有期受限 14、新锐 30；增强 0）。12-15 22:50 与 12-16 07:30 两次自然窗口均真实运行并
+被真实覆盖阻断（12-15 strict 7730/7991=96.75% < 97%），未制造新发布。当前指标独立更新到
+**2026-12-15**（7,829 只）；每日业务报告 `/api/v1/report/daily` 已修正 daily_run_id/8 榜。
+对比默认使用后台经济收益路径；主榜/自选 CSV 默认核心列；详情榜位绑定当前 publication。
 
 ## 4. 快速开始
 
@@ -232,7 +232,7 @@ docker run --rm --user 0 -v fundana-var:/app/var -v "$PWD/backups:/backups" \
 
 * 变更记录：[CHANGELOG.md](CHANGELOG.md)
 * 版本追溯：`git tag -n` / GitHub Releases（每个 tag 附验证方式与已知限制）
-* 当前生产：见 `audit/deliverables/stage624/audit_report.md`（镜像、GIT_SHA、schema、generation、自然验收进度）
+* 当前生产：见 `audit/deliverables/stage625/audit_report.md`（镜像、GIT_SHA、schema、generation、自然验收进度）
 
 本仓库使用 **GitHub Actions 做云端验证与候选镜像构建**（backend / frontend / browser / image /
 image-verify 五个 job），不在 Actions 里部署或写生产；部署、迁移与恢复演练仍在开发机与既有

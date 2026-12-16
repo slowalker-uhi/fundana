@@ -1,0 +1,369 @@
+{
+ "generated_at": "2026-12-16T09:06:26+08:00",
+ "production": {
+  "image": "fundana:1.1.0",
+  "image_id": "sha256:05bb5cd7cfcdd153cdbacb9212fb2834d51dcc1e9384030e0bb4fd5dd5ed0589",
+  "git_sha": "18f2a68de2d891db10c22aa63b6bb44eba91cd54",
+  "version": "1.1.0",
+  "schema": "0081"
+ },
+ "publication": {
+  "generation": 103,
+  "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+  "nav_as_of": "2026-12-14",
+  "metric_as_of": "2026-12-14",
+  "committed_at": "2026-12-15T16:53:37+08:00",
+  "files": 184
+ },
+ "datasets": {
+  "nav": "2026-12-15",
+  "metric": "2026-12-14",
+  "metric_daily": "2026-12-15",
+  "pool": "2026-12-14",
+  "pool_candidate": "2026-12-15",
+  "screen": "2026-12-14",
+  "publication": "2026-12-14",
+  "coverage": "2026-12-14",
+  "holdings": "2026Q3",
+  "fees": "2026-12-14T03:25:13+08:00",
+  "forward": "2026-12-11"
+ },
+ "coverage": {
+  "status": "qualified",
+  "full_88": {
+   "den": 8746,
+   "num": 7832,
+   "pass": true,
+   "pct": 89.5495,
+   "source": "policy_exact",
+   "threshold": 88.0
+  },
+  "due_97": {
+   "num": 7762,
+   "den": 7925,
+   "pct": 97.9432,
+   "pass": true,
+   "unknown_or_unverified_due": 163
+  }
+ },
+ "fund_472007": {
+  "pick": null,
+  "pick_history": {
+   "board": "bond_stable",
+   "rank": 1,
+   "formal_score": 78.1301,
+   "run_id": "20261212T225733-screen-d8fcf4"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "latest_nav": {
+   "nav_date": "2026-12-15",
+   "unit_nav": 1.0859,
+   "acc_nav": 1.2204,
+   "growth_pct": 0.13
+  },
+  "metric_as_of": "2026-12-15",
+  "risk_label": {}
+ },
+ "fund_013492": {
+  "pick": null,
+  "pick_history": {
+   "board": "bond_stable",
+   "rank": 2,
+   "formal_score": 83.4721,
+   "run_id": "20261212T225733-screen-d8fcf4"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "latest_nav": {
+   "nav_date": "2026-12-15",
+   "unit_nav": 1.1214,
+   "acc_nav": 1.1214,
+   "growth_pct": 0.0
+  },
+  "metric_as_of": "2026-12-15",
+  "risk_label": {}
+ },
+ "fund_008875": {
+  "pick": {
+   "board": "bond_stable",
+   "rank": 1,
+   "formal_score": 75.3387,
+   "confidence": 83.579
+  },
+  "pick_history": {
+   "board": "bond_stable",
+   "rank": 1,
+   "formal_score": 75.3387,
+   "run_id": "20261215T163131-screen-ad4ba6"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "latest_nav": {
+   "nav_date": "2026-12-15",
+   "unit_nav": 1.0783,
+   "acc_nav": 1.2233,
+   "growth_pct": 0.11
+  },
+  "metric_as_of": "2026-12-15",
+  "risk_label": {}
+ },
+ "fund_018594": {
+  "pick": {
+   "board": "bond_stable",
+   "rank": 4,
+   "formal_score": 78.3603,
+   "confidence": 83.579
+  },
+  "pick_history": {
+   "board": "bond_stable",
+   "rank": 4,
+   "formal_score": 78.3603,
+   "run_id": "20261215T163131-screen-ad4ba6"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "latest_nav": {
+   "nav_date": "2026-12-15",
+   "unit_nav": 1.0863,
+   "acc_nav": 1.1163,
+   "growth_pct": 0.1
+  },
+  "metric_as_of": "2026-12-15",
+  "risk_label": {}
+ },
+ "compare_90": {
+  "window": {
+   "start": "2026-09-16",
+   "end": "2026-12-15",
+   "days": 90,
+   "requested_days": 90
+  },
+  "metric_as_of": "2026-12-15",
+  "items": [
+   {
+    "fcode": "472007",
+    "economic": {
+     "start": "2026-09-16",
+     "end": "2026-12-15",
+     "total_return_pct": 1.532,
+     "cagr_pct": 6.3644,
+     "mdd_pct": -0.11,
+     "quality": "primary",
+     "basis": {
+      "daily_growth_pct": 57
+     }
+    }
+   },
+   {
+    "fcode": "013492",
+    "economic": {
+     "start": "2026-09-16",
+     "end": "2026-12-15",
+     "total_return_pct": 0.5313,
+     "cagr_pct": 2.1738,
+     "mdd_pct": -0.06,
+     "quality": "primary",
+     "basis": {
+      "daily_growth_pct": 57
+     }
+    }
+   }
+  ]
+ },
+ "compare_365": {
+  "window": {
+   "start": "2025-12-15",
+   "end": "2026-12-15",
+   "days": 365,
+   "requested_days": 365
+  },
+  "metric_as_of": "2026-12-15",
+  "items": [
+   {
+    "fcode": "472007",
+    "economic": {
+     "start": "2025-12-15",
+     "end": "2026-12-15",
+     "total_return_pct": 3.2,
+     "cagr_pct": 3.2022,
+     "mdd_pct": -0.1499,
+     "quality": "primary",
+     "basis": {
+      "daily_growth_pct": 241
+     }
+    }
+   },
+   {
+    "fcode": "013492",
+    "economic": {
+     "start": "2025-12-15",
+     "end": "2026-12-15",
+     "total_return_pct": 2.2036,
+     "cagr_pct": 2.2052,
+     "mdd_pct": -0.06,
+     "quality": "primary",
+     "basis": {
+      "daily_growth_pct": 241
+     }
+    }
+   }
+  ]
+ },
+ "compare_1095": {
+  "window": {
+   "start": "2023-12-15",
+   "end": "2026-12-15",
+   "days": 1096,
+   "requested_days": 1095
+  },
+  "metric_as_of": "2026-12-15",
+  "items": [
+   {
+    "fcode": "472007",
+    "economic": {
+     "start": "2023-12-15",
+     "end": "2026-12-15",
+     "total_return_pct": 10.2436,
+     "cagr_pct": 3.3034,
+     "mdd_pct": -0.818,
+     "quality": "primary",
+     "basis": {
+      "daily_growth_pct": 726
+     }
+    }
+   },
+   {
+    "fcode": "013492",
+    "economic": {
+     "start": "2023-12-15",
+     "end": "2026-12-15",
+     "total_return_pct": 7.5931,
+     "cagr_pct": 2.469,
+     "mdd_pct": -0.2098,
+     "quality": "primary",
+     "basis": {
+      "daily_growth_pct": 726
+     }
+    }
+   }
+  ]
+ },
+ "daily_report": {
+  "kind": "formal_publication",
+  "business_date": "2026-12-15",
+  "generated_at": "2026-12-16T09:00:44+08:00",
+  "run": {
+   "daily_run_id": "20261215T164717-daily-cfd12f",
+   "screen_run_id": "20261215T165239-screen-6dc802",
+   "context_id": "05196d9ed7d181509596fed630d1219e",
+   "status": "ok",
+   "reason": null,
+   "as_of": "2026-12-14",
+   "generation": 103
+  },
+  "boards": {
+   "bond_stable": 9,
+   "bond_enhanced": 0,
+   "bond_core": 3,
+   "bond_core10": 1,
+   "bond_long": 1,
+   "bond_watch": 102,
+   "bond_locked": 14,
+   "bond_rookie": 30
+  }
+ },
+ "watchlist": [
+  {
+   "fcode": "472007",
+   "ret_3m_pct": 1.5319722210034303,
+   "ret_1y_pct": 3.2000060560110066,
+   "mdd_1y_dec": 0.0014994798381150476,
+   "metric_as_of": "2026-12-15"
+  },
+  {
+   "fcode": "004401",
+   "ret_3m_pct": -16.119687685226637,
+   "ret_1y_pct": -13.20193306136681,
+   "mdd_1y_dec": 0.16704693837168216,
+   "metric_as_of": "2026-12-15"
+  },
+  {
+   "fcode": "485119",
+   "ret_3m_pct": -0.5485357329125362,
+   "ret_1y_pct": 2.3159320810181905,
+   "mdd_1y_dec": 0.011927449621567554,
+   "metric_as_of": "2026-12-15"
+  },
+  {
+   "fcode": "000003",
+   "ret_3m_pct": -8.577927541971619,
+   "ret_1y_pct": -9.53171484798091,
+   "mdd_1y_dec": 0.23808520252777998,
+   "metric_as_of": "2026-12-15"
+  },
+  {
+   "fcode": "000032",
+   "ret_3m_pct": 1.4781516208190792,
+   "ret_1y_pct": 4.3373409318180345,
+   "mdd_1y_dec": 0.005886963470497886,
+   "metric_as_of": "2026-12-15"
+  }
+ ],
+ "runs": [
+  {
+   "run_id": "20261216T073000-daily-015eb2",
+   "mode": "daily",
+   "status": "skipped",
+   "started_at": "2026-12-16T07:30:00+08:00",
+   "finished_at": "2026-12-16T07:33:58+08:00"
+  },
+  {
+   "run_id": "20261215T225000-daily-698314",
+   "mode": "daily",
+   "status": "skipped",
+   "started_at": "2026-12-15T22:50:00+08:00",
+   "finished_at": "2026-12-15T22:54:17+08:00"
+  },
+  {
+   "run_id": "20261215T165239-screen-6dc802",
+   "mode": "screen",
+   "status": "success",
+   "started_at": "2026-12-15T16:52:39+08:00",
+   "finished_at": "2026-12-15T16:53:01+08:00"
+  },
+  {
+   "run_id": "20261215T165218-fuse-6a190c",
+   "mode": "fuse",
+   "status": "success",
+   "started_at": "2026-12-15T16:52:18+08:00",
+   "finished_at": "2026-12-15T16:52:39+08:00"
+  },
+  {
+   "run_id": "20261215T164717-daily-cfd12f",
+   "mode": "daily",
+   "status": "success",
+   "started_at": "2026-12-15T16:47:17+08:00",
+   "finished_at": "2026-12-15T16:53:37+08:00"
+  },
+  {
+   "run_id": "20261215T163131-screen-ad4ba6",
+   "mode": "screen",
+   "status": "success",
+   "started_at": "2026-12-15T16:31:31+08:00",
+   "finished_at": "2026-12-15T16:31:55+08:00"
+  }
+ ]
+}
