@@ -1,0 +1,26 @@
+{
+  "stage": "6.30",
+  "version": "1.5.0",
+  "deploy_commit": "c169557a06b317af93df23bc2401354acb4a625c",
+  "local": {
+    "full_suite": {"command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -t .",
+                    "tests": 2206, "skipped": 13, "result": "OK", "seconds": 315.0},
+    "new_tests": {"file": "tests/test_stage630.py", "cases": 6,
+                  "names": ["DistributionSpikeTest.test_isolated_spike_is_skipped_not_counted_as_dividend",
+                            "DistributionSpikeTest.test_unpaired_negative_drift_rejects_model",
+                            "IndependentBoardQuotaTest.test_independent_quota_does_not_shrink_stable_when_enhanced_is_small",
+                            "IndependentBoardQuotaTest.test_gate_board_ratio_not_applicable_in_independent_mode",
+                            "PeerUniverseTest.test_rejected_and_noncomparable_excluded",
+                            "ThinPathGapTest.test_thinned_path_keeps_trading_gap_marker"]},
+    "updated_tests": ["tests/test_stage610.py (production mode independent + targets 50)"]
+  },
+  "ci": {
+    "49838550224": {"sha": "3b409ebd0dbc514aacf41461b44ad8326e2425ad", "conclusion": "success",
+                     "jobs": ["backend", "browser", "frontend-static-verified", "image(skipped)", "image-verify(skipped)"]},
+    "49852419610": {"sha": "c169557a06b317af93df23bc2401354acb4a625c", "conclusion": "success",
+                     "jobs": ["backend", "browser", "frontend-static-verified", "image(skipped)", "image-verify(skipped)"],
+                     "artifact": "browser-artifacts sha256:9b7223181b86ccb241962f72b5f5397ad9f0a9f4daef7288baa09435b5a30a27"}
+  },
+  "production": {"checks": 28, "passed": 28, "failed": 0, "page_errors": 0, "screenshots": 10,
+                  "evidence": "audit/ui/stage630/deployed/checks.json"}
+}

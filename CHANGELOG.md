@@ -19,7 +19,9 @@ Stage 6.30：榜单候选分层与双榜独立名额、持仓待核与接近门�
 - 自然净值快照不再复用缓存（`allow_cache=False`）：17:38 空快照被 22:50 复用导致 controlled_skip；日更每天仅两次请求。
 
 ### 验证
-- 本地全量测试与 CI 记录见 `audit/deliverables/stage630/`。
+- CI `49838550224`（3b409eb）与 `49852419610`（c169557）backend/browser/frontend-static 成功（image 两 job 默认手动跳过；browser artifact sha256 `9b722318…`）；本地全量 2206 tests OK（skipped 13），新增 `tests/test_stage630.py` 6 项。
+- 生产 `fundana:1.5.0`（image `sha256:9dcc9b9c2f1119c0b770f8964ed66bd0008c4c6ba2b1936acf7d5f18cba76cf6`，GIT_SHA `c169557`）：28/28 检查通过、10 张截图、0 pageerror；候选分层 稳健 3/12/9/4/101/623、增强 1/1/0/0/17/66；增强观察池 36/66；收益 006934 5 年 15.652089%、009284 3/5 年 10.771007%/14.711921%、000465 5 年 18.112832%（降级）；00:32 daily 真实写 12-16 NAV 7,849 行。
+- Gen104 恢复点 `backups/20261216T235245-pre-1.5.0`（valid/protected/含 raw，recovery_point `a2edf20b…`）；12-16 严格到期覆盖 96.6742%（差 27 只）→ 两次 manual daily `controlled_skip`，12.6 与独立名额尚未进入新 publication（Gen104 仍冻结 12.3）。tail `fundana-tail-2026.12.6` 已生成。交付见 `audit/deliverables/stage630/`。
 
 ## [1.4.0] - 2026-12-16
 

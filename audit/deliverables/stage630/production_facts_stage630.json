@@ -1,0 +1,838 @@
+{
+  "stage": "6.30",
+  "version": "1.5.0",
+  "deploy_commit": "c169557a06b317af93df23bc2401354acb4a625c",
+  "image": "fundana:1.5.0",
+  "image_id": "sha256:9dcc9b9c2f1119c0b770f8964ed66bd0008c4c6ba2b1936acf7d5f18cba76cf6",
+  "contract": "fundana-risk-2026.12.6",
+  "tail_contract": "fundana-tail-2026.12.6",
+  "forward_contract": "forward-observe-2026.12.6",
+  "publication": {
+    "generation": 104,
+    "publication_id": "31882e6c538642bc9c188132cf53e01e",
+    "frozen_contract": "fundana-risk-2026.12.3",
+    "note": "12.6 尚未进入新 publication：12-16 严格到期覆盖 96.6742% < 97%（差 27 只）"
+  },
+  "backup": {
+    "dir": "backups/20261216T235245-pre-1.5.0",
+    "generation": 104,
+    "valid": true,
+    "protected": true,
+    "bytes": 10613488525,
+    "recovery_point_id": "a2edf20b850fd4344cca3d56152100db",
+    "stale_cleanup": "已清理 22:50 旧容器遗留的未完成备份 20261216T225004-daily 与过期锁"
+  },
+  "daily_20261217": [
+    {
+      "run_id": "20261217T003210-daily-07a089",
+      "status": "controlled_skip",
+      "reason": "coverage_below_publish_threshold",
+      "coverage_strict": "7732/7998=96.6742% shortfall 27",
+      "note": "新快照约束生效：真实网络获取 12-16 数据，写 7849 行；不再复用 17:38 空快照"
+    },
+    {
+      "run_id": "20261217T004225-daily-ce1545",
+      "status": "controlled_skip",
+      "reason": "coverage_below_publish_threshold",
+      "coverage_strict": "7732/7998=96.6742% shortfall 27"
+    }
+  ],
+  "nav_1216_rows": 7849,
+  "report": {
+    "report_id": "20261217T005049-report_fix-829083#r3",
+    "kind": "data_update",
+    "contract": "fundana-risk-2026.12.6",
+    "counts": {
+      "record_count": 8924,
+      "any_period_count": 8027,
+      "one_year_count": 7378,
+      "one_year_as_of_count": 6925,
+      "one_year_stale_count": 453
+    }
+  },
+  "layers": {
+    "bond_stable": {
+      "formal": 3,
+      "qualified": 12,
+      "qualified_hidden": 9,
+      "dedupe_excluded": 4,
+      "holdings_pending": 101,
+      "near_miss": 623
+    },
+    "bond_enhanced": {
+      "formal": 1,
+      "qualified": 1,
+      "qualified_hidden": 0,
+      "dedupe_excluded": 0,
+      "holdings_pending": 17,
+      "near_miss": 66
+    }
+  },
+  "enhanced_watch": {
+    "research_only": true,
+    "note": "增强债正式榜当前 1 只（generation 104）；本池为未通过且仅差 1 项的观察名单，不构成正式入选",
+    "formal_count": 1,
+    "generation": 104,
+    "total_near_miss": 66,
+    "source": "diagnostics/enhanced_near_miss.csv"
+  },
+  "market_summary": {
+    "as_of": "2026-12-16",
+    "n_metric": 6754,
+    "excluded": 2195,
+    "unfiltered": 8949,
+    "annual_median": 0.02201002513115846,
+    "positive_share": 0.8778501628664495
+  },
+  "peers": {
+    "161626": {
+      "n_peers": 405,
+      "excluded": 9
+    },
+    "010803": {
+      "n_peers": 1084,
+      "excluded": 4
+    }
+  },
+  "metrics_12_6": {
+    "rows": 80559,
+    "funds": 8951,
+    "006934_5y": 15.672934,
+    "009284_3y": 10.706455,
+    "009284_5y": 14.62246,
+    "000465_5y": 17.99472,
+    "000465_5y_status": "daily_growth_pct (降级)",
+    "010803_3y": 9.88614,
+    "161626_1y": -2.464434,
+    "159110_1y": 2.465098,
+    "rejected_windows": 526,
+    "rejected_funds": 115,
+    "initial_as_of_2026_12_15": {
+      "rows": 80316,
+      "funds": 8924,
+      "one_year_as_of_count": 6925,
+      "rejected_windows": 521,
+      "rejected_funds": 115
+    },
+    "after_daily_2026_12_16": {
+      "rows": 80559,
+      "funds": 8951,
+      "one_year_as_of_count": 6754,
+      "rejected_windows": 526,
+      "rejected_funds": 115
+    }
+  },
+  "production_checks": {
+    "total": 28,
+    "passed": 28,
+    "failed": [],
+    "screenshots": 10
+  },
+  "ci": {
+    "49838550224": {
+      "conclusion": "success",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T15:53:53Z",
+          "conclusion": "success",
+          "databaseId": 153565534841,
+          "name": "browser · 隔离浏览器端到端（fixture + Playwright）",
+          "startedAt": "2026-12-16T15:53:11Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T15:53:13Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T15:53:12Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:15Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "number": 2,
+              "startedAt": "2026-12-16T15:53:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:17Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "number": 3,
+              "startedAt": "2026-12-16T15:53:15Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:20Z",
+              "conclusion": "success",
+              "name": "安装 Python 依赖（fixture 服务要起真实 api）",
+              "number": 4,
+              "startedAt": "2026-12-16T15:53:17Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:20Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "number": 5,
+              "startedAt": "2026-12-16T15:53:20Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:42Z",
+              "conclusion": "success",
+              "name": "安装 Playwright 1.66.0（pin 版本 + chromium）",
+              "number": 6,
+              "startedAt": "2026-12-16T15:53:20Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:48Z",
+              "conclusion": "success",
+              "name": "起隔离 fixture 服务并跑断言",
+              "number": 7,
+              "startedAt": "2026-12-16T15:53:42Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:50Z",
+              "conclusion": "success",
+              "name": "上传浏览器产物（截图 / facts.json / 日志）",
+              "number": 8,
+              "startedAt": "2026-12-16T15:53:48Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:50Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v4",
+              "number": 14,
+              "startedAt": "2026-12-16T15:53:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:50Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "number": 15,
+              "startedAt": "2026-12-16T15:53:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:50Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "number": 16,
+              "startedAt": "2026-12-16T15:53:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:50Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 17,
+              "startedAt": "2026-12-16T15:53:50Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49838550224/job/153565534841"
+        },
+        {
+          "completedAt": "2026-12-16T15:55:27Z",
+          "conclusion": "success",
+          "databaseId": 153565535659,
+          "name": "backend · 后端全量测试",
+          "startedAt": "2026-12-16T15:53:11Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T15:53:12Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T15:53:11Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:13Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "number": 2,
+              "startedAt": "2026-12-16T15:53:12Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:14Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "number": 3,
+              "startedAt": "2026-12-16T15:53:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:19Z",
+              "conclusion": "success",
+              "name": "安装依赖",
+              "number": 4,
+              "startedAt": "2026-12-16T15:53:14Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:19Z",
+              "conclusion": "success",
+              "name": "语法编译",
+              "number": 5,
+              "startedAt": "2026-12-16T15:53:19Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:55:24Z",
+              "conclusion": "success",
+              "name": "单元测试（全量）",
+              "number": 6,
+              "startedAt": "2026-12-16T15:53:19Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:55:25Z",
+              "conclusion": "success",
+              "name": "前后端契约",
+              "number": 7,
+              "startedAt": "2026-12-16T15:55:24Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:55:25Z",
+              "conclusion": "success",
+              "name": "Docker 构建上下文检查（.dockerignore 不漂移）",
+              "number": 8,
+              "startedAt": "2026-12-16T15:55:25Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:55:25Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "number": 15,
+              "startedAt": "2026-12-16T15:55:25Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:55:25Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "number": 16,
+              "startedAt": "2026-12-16T15:55:25Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:55:25Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 17,
+              "startedAt": "2026-12-16T15:55:25Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49838550224/job/153565535659"
+        },
+        {
+          "completedAt": "2026-12-16T15:53:49Z",
+          "conclusion": "success",
+          "databaseId": 153565535744,
+          "name": "frontend-static-verified · 前端静态资产",
+          "startedAt": "2026-12-16T15:53:30Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T15:53:32Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T15:53:30Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:34Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "number": 2,
+              "startedAt": "2026-12-16T15:53:32Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:39Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "number": 3,
+              "startedAt": "2026-12-16T15:53:34Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:40Z",
+              "conclusion": "success",
+              "name": "语法检查（web/app.js + 全部 .mjs 驱动）",
+              "number": 4,
+              "startedAt": "2026-12-16T15:53:39Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:40Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "number": 5,
+              "startedAt": "2026-12-16T15:53:40Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:46Z",
+              "conclusion": "success",
+              "name": "安装 Python 依赖（契约脚本要 import fundana 包）",
+              "number": 6,
+              "startedAt": "2026-12-16T15:53:40Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:46Z",
+              "conclusion": "success",
+              "name": "静态资产判定（STATIC_ASSET_VERIFIED）",
+              "number": 7,
+              "startedAt": "2026-12-16T15:53:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:46Z",
+              "conclusion": "success",
+              "name": "UI 契约（字段/DOM 对应）",
+              "number": 8,
+              "startedAt": "2026-12-16T15:53:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:46Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "number": 14,
+              "startedAt": "2026-12-16T15:53:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:47Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v4",
+              "number": 15,
+              "startedAt": "2026-12-16T15:53:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:47Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "number": 16,
+              "startedAt": "2026-12-16T15:53:47Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T15:53:47Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 17,
+              "startedAt": "2026-12-16T15:53:47Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49838550224/job/153565535744"
+        },
+        {
+          "completedAt": "2026-12-16T15:55:27Z",
+          "conclusion": "skipped",
+          "databaseId": 153567346174,
+          "name": "image · 候选镜像构建（手动触发，默认关闭）",
+          "startedAt": "2026-12-16T15:55:27Z",
+          "status": "completed",
+          "steps": [],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49838550224/job/153567346174"
+        },
+        {
+          "completedAt": "2026-12-16T15:55:27Z",
+          "conclusion": "skipped",
+          "databaseId": 153567348234,
+          "name": "image-verify · 回灌校验（ID / labels / 架构 / 镜像内回归）",
+          "startedAt": "2026-12-16T15:55:28Z",
+          "status": "completed",
+          "steps": [],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49838550224/job/153567348234"
+        }
+      ]
+    },
+    "49852419610": {
+      "conclusion": "success",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T16:56:54Z",
+          "conclusion": "success",
+          "databaseId": 153615019541,
+          "name": "browser · 隔离浏览器端到端（fixture + Playwright）",
+          "startedAt": "2026-12-16T16:55:57Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T16:55:59Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T16:55:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:01Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "number": 2,
+              "startedAt": "2026-12-16T16:55:59Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:04Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "number": 3,
+              "startedAt": "2026-12-16T16:56:01Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:09Z",
+              "conclusion": "success",
+              "name": "安装 Python 依赖（fixture 服务要起真实 api）",
+              "number": 4,
+              "startedAt": "2026-12-16T16:56:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:12Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "number": 5,
+              "startedAt": "2026-12-16T16:56:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:42Z",
+              "conclusion": "success",
+              "name": "安装 Playwright 1.66.0（pin 版本 + chromium）",
+              "number": 6,
+              "startedAt": "2026-12-16T16:56:12Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:48Z",
+              "conclusion": "success",
+              "name": "起隔离 fixture 服务并跑断言",
+              "number": 7,
+              "startedAt": "2026-12-16T16:56:42Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:50Z",
+              "conclusion": "success",
+              "name": "上传浏览器产物（截图 / facts.json / 日志）",
+              "number": 8,
+              "startedAt": "2026-12-16T16:56:48Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:50Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v4",
+              "number": 14,
+              "startedAt": "2026-12-16T16:56:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:50Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "number": 15,
+              "startedAt": "2026-12-16T16:56:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:51Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "number": 16,
+              "startedAt": "2026-12-16T16:56:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:51Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 17,
+              "startedAt": "2026-12-16T16:56:51Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49852419610/job/153615019541"
+        },
+        {
+          "completedAt": "2026-12-16T16:56:18Z",
+          "conclusion": "success",
+          "databaseId": 153615019870,
+          "name": "frontend-static-verified · 前端静态资产",
+          "startedAt": "2026-12-16T16:55:57Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T16:56:01Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T16:55:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:04Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "number": 2,
+              "startedAt": "2026-12-16T16:56:01Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:07Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "number": 3,
+              "startedAt": "2026-12-16T16:56:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:07Z",
+              "conclusion": "success",
+              "name": "语法检查（web/app.js + 全部 .mjs 驱动）",
+              "number": 4,
+              "startedAt": "2026-12-16T16:56:07Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:08Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "number": 5,
+              "startedAt": "2026-12-16T16:56:07Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:14Z",
+              "conclusion": "success",
+              "name": "安装 Python 依赖（契约脚本要 import fundana 包）",
+              "number": 6,
+              "startedAt": "2026-12-16T16:56:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:14Z",
+              "conclusion": "success",
+              "name": "静态资产判定（STATIC_ASSET_VERIFIED）",
+              "number": 7,
+              "startedAt": "2026-12-16T16:56:14Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:15Z",
+              "conclusion": "success",
+              "name": "UI 契约（字段/DOM 对应）",
+              "number": 8,
+              "startedAt": "2026-12-16T16:56:14Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:15Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "number": 14,
+              "startedAt": "2026-12-16T16:56:15Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:15Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v4",
+              "number": 15,
+              "startedAt": "2026-12-16T16:56:15Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:15Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "number": 16,
+              "startedAt": "2026-12-16T16:56:15Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:15Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 17,
+              "startedAt": "2026-12-16T16:56:15Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49852419610/job/153615019870"
+        },
+        {
+          "completedAt": "2026-12-16T16:57:48Z",
+          "conclusion": "success",
+          "databaseId": 153615019883,
+          "name": "backend · 后端全量测试",
+          "startedAt": "2026-12-16T16:55:57Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T16:55:58Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T16:55:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:00Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "number": 2,
+              "startedAt": "2026-12-16T16:55:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:01Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "number": 3,
+              "startedAt": "2026-12-16T16:56:00Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:04Z",
+              "conclusion": "success",
+              "name": "安装依赖",
+              "number": 4,
+              "startedAt": "2026-12-16T16:56:01Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:56:05Z",
+              "conclusion": "success",
+              "name": "语法编译",
+              "number": 5,
+              "startedAt": "2026-12-16T16:56:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:57:44Z",
+              "conclusion": "success",
+              "name": "单元测试（全量）",
+              "number": 6,
+              "startedAt": "2026-12-16T16:56:05Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:57:44Z",
+              "conclusion": "success",
+              "name": "前后端契约",
+              "number": 7,
+              "startedAt": "2026-12-16T16:57:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:57:45Z",
+              "conclusion": "success",
+              "name": "Docker 构建上下文检查（.dockerignore 不漂移）",
+              "number": 8,
+              "startedAt": "2026-12-16T16:57:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:57:45Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "number": 15,
+              "startedAt": "2026-12-16T16:57:45Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:57:45Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "number": 16,
+              "startedAt": "2026-12-16T16:57:45Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T16:57:45Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 17,
+              "startedAt": "2026-12-16T16:57:45Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49852419610/job/153615019883"
+        },
+        {
+          "completedAt": "2026-12-16T16:57:48Z",
+          "conclusion": "skipped",
+          "databaseId": 153616461326,
+          "name": "image · 候选镜像构建（手动触发，默认关闭）",
+          "startedAt": "2026-12-16T16:57:48Z",
+          "status": "completed",
+          "steps": [],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49852419610/job/153616461326"
+        },
+        {
+          "completedAt": "2026-12-16T16:57:48Z",
+          "conclusion": "skipped",
+          "databaseId": 153616462207,
+          "name": "image-verify · 回灌校验（ID / labels / 架构 / 镜像内回归）",
+          "startedAt": "2026-12-16T16:57:48Z",
+          "status": "completed",
+          "steps": [],
+          "url": "https://github.com/slowalker-uhi/fundana/actions/runs/49852419610/job/153616462207"
+        }
+      ]
+    }
+  },
+  "diff_stat": [
+    "M\tCHANGELOG.md",
+    "M\tREADME.md",
+    "M\tconfig/app.yaml",
+    "M\tdeploy/docker/Dockerfile",
+    "M\tfundana/__init__.py",
+    "A\tfundana/api/board_layers.py",
+    "M\tfundana/api/insights.py",
+    "M\tfundana/api/server.py",
+    "M\tfundana/collect.py",
+    "M\tfundana/forward.py",
+    "M\tfundana/metrics/contract.py",
+    "M\tfundana/metrics/tail.py",
+    "M\tfundana/metrics/window.py",
+    "M\tfundana/publish/gate.py",
+    "M\tfundana/screen/thresholds.py",
+    "M\ttests/test_stage610.py",
+    "A\ttests/test_stage630.py",
+    "M\tweb/app.js"
+  ],
+  "nav_1216_evidence": {
+    "change_em_b1": 6257,
+    "change_em_pzd": 6,
+    "provider_dated_em_b1": 1570,
+    "provider_dated_em_pzd": 2,
+    "flat_unproven_em_b1": 10,
+    "null_em_pzd": 4,
+    "total": 7849
+  }
+}

@@ -82,13 +82,13 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.4.0`（image `sha256:59295c27d73269c33488ac1f625a49973d5788a5858c5d27ce1552e3abeb3246`，GIT_SHA `93b6fcd`，CI `49825648746` backend/browser/frontend-static success、image 两 job 默认手动跳过），schema 0081/98 表；api/scheduler healthy。
-- 发布基线：Gen104 `31882e6c…`（nav/metric 2026-12-15，冻结 `fundana-risk-2026.12.3`；稳健 3、增强 1、八榜去重 148）；12.5 指标尚未进入新 publication（22:50 自然 daily 被 snapshot_guard controlled_skip）。
-- 当前指标：`fundana-risk-2026.12.5` 全量 8,924 只（80,316 行）；010803 3/5 年 10.0164%/16.0417%、472007 5 年 17.2482%、008875 3/5 年 10.0033%/15.9421%（与公开分红逐笔复算一致）、161626 −2.6597%、720002 −14.5048%（降级）、159110 +2.4651%、013835 三周期 unconfirmed 不出数；降级窗口 206 条/33 只。tail `fundana-tail-2026.12.5`（未确认步骤 null）、forward `forward-observe-2026.12.5`。
-- 用户可见：详情「收益依据与数据可信度」卡片（`return_basis_card`）；榜单排序与发布快照一致（000465 8.81% 第 1 行）；首页摘要入口直达 `#/rankings?change=formal|returned|exited|hidden`；变化中心分类筛选+对比/自选操作；自选快捷筛选进 URL 并随 CSV 导出（5/1/1/1）；跟踪榜「回归」；日报指标计数拆分与真实 daily 身份。
-- 报告：r5/r6/r7 不可变保留；最新 `20261216T225712-report_fix-a8aab3#r9`（data_update，daily=`20261216T225000-daily-1216d5`，计数 8,924/8,027/7,378/6,925/453，阻塞 `unverified_snapshot_label`）。
-- 回滚/备份：Gen104 恢复点 `backups/20261216T215559-pre-1.4.0`（valid/protected/含 raw，recovery_point `4b7cb6da…`）；11-17 重点缺口 6 只 + 019161 2023-10-11 共 7 行由 `dj_nav` 补齐（`provider_dated`）。
-- PENDING：自然 daily snapshot_guard（22:50 `insufficient_sample`）、12.5 新 publication、peer 分位排除降级模型、公告级分红事件、11-17 其余缺口、新契约 forward cohort、自然 3/3、策略 IC/DSR。
+- 生产镜像：`fundana:1.5.0`（image `sha256:9dcc9b9c2f1119c0b770f8964ed66bd0008c4c6ba2b1936acf7d5f18cba76cf6`，GIT_SHA `c169557`，CI `49852419610` backend/browser/frontend-static success、image 两 job 默认手动跳过；前序 3b409eb CI `49838550224` 同样成功），schema 0081/98 表；api/scheduler healthy。
+- 发布基线：Gen104 `31882e6c…`（nav/metric 2026-12-15，冻结 `fundana-risk-2026.12.3`；稳健 3、增强 1、八榜去重 148）；12.6 与双榜独立名额尚未进入新 publication——12-16 严格到期覆盖 7,732/7,998=96.6742%（差 27 只）<97%，00:32 与 00:42 两次 manual daily 均 `controlled_skip`（未降门槛）；下一次自然窗口 07:30。
+- 当前指标：`fundana-risk-2026.12.6`。00:29 首次全量（as_of 2026-12-15）8,924 只/80,316 行；00:32 daily 写入 12-16 NAV 7,849 行后刷新为 8,951 只/80,559 行，1 年有效 6,754（截止 12-16），降级窗口 526 条/115 只。12-15 口径：006934 5 年 15.652089%、009284 3/5 年 10.771007%/14.711921%、000465 5 年 18.112832%（降级）、010803 3/5 年 10.016401%/16.041737%、008875 10.003309%/15.942084%、161626 −2.65974%、159110 2.465098%；12-16 API 当前值：006934 15.672934%、009284 10.706455%/14.62246%、000465 17.99472%（降级）、010803 3 年 9.88614%、161626 −2.464434%。tail `fundana-tail-2026.12.6`（8,924 行，mdd 5,557）、forward `forward-observe-2026.12.6`。
+- 用户可见：稳健榜/增强榜新增「候选分层」条（正式入选 / 全部合格候选 / 持仓待核 / 接近门槛，`GET /api/v1/rankings/layers?board=`，`layer=` 深链）——稳健 3/12（其中 9 合格未展示、4 家族或公司折叠）/101/623，增强 1/1/0/17/66；增强观察池改为真实「仅差一项」显示 36/66 并纠正列名与说明；详情「收益依据与数据可信度」卡片、同类分位提示排除降级/不可比样本、市场概览同日可比；榜单变化中心在候选分层视图隐藏。
+- 报告：r5/r6/r7 不可变保留；最新 `20261217T005049-report_fix-829083#r3`（data_update，绑定真实 daily=`20261217T004225-daily-ce1545`，12.6，计数 8,924/8,027/7,378/6,925/453，`controlled_skip / coverage_below_publish_threshold`）。
+- 回滚/备份：Gen104 恢复点 `backups/20261216T235245-pre-1.5.0`（valid/protected/含 raw，10,613,488,525 字节，recovery_point `a2edf20b…`；已清理 22:50 遗留未完成备份与 stale lock）；`nav-fuse --source dj_nav --as-of 2026-12-16` 补 44 只到期披露基金 110 行（`provider_dated`），12-16 当日未披露基金 DJ 侧同样无值。
+- PENDING：12-16 到期覆盖差 27 只（12.6 新 publication）、000465 仍为 growth 降级近似、公告级分红事件（010803 等仍部分口径）、118 只持仓待核证据扩展、11-17 其余缺口、新契约 forward cohort、策略 IC/DSR、`backup --verify` 在 10GB 库超时与多契约 `prune-contracts`。
 
 ## 9. 变更流程
 
