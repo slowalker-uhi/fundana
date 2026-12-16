@@ -105,14 +105,17 @@ def _business_status(result: dict[str, Any] | None, hold: dict[str, Any] | None,
     if st == "deferred_pending_disclosure" or (
             st == "controlled_skip"
             and reason in ("coverage_below_publish_threshold", "unverified_snapshot_label")):
+        # 2026.12.5：本轮自身的原因是首要依据；coverage 的 blocked_by 往往只是早退的
+        # 后果（未建上下文 → coverage_evidence_missing），不能盖过真实原因
+        # （例如 unverified_snapshot_label 被显示成 coverage_evidence_missing）。
         return {"state": "blocked", "label": STATE_LABELS["blocked"],
-                "blocked_by": blocked_by or reason or st}
+                "blocked_by": result.get("blocked_by") or reason or cov.get("blocked_by") or st}
     if st == "controlled_skip":
         if reason == "no_material_change":
             return {"state": "formal_unchanged",
                     "label": STATE_LABELS["formal_unchanged"], "blocked_by": None}
         return {"state": "waiting", "label": STATE_LABELS["waiting"],
-                "blocked_by": blocked_by or reason or st}
+                "blocked_by": result.get("blocked_by") or reason or cov.get("blocked_by") or st}
     if st == "locked_out":
         return {"state": "unknown", "label": "未运行（日更锁被占用）",
                 "blocked_by": "lock_held"}

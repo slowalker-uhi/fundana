@@ -234,6 +234,11 @@ class BusinessStatusTest(unittest.TestCase):
         self.assertEqual(daily_report._business_status(
             {"status": "controlled_skip", "reason": "coverage_below_publish_threshold"},
             None, {})["state"], "blocked")
+        # 2026.12.5：本轮自身原因优先于 coverage 的早退后果
+        self.assertEqual(daily_report._business_status(
+            {"status": "controlled_skip", "reason": "unverified_snapshot_label"},
+            None, {"blocked_by": ["coverage_evidence_missing"]})["blocked_by"],
+            "unverified_snapshot_label")
         self.assertEqual(daily_report._business_status(
             {"status": "controlled_skip", "reason": "no_material_change"},
             None, {})["state"], "formal_unchanged")
