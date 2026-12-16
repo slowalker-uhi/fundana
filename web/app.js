@@ -2652,6 +2652,9 @@ async function loadRankings() {
   if (state.board === "bond_stable" || state.board === "bond_enhanced") {
     const layers = await loadRankLayerBar();
     if (layers && state.rankLayer && state.rankLayer !== "formal") {
+      /* 候选分层视图：折叠变化中心，避免把分层表推到首屏下方 */
+      const chBox = document.getElementById("rank-changes");
+      if (chBox) chBox.style.display = "none";
       renderRankLayer(body, layers, state.rankLayer);
       const metaEl = document.getElementById("rank-meta");
       if (metaEl) {
@@ -2667,6 +2670,8 @@ async function loadRankings() {
     const lb = document.getElementById("rank-layers");
     if (lb) lb.innerHTML = "";
   }
+  const chShow = document.getElementById("rank-changes");
+  if (chShow) chShow.style.display = "";
   const sq = sortQuery();
   const params = new URLSearchParams({
     board: state.board, limit: state.limit, offset: state.offset,
