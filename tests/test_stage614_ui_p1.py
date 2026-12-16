@@ -158,7 +158,7 @@ class OverviewHeroTest(unittest.TestCase):
         sub = body[body.index('<p class="sub">'):body.index("</p>", body.index('<p class="sub">'))]
         self.assertNotIn("run_id", sub)
         self.assertNotIn("generation", sub)
-        self.assertIn("日期与覆盖以「发布冻结」为准", sub)
+        self.assertIn("覆盖状态是当前候选口径", sub)
 
     def test_hero_side_filled(self):
         self.assertIn("overviewHeroSide(pub.data, statusCov, statusDs)", APP)
