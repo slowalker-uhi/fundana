@@ -3,15 +3,22 @@
 背景：Gen104 稳健榜 12 只合格只展示 3 只（9 只被双榜比例截掉）、增强榜 1 只合格；
 100 只稳健 + 17 只增强已通过评价与风险门、仅因持仓证据不足停在 L8H；增强准入层
 66 只仅差一项。旧实现把这三类研究价值很高的基金埋在诊断里，榜单页看不到。
-本模块从已提交 publication 的 run 读 screen_decision / screen_run_input / screen_pick
-与持仓待核重算结果，按榜单归组返回，不改任何判定与发布。
+本模块从已提交 publication 的 run 读 screen_decision / screen_run_input / screen_pick，
+按榜单归组返回，不改任何判定与发布。
+
+口径：
+* formal            = screen_pick（当前发布实际展示）
+* qualified         = formal + 去重(同家族代表/公司上限)后仍合格、仅受展示名额未展示的候选
+* qualified_hidden  = 仅因本榜展示上限/名额未展示的合格候选（用户可直接研究）
+* dedupe_excluded   = 已通过全部门，但按同家族一只 / 每公司上限折叠掉的份额（单独列示）
+* holdings_pending  = 停在 L8H、持仓证据 unknown 的基金（按决策时登记的 risk_json 证据）
+* near_miss         = 距当前门槛恰好差一项（增强：L6E 仅一项未通过；稳健：L6C/L7/L8 仅一条原因）
 """
 from __future__ import annotations
 
 import json
 
 from . import labels as labels_mod
-from . import insights as insights_mod
 from ..screen import thresholds as T
 
 FORMAL_BOARDS = {T.BOARD_STABLE: set(T.STABLE_STYLES),
@@ -28,6 +35,10 @@ _STABLE_REASON_CN = {
     "calmar": "卡玛比率未达门槛", "mdd": "最大回撤超过上限", "non_negative": "非负日占比未达门槛",
     "fee": "持有成本超过上限", "scale": "规模不足", "scale_pit": "规模口径不可用",
     "buyable_confirmed_no": "当前不可申购", "buyable_unknown": "申购状态待确认",
+}
+_CONSTRAINT_CN = {
+    "convertible": "可转债敞口", "credit_issuer": "信用债发行人集中度",
+    "credit_top3": "信用债前三发行人集中度", "top1": "单券集中度", "top10": "前十债券集中度",
 }
 
 
@@ -58,9 +69,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
     styles = FORMAL_BOARDS[board]
     out = {"board": board, "board_label": labels_mod.label_board(board),
            "generation": None, "run_id": None, "nav_as_of": None, "metric_as_of": None,
-           "counts": {"formal": 0, "qualified": 0, "qualified_hidden": 0,
+           "counts": {"formal": 0, "qualified": 0, "qualified_hidden": 0, "dedupe_excluded": 0,
                       "holdings_pending": 0, "near_miss": 0},
-           "formal": [], "qualified": [], "qualified_hidden": [],
+           "formal": [], "qualified": [], "qualified_hidden": [], "dedupe_excluded": [],
            "holdings_pending": [], "near_miss": [],
            "cap": T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
            "quota_mode": T.FORMAL_BOARD_QUOTA_MODE}
@@ -91,97 +102,90 @@ def board_layers(conn, board: str, contract: str) -> dict:
         " JOIN fund f ON f.fcode=d.fcode"
         " WHERE d.run_id=? AND d.style_code IN (" + marks + ") ORDER BY d.fcode",
         (run_id, *sorted(styles)))]
-    # 截止日反弹：若 screen_run_input.metric_json 是冻结快照，优先用它；否则用 fund_metric
     for r in rows:
-        f = _ret_fields(r.get("metric_json"))
-        r.update(f)
+        r.update(_ret_fields(r.get("metric_json")))
         r["style_label"] = labels_mod.label_style(r.get("style_code"))
+    by_code = {r["fcode"]: r for r in rows}
     passed = [r for r in rows if int(r.get("passed") or 0) == 1]
 
     # ── 正式入选 ───────────────────────────────────────────
     formal_rows = []
     for code, p in sorted(picks.items(), key=lambda kv: (kv[1]["rank"] or 9999)):
-        r = next((x for x in rows if x["fcode"] == code), None) or {"fcode": code}
-        formal_rows.append({**{k: p.get(k) for k in ("fcode", "name", "rank", "formal_score")},
+        r = by_code.get(code) or {"fcode": code}
+        formal_rows.append({"fcode": code, "name": p.get("name") or r.get("name"),
+                            "rank": p.get("rank"), "formal_score": p.get("formal_score"),
                             "style_code": r.get("style_code"), "style_label": r.get("style_label"),
                             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
                             "mdd_1y": r.get("mdd_1y"), "state": "formal"})
     out["formal"] = formal_rows
 
-    # ── 全部合格候选（含正式）+ 未展示原因 ────────────────────
-    by_family = {}
-    company_count = {}
+    # ── 全部合格候选：先做展示折叠（同家族一只 / 每公司上限），剩余才受展示名额约束 ──
+    fam_rep = {}
+    comp_count = {}
     for code, p in picks.items():
-        r = next((x for x in rows if x["fcode"] == code), None)
+        r = by_code.get(code)
         if r is None:
             continue
-        fam = r.get("family_id") or code
-        by_family[fam] = code
+        fam_rep[r.get("family_id") or code] = code
         comp = r.get("company_name") or ""
         if comp:
-            company_count[comp] = company_count.get(comp, 0) + 1
-    hidden_reason = {}
-    for r in sorted(passed, key=lambda x: x["fcode"]):
+            comp_count[comp] = comp_count.get(comp, 0) + 1
+    hidden_rows, dedupe_rows = [], []
+    for r in sorted(passed, key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"])):
         if r["fcode"] in picks:
             continue
         fam = r.get("family_id") or r["fcode"]
         comp = r.get("company_name") or ""
-        if fam in by_family:
-            hidden_reason[r["fcode"]] = ("family_rep_lost",
-                                         "同家族另一份额已入榜（同家族只展示一只）")
-        elif comp and company_count.get(comp, 0) >= T.COMPANY_CAP:
-            hidden_reason[r["fcode"]] = ("company_cap",
-                                         "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP)
-        else:
-            hidden_reason[r["fcode"]] = ("board_cap",
-                                         "受本榜展示上限约束（上限 %d 只）"
-                                         % T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX))
-
-    qualified = list(formal_rows)
-    hidden_rows = []
-    for r in sorted(passed, key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"])):
-        if r["fcode"] in picks:
-            continue
-        rc, rt = hidden_reason[r["fcode"]]
         item = {"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
                 "style_label": r.get("style_label"), "ret_1y_pct": r.get("ret_1y_pct"),
-                "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
-                "reason_code": rc, "reason_text": rt, "state": "qualified_hidden"}
-        hidden_rows.append(item)
-        qualified.append(item)
+                "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y")}
+        if fam in fam_rep:
+            dedupe_rows.append({**item, "reason_code": "family_rep_lost",
+                                "reason_text": "同家族另一份额已入榜（同家族仅展示一只）",
+                                "state": "dedupe_excluded"})
+        elif comp and comp_count.get(comp, 0) >= T.COMPANY_CAP:
+            dedupe_rows.append({**item, "reason_code": "company_cap",
+                                "reason_text": "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
+                                "state": "dedupe_excluded"})
+        else:
+            hidden_rows.append({**item, "reason_code": "board_cap",
+                                "reason_text": "通过全部门与折叠，受本榜展示名额限制未展示（上限 %d 只）"
+                                % T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
+                                "state": "qualified_hidden"})
     out["qualified_hidden"] = hidden_rows
-    out["qualified"] = qualified
+    out["dedupe_excluded"] = dedupe_rows
+    out["qualified"] = list(formal_rows) + hidden_rows
 
-    # ── 持仓待核（L8H，持仓证据 unknown） ─────────────────────
+    # ── 持仓待核（L8H，持仓证据 unknown）── 直接采用决策当时登记的 risk_json 证据 ──
     pending_rows = []
-    try:
-        from ..screen import holdings_review
-        pend = holdings_review.pending(conn, run_id, limit=600)
-        meta = {r["fcode"]: r for r in rows}
-        for it in pend.get("items") or []:
-            if it.get("layer_reached") != "L8H":
-                continue
-            if it.get("style") not in styles:
-                continue
-            r = meta.get(it["fcode"]) or {}
-            unk = it.get("unknown_constraints") or []
-            names = {"convertible": "可转债敞口", "credit_issuer": "信用债发行人集中度",
-                     "credit_top3": "信用债前三发行人集中度", "top1": "单券集中度",
-                     "top10": "前十债券集中度"}
-            unk_txt = "、".join(names.get(x, x) for x in unk) or "持仓风险约束"
-            pending_rows.append({
-                "fcode": it["fcode"], "name": it.get("name"), "style_code": it.get("style"),
-                "style_label": labels_mod.label_style(it.get("style")),
-                "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
-                "mdd_1y": r.get("mdd_1y"),
-                "scope": it.get("scope"), "coverage_pct": it.get("coverage_pct"),
-                "report_period": it.get("report_period"),
-                "unknown_constraints": unk,
-                "reason_code": "holdings_unknown",
-                "reason_text": "持仓证据不足，待核：" + unk_txt,
-                "state": "holdings_pending"})
-    except Exception:                                         # noqa: BLE001 - 待核重算失败不影响其余层
-        pending_rows = []
+    for r in rows:
+        if r.get("layer_reached") != "L8H":
+            continue
+        risk = _j(r.get("risk_json"), {})
+        if not isinstance(risk, dict):
+            risk = {}
+        hel = risk.get("holdings_eligibility") if isinstance(risk.get("holdings_eligibility"), dict) else {}
+        summ = risk.get("summary") if isinstance(risk.get("summary"), dict) else {}
+        unk = hel.get("unknown_constraints") or summ.get("holdings_unknown_constraints") or []
+        if not unk:
+            unk = [str(x).split(":", 1)[1] for x in _j(r.get("reason_codes_json"), [])
+                   if str(x).startswith("holdings_unknown:")]
+        if not unk:
+            continue
+        unk_txt = "、".join(_CONSTRAINT_CN.get(x, x) for x in unk)
+        pending_rows.append({
+            "fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
+            "style_label": r.get("style_label"),
+            "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
+            "mdd_1y": r.get("mdd_1y"),
+            "scope": hel.get("holdings_scope") or summ.get("holdings_scope"),
+            "coverage_pct": (hel.get("holdings_coverage_pct")
+                             if hel.get("holdings_coverage_pct") is not None
+                             else summ.get("holdings_coverage_pct")),
+            "report_period": hel.get("report_period"),
+            "unknown_constraints": unk, "reason_code": "holdings_unknown",
+            "reason_text": "持仓证据不足，待核：" + unk_txt,
+            "state": "holdings_pending"})
     pending_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["holdings_pending"] = pending_rows
 
@@ -218,7 +222,8 @@ def board_layers(conn, board: str, contract: str) -> dict:
     near_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["near_miss"] = near_rows
 
-    out["counts"] = {"formal": len(formal_rows), "qualified": len(qualified),
+    out["counts"] = {"formal": len(formal_rows), "qualified": len(out["qualified"]),
                      "qualified_hidden": len(hidden_rows),
+                     "dedupe_excluded": len(dedupe_rows),
                      "holdings_pending": len(pending_rows), "near_miss": len(near_rows)}
     return out
