@@ -258,6 +258,16 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
             vendor_div = any(t == "dividend" and d and st in (
                 "VENDOR_CONSISTENT", "VENDOR_DECLARED", "CONFIRMED", "verified")
                 for t, d, _s, st in items)
+            if vendor_div:
+                try:
+                    ur = conn.execute(
+                        "SELECT unit_nav FROM fund_nav_daily WHERE fcode=? AND nav_date<=?"
+                        " AND unit_nav>0 ORDER BY nav_date DESC LIMIT 1", (fcode, day)).fetchone()
+                    unit_day = float(ur[0]) if ur else None
+                except Exception:                             # noqa: BLE001
+                    unit_day = None
+                # 现金分红不得超过当日单位净值一半；否则是缩放字段派生的假金额。
+                vendor_div = bool(unit_day and div <= 0.5 * unit_day)
             if not vendor_div:
                 if meta is not None:
                     meta["ignored_scaled_dividends"] = \

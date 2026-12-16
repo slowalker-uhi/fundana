@@ -2444,7 +2444,9 @@ async function loadRankingChanges() {
         '<span><b>' + fmtInt(c.exited || 0) + '</b><span>本期退出</span></span>' +
         '<span><b>' + fmtInt(c.passed_hidden || 0) + '</b><span>合格但未展示</span></span>' +
       '</div>' +
+      '<details class="inline-help"' + (isNarrowViewport() ? "" : " open") + '><summary>查看本期变化明细（' + rows.length + ' 只）</summary>' +
       (rows.length ? '<div class="table-wrap"><table><thead><tr><th>变化</th><th>基金</th><th>榜位变化</th><th>说明</th></tr></thead><tbody>' + tr + '</tbody></table></div>' : '<p class="muted">暂无榜单变化记录</p>') +
+      '</details>' +
       (hidden.length ? '<details class="inline-help"><summary>通过筛选但未进入正式展示的 ' + hidden.length + ' 只（查看原因）</summary>' +
         '<div class="table-wrap"><table><thead><tr><th>基金</th><th>阶段</th><th>原因</th></tr></thead><tbody>' + hiddenRows + '</tbody></table></div></details>' : '');
   } catch (err) {
