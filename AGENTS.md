@@ -75,15 +75,15 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.1.1`（image `sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8`，GIT_SHA `0d34c61`，GitHub Actions run `49709485906` 构建，2026-12-16 11:19 +08:00 部署），schema 0081（81 迁移 / 98 表）；api/scheduler healthy；回滚镜像 1.1.0（`sha256:05bb5cd7…`）/1.0.40/1.0.34（pre-1.0.34 PROTECTED 0080 依赖）；旧候选镜像 1.0.36–1.0.39 已于 2026-12-16 清理。
-- 发布基线：gen103 `4558915fb1a141fba3e161ef68ddab5c`（nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，screen `screen-bond-v12.1-2026.12.15`；正式 9：稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30、增强 0）。旧 gen102 保留。
-- 自然窗口：12-15 22:50 `20261215T225000-daily-698314` 与 12-16 07:30 `20261216T073000-daily-015eb2` 均真实运行并 `controlled_skip`（blocked_by `due_strict_obligation_below_97`）；部署后 12-16 11:14 `20261216T111409-daily-0f8d91` 与 11:28 `20261216T112853-daily-9d97db`（context 1bb838814234742aad502741782b64af）同样 controlled_skip。12-15 当前重算 strict 7732/7991=96.7589%（需 7752，差 20），普通到期 7732/7938=97.4049%，全量 7832/8746=89.5495%；gen103 冻结 strict 7762/7987=97.1829%、普通 7762/7925=97.9432%。**自然 3/3、policy 5 日 PENDING**。
-- 当前指标：`fund_metric_daily` max as_of **2026-12-15**，7,831 只；最新 NAV 12-15 7,833（12-14 7,833）。472007 1y 3.200006%、013492 2.203641%。
-- 日更：手工 run `20261215T164717-daily-cfd12f` 发布 gen103；最新每日报告 `20261216T112853-daily-9d97db#r3`（daily-data-report-v2，data_update，status_label「正式榜待更新（本轮未达发布门槛）」，business_date 2026-12-16）。AUTO-GAP-01 gap_recovery 已接线运行（目标日 12-15：入队 2、尝试 40、补上 0）。scheduler 07:30/22:50 +08:00，catch-up 12h。
-- 口径：strict 分母 = 真实到期义务 + unknown_lifecycle，不含 grace_new_fund；门槛 97%、全量 88%、日期未证 ≤5%。`fundana-risk-2026.12.2`；D-157 排序披露上界、F-148 单步证据、RATIO-01 截断标记继续生效。当前 strict 余 206 unknown/unverified due。
-- CI：五 job；最近 run `49709485906` head `0d34c61` 五 job 成功，backend 2178 tests OK skipped=1，browser 13/13，image-verify 2151 tests OK skipped=13；制品 `fundana-image.tar.gz` 54,559,021 bytes / sha256 `9b2212bed69012214bfbdc6faf5784f079f367478479d0a03300c6a6fa49585f`。
-- Release：`v1.1.1` prerelease（annotated tag → 0d34c61，见 Stage 6.26 交付）；`v1.1.0` prerelease id 484108858（peeled 18f2a68）；历史 v1.0.40 prerelease id 482973857（peeled 95ed946）。
-- 备份：部署前 `backups/20261216T104033` manifest valid=true、total_bytes 10,070,586,299、includes_raw=false、gen103、nav 12-14、db sha256 5a944df6…；隔离恢复已验证（`backups/20261216T073359-daily`，gen103 含 raw valid，restore 267.6s，RTO 267.6s，RPO≈0，recovery_point verified）；含 raw 有效 `backups/20261215T115344-daily`；保护包 `backups/20261215T110431-pre-1.0.34`（0080）。
+- 生产镜像：`fundana:1.2.0`（image `sha256:b519fd0bc571f1a9a2c4341093998d2918d17825f4d03f3e137e5ee9479ac362`，GIT_SHA `912ecb1`，GitHub Actions run `49766783316` 构建，2026-12-16 17:54 +08:00 部署），schema 0081（81 迁移 / 98 表）；api/scheduler healthy；回滚镜像 1.1.1 / 1.1.0 / 1.0.40 / 1.0.34。
+- 发布基线：gen104 `31882e6c538642bc9c188132cf53e01e`（nav/metric **2026-12-15**，formula `fundana-risk-2026.12.3`，screen `screen-bond-v12.1-2026.12.15`；稳健 3、增强 1、核心 5、核心10 1、长期 3、观察 99、持有期受限 11、新锐 30，八榜去重 148，正式入选 4）。Gen103 与旧契约指标保留。
+- 覆盖：12-15 strict 7752/7991=97.0091%、full 7852/8746=89.7782%、qualified；补齐 20 只 ETF（14,676 行）。17:38 自动 daily 因 snapshot_guard `unverified_snapshot_label/insufficient_sample` controlled_skip；受控恢复发布 Gen104，**自然 3/3、policy 5 日 PENDING**。
+- 指标：`fundana-risk-2026.12.3` 全量 8,924 只（2 no_nav）；365 天 confirmed 7,378、unconfirmed 4、no_series 1,542。472007 3.0559%、013492 1.9733%、008875 3.4839%（partial）、004401 −13.4201%。尾部 `fundana-tail-2026.12.3` 8,924 行，前瞻 `forward-observe-2026.12.3`。
+- 分类/分位：classifier `style-2026.12.3`，472007=bond_rate；active 利率债误分信用债 39→0。同类分位同契约/同截止日/confirmed/raw 比率，472007 n=316、Calmar 21.594。
+- 报告：`20261216T174019-daily-f6a8fd#r5`（formal_publication，正式榜单已更新）。scheduler 07:30/22:50 +08:00。
+- CI：最近 run `49766783316` 五 job 成功；本地全量 2186 tests OK skipped=13；制品 sha256 `de446c19672ccd75ad8cde1bbfea0e13b0cb86ceae25e858a15fd5fd8093d17b`。
+- Release：`v1.2.0` prerelease（→ 912ecb1）；历史 v1.1.1 / v1.1.0 等不移动。
+- 备份：`backups/20261216T170321-pre-1.2.0/20261216T170322-pre-1.2.0` valid=true、10,257,685,821B、includes_raw=true、PROTECTED、恢复点 b26466f7…。
 - 卷与入口：`fundana-var`、`fundana-reports`、宿主 `./backups`；Web/API `http://127.0.0.1:8091`。
 
 ## 9. 变更流程

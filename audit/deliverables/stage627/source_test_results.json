@@ -1,0 +1,90 @@
+{
+  "current": {
+    "stage": "Stage 6.27",
+    "updated_at": "2026-12-16T18:05:00+08:00",
+    "version": "1.2.0",
+    "git_sha": "912ecb1dc5d259b4042d653142fe56b9fbf848ec",
+    "image": "fundana:1.2.0",
+    "image_id": "sha256:b519fd0bc571f1a9a2c4341093998d2918d17825f4d03f3e137e5ee9479ac362",
+    "schema": "0081_publish_hold.sql",
+    "tables": 98,
+    "code_version_healthz": "1.2.0"
+  },
+  "publication": {
+    "generation": 104,
+    "publication_id": "31882e6c538642bc9c188132cf53e01e",
+    "nav_as_of": "2026-12-15",
+    "metric_as_of": "2026-12-15",
+    "committed_at": "2026-12-16T17:54:18+08:00",
+    "formal": {"bond_stable": 3, "bond_enhanced": 1},
+    "all_boards": {"bond_stable": 3, "bond_enhanced": 1, "bond_core": 5, "bond_core10": 1, "bond_long": 3, "bond_watch": 99, "bond_locked": 11, "bond_rookie": 30},
+    "unique_picks_all_boards": 148,
+    "stable_codes": ["019161", "472007", "009615"],
+    "enhanced_codes": ["010803"]
+  },
+  "coverage": {
+    "status": "qualified",
+    "blocked_by": [],
+    "due_strict_97": {"num": 7752, "den": 7991, "pct": 97.0091, "needed": 7752, "shortfall": 0, "pass": true},
+    "full_88": {"num": 7852, "den": 8746, "pct": 89.7782, "threshold": 88.0, "pass": true},
+    "before": {"strict": "7732/7991=96.7589%", "full": "7832/8746=89.5495%"},
+    "etf_collected": 20,
+    "etf_nav_rows": 14676
+  },
+  "formula": {
+    "old": "fundana-risk-2026.12.2",
+    "new": "fundana-risk-2026.12.3",
+    "tail": "fundana-tail-2026.12.3",
+    "forward": "forward-observe-2026.12.3",
+    "metrics_target": 8926,
+    "metrics_ok": 8924,
+    "metrics_no_nav": 2,
+    "year_365_evidence": {"confirmed": 7378, "unconfirmed": 4, "no_series": 1542},
+    "tail_rows": 8924,
+    "tail_with_mdd": 5564,
+    "reference_values_365": {
+      "472007": {"old": 3.2, "new": 3.055898, "reference": 3.055898},
+      "013492": {"old": 2.203641, "new": 1.973265, "reference": 1.973265},
+      "008875": {"old": 3.618715, "new": 3.483894, "reference": 3.483894, "quality": "partial"},
+      "004401": {"old": -13.201933, "new": -13.420128, "reference": -13.420128, "quality": "partial"}
+    },
+    "old_new_pairs": 7377,
+    "diff_bp": {"median_signed": -5.791, "median_abs": 6.377, "ge_10bp": 2516, "ge_20bp": 686}
+  },
+  "style": {
+    "classifier": "style-2026.12.3",
+    "styled": 8764,
+    "472007": "bond_rate",
+    "active_rate_misclassified_credit": {"before": 39, "after": 0}
+  },
+  "peer_rank": {
+    "472007": {"as_of": "2026-12-15", "n_peers": 316, "basis": "raw_ratios_same_end_date", "raw_calmar": 21.594}
+  },
+  "tests": {
+    "local_full": {"tests": 2186, "ok": true, "skipped": 13, "seconds": 313.523},
+    "ci_run": 49766783316,
+    "ci_jobs": {"backend": "success", "browser": "success", "frontend-static-verified": "success", "image": "success", "image-verify": "success"},
+    "targeted_stage627": "10 tests OK; precision returns, style, same-cutoff peer, calendar gaps, mobile CSS",
+    "artifact_sha256": "de446c19672ccd75ad8cde1bbfea0e13b0cb86ceae25e858a15fd5fd8093d17b",
+    "verify_prod": {"ok": true, "checked_files": 176, "problems": [], "gate": "warning"}
+  },
+  "production_checks": {
+    "screenshots": 12,
+    "checks": 14,
+    "failed": 0,
+    "pageerrors": 0,
+    "mobile_cards": "border solid / radius applied / metrics 4 / no horizontal overflow at 390 and 360",
+    "compare": {"472007": 3.0559, "013492": 1.9733, "real_gap_dates": ["2026-11-18"]},
+    "report_id": "20261216T174019-daily-f6a8fd#r5",
+    "report_kind": "formal_publication"
+  },
+  "backup": {
+    "path": "backups/20261216T170321-pre-1.2.0/20261216T170322-pre-1.2.0",
+    "valid": true,
+    "total_bytes": 10257685821,
+    "includes_raw": true,
+    "protected": true,
+    "recovery_point_id": "b26466f752654059267443e15dceaca6"
+  },
+  "pending": ["natural 3/3", "policy 5 day", "historical 2026-11-17 gap", "announcement-level corporate action evidence", "strategy IC/DSR validation", "stable/latest"]
+}

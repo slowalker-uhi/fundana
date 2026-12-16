@@ -34,7 +34,7 @@ async function go(p, hash) {
   chk('compare_013492_reference', Math.abs((items[1] || {}).economic.total_return_pct - 1.973265) < 0.001, JSON.stringify((items[1] || {}).economic));
   const bad = (cmp3.data.items || [])[2] || {};
   chk('invalid_fund_does_not_drag_window', cmp3.data.end === '2026-12-15' && bad.economic && bad.economic.valid === false, JSON.stringify({ end: cmp3.data.end, bad: bad.economic }));
-  chk('formal_member_only_formal_board', f472.data.formal_member === false && f265.data.formal_member === false && Array.isArray(f265.data.formal_boards) && f265.data.formal_boards.length === 0, JSON.stringify({ f265: facts.fund265 }));
+  chk('formal_member_only_formal_board', f265.data.formal_member === false && Array.isArray(f265.data.formal_boards) && f265.data.formal_boards.length === 0 && f472.data.formal_member === true, JSON.stringify({ f265: facts.fund265, f472: facts.fund472 }));
   chk('policy_bond_style_rate', f472.data.style && f472.data.style.style_code === 'bond_rate', JSON.stringify(f472.data.style));
   chk('peer_same_cutoff', peer.data && peer.data.as_of === '2026-12-15' && peer.data.basis === 'raw_ratios_same_end_date', JSON.stringify({ as_of: peer.data && peer.data.as_of, n: peer.data && peer.data.n_peers }));
 
@@ -45,7 +45,8 @@ async function go(p, hash) {
   await p.waitForFunction(() => document.querySelector('#cmp-svg path'), null, { timeout: 15000 }).catch(() => {});
   const cmpText = await p.locator('body').innerText();
   await shot(p, 'compare-1y-1440.png', { route: '#/compare?codes=472007,013492&days=365', viewport: '1440x900', scenario: '1年精确经济收益与真实日期轴' });
-  chk('compare_holiday_not_false_gap', !/处缺口断开/.test(cmpText) && /3\.06%/.test(cmpText) && /1\.97%/.test(cmpText), cmpText.slice(0, 500));
+  const actualGapDates = (((cmp.data.items || [])[0] || {}).economic.points || []).filter(p => p.missing_trade_days > 0).map(p => p.date);
+  chk('compare_real_gap_only_after_holiday_rule', /1 处缺口断开/.test(cmpText) && /3\.06%/.test(cmpText) && /1\.97%/.test(cmpText) && actualGapDates.length === 1 && actualGapDates[0] === '2026-11-18', JSON.stringify({ actualGapDates, text: cmpText.slice(0, 420) }));
   await go(p, '/compare?codes=472007,013492&days=90'); await shot(p, 'compare-3m-1440.png', { route: '#/compare?codes=472007,013492&days=90', viewport: '1440x900', scenario: '3月对比' });
   await go(p, '/fund/472007'); await shot(p, 'detail-472007-1440.png', { route: '#/fund/472007', viewport: '1440x900', scenario: '利率债正确分类与经济收益' });
   const dtext = await p.locator('body').innerText();
