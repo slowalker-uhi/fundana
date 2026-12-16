@@ -75,7 +75,7 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.1.1`（image `sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8`，GIT_SHA `0d34c61`，GitHub Actions run `49709485906` 构建，2026-12-16 11:19 +08:00 部署），schema 0081（81 迁移 / 98 表）；api/scheduler healthy；回滚镜像 1.1.0（`sha256:05bb5cd7…`）/1.0.40/1.0.39/1.0.38/1.0.37/1.0.36。
+- 生产镜像：`fundana:1.1.1`（image `sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8`，GIT_SHA `0d34c61`，GitHub Actions run `49709485906` 构建，2026-12-16 11:19 +08:00 部署），schema 0081（81 迁移 / 98 表）；api/scheduler healthy；回滚镜像 1.1.0（`sha256:05bb5cd7…`）/1.0.40/1.0.34（pre-1.0.34 PROTECTED 0080 依赖）；旧候选镜像 1.0.36–1.0.39 已于 2026-12-16 清理。
 - 发布基线：gen103 `4558915fb1a141fba3e161ef68ddab5c`（nav/metric **2026-12-14**，formula `fundana-risk-2026.12.2`，screen `screen-bond-v12.1-2026.12.15`；正式 9：稳健 9、核心 3、核心10 1、长期 1、观察 102、持有期受限 14、新锐 30、增强 0）。旧 gen102 保留。
 - 自然窗口：12-15 22:50 `20261215T225000-daily-698314` 与 12-16 07:30 `20261216T073000-daily-015eb2` 均真实运行并 `controlled_skip`（blocked_by `due_strict_obligation_below_97`）；部署后 12-16 11:14 `20261216T111409-daily-0f8d91` 与 11:28 `20261216T112853-daily-9d97db`（context 1bb838814234742aad502741782b64af）同样 controlled_skip。12-15 当前重算 strict 7732/7991=96.7589%（需 7752，差 20），普通到期 7732/7938=97.4049%，全量 7832/8746=89.5495%；gen103 冻结 strict 7762/7987=97.1829%、普通 7762/7925=97.9432%。**自然 3/3、policy 5 日 PENDING**。
 - 当前指标：`fund_metric_daily` max as_of **2026-12-15**，7,831 只；最新 NAV 12-15 7,833（12-14 7,833）。472007 1y 3.200006%、013492 2.203641%。
