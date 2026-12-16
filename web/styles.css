@@ -740,3 +740,21 @@ details.cmp-table .table-wrap { margin-top: 8px; max-height: 420px; }
   .cmp-chart { padding: 2px; }
 }
 
+/* Stage 6.28: research workbench + ranking change center */
+.workbench { margin: 0 0 16px; }
+.workbench-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.workbench-head h2 { margin: 0 0 8px; }
+.wb-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.wb-stats > a, .wb-stats > span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; background: var(--bg); }
+.wb-stats b { font-size: 22px; line-height: 1.1; color: var(--accent); }
+.wb-stats span span { font-size: 12px; color: var(--muted); }
+.workbench h3 { font-size: 14px; margin: 8px 0 4px; }
+.change-center { margin: 10px 0 12px; }
+.change-center .table-wrap { max-height: 300px; overflow: auto; }
+@media (max-width: 720px) {
+  .wb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .change-center .table-wrap { max-height: 260px; }
+}
+
+

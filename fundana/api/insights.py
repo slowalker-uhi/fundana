@@ -242,7 +242,8 @@ def _economic_series(conn, cfg, fcode: str, as_of: str, days: int,
         win, win.anchor_row, events, precision=precision)
     return {"win": win, "returns": returns, "basis": basis, "proxy_rows": proxy,
             "events_error": events_error, "event_meta": event_meta,
-            "distribution_inferred_rows": int(getattr(win, "distribution_inferred_rows", 0) or 0)}
+            "distribution_inferred_rows": int(getattr(win, "distribution_inferred_rows", 0) or 0),
+            "distribution_model_rejected": bool(getattr(win, "distribution_model_rejected", False))}
 
 
 def _path_start(s: dict | None) -> str | None:
@@ -312,6 +313,8 @@ def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
         warnings.append("reconstructed_rows:%d" % win.reconstructed_rows)
     if s.get("distribution_inferred_rows"):
         warnings.append("distribution_inferred_rows:%d" % s["distribution_inferred_rows"])
+    if s.get("distribution_model_rejected") or getattr(win, "distribution_model_rejected", False):
+        warnings.append("distribution_model_rejected")
     if getattr(win, "split_unproven", 0):
         warnings.append("split_unproven:%d" % win.split_unproven)
     for r in reasons:
@@ -415,6 +418,8 @@ def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
                     or getattr(win, "reconstructed_rows", 0)
                     or getattr(win, "split_unproven", 0)
                     or s.get("distribution_inferred_rows")
+                    or s.get("distribution_model_rejected")
+                    or getattr(win, "distribution_model_rejected", False)
                     or reasons or basis_key not in ("daily_growth_pct", "unit_nav_total_return"))
     payload.update({
         "total_return_pct": round(total, 4),

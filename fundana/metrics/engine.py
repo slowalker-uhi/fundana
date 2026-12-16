@@ -165,9 +165,12 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     for period_days in contract.PERIODS:
         if only_missing:
             hit = conn.execute(
-                "SELECT 1 FROM fund_metric WHERE fcode=? AND period_days=? AND formula_contract=?",
+                "SELECT nav_sig, end_date FROM fund_metric"
+                " WHERE fcode=? AND period_days=? AND formula_contract=?",
                 (fcode, period_days, contract_id)).fetchone()
-            if hit:
+            # 只补缺失不够：补采后 NAV 签名/截止日已变化时也必须重算，
+            # 否则会出现“指标批次 12-15、实际截止仍 12-14”的假刷新。
+            if hit and hit["nav_sig"] == sig and hit["end_date"] == series[-1].nav_date:
                 skipped += 1
                 continue
         win = window_mod.build_window(series, period_days, as_of, grace,
@@ -245,6 +248,8 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             reasons.append(f"growth_reconstructed:{win.reconstructed_rows}")
         if win.distribution_inferred_rows:
             reasons.append(f"distribution_inferred_rows:{win.distribution_inferred_rows}")
+        if win.distribution_model_rejected:
+            reasons.append("distribution_model_rejected")
         # F-46：被丢弃的观测数必须显式记录。它同时是"数据不可比"的证据：
         # 丢弃越多，指标越依赖剩余观测，不能与完整序列同等对待。
         if win.dropped_obs:

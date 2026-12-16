@@ -252,10 +252,17 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
                     meta.get("ignored_derived_dividends", 0) + 1
             div = 0.0
         if div > 0 and scaled:
-            if meta is not None:
-                meta["ignored_scaled_dividends"] = \
-                    meta.get("ignored_scaled_dividends", 0) + 1
-            div = 0.0
+            # 缩放报价基金的“累计净值”可能是单位净值副本，派生的 Δacc−Δnav 不能当分红；
+            # 但供应商明确标记 VENDOR_CONSISTENT/VENDOR_DECLARED 的现金分红是独立事件
+            # （如 159110 科创债 ETF 2026-09-30 每份 1 元），必须保留，否则总收益少 1pp。
+            vendor_div = any(t == "dividend" and d and st in (
+                "VENDOR_CONSISTENT", "VENDOR_DECLARED", "CONFIRMED", "verified")
+                for t, d, _s, st in items)
+            if not vendor_div:
+                if meta is not None:
+                    meta["ignored_scaled_dividends"] = \
+                        meta.get("ignored_scaled_dividends", 0) + 1
+                div = 0.0
         elif div > 0 and derived_split:
             # 同日"分红 + 派生拆分"几乎总是同一处价格下跌被读成两件事：派现会把单位净值
             # 砸下去，解析器再用"净值跳变、累计不动"反推出一个假拆分（005817 的

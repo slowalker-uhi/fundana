@@ -535,52 +535,28 @@ def _chain(rows: list[dict],
            ) -> tuple[float | None, float | None, int]:
     """返回 (total_return_pct, mdd_dec, max_gap_days)。
 
-    2026.12.3 起与生产经济收益一致：登记事件 > 单位净值环比（未登记分配由
-    Δacc−Δnav 推出）；只有在单位净值缺失时才退回供应商 growth。
+    直接复用生产 `_return_series_precise`，禁止在 forward 里维护第二套事件公式。
     """
-    from .metrics import window as window_mod
-    from .metrics.window import _is_constant_acc_scale, NavRow
+    from .metrics.window import _return_series_precise, NavRow
+    nav = [NavRow(str(r["nav_date"]), r.get("unit_nav"), r.get("acc_nav"),
+                  r.get("growth_pct")) for r in rows]
+    rets, _dates, _base, _recon, _dropped = _return_series_precise(nav, None, events or {})
+    max_gap = 0
+    for a, b in zip(nav, nav[1:]):
+        try:
+            max_gap = max(max_gap, (date.fromisoformat(b.nav_date) - date.fromisoformat(a.nav_date)).days)
+        except ValueError:
+            pass
+    if not rets:
+        return None, None, max_gap
     wealth = 1.0
     peak = 1.0
     mdd = 0.0
-    prev = None
-    prev_date = None
-    max_gap = 0
-    used = 0
-    for r in rows:
-        cur = NavRow(str(r["nav_date"]), r.get("unit_nav"), r.get("acc_nav"),
-                     r.get("growth_pct"))
-        ret = None
-        if prev is not None and prev.unit_nav and cur.unit_nav and cur.unit_nav > 0:
-            div, split, hit = window_mod._event_window(events or {}, prev.nav_date, cur.nav_date)
-            if hit:
-                ret = (cur.unit_nav * split + div) / prev.unit_nav - 1.0
-            elif not _is_constant_acc_scale(prev, cur) and prev.acc_nav is not None \
-                    and cur.acc_nav is not None:
-                d_acc = cur.acc_nav - prev.acc_nav
-                d_nav = cur.unit_nav - prev.unit_nav
-                if 1e-4 < d_acc - d_nav and 0.0 < d_acc <= 0.5 * prev.unit_nav:
-                    ret = d_acc / prev.unit_nav - 1.0
-                else:
-                    ret = cur.unit_nav / prev.unit_nav - 1.0
-            else:
-                ret = cur.unit_nav / prev.unit_nav - 1.0
-        elif cur.growth_pct is not None and prev is not None:
-            # 单位净值缺失时才用 growth；首行没有基期不计收益（与 window 一致）。
-            ret = float(cur.growth_pct) / 100.0
-        if ret is not None:
-            wealth *= 1.0 + ret
-            peak = max(peak, wealth)
-            if peak > 0:
-                mdd = max(mdd, 1.0 - wealth / peak)
-            used += 1
-        if cur.unit_nav:
-            prev = cur
-        if prev_date:
-            max_gap = max(max_gap, (date.fromisoformat(cur.nav_date) - date.fromisoformat(prev_date)).days)
-        prev_date = cur.nav_date
-    if used == 0:
-        return None, None, max_gap
+    for r in rets:
+        wealth *= 1.0 + r
+        peak = max(peak, wealth)
+        if peak > 0:
+            mdd = max(mdd, 1.0 - wealth / peak)
     return (wealth - 1.0) * 100.0, mdd, max_gap
 
 

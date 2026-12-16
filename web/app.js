@@ -27,7 +27,7 @@ const state = {
   compareCodes: [],
   compareDays: 365,
   /* D-154：自选工作台的分组筛选与排序。watchGroup 三态：undefined=全部、""=未分组、名字=该组。 */
-  watchGroup: undefined, watchSort: "annual_1y", watchOrder: "desc",
+  watchGroup: undefined, watchSort: "annual_1y", watchOrder: "desc", watchQuick: "all",
   lockup: "", lockBucket: "", lockOffset: 0, dedupe: false, decisionCache: null,
   metrics: {}, metricsLoaded: false,
   /* UI-03 / UI-PC-01：榜单默认核心 9 列；列组选择记在 localStorage
@@ -1343,13 +1343,14 @@ window.addEventListener("resize", function () {
 async function route() {
   await ensureLabels();
   await ensureMetrics();
-  await loadWatchCodes();
   /* 空 hash 统一落到 #/rankings：默认首页可复制、可分享，证据里也不再是空串。 */
   if (!location.hash) {
     try { history.replaceState(null, "", "#/rankings"); } catch (e) {}
   }
   const hash = location.hash.replace(/^#\/?/, "") || "rankings";
   const [pathPart, queryPart] = hash.split("?");
+  /* 自选页自己加载完整列表；此前这里先拉一次 watchlist 只为星标，导致首屏重复请求。 */
+  if (pathPart !== "watchlist") await loadWatchCodes();
   if (queryPart) {
     const params = new URLSearchParams(queryPart);
     if (params.get("board")) state.board = params.get("board");
@@ -1408,7 +1409,7 @@ async function route() {
 
 /* ── 概览 ───────────────────────────────────────────── */
 async function renderOverview() {
-  const [ovRes, stRes, pub, mkRes, statusCov, statusDs, hold] = await Promise.all([
+  const [ovRes, stRes, pub, mkRes, statusCov, statusDs, hold, chRes, wlRes] = await Promise.all([
     api("/overview"),
     api("/stats/storage"),
     api("/publications/current").catch(() => ({ data: null })),
@@ -1417,6 +1418,8 @@ async function renderOverview() {
     getCoverage(),
     getDatasets(),
     getHold(),
+    api("/rankings/changes").catch(() => ({ data: null })),
+    api("/watchlist").catch(() => ({ data: null })),
   ]);
   const ov = ovRes.data;
   const nav = ov.nav || {};
@@ -1428,15 +1431,18 @@ async function renderOverview() {
   const styles = (ov.styles || []).slice().sort((a, b) => b.count - a.count);
   const styleMax = Math.max(1, ...styles.map((x) => x.count));
   const top = await api("/rankings?board=bond_stable&limit=10").catch(() => ({ data: [] }));
+  const topEnh = await api("/rankings?board=bond_enhanced&limit=3").catch(() => ({ data: [] }));
+  const formalPicks = (top.data || []).concat(topEnh.data || []);
   const gen = pub.data ? "generation " + (pub.data.generation == null ? "?" : pub.data.generation) : "未发布";
   const dist = (mk && mk.distribution) || [];
   const distMax = Math.max(1, ...dist.map((d) => d.count));
   const mkStyles = ((mk && mk.styles) || []).slice().sort((a, b) => b.n - a.n);
   $main.innerHTML =
     statusBarHtml(statusCov, statusDs, hold) +
+    overviewWorkbench((chRes && chRes.data) || null, (wlRes && wlRes.data) || null, formalPicks) +
     '<div class="hero"><div class="hero-main">' +
       '<div class="hero-kicker">债券型基金研究台</div>' +
-      '<h1>全市场债券基金，先看横截面再看个体</h1>' +
+      '<h1>今天先看这几件事</h1>' +
       /* 日期与覆盖证据统一由顶部状态栏给出，hero 不再拼第二份，避免两处日期打架 */
       '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只 · 正式榜位与发布冻结日期见下方；覆盖状态是当前候选口径</p>' +
       /* run_id / generation 是排障信息，降级为折叠副标题，不占主位（Stage 6.14 §9.5） */
@@ -1510,6 +1516,40 @@ async function renderOverview() {
     '<h2>稳健榜前 10</h2>' + rankTable(top.data || [], 0, false, { boardLabel: (top.meta || {}).board_label }) +
     '<p class="muted small">数据口径：复投总收益按日增长率链式复利，年化以 365.25 天为基准；' +
     '夏普 / 索提诺 / 卡玛为本项目策略口径（standard_metric_claim=false）。</p>';
+}
+
+/* Stage 6.28：首页研究工作台 —— 先回答“今天有什么变化”，系统运行信息后置。 */
+function overviewWorkbench(ch, wl, formalPicks) {
+  const c = (ch && ch.counts) || {};
+  const picks = (formalPicks || []).slice(0, 4);
+  const watches = ((wl && wl.items) || []).slice(0, 6);
+  const changeLabel = { held: "继续入选", returned: "重新入榜", entered: "新入榜", exited: "退出正式榜" };
+  const pickRows = picks.length ? picks.map(function (r) {
+    return '<tr><td><a href="#/fund/' + esc(r.fcode) + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+      '<div class="mono small muted">' + esc(r.fcode) + '</div></td><td><span class="badge">' +
+      esc(r.style_label || "—") + '</span></td><td class="num ' + trendCls(r.ret_1y_pct) + '">' +
+      signPctPoint(r.ret_1y_pct) + '</td><td class="num">' + esc(r.rank == null ? "—" : r.rank) +
+      '</td></tr>';
+  }).join("") : '<tr><td colspan="4" class="muted">暂无正式榜候选</td></tr>';
+  const watchRows = watches.length ? watches.map(function (r) {
+    const chg = changeLabel[r.ranking_change] || "长期观察";
+    const status = r.buyable_state === "confirmed_no" ? "不可申购" : (r.buyable_label || "");
+    return '<tr><td><a href="#/fund/' + esc(r.fcode) + '">' + esc(r.name || r.fcode) + '</a></td>' +
+      '<td class="num ' + trendCls(r.ret_1y_pct) + '">' + signPctPoint(r.ret_1y_pct) + '</td>' +
+      '<td><span class="badge ' + (r.ranking_change === "exited" ? "warn" : "") + '">' + esc(chg) + '</span>' +
+      (status ? '<div class="small muted">' + esc(status) + '</div>' : '') + '</td></tr>';
+  }).join("") : '<tr><td colspan="3" class="muted">还没有自选，去榜单或详情页点 ☆ 收藏</td></tr>';
+  return '<div class="card workbench"><div class="workbench-head"><h2>今日研究摘要</h2>' +
+    '<a class="small" href="#/rankings">进入榜单变化中心 →</a></div>' +
+    '<div class="wb-stats">' +
+      '<a href="#/rankings"><b>' + fmtInt(c.formal || 0) + '</b><span>正式入选</span></a>' +
+      '<a href="#/rankings"><b>' + fmtInt(c.returned || 0) + '</b><span>重新入榜</span></a>' +
+      '<a href="#/rankings"><b>' + fmtInt(c.exited || 0) + '</b><span>本期退出</span></a>' +
+      '<a href="#/rankings"><b>' + fmtInt(c.passed_hidden || 0) + '</b><span>合格但未展示</span></a>' +
+    '</div><div class="split">' +
+      '<div><h3>本期正式候选</h3><div class="table-wrap"><table><thead><tr><th>基金</th><th>风格</th><th class="num">近1年</th><th class="num">榜位</th></tr></thead><tbody>' + pickRows + '</tbody></table></div></div>' +
+      '<div><h3>我的自选动态</h3><div class="table-wrap"><table><thead><tr><th>基金</th><th class="num">近1年</th><th>榜单 / 状态</th></tr></thead><tbody>' + watchRows + '</tbody></table></div></div>' +
+    '</div></div>';
 }
 
 /* Stage 6.14 §9.5：hero 右半填实 —— 放「发布冻结」口径的日期 / 覆盖 / 状态，
@@ -2325,6 +2365,7 @@ async function renderRankings() {
       '<span class="muted small" id="rank-meta"></span>' +
       '<span class="muted small" id="cmp-bar"></span>' +
     '</div>' +
+    '<div id="rank-changes" class="card change-center"><p class="loading">正在整理本期榜单变化…</p></div>' +
     '<details class="rank-filters"' + (narrow ? "" : " open") + '>' +
       '<summary>筛选与排序（关键词 / 风格 / 排序 / 去重 / 导出）</summary>' +
       /* UI-PC-01：两行工具栏合成一行。第一行原本只放 q/风格/排序，第二行放去重与
@@ -2359,6 +2400,56 @@ async function renderRankings() {
     '</div>';
   renderCompareBar();
   await loadRankings();
+  await loadRankingChanges();
+}
+
+/* Stage 6.28：榜单变化中心 —— 用户先看到“谁进来了、谁退出、为什么”。 */
+async function loadRankingChanges() {
+  const box = document.getElementById("rank-changes");
+  if (!box) return;
+  try {
+    const res = await api("/rankings/changes");
+    const d = res.data || {};
+    const c = d.counts || {};
+    const label = { held: "继续入选", returned: "重新入榜", entered: "新入榜", exited: "退出正式榜" };
+    const tone = { held: "", returned: "good", entered: "good", exited: "warn" };
+    const order = { returned: 0, entered: 1, exited: 2, held: 3 };
+    const rows = (d.changes || []).slice().sort(function (a, b) {
+      return (order[a.change] == null ? 9 : order[a.change]) - (order[b.change] == null ? 9 : order[b.change]) ||
+        ((a.rank || 99) - (b.rank || 99));
+    });
+    const tr = rows.map(function (r) {
+      const prev = r.change === "exited"
+        ? ((r.board_label || "—") + " #" + (r.rank == null ? "—" : r.rank))
+        : (r.prev_board ? (r.board_label + " #" + (r.prev_rank == null ? "—" : r.prev_rank)) : "上一期未入正式榜");
+      const now = r.change === "exited"
+        ? (r.current_passed ? "仍通过筛选，但未进入正式展示" : "本轮未通过筛选")
+        : (r.board_label + " #" + (r.rank == null ? "—" : r.rank));
+      const delta = r.rank_delta ? (r.rank_delta > 0 ? "↑" + r.rank_delta : "↓" + Math.abs(r.rank_delta)) : "";
+      return '<tr><td><span class="badge ' + (tone[r.change] || "") + '">' + esc(label[r.change] || r.change) + '</span></td>' +
+        '<td><a href="#/fund/' + esc(r.fcode) + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+        '<div class="mono small muted">' + esc(r.fcode) + '</div></td>' +
+        '<td class="small">' + esc(prev) + ' → ' + esc(now) + (delta ? ' <b>' + esc(delta) + '</b>' : '') + '</td>' +
+        '<td class="small">' + esc(r.change === "exited" ? (r.reason_text || "本轮未进入正式榜") : (r.score_delta == null ? "—" : "正式分 " + (r.score_delta > 0 ? "+" : "") + fmtNum(r.score_delta, 2))) + '</td></tr>';
+    }).join("");
+    const hidden = d.passed_hidden || [];
+    const hiddenRows = hidden.slice(0, 30).map(function (h) {
+      return '<tr><td><a href="#/fund/' + esc(h.fcode) + '">' + esc(h.name || h.fcode) + '</a> <span class="mono muted">' + esc(h.fcode) + '</span></td><td>' + esc(h.layer_reached || "—") + '</td><td class="small">' + esc(h.reason_text || h.reason_code || "展示约束") + '</td></tr>';
+    }).join("");
+    box.innerHTML = '<div class="workbench-head"><h2>本期榜单变化</h2><span class="small muted">第 ' +
+      esc((d.latest || {}).generation == null ? "—" : d.latest.generation) + ' 版 · 数据日 ' + esc((d.latest || {}).nav_as_of || "—") + '</span></div>' +
+      '<div class="wb-stats">' +
+        '<span><b>' + fmtInt(c.formal || 0) + '</b><span>正式入选</span></span>' +
+        '<span><b>' + fmtInt(c.returned || 0) + '</b><span>重新入榜</span></span>' +
+        '<span><b>' + fmtInt(c.exited || 0) + '</b><span>本期退出</span></span>' +
+        '<span><b>' + fmtInt(c.passed_hidden || 0) + '</b><span>合格但未展示</span></span>' +
+      '</div>' +
+      (rows.length ? '<div class="table-wrap"><table><thead><tr><th>变化</th><th>基金</th><th>榜位变化</th><th>说明</th></tr></thead><tbody>' + tr + '</tbody></table></div>' : '<p class="muted">暂无榜单变化记录</p>') +
+      (hidden.length ? '<details class="inline-help"><summary>通过筛选但未进入正式展示的 ' + hidden.length + ' 只（查看原因）</summary>' +
+        '<div class="table-wrap"><table><thead><tr><th>基金</th><th>阶段</th><th>原因</th></tr></thead><tbody>' + hiddenRows + '</tbody></table></div></details>' : '');
+  } catch (err) {
+    box.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
+  }
 }
 
 function setSortKey(v) {
@@ -4986,6 +5077,7 @@ async function renderWatchlist() {
     '<input id="watch-q" type="text" placeholder="池内搜索：名称或代码" style="width:220px" value="' + esc(state.watchQuery || "") + '"' +
       ' oninput="state.watchQuery=this.value;paintWatchlist()">' +
     '<span class="muted small" id="cmp-bar"></span></div>' +
+    '<div id="watch-quick" class="toolbar" style="gap:6px"></div>' +
     '<div id="watch-groups" class="toolbar" style="gap:6px"></div>' +
     '<div id="watch-body"><p class="loading">加载中…</p></div>';
   renderCompareBar();
@@ -5082,6 +5174,28 @@ function watchMatches(r, q) {
     String(r.name || "").toLowerCase().indexOf(needle) >= 0;
 }
 
+function watchQuickMatch(r) {
+  var k = state.watchQuick || "all";
+  if (k === "changed") return r.ranking_change && r.ranking_change !== "held";
+  if (k === "formal") return r.ranking_change && r.ranking_change !== "exited";
+  if (k === "unavailable") return r.buyable_state !== "confirmed_yes";
+  return true;
+}
+
+function setWatchQuick(k) { state.watchQuick = k; paintWatchlist(); }
+
+function renderWatchQuick(all) {
+  var box = document.getElementById("watch-quick");
+  if (!box) return;
+  var defs = [["all", "全部", all.length], ["changed", "本期有变化", all.filter(function (r) { return r.ranking_change && r.ranking_change !== "held"; }).length],
+    ["formal", "正式入选", all.filter(function (r) { return r.ranking_change && r.ranking_change !== "exited"; }).length],
+    ["unavailable", "不可申购/待确认", all.filter(function (r) { return r.buyable_state !== "confirmed_yes"; }).length]];
+  var cur = state.watchQuick || "all";
+  box.innerHTML = '<span class="small muted">快速查看</span>' + defs.map(function (x) {
+    return '<button class="' + (cur === x[0] ? "primary small" : "ghost small") + '" onclick="setWatchQuick(\'' + x[0] + '\')">' + esc(x[1]) + " " + fmtInt(x[2]) + '</button>';
+  }).join("");
+}
+
 /* 重绘缓存的自选数据：搜索/排序/编辑只重绘不重新请求；后端 CSV 下载用同一过滤规则。 */
 function paintWatchlist() {
   const body = document.getElementById("watch-body");
@@ -5090,7 +5204,8 @@ function paintWatchlist() {
   const groups = state.__watchGroups || [];
   const g = watchGroupParam();
   const q = (state.watchQuery || "").trim();
-  const rows = watchSortRows(all.filter(function (r) { return watchMatches(r, q); }));
+  renderWatchQuick(all);
+  const rows = watchSortRows(all.filter(function (r) { return watchMatches(r, q) && watchQuickMatch(r); }));
   renderWatchGroups(groups, state.__watchTotal || all.length);
   var list = document.getElementById("watch-group-list");
   if (list) {
@@ -5131,6 +5246,7 @@ function paintWatchlist() {
       '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
       '<td class="num">' + (r.cost_1y_pct == null ? "—" : fmtNum(r.cost_1y_pct) + "%") + '</td>' +
       '<td>' + esc(r.buyable_label || labelOf("buyable", r.buyable_state)) + '</td>' +
+      '<td>' + watchChangeBadge(r) + '</td>' +
       '<td class="mono small">' + esc(r.metric_as_of || r.metric_end_date || "—") +
         (r.nav_date ? '<div class="muted">净值 ' + esc(r.nav_date) + '</div>' : "") + '</td>' +
       '<td class="watch-cell">' + watchFieldHtml(r, "group_name") + '</td>' +
@@ -5141,10 +5257,20 @@ function paintWatchlist() {
   body.innerHTML = '<div class="table-wrap"><table><thead><tr><th data-col="cmp"></th><th>代码</th><th>名称</th>' +
     '<th>风格</th>' + watchTh("ret_3m", "近3月累计") + watchTh("ret_1y", "近1年累计") +
     watchTh("mdd", "1年最大回撤") +
-    '<th>1年持有成本</th><th>可投</th><th>指标截至日</th>' +
+    '<th>1年持有成本</th><th>可投</th><th>本期榜单</th><th>指标截至日</th>' +
     '<th>分组</th><th>备注</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
     '<p class="sub">勾选左列可加入对比（最多 3 只）；点「改」编辑分组/备注，回车或保存，Esc 取消；失败时保留输入可重试。</p>';
   renderCompareBar();
+}
+
+function watchChangeBadge(r) {
+  var map = { held: "继续入选", returned: "重新入榜", entered: "新入榜", exited: "退出正式榜" };
+  var ch = r.ranking_change;
+  if (!ch) return '<span class="muted">—</span>';
+  return '<span class="badge ' + (ch === "exited" ? "warn" : (ch === "held" ? "" : "good")) + '">' +
+    esc(map[ch] || ch) + '</span>' +
+    (r.ranking_board_label ? '<div class="small muted">' + esc(r.ranking_board_label) +
+      (r.ranking_rank == null ? "" : " #" + esc(r.ranking_rank)) + '</div>' : '');
 }
 
 function renderWatchGroups(groups, total) {

@@ -35,7 +35,12 @@ _SELECT_TAIL = (
     " (SELECT MAX(md.as_of) FROM fund_metric_daily md"
     "   WHERE md.fcode=w.fcode AND md.period_days=365"
     "   AND md.formula_contract=?) AS metric_as_of,"
-    " n.nav_date, n.unit_nav"
+    # 每个自选基金只做两次索引点查；旧实现对全库 1000 万+ NAV 做 MAX/GROUP BY，
+    # 5 条自选也要 1.4–2.0 秒。索引 (fcode, nav_date) 让这里接近常数时间。
+    " (SELECT n.nav_date FROM fund_nav_daily n WHERE n.fcode=w.fcode"
+    "   AND n.unit_nav IS NOT NULL ORDER BY n.nav_date DESC LIMIT 1) AS nav_date,"
+    " (SELECT n.unit_nav FROM fund_nav_daily n WHERE n.fcode=w.fcode"
+    "   AND n.unit_nav IS NOT NULL ORDER BY n.nav_date DESC LIMIT 1) AS unit_nav"
     " FROM fund_watchlist w"
     " JOIN fund f ON f.fcode=w.fcode"
     " LEFT JOIN fund_style s ON s.fcode=w.fcode"
@@ -47,9 +52,6 @@ _SELECT_TAIL = (
     "   AND m.formula_contract=?"
     " LEFT JOIN fund_metric m3 ON m3.fcode=w.fcode AND m3.period_days=90"
     "   AND m3.formula_contract=?"
-    " LEFT JOIN (SELECT fcode, MAX(nav_date) AS nav_date FROM fund_nav_daily GROUP BY fcode) d"
-    "   ON d.fcode=w.fcode"
-    " LEFT JOIN fund_nav_daily n ON n.fcode=w.fcode AND n.nav_date=d.nav_date"
 )
 
 

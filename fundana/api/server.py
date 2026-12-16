@@ -50,6 +50,7 @@ from ..publish import PublicationError, current_revision
 from ..publish import metric_snapshot
 from ..screen import thresholds as screen_thresholds
 from . import api_health as api_health_mod
+from . import changes as changes_mod
 from . import decision as decision_mod
 from . import diagnostics as diagnostics_mod
 from . import insights as insights_mod
@@ -420,6 +421,9 @@ class Handler(BaseHTTPRequestHandler):
             self._search(qs)
         elif path == "/api/v1/market/summary":
             self._market()
+        elif path == "/api/v1/rankings/changes":
+            conn = db.connect(self.cfg)
+            self._json(200, True, changes_mod.ranking_changes(conn, self._contract()))
         elif path == "/api/v1/compare":
             self._compare(qs)
         elif path == "/api/v1/meta/labels":
@@ -1419,6 +1423,22 @@ class Handler(BaseHTTPRequestHandler):
                     if q in str(r.get("fcode") or "").lower()
                     or q in str(r.get("name") or "").lower()]
         items = [self._watch_item(r) for r in rows]
+        # 给自选行附带本期正式榜变化（持有/重新入榜/新入榜/退出），用于前端筛选与提示。
+        try:
+            pub = conn.execute("SELECT publication_id FROM publication WHERE status='committed'"
+                               " ORDER BY generation DESC LIMIT 1").fetchone()
+            if pub and items:
+                evs = {r["fcode"]: dict(r) for r in conn.execute(
+                    "SELECT fcode,change,board,rank FROM screening_tracker_event"
+                    " WHERE publication_id=?", (pub["publication_id"],))}
+                for it in items:
+                    ev = evs.get(it["fcode"])
+                    it["ranking_change"] = ev["change"] if ev else None
+                    it["ranking_board_label"] = (labels_mod.label_board(ev["board"])
+                                                  if ev and ev.get("board") else None)
+                    it["ranking_rank"] = ev.get("rank") if ev else None
+        except Exception:                                 # noqa: BLE001
+            pass
         label = group or ""
         if fmt == "csv":
             body = csv_export.build(csv_export.WATCHLIST_COLUMNS, items)
