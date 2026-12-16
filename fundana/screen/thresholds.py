@@ -349,8 +349,12 @@ GROUP_MIN_RATIO = 0.25
 #                 （增强榜只有 11 只时稳健榜被压到 44 以内，Gen97 56 -> 33）。
 #   independent = 各榜独立展示上限，只影响展示数量，不改变资格与排序。
 # 生产保持 coupled，independent 只用于影子回放与影响分析，切换需用户裁决。
-FORMAL_BOARD_QUOTA_MODE = "coupled"
-FORMAL_BOARD_TARGETS = {}  # 独立模式下按 board 给上限；空表示沿用 target
+# 2026.12.6（Stage 6.30）：改为 independent —— 此前 coupled 让稳健榜名额被增强榜数量牵制：
+# 增强榜只有 1 只合格时，稳健榜（12 只合格候选）被压到 3 只；增强 0 只时反而能展示 12 只。
+# 展示名额由各榜自己的上限独立截取；资格标准、家族折叠、公司上限一律不变。
+# 独立模式下 group_min_ratio 不再用于展示截取（gate 的 board_ratio 亦不适用）。
+FORMAL_BOARD_QUOTA_MODE = "independent"
+FORMAL_BOARD_TARGETS = {"bond_stable": 50, "bond_enhanced": 50}  # 独立模式各榜展示上限
 
 # ── 榜单结构（ADR-051 / ADR-053）────────────────────────────
 BOARD_STABLE = "bond_stable"

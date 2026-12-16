@@ -424,6 +424,20 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/v1/rankings/changes":
             conn = db.connect(self.cfg)
             self._json(200, True, changes_mod.ranking_changes(conn, self._contract()))
+        elif path == "/api/v1/rankings/layers":
+            # 2026.12.6（Stage 6.30）：榜单候选分层 —— 正式入选 / 全部合格 / 持仓待核 / 接近门槛
+            from . import board_layers
+            board = (qs.get("board") or ["bond_stable"])[0].strip()
+            conn = db.connect(self.cfg)
+            try:
+                data = board_layers.board_layers(conn, board, self._contract())
+            except ValueError:
+                self._json(400, False, error={"code": "unknown_board", "board": board,
+                                              "allowed": list(board_layers.FORMAL_BOARDS)})
+                return
+            self._json(200, True, data,
+                       meta={"source": "publication+screen_decision+holdings_review",
+                             "read_only": True})
         elif path == "/api/v1/compare":
             self._compare(qs)
         elif path == "/api/v1/meta/labels":
@@ -753,7 +767,12 @@ class Handler(BaseHTTPRequestHandler):
         self._json(200, True, data)
 
     def _enhanced_watch(self, qs) -> None:
-        """增强债观察池：只读 diagnostics/enhanced_near_miss.csv，research_only，不进正式榜。"""
+        """增强债观察池：只读 diagnostics/enhanced_near_miss.csv，research_only，不进正式榜。
+
+        2026.12.6：旧实现写死 `passed < 6`（对应七项检查时代 6/7 的“只差一项”），
+        增强准入变成 11 项后把所有 8–10/11 的基金都算进来（显示 417 只，实际仅差一项 66 只）。
+        现在按 `checks_total - checks_passed == 1` 取真实“仅差一项”。
+        """
         limit = max(1, min(int((qs.get("limit") or ["36"])[0]), 200))
         try:
             data = diagnostics_mod.load(self.cfg, "enhanced_near_miss.csv",
@@ -765,16 +784,31 @@ class Handler(BaseHTTPRequestHandler):
         for r in data["rows"]:
             try:
                 passed = int(r.get("checks_passed") or 0)
+                total = int(r.get("checks_total") or 11)
             except ValueError:
                 continue
-            if passed < 6:
+            if total - passed != 1:
                 continue
             rows.append(r)
         rows.sort(key=lambda r: (-(int(r.get("checks_passed") or 0)),
                                  -_as_float(r.get("annual_1y_pct"))))
+        conn = db.connect(self.cfg)
+        formal_n, gen = 0, None
+        try:
+            pub = conn.execute("SELECT publication_id, run_id, generation FROM publication"
+                               " WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
+            if pub:
+                gen = pub["generation"]
+                formal_n = conn.execute(
+                    "SELECT COUNT(*) FROM screen_pick WHERE run_id=? AND board='bond_enhanced'",
+                    (pub["run_id"],)).fetchone()[0]
+        except Exception:                                     # noqa: BLE001
+            pass
         self._json(200, True, rows[:limit], meta={
             "research_only": True,
-            "note": "增强债正式榜为 0 只；本池为距门槛最近的观察名单，不构成正式入选",
+            "note": "增强债正式榜当前 %d 只（generation %s）；本池为未通过且仅差 1 项的观察名单，"
+                    "不构成正式入选" % (formal_n, gen if gen is not None else "—"),
+            "formal_count": formal_n, "generation": gen,
             "total_near_miss": len(rows),
             "source": "diagnostics/enhanced_near_miss.csv",
         })

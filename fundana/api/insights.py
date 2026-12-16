@@ -76,15 +76,35 @@ def search(conn, q: str, limit: int = 8) -> list[dict]:
 
 
 def market_summary(conn, contract: str, cfg=None) -> dict:
-    """全市场债基横截面：1 年期收益分布、风格中位数、可申购比例。"""
+    """全市场债基横截面：1 年期收益分布、风格中位数、可申购比例。
+
+    2026.12.6：只统计同实际截止日、收益已确认、风险可估计、收益模型未被拒绝且
+    可比性表判可比的基金（旧口径混入 453 只截止日更早的样本 + 18 只降级模型）。
+    """
     clause, tparams = fundtypes.where(cfg=cfg, column="f.type_group")
-    rows = conn.execute(
-        "SELECT s.style_code, m.annual_dec, m.mdd_dec, m.sharpe, m.calmar_dec,"
-        " m.positive_ratio_pct"
-        " FROM fund_metric m JOIN fund f ON f.fcode=m.fcode"
-        " LEFT JOIN fund_style s ON s.fcode=m.fcode"
-        f" WHERE m.period_days=365 AND m.formula_contract=? AND {clause}",
-        (contract, *tparams)).fetchall()
+    base = ("SELECT s.style_code, m.annual_dec, m.mdd_dec, m.sharpe, m.calmar_dec,"
+            " m.positive_ratio_pct"
+            " FROM fund_metric m JOIN fund f ON f.fcode=m.fcode"
+            " LEFT JOIN fund_style s ON s.fcode=m.fcode"
+            f" WHERE m.period_days=365 AND m.formula_contract=? AND {clause}")
+    as_of_row = conn.execute(
+        "SELECT MAX(end_date) FROM fund_metric WHERE period_days=365 AND formula_contract=?",
+        (contract,)).fetchone()
+    as_of = as_of_row[0] if as_of_row else None
+    all_rows = conn.execute(base, (contract, *tparams)).fetchall()
+    rows = all_rows
+    if as_of:
+        try:
+            rows = conn.execute(
+                base + " AND m.end_date=? AND COALESCE(m.return_evidence,'confirmed')='confirmed'"
+                " AND COALESCE(m.risk_estimable,1)=1"
+                " AND COALESCE(m.undefined_reasons_json,'') NOT LIKE '%distribution_model_rejected%'"
+                " AND COALESCE((SELECT c.is_comparable FROM fund_metric_comparability c"
+                "   WHERE c.fcode=m.fcode AND c.period_days=365"
+                "   AND c.formula_contract=m.formula_contract AND c.as_of=m.end_date), 1)=1",
+                (contract, *tparams, as_of)).fetchall()
+        except Exception:                                     # noqa: BLE001 - 旧库无可比表
+            rows = all_rows
     annual = [r["annual_dec"] for r in rows]
     known = [v for v in annual if v is not None]
     n = len(known)
@@ -128,6 +148,9 @@ def market_summary(conn, contract: str, cfg=None) -> dict:
         "distribution": dist,
         "styles": styles,
         "buyable": buyable,
+        "as_of": as_of,
+        "excluded": max(0, len(all_rows) - len(rows)),
+        "unfiltered": len(all_rows),
     }
 
 
@@ -153,7 +176,7 @@ def peer_rank(conn, fcode: str, contract: str) -> dict:
     # 同一横截面：同风格、同契约、同指标截止日、已确认收益且风险可估计；
     # 不能把 12-11 的旧值塞进 12-15 的分位母体。比率分位用未截断 raw_*。
     cutoff = mine["end_date"]
-    peers = conn.execute(
+    sql_peers = (
         "SELECT m.annual_dec, COALESCE(m.raw_sharpe, m.sharpe) AS sharpe,"
         " COALESCE(m.raw_calmar, m.calmar_dec) AS calmar_dec, m.mdd_dec,"
         " m.non_negative_ratio_pct"
@@ -161,8 +184,23 @@ def peer_rank(conn, fcode: str, contract: str) -> dict:
         " JOIN fund ON fund.fcode=m.fcode AND fund.fund_status='active'"
         " WHERE s.style_code=? AND m.period_days=365 AND m.formula_contract=?"
         " AND m.end_date=? AND COALESCE(m.return_evidence,'confirmed')='confirmed'"
-        " AND COALESCE(m.risk_estimable,1)=1",
-        (style_code, contract, cutoff)).fetchall()
+        " AND COALESCE(m.risk_estimable,1)=1")
+    # 2026.12.6：分位母体排除收益模型被拒（降级）与可比性表判不可比的样本。
+    # 旧口径让 18 只降级 + 120 只不可比样本留在同风格母体里。
+    excluded = 0
+    try:
+        all_peers = conn.execute(sql_peers, (style_code, contract, cutoff)).fetchall()
+        peers = conn.execute(
+            sql_peers
+            + " AND COALESCE(m.undefined_reasons_json,'') NOT LIKE '%distribution_model_rejected%'"
+              " AND COALESCE((SELECT c.is_comparable FROM fund_metric_comparability c"
+              "   WHERE c.fcode=m.fcode AND c.period_days=365"
+              "   AND c.formula_contract=m.formula_contract AND c.as_of=m.end_date), 1)=1",
+            (style_code, contract, cutoff)).fetchall()
+        excluded = max(0, len(all_peers) - len(peers))
+    except Exception:                                         # noqa: BLE001 - 旧库无新列/表
+        peers = conn.execute(sql_peers, (style_code, contract, cutoff)).fetchall()
+        excluded = 0
     items = []
     mine_vals = {
         "annual_dec": mine["annual_dec"],
@@ -185,7 +223,8 @@ def peer_rank(conn, fcode: str, contract: str) -> dict:
         items.append({"key": key, "label": label, "value": value, "percentile": pct,
                       "higher_better": higher_better, "unit": unit, "n": len(vals)})
     return {"style_code": style_code, "n_peers": len(peers), "items": items,
-            "as_of": cutoff, "basis": "raw_ratios_same_end_date"}
+            "as_of": cutoff, "basis": "raw_ratios_same_end_date_comparable",
+            "excluded": excluded}
 
 
 ECON_FATAL_PREFIXES = ("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded")
@@ -210,11 +249,19 @@ def _thin_path(points: list[dict], max_n: int = ECON_MAX_PATH_POINTS) -> list[di
     hi = max(range(len(vals)), key=lambda i: vals[i])
     lo = min(range(len(vals)), key=lambda i: vals[i])
     keep = {0, len(points) - 1, hi, lo}
+    # 2026.12.6：真实净值缺口（missing_trade_days>0）及其前一点必须保留，抽稀不能把缺口抹掉
+    # （三年图抽稀后 11-18 的缺口标记消失，与一年图不一致）。
+    for i, p in enumerate(points):
+        if p.get("missing_trade_days"):
+            keep.add(i)
+            if i > 0:
+                keep.add(i - 1)
     slots = max_n - len(keep)
-    if slots > 0:
-        step = (len(points) - 1) / float(slots)
-        for k in range(1, slots + 1):
-            keep.add(int(round(k * step)))
+    if slots <= 0:
+        return [points[i] for i in sorted(keep) if 0 <= i < len(points)]
+    step = (len(points) - 1) / float(slots)
+    for k in range(1, slots + 1):
+        keep.add(int(round(k * step)))
     return [points[i] for i in sorted(keep) if 0 <= i < len(points)]
 
 

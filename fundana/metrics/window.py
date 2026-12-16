@@ -537,7 +537,45 @@ def _return_series_precise(rows: Sequence[NavRow], anchor: NavRow | None = None,
             out, dates, base, recon, dropped = _return_series(rows, anchor, events, win)
             return out, dates, base, recon, dropped
 
-    for r in rows:
+    # 2026.12.6：两处增量修正 ——
+    # (a) 孤立“累计分配尖峰”观测：d = acc − unit 相对前后两侧都突变且近似完全回冲
+    #     （006934 2022-01-16 周日、009284 2024-02-25 周日的脏行）。旧口径把它当一次
+    #     正分配、下一行反向跳变按净值比计入，生成 +3% 类高估；剔除该观测后跨缺口用
+    #     单位净值/事件还原。
+    # (b) 剔除尖峰后 d 仍出现下降（加法累计分配模型下不可能）：模型不成立，整窗拒绝
+    #     并退回 growth（如 000465 定期支付份额折算序列，旧口径 5 年推断 178 次分配）。
+    _spikes: set[int] = set()
+    _ds: list[float | None] = [
+        (r.acc_nav - r.unit_nav) if (r.unit_nav and r.acc_nav is not None) else None
+        for r in rows]
+    if _med_ratio is not None and 0.2 <= _med_ratio <= 5.0:
+        if len(rows) >= 3:
+            for _i in range(1, len(rows) - 1):
+                if _ds[_i] is None or _ds[_i - 1] is None or _ds[_i + 1] is None:
+                    continue
+                _up = _ds[_i] - _ds[_i - 1]
+                _dn = _ds[_i] - _ds[_i + 1]
+                if abs(_up) > 1e-4 and abs(_dn) > 1e-4 and _up * _dn > 0:
+                    if abs(_up - _dn) <= max(1e-3, 0.25 * max(abs(_up), abs(_dn))):
+                        _spikes.add(_i)
+        _neg = 0
+        _last_d = None
+        for _i in range(len(rows)):
+            if _i in _spikes:
+                continue
+            if _ds[_i] is not None:
+                if _last_d is not None and _ds[_i] - _last_d < -1e-4:
+                    _neg += 1
+                _last_d = _ds[_i]
+        if _neg > 0:
+            if win is not None:
+                win.distribution_model_rejected = True
+            out, dates, base, recon, dropped = _return_series(rows, anchor, events, win)
+            return out, dates, base, recon, dropped
+
+    for _idx, r in enumerate(rows):
+        if _idx in _spikes:
+            continue
         if prev is None or not prev.unit_nav or prev.unit_nav <= 0 or r.unit_nav is None or r.unit_nav <= 0:
             dropped += 1
             if r.unit_nav is not None and r.unit_nav > 0:

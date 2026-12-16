@@ -447,8 +447,11 @@ class BoardQuotaTest(unittest.TestCase):
         self.assertEqual(self._counts(10, 3, mode="independent"), (10, 3))
 
     def test_production_mode_stays_coupled(self):
+        # 2026.12.6（Stage 6.30）：双榜改为独立展示上限（增强 1 只不再把稳健压到 3 只）
         from fundana.screen import thresholds as T
-        self.assertEqual(T.FORMAL_BOARD_QUOTA_MODE, "coupled")
+        self.assertEqual(T.FORMAL_BOARD_QUOTA_MODE, "independent")
+        self.assertEqual(T.FORMAL_BOARD_TARGETS.get("bond_stable"), 50)
+        self.assertEqual(T.FORMAL_BOARD_TARGETS.get("bond_enhanced"), 50)
 
 
 # ── F-62：家族/份额一致性修复 ─────────────────────────────────────────────

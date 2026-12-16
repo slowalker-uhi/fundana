@@ -1,6 +1,6 @@
 app:
   timezone: Asia/Shanghai
-  code_version: "1.4.0"
+  code_version: "1.5.0"
 db:
   path: var/db/fundana.db
   wal: true
@@ -57,7 +57,7 @@ risk:
   # 2026.12.1（F-46/F-47）：收益序列不再零补齐、跨缺口按净值水平还原、年化改用真实收益跨度；
   # sortino 统一为 (annual - MAR) / downside_dev(MAR)，MAR 按复利折算到每期。数值会变，
   # 因此新契约的指标不与 2026.11.6 的旧指标混进同一分位母体。
-  formula_contract: fundana-risk-2026.12.5
+  formula_contract: fundana-risk-2026.12.6
   risk_free_rate: 0.0164
   risk_free_source: chinabond_10y
   risk_free_observed_at: "2026-10-25"

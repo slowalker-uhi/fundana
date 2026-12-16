@@ -30,6 +30,8 @@ const state = {
   watchGroup: undefined, watchSort: "annual_1y", watchOrder: "desc", watchQuick: "all",
   /* 2026.12.5：榜单变化中心筛选（all/formal/returned/exited/hidden），由首页摘要或 URL 带入 */
   changeFilter: "all",
+  /* 2026.12.6（Stage 6.30）：正式榜候选分层 formal/qualified/pending/near */
+  rankLayer: "formal",
   lockup: "", lockBucket: "", lockOffset: 0, dedupe: false, decisionCache: null,
   metrics: {}, metricsLoaded: false,
   /* UI-03 / UI-PC-01：榜单默认核心 9 列；列组选择记在 localStorage
@@ -1354,11 +1356,14 @@ async function route() {
   /* 自选页自己加载完整列表；此前这里先拉一次 watchlist 只为星标，导致首屏重复请求。 */
   if (pathPart !== "watchlist") await loadWatchCodes();
   state.changeFilter = "all";
+  state.rankLayer = "formal";
   if (queryPart) {
     const params = new URLSearchParams(queryPart);
     if (params.get("board")) state.board = params.get("board");
     if (params.get("style")) state.style = params.get("style");
     if (params.get("q")) state.q = params.get("q");
+    /* 2026.12.6：候选分层深链 layer=qualified|pending|near */
+    if (params.get("layer")) state.rankLayer = params.get("layer");
     /* 2026.12.5：首页摘要直达——change=formal|returned|exited|hidden|all */
     if (params.get("change")) state.changeFilter = params.get("change");
     if (params.get("codes")) state.compareCodes = params.get("codes").split(",").filter(Boolean).slice(0, 3);
@@ -2380,6 +2385,7 @@ async function renderRankings() {
           }).join("") +
       '</select>' +
     '</div>' +
+    '<div id="rank-layers"></div>' +
     '<div class="rank-status">' +
       '<span class="muted small" id="rank-meta"></span>' +
       '<span class="muted small" id="cmp-bar"></span>' +
@@ -2546,10 +2552,121 @@ function decorateRankTable(body) {
 }
 
 
+/* Stage 6.30：正式榜候选分层条 —— 正式入选 / 全部合格候选 / 持仓待核 / 接近门槛。 */
+function layerHint(k) {
+  return ({ formal: "正式榜单成员（严格通过全部门）",
+    qualified: "通过全部门且已去重/公司上限后未受展示名额截断的全部候选（含正式入选）",
+    pending: "已通过评价与风险门，仅因持仓证据不足无法证明风险约束满足（不占正式榜位）",
+    near: "距当前门槛恰好差一项的基金（研究观察，未入选）" })[k] || "";
+}
+function layerNote(k, d) {
+  if (k === "formal") return d && d.quota_mode === "independent" ? "双榜独立展示上限：每榜最多 " + fmtInt(d.cap) + " 只" : "";
+  if (k === "qualified") return "含正式入选；其余为合格未展示，未进入正式榜";
+  if (k === "pending") return "不占正式榜位、不代表推荐；仅展示证据不足项目";
+  if (k === "near") return "未通过全部门槛，仅作研究观察";
+  return "";
+}
+async function loadRankLayerBar() {
+  var box = document.getElementById("rank-layers");
+  if (!box) return state.__layers || null;
+  if (state.board !== "bond_stable" && state.board !== "bond_enhanced") {
+    box.innerHTML = ""; state.__layers = null; return null;
+  }
+  try {
+    const res = await api("/rankings/layers?board=" + encodeURIComponent(state.board));
+    state.__layers = res.data || null;
+  } catch (e) { state.__layers = null; }
+  const d = state.__layers;
+  if (!d) { box.innerHTML = ""; return null; }
+  const c = d.counts || {};
+  const cur = state.rankLayer || "formal";
+  const defs = [["formal", "正式入选", c.formal], ["qualified", "全部合格候选", c.qualified],
+    ["pending", "持仓待核", c.holdings_pending], ["near", "接近门槛", c.near_miss]];
+  box.innerHTML = '<div class="toolbar layer-bar" style="gap:6px;flex-wrap:wrap;margin:8px 0">' +
+    '<span class="small muted">候选分层</span>' +
+    defs.map(function (x) {
+      return '<button class="' + (cur === x[0] ? "primary small" : "ghost small") + '" data-layer="' + x[0] +
+        '" onclick="setRankLayer(\'' + x[0] + '\')" title="' + esc(layerHint(x[0])) + '">' +
+        esc(x[1]) + ' ' + fmtInt(x[2] || 0) + '</button>';
+    }).join("") +
+    '<span class="small muted">' + esc(layerNote(cur, d)) + '</span></div>';
+  return d;
+}
+function setRankLayer(k) {
+  state.rankLayer = k || "formal";
+  state.offset = 0;
+  try {
+    var q = new URLSearchParams();
+    q.set("board", state.board);
+    var sq = sortQuery();
+    q.set("sort", sq.sort); q.set("order", sq.order);
+    if (state.rankLayer !== "formal") q.set("layer", state.rankLayer);
+    history.replaceState(null, "", "#/rankings?" + q.toString());
+  } catch (e) { /* 忽略 */ }
+  loadRankings();
+}
+function renderRankLayer(body, d, layer) {
+  const maps = { qualified: d.qualified || [], pending: d.holdings_pending || [], near: d.near_miss || [] };
+  const rows = maps[layer] || [];
+  const titleMap = { qualified: "全部合格候选", pending: "持仓待核", near: "接近门槛" };
+  const cmpBtn = function (code) {
+    var on = (state.compareCodes || []).indexOf(code) >= 0;
+    return '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="event.stopPropagation();toggleCompare(\'' +
+      esc(code) + '\')">' + (on ? "已选对比" : "对比") + '</button>';
+  };
+  const tr = rows.map(function (r) {
+    let stateTxt = "";
+    if (layer === "qualified") {
+      stateTxt = r.state === "formal"
+        ? '<span class="badge good">正式入选 #' + esc(r.rank == null ? "—" : r.rank) + '</span>'
+        : '<span class="badge warn">合格未展示</span>';
+    } else {
+      stateTxt = '<span class="badge warn">' + esc(layer === "pending" ? "持仓待核" : "接近门槛") + '</span>';
+    }
+    const extra = r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '';
+    const fextra = layer === "pending" && r.scope
+      ? '<div class="small muted">披露范围 ' + esc(r.scope) +
+        (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
+        (r.report_period ? " · " + esc(r.report_period) : "") + '</div>' : '';
+    return '<tr><td><a href="#/fund/' + esc(r.fcode) + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+      '<div class="mono small muted">' + esc(r.fcode) + '</div></td>' +
+      '<td><span class="badge">' + esc(r.style_label || "") + '</span></td>' +
+      '<td class="num ' + trendCls(r.ret_1y_pct) + '">' + signPctPoint(r.ret_1y_pct) + '</td>' +
+      '<td class="num">' + fmtPct(r.mdd_1y) + '</td>' +
+      '<td class="small">' + stateTxt + extra + fextra + '</td>' +
+      '<td class="nowrap">' + cmpBtn(r.fcode) + ' ' + starBtn(r.fcode) + '</td></tr>';
+  }).join("") || '<tr><td colspan="6" class="muted">当前没有这类候选</td></tr>';
+  body.innerHTML = '<div class="card" style="padding:10px 12px"><div class="small muted" style="margin-bottom:6px">' +
+    esc(titleMap[layer] || "") + ' ' + fmtInt(rows.length) + ' 只 · 第 ' +
+    esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
+    ' · 候选分层是研究视图，不改变正式榜成员</div>' +
+    '<div class="table-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
+    '<th class="num">近1年</th><th class="num">最大回撤</th><th>状态 / 原因</th><th>操作</th></tr></thead><tbody>' +
+    tr + '</tbody></table></div></div>';
+}
+
 async function loadRankings() {
   const body = document.getElementById("rank-body");
   if (!body) return;
   if (state.board === "bond_enhanced_watch") return loadEnhancedWatch(body);
+  if (state.board === "bond_stable" || state.board === "bond_enhanced") {
+    const layers = await loadRankLayerBar();
+    if (layers && state.rankLayer && state.rankLayer !== "formal") {
+      renderRankLayer(body, layers, state.rankLayer);
+      const metaEl = document.getElementById("rank-meta");
+      if (metaEl) {
+        const cnt = ({ qualified: (layers.qualified || []).length, pending: (layers.holdings_pending || []).length,
+          near: (layers.near_miss || []).length })[state.rankLayer] || 0;
+        metaEl.textContent = "共 " + fmtInt(cnt) + " 条 · 第 " +
+          (layers.generation == null ? "—" : layers.generation) + " 版 · 数据日 " + (layers.nav_as_of || "—") +
+          (layers.metric_as_of ? " · 指标日 " + layers.metric_as_of : "");
+      }
+      return;
+    }
+  } else {
+    const lb = document.getElementById("rank-layers");
+    if (lb) lb.innerHTML = "";
+  }
   const sq = sortQuery();
   const params = new URLSearchParams({
     board: state.board, limit: state.limit, offset: state.offset,
@@ -2631,7 +2748,7 @@ async function loadEnhancedWatch(body) {
       enhFormalText(formalN) + "。下表只列出未通过、距门槛 1 项以内的基金，供研究跟踪；" +
       "序号不代表推荐顺序。</div>" +
       "<div class='table-wrap'><table><thead><tr>" +
-      ["代码", "名称", "风格", "通过", "差在哪", "1年年化", "Sharpe", "Calmar", "1年回撤", "日胜率"]
+      ["代码", "名称", "风格", "通过", "差在哪", "评价年化(1/3年混合)", "Sharpe", "Calmar", "最大回撤", "日胜率"]
         .map((h) => "<th>" + h + "</th>").join("") +
       "</tr></thead><tbody>" +
       rows.map(function (r) {
@@ -2654,6 +2771,7 @@ async function loadEnhancedWatch(body) {
 function setBoard(board) {
   state.board = board;
   state.offset = 0;
+  state.rankLayer = "formal";
   loadSortPrefs();          /* 每个榜记住自己的排序 */
   renderRankings();
 }
@@ -3485,7 +3603,8 @@ async function loadPeer(code) {
     const items = d.items || [];
     if (!items.length) { box.innerHTML = '<div class="card">' + notice("同类样本不足，暂不做分位比较。") + "</div>"; return; }
     box.innerHTML = '<div class="card"><h2 style="margin-top:0">同类分位 · ' + esc(d.style_label || "") + "</h2>" +
-      '<p class="sub" style="margin:0 0 10px">同风格 ' + fmtInt(d.n_peers) + " 只，按近一年指标比较。</p>" +
+      '<p class="sub" style="margin:0 0 10px">同风格 ' + fmtInt(d.n_peers) + " 只，按近一年指标比较" +
+      (d.excluded ? "（已排除 " + fmtInt(d.excluded) + " 只收益降级/不可比样本）" : "") + "。</p>" +
       items.map(function (it) {
         const pct = it.percentile == null ? null : it.percentile * 100;
         let val = "—";
@@ -5938,9 +6057,10 @@ async function renderReport() {
 /* ── 诊断 ───────────────────────────────────────────── */
 /* ── 研究：增强债影子榜 + 观察池（全部 research_only）──────── */
 /* 7 项增强准入的检查项中文名：把 near-miss/shadow 的 failed 列翻成中文。 */
-const CHECK_CN = { annual_1y: "1 年年化", sharpe: "夏普比率", sortino: "索提诺", calmar: "卡玛比率",
-  positive: "日胜率", mdd: "最大回撤", vol: "波动率", fee: "持续计提费",
-  scale: "规模", formal_score: "正式分" };
+const CHECK_CN = { annual_1y: "评价年化", sharpe: "夏普比率", sortino: "索提诺", calmar: "卡玛比率",
+  positive: "日胜率", mdd: "最大回撤", vol: "波动率", fee: "持有成本", scale: "规模",
+  formal_score: "正式分", strict_overlay: "严格七项不足 5 项", history_3y: "三年历史不足",
+  scale_pit: "规模口径不可用" };
 function checkCn(text) {
   if (!text) return "—";
   return String(text).split(",").map(function (x) {
@@ -6154,7 +6274,7 @@ async function loadWatchPool() {
       "；本表列出未通过、距门槛 1 项以内的 " +
       fmtInt(meta.total_near_miss || rows.length) + " 只，仅供研究跟踪，序号不代表推荐。</div>" +
       "<div class='table-wrap'><table><thead><tr>" +
-      ["代码", "名称", "风格", "通过", "差在哪", "1年年化", "Sharpe", "Calmar", "1年回撤", "日胜率"]
+      ["代码", "名称", "风格", "通过", "差在哪", "评价年化(1/3年混合)", "Sharpe", "Calmar", "最大回撤", "日胜率"]
         .map(function (h) { return "<th>" + h + "</th>"; }).join("") +
       "</tr></thead><tbody>" +
       rows.map(function (r) {
@@ -6259,7 +6379,7 @@ const COL_CN = {
   family_id: "家族", company: "基金公司", members: "份额数", codes: "份额代码",
   best_rank: "最好名次", best_score: "最高正式分", representative: "代表份额",
   checks_passed: "通过项", checks_total: "总项", failed: "未通过项",
-  annual_1y_pct: "1年年化(%)", sharpe: "夏普比率", calmar: "卡玛比率",
+  annual_1y_pct: "评价年化(1/3年混合) 1y_3y(%)", sharpe: "夏普比率", calmar: "卡玛比率",
   mdd: "最大回撤(小数)", positive_pct: "日胜率(%)", fee_pct: "费率(%)",
   scale_billion: "规模(亿)", manager_career_min_days: "经理最短职业(天)",
   reason_codes: "未通过原因", layer_reached: "最远层", passed: "是否通过",
@@ -6404,7 +6524,7 @@ async function enhancedExplainer() {
     "转债档还有额外问题：管理费+托管费普遍 0.7–1.0%，而门槛是 0.70%。</p>" +
     "<h2>最接近的 10 只（研究用途，非正式入选）</h2>" +
     "<div class='table-wrap' style='max-height:none'><table><thead><tr><th>代码</th><th>名称</th><th>风格</th>" +
-    "<th class='num'>通过</th><th>差在哪</th><th class='num'>1年年化</th><th class='num'>日胜率</th></tr></thead><tbody>" +
+    "<th class='num'>通过</th><th>差在哪</th><th class='num'>评价年化(1/3年混合)</th><th class='num'>日胜率</th></tr></thead><tbody>" +
     (top || "<tr><td colspan='7' class='muted'>无 6/7 通过的基金</td></tr>") + "</tbody></table></div></div>";
 }
 

@@ -802,7 +802,11 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
     与逐只 pzd 的分工：pzd 负责**全历史**（首次/回补），B1 负责**当日增量**。
     两者共用 (fcode, nav_date) 主键，后写覆盖前写，且各自带 raw_sha256 可回溯。
     """
-    res = fetcher.get("em_nav_snapshot", key="all")
+    # 2026.12.6：快照是日更主源，必须真实联网获取。旧实现按 em_nav_snapshot.ttl_days=0.25
+    # (6h) 复用缓存：17:38 人工运行取到的“showday 已翻今日、cur 值全空”的响应被 22:50 自然
+    # 窗口原样复用（同 sha 8400ae295bc073…），snapshot_guard 以 insufficient_sample 跳过。
+    # 日更每天仅 07:30 / 22:50 两次请求，强制新鲜获取的代价可忽略。
+    res = fetcher.get("em_nav_snapshot", key="all", allow_cache=False)
     if not res.business_ok:
         return {"ok": False, "status": res.status, "error": res.error_msg}
     try:

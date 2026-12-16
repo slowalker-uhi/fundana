@@ -161,11 +161,14 @@ def company_cap_stats(conn, run_id: str, cap: int = 2) -> dict[str, Any]:
             "by_board": by_board}
 
 
-def board_ratio_stats(conn, run_id: str, min_ratio: float = 0.25) -> dict[str, Any]:
+def board_ratio_stats(conn, run_id: str, min_ratio: float = 0.25,
+                      mode: str = "coupled") -> dict[str, Any]:
     """正式双榜较小一侧占发布数的比例（P0-6）。
 
     合同要求较小榜至少 25%；一侧为空时不做比例约束（由 no_formal_members /
     enhanced_empty 单独判定），避免样本不足时把另一侧也清零。
+    2026.12.6：mode='independent' 表示双榜独立展示上限（Stage 6.30 政策），
+    比例约束不适用；默认 coupled 保持旧回放语义不变。
     """
     counts = {r["board"]: int(r["n"]) for r in conn.execute(
         "SELECT board, COUNT(*) AS n FROM screen_pick"
@@ -174,6 +177,9 @@ def board_ratio_stats(conn, run_id: str, min_ratio: float = 0.25) -> dict[str, A
     stable = counts.get("bond_stable", 0)
     enhanced = counts.get("bond_enhanced", 0)
     total = stable + enhanced
+    if (mode or "coupled").lower() == "independent":
+        return {"applicable": False, "mode": "independent", "stable": stable,
+                "enhanced": enhanced, "total": total, "min_ratio": min_ratio}
     if not stable or not enhanced:
         return {"applicable": False, "stable": stable, "enhanced": enhanced,
                 "total": total, "min_ratio": min_ratio}
@@ -1326,9 +1332,15 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
                              % (comp["max_count"], cap), comp))
 
     # 16c 双榜最小占比（P0-6）：较小榜必须 >= 发布数的 25%，防止增强榜被挤成点缀。
+    from ..screen import thresholds as _screen_thresholds
     min_ratio = float((cfg.get("screen", default={}) or {}).get("group_min_ratio", 0.25))
-    ratio_stats = board_ratio_stats(conn, run_id, min_ratio)
-    if not ratio_stats["applicable"]:
+    quota_mode = str(getattr(_screen_thresholds, "FORMAL_BOARD_QUOTA_MODE", "coupled") or "coupled")
+    ratio_stats = board_ratio_stats(conn, run_id, min_ratio, mode=quota_mode)
+    if ratio_stats.get("mode") == "independent":
+        checks.append(_check("board_ratio", "block", "not_applicable",
+                             "独立配额模式：双榜各自按展示上限截取，不适用小榜比例约束（稳健 %d / 增强 %d）"
+                             % (ratio_stats["stable"], ratio_stats["enhanced"]), ratio_stats))
+    elif not ratio_stats["applicable"]:
         checks.append(_check("board_ratio", "block", "not_applicable",
                              "正式双榜有一侧为空，比例约束不适用", ratio_stats))
     elif not ratio_stats["pass"]:
