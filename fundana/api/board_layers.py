@@ -95,8 +95,8 @@ def board_layers(conn, board: str, contract: str) -> dict:
     marks = ",".join("?" * len(styles))
     rows = [dict(r) for r in conn.execute(
         "SELECT d.fcode, d.layer_reached, d.passed, d.reason_codes_json, d.style_code,"
-        " d.risk_json, d.thresholds_json, i.metric_json, i.family_id, i.company_name,"
-        " f.name"
+        " d.risk_json, d.thresholds_json, d.scores_json, i.metric_json, i.family_id,"
+        " i.company_name, f.name"
         " FROM screen_decision d"
         " JOIN screen_run_input i ON i.run_id=d.run_id AND i.fcode=d.fcode"
         " JOIN fund f ON f.fcode=d.fcode"
@@ -119,39 +119,80 @@ def board_layers(conn, board: str, contract: str) -> dict:
                             "mdd_1y": r.get("mdd_1y"), "state": "formal"})
     out["formal"] = formal_rows
 
-    # ── 全部合格候选：先做展示折叠（同家族一只 / 每公司上限），剩余才受展示名额约束 ──
-    fam_rep = {}
-    comp_count = {}
-    for code, p in picks.items():
-        r = by_code.get(code)
-        if r is None:
-            continue
-        fam_rep[r.get("family_id") or code] = code
-        comp = r.get("company_name") or ""
-        if comp:
-            comp_count[comp] = comp_count.get(comp, 0) + 1
-    hidden_rows, dedupe_rows = [], []
-    for r in sorted(passed, key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"])):
-        if r["fcode"] in picks:
-            continue
+    # ── 全部合格候选：复现「同家族一只 → 每公司上限 → 展示名额」折叠顺序 ──
+    # 1) 同家族：已入榜者优先为代表；否则按正式分/排序分高者（引擎用总成本优先，
+    #    这里无实时成本列，仅用于“未展示原因”归类，不影响正式榜成员）。
+    def _score_key(code):
+        sc = _j((by_code.get(code) or {}).get("scores_json"), {})
+        return (-(sc.get("formal_score") or 0.0), -(sc.get("rank_score") or 0.0), code)
+
+    fam_dedup, comp_dedup_ex = set(), set()
+    _tr = conn.execute("SELECT board_trim_json FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
+    for _reason, _payload in (_j(_tr["board_trim_json"] if _tr else None, {}) or {}).items():
+        if isinstance(_payload, dict):
+            for _c in _payload.get("examples") or []:
+                if _reason == "family_rep_lost":
+                    fam_dedup.add(_c)
+                elif _reason == "company_cap":
+                    comp_dedup_ex.add(_c)
+    fam_groups = {}
+    for r in passed:
         fam = r.get("family_id") or r["fcode"]
+        fam_groups.setdefault(fam, []).append(r)
+    reps, fam_dedup_rows = [], []
+    for fam, group in fam_groups.items():
+        codes = [g["fcode"] for g in group]
+        pick_here = [c for c in codes if c in picks]
+        rep = pick_here[0] if pick_here else None
+        if rep is None:
+            cands = [c for c in codes if c not in fam_dedup] or codes
+            ordered = sorted(cands, key=_score_key)
+            rep = ordered[0]
+        reps.append(next(g for g in group if g["fcode"] == rep))
+        for g in group:
+            if g["fcode"] != rep:
+                fam_dedup_rows.append(g)
+    # 2) 公司上限（每榜 COMPANY_CAP）
+    reps.sort(key=lambda r: (-( (_j(r.get("scores_json"), {}).get("rank_score")) or 0.0),
+                             r["fcode"]))
+    comp_kept, comp_dedup_rows, comp_count2 = [], [], {}
+    for r in reps:
         comp = r.get("company_name") or ""
+        if (comp and comp_count2.get(comp, 0) >= T.COMPANY_CAP) or r["fcode"] in comp_dedup_ex:
+            comp_dedup_rows.append(r)
+        else:
+            if comp:
+                comp_count2[comp] = comp_count2.get(comp, 0) + 1
+            comp_kept.append(r)
+    # 3) 展示名额：发给 screen_pick 的其余合格者即未被展示（board_cap）
+    picked_set = set(picks)
+    hidden_rows, dedupe_rows = [], []
+    for r in fam_dedup_rows:
         item = {"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
                 "style_label": r.get("style_label"), "ret_1y_pct": r.get("ret_1y_pct"),
-                "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y")}
-        if fam in fam_rep:
-            dedupe_rows.append({**item, "reason_code": "family_rep_lost",
-                                "reason_text": "同家族另一份额已入榜（同家族仅展示一只）",
-                                "state": "dedupe_excluded"})
-        elif comp and comp_count.get(comp, 0) >= T.COMPANY_CAP:
-            dedupe_rows.append({**item, "reason_code": "company_cap",
-                                "reason_text": "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
-                                "state": "dedupe_excluded"})
-        else:
-            hidden_rows.append({**item, "reason_code": "board_cap",
-                                "reason_text": "通过全部门与折叠，受本榜展示名额限制未展示（上限 %d 只）"
-                                % T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
-                                "state": "qualified_hidden"})
+                "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
+                "reason_code": "family_rep_lost",
+                "reason_text": "同家族另一份额已入榜（同家族仅展示一只）",
+                "state": "dedupe_excluded"}
+        dedupe_rows.append(item)
+    for r in comp_dedup_rows:
+        dedupe_rows.append({"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
+                            "style_label": r.get("style_label"), "ret_1y_pct": r.get("ret_1y_pct"),
+                            "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
+                            "reason_code": "company_cap",
+                            "reason_text": "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
+                            "state": "dedupe_excluded"})
+    for r in comp_kept:
+        if r["fcode"] in picked_set:
+            continue
+        hidden_rows.append({"fcode": r["fcode"], "name": r.get("name"),
+                            "style_code": r.get("style_code"), "style_label": r.get("style_label"),
+                            "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
+                            "mdd_1y": r.get("mdd_1y"), "reason_code": "board_cap",
+                            "reason_text": "通过全部门与折叠，受本榜展示名额限制未展示（上限 %d 只）"
+                            % T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
+                            "state": "qualified_hidden"})
+    hidden_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["qualified_hidden"] = hidden_rows
     out["dedupe_excluded"] = dedupe_rows
     out["qualified"] = list(formal_rows) + hidden_rows
