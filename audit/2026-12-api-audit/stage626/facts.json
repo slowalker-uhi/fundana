@@ -1,0 +1,1008 @@
+{
+ "generated_at": "2026-12-16T11:44:25+08:00",
+ "production": {
+  "image": "fundana:1.1.1",
+  "version": "1.1.1",
+  "tables": 98,
+  "schema": "0081_publish_hold.sql",
+  "git_sha": "0d34c615816a943448a1a0f09783061200149bae",
+  "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8"
+ },
+ "publication": {
+  "generation": 103,
+  "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+  "nav_as_of": "2026-12-14",
+  "created_at": "2026-12-15T16:53:37+08:00"
+ },
+ "datasets": {
+  "generated_at": "2026-12-16T11:28:36+08:00",
+  "business_date": "2026-12-15",
+  "publication": {
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+   "generation": 103,
+   "nav_as_of": "2026-12-14",
+   "metric_as_of": "2026-12-14",
+   "created_at": "2026-12-15T16:53:37+08:00"
+  },
+  "datasets": [
+   {
+    "dataset": "nav",
+    "label": "净值",
+    "scope": "全库 fund_nav_daily（所有来源、所有状态）",
+    "as_of": "2026-12-15",
+    "available_at": null,
+    "source": "多源采集（tx/dj/eid/em）",
+    "version": null,
+    "frozen": false,
+    "frozen_value": "2026-12-14",
+    "frozen_matches": false,
+    "lag_days": 0,
+    "status": "drift",
+    "note": "库内最新净值日晚于已发布净值日，差额部分尚未发布"
+   },
+   {
+    "dataset": "metric",
+    "label": "风险指标（365 天横截面）",
+    "scope": "fund_metric period_days=365，end_date<=发布净值日",
+    "as_of": "2026-12-14",
+    "available_at": "2026-12-16T11:16:15+08:00",
+    "source": "本项目计算（window/risk）",
+    "version": "fundana-risk-2026.12.2",
+    "frozen": false,
+    "frozen_value": "2026-12-14",
+    "frozen_matches": true,
+    "lag_days": 0,
+    "status": "current",
+    "note": null,
+    "rows": 54
+   },
+   {
+    "dataset": "metric_daily",
+    "label": "日频指标",
+    "scope": "fund_metric_daily（按日截面，PK 含 as_of）",
+    "as_of": "2026-12-15",
+    "available_at": "2026-12-16T11:16:28+08:00",
+    "source": "本项目计算",
+    "version": "fundana-risk-2026.12.2",
+    "frozen": false,
+    "frozen_value": null,
+    "frozen_matches": null,
+    "lag_days": -1,
+    "status": "current",
+    "note": "日频表用于时序诊断，不作为发布口径"
+   },
+   {
+    "dataset": "pool",
+    "label": "基金池与生命周期",
+    "scope": "universe_scope_v2（发布冻结的 included/pool/lifecycle）",
+    "as_of": "2026-12-14",
+    "available_at": "2026-12-15T16:49:03+08:00",
+    "source": "采集 + 生命周期分类",
+    "version": "6511f5bfff32b5ff55fef3b17dea4339f3453466",
+    "frozen": true,
+    "frozen_value": "2026-12-14",
+    "frozen_matches": true,
+    "lag_days": 1,
+    "status": "frozen",
+    "note": null,
+    "context_id": "05196d9ed7d181509596fed630d1219e",
+    "universe_size": 8746,
+    "binding": "publication.context_id"
+   },
+   {
+    "dataset": "pool_candidate",
+    "label": "pool_candidate",
+    "scope": "run_context_v2 最近一次构建（**未发布候选**，不是冻结口径）",
+    "as_of": "2026-12-15",
+    "available_at": "2026-12-16T11:14:46+08:00",
+    "source": "采集 + 生命周期分类",
+    "version": null,
+    "frozen": false,
+    "frozen_value": null,
+    "frozen_matches": null,
+    "lag_days": 0,
+    "status": "current",
+    "note": "候选轮上下文：只用于解释'当前采到哪一天'，不得当作发布快照",
+    "context_id": "6583bd6213107f46698e77bf89f7b500",
+    "universe_size": 8746,
+    "published_context_id": "05196d9ed7d181509596fed630d1219e"
+   },
+   {
+    "dataset": "screen",
+    "label": "筛选运行",
+    "scope": "screen_run 最近一次运行（决策与榜单）",
+    "as_of": "2026-12-14",
+    "available_at": "2026-12-15T16:52:56+08:00",
+    "source": "规则筛选",
+    "version": "screen-bond-v12.1-2026.12.15",
+    "frozen": true,
+    "frozen_value": "2026-12-14",
+    "frozen_matches": true,
+    "lag_days": 1,
+    "status": "frozen",
+    "note": null,
+    "run_id": "20261215T165239-screen-6dc802",
+    "business_date": "2026-12-15",
+    "universe_count": 8724
+   },
+   {
+    "dataset": "publication",
+    "label": "已发布报告",
+    "scope": "publication（不可变发布记录）",
+    "as_of": "2026-12-14",
+    "available_at": "2026-12-15T16:53:37+08:00",
+    "source": "publish",
+    "version": 103,
+    "frozen": true,
+    "frozen_value": "2026-12-14",
+    "frozen_matches": true,
+    "lag_days": 1,
+    "status": "frozen",
+    "note": null,
+    "generation": 103,
+    "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+    "metric_as_of": "2026-12-14",
+    "coverage_qualified": 1
+   },
+   {
+    "dataset": "coverage",
+    "label": "覆盖证据",
+    "scope": "run_context_v2.coverage_evidence_json（同日同快照）",
+    "as_of": "2026-12-14",
+    "available_at": "2026-12-15T16:49:03+08:00",
+    "source": "coverage_evidence",
+    "version": "coverage-evidence-2026.12.2",
+    "frozen": true,
+    "frozen_value": "2026-12-14",
+    "frozen_matches": true,
+    "lag_days": 1,
+    "status": "frozen",
+    "note": null,
+    "has_evidence": true,
+    "blocked_by": [],
+    "evidence_id": "dc1d4a52ca107e473974557e023b14e9",
+    "evidence_status": "qualified"
+   },
+   {
+    "dataset": "holdings",
+    "label": "持仓（季报）",
+    "scope": "fund_holding_bond（季报持仓：完整/前五大，按披露口径标注）",
+    "as_of": "2026Q3",
+    "available_at": "2026-12-11T09:57:19+08:00",
+    "source": "基金季报（src_zqcc_holding）",
+    "version": null,
+    "frozen": false,
+    "frozen_value": null,
+    "frozen_matches": null,
+    "lag_days": null,
+    "status": "current",
+    "note": "报告期是业务日期，观察时间是抓取时间，两者不可互换；只披露前五大的期次不能当作完整前十大"
+   },
+   {
+    "dataset": "fees",
+    "label": "费率",
+    "scope": "fund_fee_meta / fund_fee_tier",
+    "as_of": "2026-12-14T03:25:13+08:00",
+    "available_at": "2026-12-14T03:25:13+08:00",
+    "source": "供应商页面",
+    "version": null,
+    "frozen": false,
+    "frozen_value": null,
+    "frozen_matches": null,
+    "lag_days": 1,
+    "status": "current",
+    "note": null
+   },
+   {
+    "dataset": "forward",
+    "label": "前瞻观察",
+    "scope": "forward_observation（按 cohort 冻结）",
+    "as_of": "2026-12-11",
+    "available_at": "2026-12-15T16:54:08+08:00",
+    "source": "本项目计算",
+    "version": null,
+    "frozen": false,
+    "frozen_value": null,
+    "frozen_matches": null,
+    "lag_days": 4,
+    "status": "current",
+    "note": "只有 matured 行有 end_date；未到期记 PENDING"
+   }
+  ],
+  "warnings": [
+   "净值：库内 2026-12-15 与冻结 2026-12-14 不一致"
+  ]
+ },
+ "coverage": {
+  "candidate": {
+   "run_id": "20261216T112853-daily-9d97db",
+   "context_id": "1bb838814234742aad502741782b64af",
+   "business_date": "2026-12-15",
+   "note": "覆盖证据未达门槛：due_strict_obligation_below_97",
+   "status": "unqualified",
+   "qualified": false,
+   "blocked_by": [
+    "due_strict_obligation_below_97"
+   ],
+   "nav_as_of": null,
+   "target_nav_date": "2026-12-15",
+   "due_strict_97": {
+    "num": 7732,
+    "den": 7991,
+    "pct": 96.7589,
+    "pass": false,
+    "needed": 7752,
+    "shortfall": 20,
+    "slack": 0,
+    "threshold": 97.0,
+    "source": "policy_due_strict"
+   },
+   "due_97": {
+    "num": 7732,
+    "den": 7938,
+    "pct": 97.4049,
+    "pass": true,
+    "threshold": 97.0,
+    "unknown_or_unverified_due": 206
+   },
+   "full_88": {
+    "num": 7832,
+    "den": 8746,
+    "pct": 89.5495,
+    "pass": true,
+    "threshold": 88.0
+   }
+  },
+  "formal": {
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+   "run_id": "20261215T165239-screen-6dc802",
+   "nav_as_of": "2026-12-14",
+   "frozen": true,
+   "note": "正式发布冻结快照（发布当时资格，不代表当前候选覆盖）",
+   "status": "qualified",
+   "qualified": true,
+   "blocked_by": null,
+   "target_nav_date": null,
+   "due_strict_97": {
+    "num": 7762,
+    "den": 7987,
+    "pct": 97.1829,
+    "pass": true,
+    "needed": 7748,
+    "shortfall": 0,
+    "slack": 14,
+    "threshold": 97.0,
+    "source": "policy_due_strict"
+   },
+   "due_97": {
+    "num": 7762,
+    "den": 7925,
+    "pct": 97.9432,
+    "pass": true,
+    "threshold": 97.0,
+    "unknown_or_unverified_due": 163
+   },
+   "full_88": {
+    "num": 7832,
+    "den": 8746,
+    "pct": 89.5495,
+    "pass": true,
+    "threshold": 88.0
+   }
+  }
+ },
+ "fund_472007": {
+  "formal_member": false,
+  "formal_boards": [],
+  "pick": null,
+  "research_decision": null,
+  "decision_layer": "L8H",
+  "decision": {
+   "layer_reached": "L8H",
+   "passed": 0,
+   "risk_json": "{\"as_of\": \"2026-12-14\", \"style_code\": \"bond_credit\", \"holdings\": {\"available\": true, \"report_period\": \"2026Q3\", \"n_holdings\": 5, \"top10_pct\": 44.75, \"top1_pct\": 11.89, \"credit_issuer_top_pct\": 0.0, \"credit_issuer_top3_pct\": 0.0, \"convertible_pct\": 0.0, \"rate_pct\": 51.72, \"credit_pct\": 0.0, \"bond_alloc_pct\": 44.75, \"scope\": \"top5\", \"scope_basis\": \"sum/alloc=0.430,rows=5\", \"sum_pct\": 44.75, \"bond_alloc_pct_of_nav\": 104.05, \"certified_absence\": false, \"scope_limited\": true, \"evidence_period\": \"2026Q3\", \"class_basis\": {\"convertible\": \"unproven\", \"rate\": \"observed\", \"credit\": \"unproven\", \"other\": \"unproven\", \"unknown\": \"observed\"}, \"class_period\": {\"convertible\": null, \"rate\": \"2026Q2\", \"credit\": null, \"other\": null, \"unknown\": \"2026Q3\"}, \"periods\": [{\"report_period\": \"2026Q3\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 44.75, \"version\": 1, \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version_state\": \"match\", \"age_days\": 75}, {\"report_period\": \"2026Q2\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 51.72, \"version\": 1, \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version_state\": \"match\", \"age_days\": 167}, {\"report_period\": \"2026Q1\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 36.77, \"version\": 1, \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version_state\": \"match\", \"age_days\": 258}]}, \"stress\": {\"available\": true, \"n_nav\": 1660, \"nav_first\": \"2019-12-27\", \"nav_last\": \"2026-12-14\", \"2022_q4\": {\"pct\": -0.17, \"start\": \"2022-11-01\", \"end\": \"2022-12-31\"}, \"2020_h1\": {\"pct\": 0.13, \"start\": \"2020-04-30\", \"end\": \"2020-06-30\"}, \"2016_q4\": null, \"worst60_5y\": {\"pct\": -0.18, \"start\": \"2022-09-13\", \"end\": \"2022-12-13\"}, \"worst60_all\": {\"pct\": -0.18, \"start\": \"2022-09-13\", \"end\": \"2022-12-13\"}}, \"alloc\": {\"stock_pct\": 0.0, \"bond_pct\": 104.05, \"cash_pct\": 0.03}, \"flags\": [{\"code\": \"holdings_scope\", \"label\": \"持仓披露口径\", \"status\": \"watch\", \"value\": \"top5\", \"threshold\": \"完整披露（披露合计≈债券占净比）\", \"detail\": \"该期 2026Q3 披露合计 44.75% / 债券占净比 104.05%（sum/alloc=0.430,rows=5）；集中度与类别权重为下界，未出现的类别不等于 0\"}, {\"code\": \"top10\", \"label\": \"前十大债券集中度\", \"status\": \"ok\", \"value\": 44.75, \"threshold\": \"前十大≤90%\", \"detail\": \"\"}, {\"code\": \"top1\", \"label\": \"单一债券集中度\", \"status\": \"ok\", \"value\": 11.89, \"threshold\": \"单一债券≤25%\", \"detail\": \"\"}, {\"code\": \"credit_issuer\", \"label\": \"信用债单一发行人\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"单一信用发行人≤35%（增强债）/≤25%（纯债）\", \"detail\": \"\"}, {\"code\": \"credit_issuer_top3\", \"label\": \"信用债前三大发行人\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"前三大信用发行人≤45%\", \"detail\": \"\"}, {\"code\": \"convertible\", \"label\": \"可转债暴露\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"可转债≤40%（增强债）/≤5%（纯债）\", \"detail\": \"可转债在披露窗口内从未出现（下界 0，不能证明为 0）\"}, {\"code\": \"equity\", \"label\": \"股票暴露\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"股票≤20%（增强债）/≤5%（纯债）\", \"detail\": \"\"}, {\"code\": \"2022_q4\", \"label\": \"2022Q4 债市压力\", \"status\": \"ok\", \"value\": -0.17, \"threshold\": \"2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）\", \"detail\": \"窗口收益\"}, {\"code\": \"2020_h1\", \"label\": \"2020H1 债市压力\", \"status\": \"ok\", \"value\": 0.13, \"threshold\": \"2020-05/06 累计收益\", \"detail\": \"窗口收益\"}, {\"code\": \"worst60_5y\", \"label\": \"近5年最差60日\", \"status\": \"ok\", \"value\": -0.18, \"threshold\": \"近5年最差60日≥-8%（增强债）/≥-4%（纯债）\", \"detail\": \"窗口收益\"}], \"summary\": {\"status\": \"ok\", \"blocked\": false, \"watch\": false, \"unknown\": false, \"blocked_flags\": [], \"watch_flags\": [], \"unknown_flags\": [], \"n_flags\": 10, \"holdings_scope\": \"top5\", \"holdings_basis\": \"lower_bound\", \"certified_absence\": false, \"holdings_coverage_pct\": 43.0082, \"holdings_identity_state\": \"bounded_unknown\", \"holdings_evidence_quality\": \"insufficient\", \"holdings_eligible\": false, \"holdings_constraint_state\": \"holdings_unknown\", \"holdings_unknown_constraints\": [\"convertible\", \"credit_issuer\", \"credit_top3\"], \"holdings_violated_constraints\": [], \"holdings_limited_constraints\": [\"top1\", \"top10\"], \"holdings_label\": \"持仓待核（无法证明满足：convertible、credit_issuer、credit_top3）\", \"holdings_block\": true}, \"note\": \"独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。\", \"holdings_eligibility\": {\"fcode\": \"472007\", \"as_of\": \"2026-12-14\", \"qualified\": false, \"state\": \"holdings_unknown\", \"reasons\": [\"holdings_unknown:convertible\", \"holdings_unknown:credit_issuer\", \"holdings_unknown:credit_top3\"], \"label\": \"持仓待核（无法证明满足：convertible、credit_issuer、credit_top3）\", \"holdings_scope\": \"top5\", \"holdings_coverage_pct\": 43.0082, \"holdings_identity_state\": \"bounded_unknown\", \"holdings_evidence_quality\": \"insufficient\", \"report_period\": \"2026Q3\", \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version\": 1, \"version_state\": \"match\", \"items_count\": 5, \"sum_pct\": 44.75, \"unknown_pct\": 6.99, \"constraints\": [{\"name\": \"convertible\", \"limit\": 5.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 66.29, \"scope\": \"top5\", \"class_basis\": \"unproven\", \"known_lb\": 0.0, \"upper_bound\": 66.29, \"verdict\": \"unknown\", \"reason\": \"unknown_mass_may_exceed_limit\"}, {\"name\": \"credit_issuer\", \"limit\": 25.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 66.29, \"scope\": \"top5\", \"known_lb\": 0.0, \"upper_bound\": 66.29, \"verdict\": \"unknown\", \"reason\": \"unknown_mass_may_exceed_limit\"}, {\"name\": \"credit_top3\", \"limit\": 45.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 66.29, \"scope\": \"top5\", \"known_lb\": 0.0, \"upper_bound\": 66.29, \"verdict\": \"unknown\", \"reason\": \"unknown_mass_may_exceed_limit\"}, {\"name\": \"top1\", \"limit\": 25.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 66.29, \"scope\": \"top5\", \"known_lb\": 11.89, \"upper_bound\": 11.89, \"verdict\": \"limited_pass\", \"reason\": \"limited_disclosure_bound_satisfied\"}, {\"name\": \"top10\", \"limit\": 90.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 66.29, \"scope\": \"top5\", \"known_lb\": 44.75, \"upper_bound\": 79.7, \"verdict\": \"limited_pass\", \"reason\": \"limited_disclosure_bound_satisfied\"}], \"constraint_state\": \"holdings_unknown\", \"unknown_constraints\": [\"convertible\", \"credit_issuer\", \"credit_top3\"], \"violated_constraints\": [], \"limited_constraints\": [\"top1\", \"top10\"], \"detail\": {\"available\": true, \"report_period\": \"2026Q3\", \"period_end\": \"2026-09-30\", \"age_days\": 75, \"scope\": \"top5\", \"scope_class\": \"top5\", \"depth_class\": \"top5\", \"scope_basis\": \"sum/alloc=0.430,rows=5\", \"scope_limited\": true, \"n_holdings\": 5, \"items_count\": 5, \"sum_pct\": 44.75, \"bond_alloc_pct\": 104.05, \"coverage_pct\": 43.0082, \"version\": 1, \"version_source\": \"em_zqcc\", \"version_state\": \"match\", \"available_at\": \"2026-12-14T03:24:56+08:00\", \"content_hash\": \"3449cd5367b73b65593c8d6e92abe378eeca8e6599e359dcd8d717c1790b59aa\", \"content_hash_match\": true, \"identity_state\": \"bounded_unknown\", \"identity_unknown_pct\": 6.99, \"identity_unknown_count\": 1, \"identity_items\": [{\"bond_code\": \"092318001\", \"bond_name\": \"23农发清发01\", \"pct\": 9.71, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"09250432\", \"bond_name\": \"25农发清发32\", \"pct\": 11.89, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"09260202\", \"bond_name\": \"26国开清发02\", \"pct\": 9.16, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"180205\", \"bond_name\": \"18国开05\", \"pct\": 7.0, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"180310\", \"bond_name\": \"18进出10\", \"pct\": 6.99, \"state\": \"unknown\", \"bond_type\": null, \"candidate_issuer\": \"中国进出口银行\", \"source\": \"audit_2026_12_stage618\"}], \"top1_pct\": 11.89, \"top10_pct\": 44.75, \"classes\": {\"convertible\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"rate\": {\"pct\": 51.72, \"basis\": \"observed\", \"period\": \"2026Q2\"}, \"credit\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"other\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"unknown\": {\"pct\": 6.99, \"basis\": \"observed\", \"period\": \"2026Q3\"}}, \"certified_absence\": false, \"latest_period\": \"2026Q3\", \"latest_scope\": \"top5\", \"suspect_periods\": [], \"periods\": [{\"report_period\": \"2026Q3\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 44.75, \"version\": 1, \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version_state\": \"match\", \"age_days\": 75}, {\"report_period\": \"2026Q2\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 51.72, \"version\": 1, \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version_state\": \"match\", \"age_days\": 167}, {\"report_period\": \"2026Q1\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 36.77, \"version\": 1, \"available_at\": \"2026-12-14T03:24:56+08:00\", \"version_state\": \"match\", \"age_days\": 258}]}, \"constraint_evidence\": {\"unobserved_pct\": 59.3, \"identity_unknown_pct\": 6.99, \"issuer\": {\"top1\": 0.0, \"top3\": 0.0, \"known_mass\": 0.0, \"issuers\": 0}, \"top1_bond_pct\": 11.89, \"top10_bond_pct\": 44.75, \"bond_alloc_pct\": 104.05, \"sum_pct\": 44.75, \"scope\": \"top5\"}}}"
+  },
+  "metric_as_of": "2026-12-15",
+  "latest_nav": "2026-12-15",
+  "metrics_365": {
+   "annual_dec": 0.032022325654310624,
+   "total_return_pct": 3.2000060560110066,
+   "sharpe": 3.403027889801888,
+   "mdd_dec": 0.0014994798381150476,
+   "risk_estimable": 1,
+   "undefined_reasons_json": "[\"growth_reconstructed:2\"]"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  }
+ },
+ "fund_008875": {
+  "formal_member": true,
+  "formal_boards": [
+   {
+    "board": "bond_stable",
+    "board_label": "纯债稳健榜",
+    "rank": 1,
+    "formal_score": 75.3387
+   }
+  ],
+  "pick": {
+   "board": "bond_stable",
+   "rank": 1,
+   "formal_score": 75.3387,
+   "confidence": 83.579
+  },
+  "research_decision": null,
+  "decision_layer": "L9",
+  "decision": {
+   "layer_reached": "L9",
+   "passed": 1,
+   "risk_json": "{\"as_of\": \"2026-12-14\", \"style_code\": \"bond_rate\", \"holdings\": {\"available\": true, \"report_period\": \"2026Q3\", \"n_holdings\": 5, \"top10_pct\": 41.66, \"top1_pct\": 10.39, \"credit_issuer_top_pct\": 0.0, \"credit_issuer_top3_pct\": 0.0, \"convertible_pct\": 0.0, \"rate_pct\": 53.33, \"credit_pct\": 0.0, \"bond_alloc_pct\": 41.66, \"scope\": \"top5\", \"scope_basis\": \"sum/alloc=0.417,rows=5\", \"sum_pct\": 41.66, \"bond_alloc_pct_of_nav\": 99.92, \"certified_absence\": false, \"scope_limited\": true, \"evidence_period\": \"2026Q3\", \"class_basis\": {\"convertible\": \"unproven\", \"rate\": \"observed\", \"credit\": \"unproven\", \"other\": \"unproven\", \"unknown\": \"unproven\"}, \"class_period\": {\"convertible\": null, \"rate\": \"2026Q1\", \"credit\": null, \"other\": null, \"unknown\": null}, \"periods\": [{\"report_period\": \"2026Q3\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 41.66, \"version\": 0, \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version_state\": \"unversioned\", \"age_days\": 75}, {\"report_period\": \"2026Q2\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 49.56, \"version\": 0, \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version_state\": \"unversioned\", \"age_days\": 167}, {\"report_period\": \"2026Q1\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 53.33, \"version\": 0, \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version_state\": \"unversioned\", \"age_days\": 258}]}, \"stress\": {\"available\": true, \"n_nav\": 1592, \"nav_first\": \"2020-05-21\", \"nav_last\": \"2026-12-14\", \"2022_q4\": {\"pct\": -0.41, \"start\": \"2022-11-01\", \"end\": \"2022-12-31\"}, \"2020_h1\": null, \"2016_q4\": null, \"worst60_5y\": {\"pct\": -0.71, \"start\": \"2022-09-13\", \"end\": \"2022-12-13\"}, \"worst60_all\": {\"pct\": -0.71, \"start\": \"2022-09-13\", \"end\": \"2022-12-13\"}}, \"alloc\": {\"stock_pct\": 0.0, \"bond_pct\": 99.92, \"cash_pct\": 0.12}, \"flags\": [{\"code\": \"holdings_scope\", \"label\": \"持仓披露口径\", \"status\": \"watch\", \"value\": \"top5\", \"threshold\": \"完整披露（披露合计≈债券占净比）\", \"detail\": \"该期 2026Q3 披露合计 41.66% / 债券占净比 99.92%（sum/alloc=0.417,rows=5）；集中度与类别权重为下界，未出现的类别不等于 0\"}, {\"code\": \"top10\", \"label\": \"前十大债券集中度\", \"status\": \"ok\", \"value\": 41.66, \"threshold\": \"前十大≤120%（利率债/指数）\", \"detail\": \"\"}, {\"code\": \"top1\", \"label\": \"单一债券集中度\", \"status\": \"ok\", \"value\": 10.39, \"threshold\": \"单一债券≤60%（利率债/指数）\", \"detail\": \"\"}, {\"code\": \"convertible\", \"label\": \"可转债暴露\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"可转债≤40%（增强债）/≤5%（纯债）\", \"detail\": \"可转债在披露窗口内从未出现（下界 0，不能证明为 0）\"}, {\"code\": \"equity\", \"label\": \"股票暴露\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"股票≤20%（增强债）/≤5%（纯债）\", \"detail\": \"\"}, {\"code\": \"2022_q4\", \"label\": \"2022Q4 债市压力\", \"status\": \"ok\", \"value\": -0.41, \"threshold\": \"2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）\", \"detail\": \"窗口收益\"}, {\"code\": \"worst60_5y\", \"label\": \"近5年最差60日\", \"status\": \"ok\", \"value\": -0.71, \"threshold\": \"近5年最差60日≥-8%（增强债）/≥-4%（纯债）\", \"detail\": \"窗口收益\"}], \"summary\": {\"status\": \"ok\", \"blocked\": false, \"watch\": false, \"unknown\": false, \"blocked_flags\": [], \"watch_flags\": [], \"unknown_flags\": [], \"n_flags\": 7, \"holdings_scope\": \"top5\", \"holdings_basis\": \"lower_bound\", \"certified_absence\": false, \"holdings_coverage_pct\": 41.6934, \"holdings_identity_state\": \"resolved\", \"holdings_evidence_quality\": \"limited\", \"holdings_eligible\": true, \"holdings_constraint_state\": \"holdings_limited\", \"holdings_unknown_constraints\": [], \"holdings_violated_constraints\": [], \"holdings_limited_constraints\": [\"top1\", \"top10\"], \"holdings_label\": \"有限披露，适用约束证据满足（top1、top10）\"}, \"note\": \"独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。\", \"holdings_eligibility\": {\"fcode\": \"008875\", \"as_of\": \"2026-12-14\", \"qualified\": true, \"state\": \"holdings_limited\", \"reasons\": [], \"label\": \"有限披露，适用约束证据满足（top1、top10）\", \"holdings_scope\": \"top5\", \"holdings_coverage_pct\": 41.6934, \"holdings_identity_state\": \"resolved\", \"holdings_evidence_quality\": \"limited\", \"report_period\": \"2026Q3\", \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version\": 0, \"version_state\": \"unversioned\", \"items_count\": 5, \"sum_pct\": 41.66, \"unknown_pct\": 0.0, \"constraints\": [{\"name\": \"convertible\", \"limit\": null, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 58.26, \"scope\": \"top5\", \"verdict\": \"not_applicable\", \"known_lb\": null, \"upper_bound\": null, \"reason\": \"not_applicable_for_style\"}, {\"name\": \"credit_issuer\", \"limit\": null, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 58.26, \"scope\": \"top5\", \"verdict\": \"not_applicable\", \"known_lb\": null, \"upper_bound\": null, \"reason\": \"not_applicable_for_style\"}, {\"name\": \"credit_top3\", \"limit\": null, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 58.26, \"scope\": \"top5\", \"verdict\": \"not_applicable\", \"known_lb\": null, \"upper_bound\": null, \"reason\": \"not_applicable_for_style\"}, {\"name\": \"top1\", \"limit\": 60.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 58.26, \"scope\": \"top5\", \"known_lb\": 10.39, \"upper_bound\": 10.39, \"verdict\": \"limited_pass\", \"reason\": \"limited_disclosure_bound_satisfied\"}, {\"name\": \"top10\", \"limit\": 120.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 58.26, \"scope\": \"top5\", \"known_lb\": 41.66, \"upper_bound\": 75.51, \"verdict\": \"limited_pass\", \"reason\": \"limited_disclosure_bound_satisfied\"}], \"constraint_state\": \"holdings_limited\", \"unknown_constraints\": [], \"violated_constraints\": [], \"limited_constraints\": [\"top1\", \"top10\"], \"detail\": {\"available\": true, \"report_period\": \"2026Q3\", \"period_end\": \"2026-09-30\", \"age_days\": 75, \"scope\": \"top5\", \"scope_class\": \"top5\", \"depth_class\": \"top5\", \"scope_basis\": \"sum/alloc=0.417,rows=5\", \"scope_limited\": true, \"n_holdings\": 5, \"items_count\": 5, \"sum_pct\": 41.66, \"bond_alloc_pct\": 99.92, \"coverage_pct\": 41.6934, \"version\": 0, \"version_source\": \"rows_only\", \"version_state\": \"unversioned\", \"available_at\": \"2026-12-11T09:35:36+08:00\", \"content_hash\": \"9056c5a9178103f5c9d1ca33dc9680077f06c78e284e05f53f5e9c0a6a728838\", \"content_hash_match\": null, \"identity_state\": \"resolved\", \"identity_unknown_pct\": 0.0, \"identity_unknown_count\": 0, \"identity_items\": [{\"bond_code\": \"230205\", \"bond_name\": \"23国开05\", \"pct\": 8.99, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"230305\", \"bond_name\": \"23进出05\", \"pct\": 6.77, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"230415\", \"bond_name\": \"23农发15\", \"pct\": 7.23, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"250210\", \"bond_name\": \"25国开10\", \"pct\": 8.28, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"250423\", \"bond_name\": \"25农发23\", \"pct\": 10.39, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}], \"top1_pct\": 10.39, \"top10_pct\": 41.66, \"classes\": {\"convertible\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"rate\": {\"pct\": 53.33, \"basis\": \"observed\", \"period\": \"2026Q1\"}, \"credit\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"other\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"unknown\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}}, \"certified_absence\": false, \"latest_period\": \"2026Q3\", \"latest_scope\": \"top5\", \"suspect_periods\": [], \"periods\": [{\"report_period\": \"2026Q3\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 41.66, \"version\": 0, \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version_state\": \"unversioned\", \"age_days\": 75}, {\"report_period\": \"2026Q2\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 49.56, \"version\": 0, \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version_state\": \"unversioned\", \"age_days\": 167}, {\"report_period\": \"2026Q1\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 53.33, \"version\": 0, \"available_at\": \"2026-12-11T09:35:36+08:00\", \"version_state\": \"unversioned\", \"age_days\": 258}]}, \"constraint_evidence\": {\"unobserved_pct\": 58.26, \"identity_unknown_pct\": 0.0, \"issuer\": {\"top1\": 0.0, \"top3\": 0.0, \"known_mass\": 0.0, \"issuers\": 0}, \"top1_bond_pct\": 10.39, \"top10_bond_pct\": 41.66, \"bond_alloc_pct\": 99.92, \"sum_pct\": 41.66, \"scope\": \"top5\"}}}"
+  },
+  "metric_as_of": "2026-12-15",
+  "latest_nav": "2026-12-15",
+  "metrics_365": {
+   "annual_dec": 0.0362123841399129,
+   "total_return_pct": 3.618715496153202,
+   "sharpe": 3.2148071607150834,
+   "mdd_dec": 0.002996621847484726,
+   "risk_estimable": 1,
+   "undefined_reasons_json": "[\"growth_reconstructed:2\"]"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  }
+ },
+ "fund_013835": {
+  "formal_member": false,
+  "formal_boards": [],
+  "pick": null,
+  "research_decision": null,
+  "decision_layer": "L1",
+  "decision": {
+   "layer_reached": "L1",
+   "passed": 0,
+   "risk_json": null
+  },
+  "metric_as_of": "2026-12-15",
+  "latest_nav": "2026-12-15",
+  "metrics_365": {
+   "annual_dec": null,
+   "total_return_pct": null,
+   "sharpe": null,
+   "mdd_dec": null,
+   "risk_estimable": 1,
+   "undefined_reasons_json": "[\"unconfirmed_steps:1\", \"growth_reconstructed:4\", \"dropped_obs:1\", \"split_unproven:1\", \"unconfirmed_steps:1\"]"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  }
+ },
+ "fund_002924": {
+  "formal_member": false,
+  "formal_boards": [],
+  "pick": null,
+  "research_decision": null,
+  "decision_layer": "L1",
+  "decision": {
+   "layer_reached": "L1",
+   "passed": 0,
+   "risk_json": null
+  },
+  "metric_as_of": "2026-12-14",
+  "latest_nav": "2026-12-11",
+  "metrics_365": {
+   "annual_dec": null,
+   "total_return_pct": null,
+   "sharpe": null,
+   "mdd_dec": null,
+   "risk_estimable": 1,
+   "undefined_reasons_json": "[\"unconfirmed_steps:2\", \"growth_reconstructed:46\", \"dropped_obs:2\", \"split_unproven:2\", \"unconfirmed_steps:2\"]"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  }
+ },
+ "fund_007616": {
+  "formal_member": false,
+  "formal_boards": [],
+  "pick": null,
+  "research_decision": null,
+  "decision_layer": "L8H",
+  "decision": {
+   "layer_reached": "L8H",
+   "passed": 0,
+   "risk_json": "{\"as_of\": \"2026-12-14\", \"style_code\": \"bond_credit\", \"holdings\": {\"available\": true, \"report_period\": \"2026Q3\", \"n_holdings\": 5, \"top10_pct\": 14.18, \"top1_pct\": 3.37, \"credit_issuer_top_pct\": 3.21, \"credit_issuer_top3_pct\": 8.64, \"convertible_pct\": 0.0, \"rate_pct\": 5.54, \"credit_pct\": 8.64, \"bond_alloc_pct\": 14.18, \"scope\": \"top5\", \"scope_basis\": \"sum/alloc=0.151,rows=5\", \"sum_pct\": 14.18, \"bond_alloc_pct_of_nav\": 94.06, \"certified_absence\": false, \"scope_limited\": true, \"evidence_period\": \"2026Q3\", \"class_basis\": {\"convertible\": \"unproven\", \"rate\": \"observed\", \"credit\": \"observed\", \"other\": \"unproven\", \"unknown\": \"observed\"}, \"class_period\": {\"convertible\": null, \"rate\": \"2026Q3\", \"credit\": \"2026Q3\", \"other\": null, \"unknown\": \"2026Q1\"}, \"periods\": [{\"report_period\": \"2026Q3\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 14.18, \"version\": 0, \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version_state\": \"unversioned\", \"age_days\": 75}, {\"report_period\": \"2026Q2\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 18.89, \"version\": 0, \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version_state\": \"unversioned\", \"age_days\": 167}, {\"report_period\": \"2026Q1\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 14.65, \"version\": 0, \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version_state\": \"unversioned\", \"age_days\": 258}]}, \"stress\": {\"available\": true, \"n_nav\": 1728, \"nav_first\": \"2019-09-26\", \"nav_last\": \"2026-12-14\", \"2022_q4\": {\"pct\": -1.15, \"start\": \"2022-11-01\", \"end\": \"2022-12-31\"}, \"2020_h1\": {\"pct\": -1.32, \"start\": \"2020-04-30\", \"end\": \"2020-06-30\"}, \"2016_q4\": null, \"worst60_5y\": {\"pct\": -1.58, \"start\": \"2022-09-13\", \"end\": \"2022-12-13\"}, \"worst60_all\": {\"pct\": -1.81, \"start\": \"2020-04-15\", \"end\": \"2020-07-15\"}}, \"alloc\": {\"stock_pct\": 0.0, \"bond_pct\": 94.06, \"cash_pct\": 0.02}, \"flags\": [{\"code\": \"holdings_scope\", \"label\": \"持仓披露口径\", \"status\": \"watch\", \"value\": \"top5\", \"threshold\": \"完整披露（披露合计≈债券占净比）\", \"detail\": \"该期 2026Q3 披露合计 14.18% / 债券占净比 94.06%（sum/alloc=0.151,rows=5）；集中度与类别权重为下界，未出现的类别不等于 0\"}, {\"code\": \"top10\", \"label\": \"前十大债券集中度\", \"status\": \"ok\", \"value\": 14.18, \"threshold\": \"前十大≤90%\", \"detail\": \"\"}, {\"code\": \"top1\", \"label\": \"单一债券集中度\", \"status\": \"ok\", \"value\": 3.37, \"threshold\": \"单一债券≤25%\", \"detail\": \"\"}, {\"code\": \"credit_issuer\", \"label\": \"信用债单一发行人\", \"status\": \"ok\", \"value\": 3.21, \"threshold\": \"单一信用发行人≤35%（增强债）/≤25%（纯债）\", \"detail\": \"\"}, {\"code\": \"credit_issuer_top3\", \"label\": \"信用债前三大发行人\", \"status\": \"ok\", \"value\": 8.64, \"threshold\": \"前三大信用发行人≤45%\", \"detail\": \"\"}, {\"code\": \"convertible\", \"label\": \"可转债暴露\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"可转债≤40%（增强债）/≤5%（纯债）\", \"detail\": \"可转债在披露窗口内从未出现（下界 0，不能证明为 0）\"}, {\"code\": \"equity\", \"label\": \"股票暴露\", \"status\": \"ok\", \"value\": 0.0, \"threshold\": \"股票≤20%（增强债）/≤5%（纯债）\", \"detail\": \"\"}, {\"code\": \"2022_q4\", \"label\": \"2022Q4 债市压力\", \"status\": \"ok\", \"value\": -1.15, \"threshold\": \"2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）\", \"detail\": \"窗口收益\"}, {\"code\": \"2020_h1\", \"label\": \"2020H1 债市压力\", \"status\": \"ok\", \"value\": -1.32, \"threshold\": \"2020-05/06 累计收益\", \"detail\": \"窗口收益\"}, {\"code\": \"worst60_5y\", \"label\": \"近5年最差60日\", \"status\": \"ok\", \"value\": -1.58, \"threshold\": \"近5年最差60日≥-8%（增强债）/≥-4%（纯债）\", \"detail\": \"窗口收益\"}], \"summary\": {\"status\": \"ok\", \"blocked\": false, \"watch\": false, \"unknown\": false, \"blocked_flags\": [], \"watch_flags\": [], \"unknown_flags\": [], \"n_flags\": 10, \"holdings_scope\": \"top5\", \"holdings_basis\": \"lower_bound\", \"certified_absence\": false, \"holdings_coverage_pct\": 15.0755, \"holdings_identity_state\": \"resolved\", \"holdings_evidence_quality\": \"insufficient\", \"holdings_eligible\": false, \"holdings_constraint_state\": \"holdings_unknown\", \"holdings_unknown_constraints\": [\"convertible\", \"credit_issuer\", \"credit_top3\"], \"holdings_violated_constraints\": [], \"holdings_limited_constraints\": [\"top1\", \"top10\"], \"holdings_label\": \"持仓待核（无法证明满足：convertible、credit_issuer、credit_top3）\", \"holdings_block\": true}, \"note\": \"独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。\", \"holdings_eligibility\": {\"fcode\": \"007616\", \"as_of\": \"2026-12-14\", \"qualified\": false, \"state\": \"holdings_unknown\", \"reasons\": [\"holdings_unknown:convertible\", \"holdings_unknown:credit_issuer\", \"holdings_unknown:credit_top3\"], \"label\": \"持仓待核（无法证明满足：convertible、credit_issuer、credit_top3）\", \"holdings_scope\": \"top5\", \"holdings_coverage_pct\": 15.0755, \"holdings_identity_state\": \"resolved\", \"holdings_evidence_quality\": \"insufficient\", \"report_period\": \"2026Q3\", \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version\": 0, \"version_state\": \"unversioned\", \"items_count\": 5, \"sum_pct\": 14.18, \"unknown_pct\": 0.0, \"constraints\": [{\"name\": \"convertible\", \"limit\": 5.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 79.88, \"scope\": \"top5\", \"class_basis\": \"unproven\", \"known_lb\": 0.0, \"upper_bound\": 79.88, \"verdict\": \"unknown\", \"reason\": \"unknown_mass_may_exceed_limit\"}, {\"name\": \"credit_issuer\", \"limit\": 25.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 79.88, \"scope\": \"top5\", \"known_lb\": 0.0, \"upper_bound\": 79.88, \"verdict\": \"unknown\", \"reason\": \"unknown_mass_may_exceed_limit\"}, {\"name\": \"credit_top3\", \"limit\": 45.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 79.88, \"scope\": \"top5\", \"known_lb\": 0.0, \"upper_bound\": 79.88, \"verdict\": \"unknown\", \"reason\": \"unknown_mass_may_exceed_limit\"}, {\"name\": \"top1\", \"limit\": 25.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 79.88, \"scope\": \"top5\", \"known_lb\": 3.37, \"upper_bound\": 3.37, \"verdict\": \"limited_pass\", \"reason\": \"limited_disclosure_bound_satisfied\"}, {\"name\": \"top10\", \"limit\": 90.0, \"period\": \"2026Q3\", \"basis\": \"holdings_partial\", \"unknown_mass\": 79.88, \"scope\": \"top5\", \"known_lb\": 14.18, \"upper_bound\": 25.03, \"verdict\": \"limited_pass\", \"reason\": \"limited_disclosure_bound_satisfied\"}], \"constraint_state\": \"holdings_unknown\", \"unknown_constraints\": [\"convertible\", \"credit_issuer\", \"credit_top3\"], \"violated_constraints\": [], \"limited_constraints\": [\"top1\", \"top10\"], \"detail\": {\"available\": true, \"report_period\": \"2026Q3\", \"period_end\": \"2026-09-30\", \"age_days\": 75, \"scope\": \"top5\", \"scope_class\": \"top5\", \"depth_class\": \"top5\", \"scope_basis\": \"sum/alloc=0.151,rows=5\", \"scope_limited\": true, \"n_holdings\": 5, \"items_count\": 5, \"sum_pct\": 14.18, \"bond_alloc_pct\": 94.06, \"coverage_pct\": 15.0755, \"version\": 0, \"version_source\": \"rows_only\", \"version_state\": \"unversioned\", \"available_at\": \"2026-12-11T09:35:08+08:00\", \"content_hash\": \"c0e5f23e6372c8bf67a1dcba7111f35b154f2491573e7c18fd1622384e404ed1\", \"content_hash_match\": null, \"identity_state\": \"resolved\", \"identity_unknown_pct\": 0.0, \"identity_unknown_count\": 0, \"identity_items\": [{\"bond_code\": \"092280069\", \"bond_name\": \"22华夏银行二级资本债01\", \"pct\": 2.27, \"state\": \"derived_name\", \"bond_type\": \"credit\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"092280080\", \"bond_name\": \"22光大银行二级资本债01A\", \"pct\": 3.16, \"state\": \"derived_name\", \"bond_type\": \"credit\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"260201\", \"bond_name\": \"26国开01\", \"pct\": 2.17, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"260410\", \"bond_name\": \"26农发10\", \"pct\": 3.37, \"state\": \"derived_name\", \"bond_type\": \"rate\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}, {\"bond_code\": \"312510006\", \"bond_name\": \"25中行TLAC非资本债01(BC)\", \"pct\": 3.21, \"state\": \"derived_name\", \"bond_type\": \"credit\", \"candidate_issuer\": null, \"source\": \"name_keyword\"}], \"top1_pct\": 3.37, \"top10_pct\": 14.18, \"classes\": {\"convertible\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"rate\": {\"pct\": 5.54, \"basis\": \"observed\", \"period\": \"2026Q3\"}, \"credit\": {\"pct\": 8.64, \"basis\": \"observed\", \"period\": \"2026Q3\"}, \"other\": {\"pct\": 0.0, \"basis\": \"unproven\", \"period\": null}, \"unknown\": {\"pct\": 9.56, \"basis\": \"observed\", \"period\": \"2026Q1\"}}, \"certified_absence\": false, \"latest_period\": \"2026Q3\", \"latest_scope\": \"top5\", \"suspect_periods\": [], \"periods\": [{\"report_period\": \"2026Q3\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 14.18, \"version\": 0, \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version_state\": \"unversioned\", \"age_days\": 75}, {\"report_period\": \"2026Q2\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 18.89, \"version\": 0, \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version_state\": \"unversioned\", \"age_days\": 167}, {\"report_period\": \"2026Q1\", \"scope\": \"top5\", \"scope_class\": \"top5\", \"n_holdings\": 5, \"sum_pct\": 14.65, \"version\": 0, \"available_at\": \"2026-12-11T09:35:08+08:00\", \"version_state\": \"unversioned\", \"age_days\": 258}]}, \"constraint_evidence\": {\"unobserved_pct\": 79.88, \"identity_unknown_pct\": 0.0, \"issuer\": {\"top1\": 0.0, \"top3\": 0.0, \"known_mass\": 0.0, \"issuers\": 0}, \"top1_bond_pct\": 3.37, \"top10_bond_pct\": 14.18, \"bond_alloc_pct\": 94.06, \"sum_pct\": 14.18, \"scope\": \"top5\"}}}"
+  },
+  "metric_as_of": "2026-12-15",
+  "latest_nav": "2026-12-15",
+  "metrics_365": {
+   "annual_dec": 0.03533614974614574,
+   "total_return_pct": 3.5311541383563405,
+   "sharpe": 3.731765860628709,
+   "mdd_dec": 0.004093647300506431,
+   "risk_estimable": 1,
+   "undefined_reasons_json": "[\"growth_reconstructed:2\"]"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  }
+ },
+ "fund_004401": {
+  "formal_member": false,
+  "formal_boards": [],
+  "pick": null,
+  "research_decision": null,
+  "decision_layer": "L6C",
+  "decision": {
+   "layer_reached": "L6C",
+   "passed": 0,
+   "risk_json": null
+  },
+  "metric_as_of": "2026-12-15",
+  "latest_nav": "2026-12-15",
+  "metrics_365": {
+   "annual_dec": -0.13210350034586127,
+   "total_return_pct": -13.20193306136681,
+   "sharpe": -2.4666540998902198,
+   "mdd_dec": 0.16704693837168216,
+   "risk_estimable": 1,
+   "undefined_reasons_json": "[]"
+  },
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  }
+ },
+ "drawdown_472007": {
+  "valid": true,
+  "verified": false,
+  "quality": "partial",
+  "return_evidence": null,
+  "start": "2023-12-15",
+  "end": "2026-12-15",
+  "span_days": 1096,
+  "days": 1095,
+  "max_dd_pct": -0.818,
+  "max_dd_date": "2024-10-08",
+  "max_dd_peak_date": "2024-09-25",
+  "current_dd_pct": 0.0,
+  "n_total": 726,
+  "n_points": 259,
+  "basis_key": "daily_growth_pct",
+  "fatal_reasons": null,
+  "reasons": []
+ },
+ "drawdown_008875": {
+  "valid": true,
+  "verified": false,
+  "quality": "partial",
+  "return_evidence": null,
+  "start": "2023-12-15",
+  "end": "2026-12-15",
+  "span_days": 1096,
+  "days": 1095,
+  "max_dd_pct": -0.569,
+  "max_dd_date": "2025-03-11",
+  "max_dd_peak_date": "2025-01-06",
+  "current_dd_pct": 0.0,
+  "n_total": 726,
+  "n_points": 259,
+  "basis_key": "daily_growth_pct",
+  "fatal_reasons": null,
+  "reasons": []
+ },
+ "compare_90": {
+  "start": "2026-09-16",
+  "end": "2026-12-15",
+  "days": 90,
+  "requested_days": 90,
+  "metric_as_of": "2026-12-15",
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "window": {
+   "start": "2026-09-16",
+   "end": "2026-12-15",
+   "days": 90,
+   "requested_days": 90
+  },
+  "items": [
+   {
+    "fcode": "472007",
+    "name": "汇添富利率债",
+    "formal": false,
+    "formal_boards": [],
+    "total_return_pct": 1.532,
+    "cagr_pct": 6.3644,
+    "mdd_pct": -0.11,
+    "span_days": 90,
+    "n_obs": 57,
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "return_evidence": "confirmed",
+    "events_seen": 0,
+    "events_applied": 0,
+    "basis_key": "daily_growth_pct",
+    "fatal_reasons": [],
+    "unconfirmed_steps": 0,
+    "events_error": null,
+    "start": "2026-09-16",
+    "end": "2026-12-15",
+    "quality_note": "收益口径：daily_growth_pct",
+    "n_points": 58
+   },
+   {
+    "fcode": "013492",
+    "name": "景顺长城30天滚动持有短债A",
+    "formal": false,
+    "formal_boards": [],
+    "total_return_pct": 0.5313,
+    "cagr_pct": 2.1738,
+    "mdd_pct": -0.06,
+    "span_days": 90,
+    "n_obs": 57,
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "return_evidence": "confirmed",
+    "events_seen": 0,
+    "events_applied": 0,
+    "basis_key": "daily_growth_pct",
+    "fatal_reasons": [],
+    "unconfirmed_steps": 0,
+    "events_error": null,
+    "start": "2026-09-16",
+    "end": "2026-12-15",
+    "quality_note": "收益口径：daily_growth_pct",
+    "n_points": 58
+   }
+  ]
+ },
+ "compare_365": {
+  "start": "2025-12-15",
+  "end": "2026-12-15",
+  "days": 365,
+  "requested_days": 365,
+  "metric_as_of": "2026-12-15",
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "window": {
+   "start": "2025-12-15",
+   "end": "2026-12-15",
+   "days": 365,
+   "requested_days": 365
+  },
+  "items": [
+   {
+    "fcode": "472007",
+    "name": "汇添富利率债",
+    "formal": false,
+    "formal_boards": [],
+    "total_return_pct": 3.2,
+    "cagr_pct": 3.2022,
+    "mdd_pct": -0.1499,
+    "span_days": 365,
+    "n_obs": 241,
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "return_evidence": "confirmed",
+    "events_seen": 0,
+    "events_applied": 0,
+    "basis_key": "daily_growth_pct",
+    "fatal_reasons": [],
+    "unconfirmed_steps": 0,
+    "events_error": null,
+    "start": "2025-12-15",
+    "end": "2026-12-15",
+    "quality_note": "收益口径：daily_growth_pct",
+    "n_points": 242
+   },
+   {
+    "fcode": "013492",
+    "name": "景顺长城30天滚动持有短债A",
+    "formal": false,
+    "formal_boards": [],
+    "total_return_pct": 2.2036,
+    "cagr_pct": 2.2052,
+    "mdd_pct": -0.06,
+    "span_days": 365,
+    "n_obs": 241,
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "return_evidence": "confirmed",
+    "events_seen": 0,
+    "events_applied": 0,
+    "basis_key": "daily_growth_pct",
+    "fatal_reasons": [],
+    "unconfirmed_steps": 0,
+    "events_error": null,
+    "start": "2025-12-15",
+    "end": "2026-12-15",
+    "quality_note": "收益口径：daily_growth_pct",
+    "n_points": 242
+   }
+  ]
+ },
+ "compare_1095": {
+  "start": "2023-12-15",
+  "end": "2026-12-15",
+  "days": 1096,
+  "requested_days": 1095,
+  "metric_as_of": "2026-12-15",
+  "publication_binding": {
+   "run_id": "20261215T165239-screen-6dc802",
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c"
+  },
+  "window": {
+   "start": "2023-12-15",
+   "end": "2026-12-15",
+   "days": 1096,
+   "requested_days": 1095
+  },
+  "items": [
+   {
+    "fcode": "472007",
+    "name": "汇添富利率债",
+    "formal": false,
+    "formal_boards": [],
+    "total_return_pct": 10.2436,
+    "cagr_pct": 3.3034,
+    "mdd_pct": -0.818,
+    "span_days": 1096,
+    "n_obs": 726,
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "return_evidence": "confirmed",
+    "events_seen": 0,
+    "events_applied": 0,
+    "basis_key": "daily_growth_pct",
+    "fatal_reasons": [],
+    "unconfirmed_steps": 0,
+    "events_error": null,
+    "start": "2023-12-15",
+    "end": "2026-12-15",
+    "quality_note": "收益口径：daily_growth_pct",
+    "n_points": 259
+   },
+   {
+    "fcode": "013492",
+    "name": "景顺长城30天滚动持有短债A",
+    "formal": false,
+    "formal_boards": [],
+    "total_return_pct": 7.5931,
+    "cagr_pct": 2.469,
+    "mdd_pct": -0.2098,
+    "span_days": 1096,
+    "n_obs": 726,
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "return_evidence": "confirmed",
+    "events_seen": 0,
+    "events_applied": 0,
+    "basis_key": "daily_growth_pct",
+    "fatal_reasons": [],
+    "unconfirmed_steps": 0,
+    "events_error": null,
+    "start": "2023-12-15",
+    "end": "2026-12-15",
+    "quality_note": "收益口径：daily_growth_pct",
+    "n_points": 259
+   }
+  ]
+ },
+ "daily_report": {
+  "schema": "daily-data-report-v2",
+  "report_id": "20261216T112853-daily-9d97db#r3",
+  "revision": 3,
+  "kind": "data_update",
+  "status_label": "正式榜待更新（本轮未达发布门槛）",
+  "business_date": "2026-12-16",
+  "generated_at": "2026-12-16T11:31:20+08:00",
+  "previous_report_id": "20261216T111409-daily-0f8d91#r2",
+  "run": {
+   "daily_run_id": "20261216T112853-daily-9d97db",
+   "screen_run_id": null,
+   "context_id": "1bb838814234742aad502741782b64af",
+   "status": "controlled_skip",
+   "reason": "coverage_below_publish_threshold",
+   "stage": null,
+   "blocked_by": [
+    "due_strict_obligation_below_97"
+   ],
+   "as_of": null,
+   "nav_date": "2026-12-15",
+   "generation": null,
+   "business_date": "2026-12-16"
+  },
+  "coverage": {
+   "status": "unqualified",
+   "qualified": false,
+   "blocked_by": [
+    "due_strict_obligation_below_97"
+   ],
+   "due_strict_97": {
+    "den": 7991,
+    "needed": 7752,
+    "num": 7732,
+    "pass": false,
+    "pct": 96.7589,
+    "reasons": null,
+    "shortfall": 20,
+    "slack": 0,
+    "source": "policy_due_strict",
+    "source_path": "policy.due_strict",
+    "threshold": 97.0
+   },
+   "due_97": {
+    "by_class": {
+     "daily": {
+      "due": 7839,
+      "due_calendar": 7839,
+      "due_carryover": 0,
+      "due_covered": 7714,
+      "due_no_cadence": 0,
+      "expected_on_date": 7839,
+      "n": 7839,
+      "nav_on_date": 7727,
+      "no_series": 0,
+      "not_due": 0,
+      "unknown_or_unverified": 125,
+      "verified": 7714,
+      "weekly_stale": 0
+     },
+     "irregular": {
+      "due": 15,
+      "due_calendar": 0,
+      "due_carryover": 0,
+      "due_covered": 5,
+      "due_no_cadence": 0,
+      "expected_on_date": 0,
+      "n": 15,
+      "nav_on_date": 5,
+      "no_series": 0,
+      "not_due": 0,
+      "unknown_or_unverified": 10,
+      "verified": 5,
+      "weekly_stale": 0
+     },
+     "lifecycle_pending": {
+      "due": 0,
+      "due_calendar": 0,
+      "due_carryover": 0,
+      "due_covered": 0,
+      "due_no_cadence": 0,
+      "expected_on_date": 0,
+      "n": 351,
+      "nav_on_date": 60,
+      "no_series": 251,
+      "not_due": 351,
+      "unknown_or_unverified": 0,
+      "verified": 0,
+      "weekly_stale": 0
+     },
+     "unknown_schedule": {
+      "due": 70,
+      "due_calendar": 0,
+      "due_carryover": 0,
+      "due_covered": 4,
+      "due_no_cadence": 0,
+      "expected_on_date": 0,
+      "n": 70,
+      "nav_on_date": 4,
+      "no_series": 45,
+      "not_due": 0,
+      "unknown_or_unverified": 66,
+      "verified": 0,
+      "weekly_stale": 0
+     },
+     "weekly": {
+      "due": 14,
+      "due_calendar": 9,
+      "due_carryover": 5,
+      "due_covered": 9,
+      "due_no_cadence": 0,
+      "expected_on_date": 9,
+      "n": 471,
+      "nav_on_date": 36,
+      "no_series": 0,
+      "not_due": 457,
+      "unknown_or_unverified": 5,
+      "verified": 36,
+      "weekly_stale": 0
+     }
+    },
+    "den": 7938,
+    "num": 7732,
+    "pass": true,
+    "pct": 97.4049,
+    "threshold": 97.0,
+    "unknown_or_unverified_due": 206
+   },
+   "full_88": {
+    "den": 8746,
+    "num": 7832,
+    "pass": true,
+    "pct": 89.5495,
+    "source": "policy_exact",
+    "threshold": 88.0
+   },
+   "note": "覆盖证据未达门槛：due_strict_obligation_below_97"
+  },
+  "gap_recovery": {
+   "target_date": "2026-12-15",
+   "enqueued": 2,
+   "attempted": 40,
+   "resolved": 0,
+   "still_missing": 40,
+   "fetch_failed": 0,
+   "by_state": {
+    "not_expected": 3748,
+    "not_due": 2280,
+    "due": 920
+   }
+  },
+  "business_status": {
+   "state": "blocked",
+   "label": "正式榜待更新（本轮未达发布门槛）",
+   "blocked_by": [
+    "due_strict_obligation_below_97"
+   ]
+  },
+  "changes": [
+   "覆盖状态 unqualified → unqualified（['due_strict_obligation_below_97']）",
+   "缺口补采（目标日 2026-12-15）：尝试 40、补上 0、仍未补 40"
+  ],
+  "latest_nav_date": "2026-12-15",
+  "latest_nav_count": 7833,
+  "current_metric_date": "2026-12-15",
+  "current_metric_count": 7831
+ },
+ "watchlist": {
+  "count": 5,
+  "items": [
+   {
+    "fcode": "472007",
+    "name": "汇添富利率债",
+    "note": null,
+    "group_name": null
+   },
+   {
+    "fcode": "004401",
+    "name": "金信民兴债券C",
+    "note": null,
+    "group_name": null
+   },
+   {
+    "fcode": "485119",
+    "name": "工银信用纯债债券A",
+    "note": null,
+    "group_name": null
+   },
+   {
+    "fcode": "000003",
+    "name": "中海可转债债券A",
+    "note": "转债观察",
+    "group_name": null
+   },
+   {
+    "fcode": "000032",
+    "name": "易方达信用债债券A",
+    "note": null,
+    "group_name": null
+   }
+  ]
+ },
+ "hold": {
+  "active": false,
+  "reason": "Stage 6.22: 正式发布待逐约束持仓证据与日期证据复核（D-157/F-156）",
+  "set_at": "2026-12-15T11:51:12+08:00",
+  "released_at": "2026-12-15T16:46:44+08:00"
+ },
+ "runs": [
+  {
+   "run_id": "20261216T111409-daily-0f8d91",
+   "report_id": "20261216T111409-daily-0f8d91#r2",
+   "revision": 2,
+   "status": "controlled_skip",
+   "reason": "coverage_below_publish_threshold",
+   "context_id_in_report": null,
+   "gap_recovery": {
+    "enqueued": 617,
+    "attempted": 55,
+    "resolved": 2,
+    "still_missing": 43,
+    "fetch_failed": 10,
+    "by_state": {
+     "not_expected": 3748,
+     "not_due": 2279,
+     "due": 921
+    }
+   }
+  },
+  {
+   "run_id": "20261216T112853-daily-9d97db",
+   "report_id": "20261216T112853-daily-9d97db#r3",
+   "revision": 3,
+   "status": "controlled_skip",
+   "reason": "coverage_below_publish_threshold",
+   "context_id": "1bb838814234742aad502741782b64af",
+   "gap_recovery": {
+    "enqueued": 2,
+    "attempted": 40,
+    "resolved": 0,
+    "still_missing": 40,
+    "fetch_failed": 0,
+    "by_state": {
+     "not_expected": 3748,
+     "not_due": 2280,
+     "due": 920
+    }
+   }
+  }
+ ],
+ "restore": {
+  "ok": true,
+  "problems": [],
+  "target": "C:\\Users\\nick\\Documents\\fund\\fund\\.tmp\\restore626\\target",
+  "restore_s": 267.6,
+  "db_copy_s": 45.6,
+  "reports_extract_s": 31.1,
+  "state_extract_s": 1.1,
+  "raw_extract_s": 14.9,
+  "recovery_point": {
+   "generation": 103,
+   "nav_as_of": "2026-12-15",
+   "schema_version": "0081_publish_hold.sql",
+   "reports_generation": 103,
+   "reports_consistent": true
+  },
+  "report_files": 10207,
+  "raw_files": 5711,
+  "raw_bytes": 175847996,
+  "startable": true
+ },
+ "restore_source": {
+  "path": "backups/20261216T073359-daily",
+  "created_at": "2026-12-16T08:01:17+08:00",
+  "valid": true,
+  "includes_raw": true,
+  "total_bytes": 10247167021,
+  "db_generation": 103,
+  "db_nav_as_of": "2026-12-14",
+  "schema": "0081_publish_hold.sql"
+ },
+ "backup_predeploy": {
+  "path": "backups/20261216T104033",
+  "valid": true,
+  "total_bytes": 10070586299,
+  "includes_raw": false,
+  "created_at": "2026-12-16T11:12:26+08:00",
+  "generation": 103,
+  "nav_as_of": "2026-12-14",
+  "schema": "0081_publish_hold.sql"
+ }
+}

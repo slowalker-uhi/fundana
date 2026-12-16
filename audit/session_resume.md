@@ -1,33 +1,36 @@
 # Fundana 当前 Session 断点（新会话先读本文件）
 
-- 更新时间：2026-12-16 09:15 +08:00
-- 阶段：**Stage 6.25 主要交付完成；补采/restore/自然3-3 等 PENDING**。
-- 仓库：`C:\Users\nick\Documents\fund\fund`，main@**18f2a68**（已推送；远端 main 同 SHA）
-  - `32223bc` 详情身份绑定 / compare 经济路径 / 核心 CSV / 日报身份（1.1.0）
-  - `18f2a68` browser 契约测试与部分年度标签；之前 `af94acf`(6.24 docs)、`95ed946`(v1.0.40)
-- tag/release：**v1.1.0** annotated（peeled 18f2a68），GitHub prerelease id **484108858**；v1.0.40 id 482973857 保留。
-- CI：**49687842636** attempt 1 五 job 成功（head 18f2a68）；backend 2166 tests OK skipped=1；image-verify 2139 tests OK skipped=13；
-  制品 `fundana-image.tar.gz` 54,968,515B，sha256 `41351812fa793e7c4786e57a2b5e8418e5e8b60b0361eae81d8490b97948a5ce`。
+- 更新时间：2026-12-16 11:50 +08:00
+- 阶段：**Stage 6.26 主要交付完成（AUTO-GAP-01 / ECON-PATH-01 / WATCHLIST-01 / STATUS-REPORT-01）；自然 3/3 与正式发布仍 PENDING**。
+- 仓库：`C:\Users\nick\Documents\fund\fund`，main@**3318e65**（已推送；远端 main 同 SHA）
+  - `d2a236d` 缺口有界补采 + 对比经济路径 + 自选分组 + 日报 v2（1.1.1 功能）
+  - `4995f1d` 版本号 1.1.1 + 副标题断言对齐
+  - `5442ad0` strict 覆盖率显示 + 候选 context_id + 日报身份修复
+  - `0d34c61` 日报 markdown 补报告标识与修订号
+  - `3318e65` AGENTS/README/CHANGELOG 同步 1.1.1 生产事实
+- tag/release：**v1.1.1** annotated（peeled `0d34c61`，tag object `c0028c38…`），GitHub prerelease id **484229812**；旧 v1.1.0（peeled 18f2a68）未动。
+- CI：**49709485906** attempt 1 五 job 成功（head 0d34c61）；backend 2178 tests OK skipped=1；browser 13/13；image-verify 2151 tests OK skipped=13；
+  制品 `fundana-image.tar.gz` 54,559,021B，sha256 `9b2212bed69012214bfbdc6faf5784f079f367478479d0a03300c6a6fa49585f`。
 - 生产（本文件写下时）：
-  - `fundana:1.1.0`（image `sha256:05bb5cd7cfcdd153cdbacb9212fb2834d51dcc1e9384030e0bb4fd5dd5ed0589`），api/scheduler healthy，端口 8091；schema 0081/98 表。
+  - `fundana:1.1.1`（image `sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8`），api/scheduler healthy，端口 8091；schema 0081/98 表。
   - 正式 **gen103** `4558915fb1a141fba3e161ef68ddab5c`，nav/metric **2026-12-14**；hold inactive；旧 gen102 保留。
-  - **12-15 22:50** run `20261215T225000-daily-698314`、**12-16 07:30** run `20261216T073000-daily-015eb2` 均真实 controlled_skip，blocked_by `due_strict_obligation_below_97`。
-  - 12-15 当前重算：due 7730/7938、strict **7730/7991=96.75% 差22（FAIL）**、full 7830/8746 通过。
-  - 12-14 当前重算：due 7770/7933、strict **7770/7986=97.30% 通过**、full 7832/8746；Gen103 冻结 7762/7925=97.94% 保留（差62来自 universe/生命周期分类变化，非删基金）。
-  - 当前指标：`fund_metric_daily` max as_of **2026-12-15**，7,829 只；最新 NAV 12-15 7,831。472007 1y 3.200006%，013492 2.203641%。
-  - 每日报告 2026-12-15 已重生成（09:00:44）：daily_run_id `20261215T164717-daily-cfd12f`、screen_run_id `20261215T165239-screen-6dc802`、context `05196d9ed7d181509596fed630d1219e`、8 榜含增强 0。
+  - 12-15 22:50、12-16 07:30 自然窗口 controlled_skip；部署后 12-16 11:14 `20261216T111409-daily-0f8d91` 与 11:28 `20261216T112853-daily-9d97db`（context `1bb838814234742aad502741782b64af`）均 controlled_skip，blocked_by `due_strict_obligation_below_97`。
+  - 12-15 当前候选：strict **7732/7991=96.7589% 需 7752 差 20（FAIL）**、普通 due 7732/7938=97.4049%、full 7832/8746=89.5495%；gen103 冻结 strict 7762/7987=97.1829%、普通 7762/7925=97.9432%。
+  - 当前指标：`fund_metric_daily` max as_of **2026-12-15**，7,831 只；最新 NAV 12-15 7,833。472007 1y 3.200006%，013492 2.203641%。
+  - 每日报告：`20261216T112853-daily-9d97db#r3`（daily-data-report-v2，data_update，status_label「正式榜待更新（本轮未达发布门槛）」，business_date 2026-12-16，prev `20261216T111409-daily-0f8d91#r2`）。
+  - AUTO-GAP-01 已接线运行：11:14 run 入队 617/尝试 55/补上 2；11:28 run 入队 2/尝试 40/补上 0。
 - 本轮代码结果：
-  - 详情：472007/013492 pick=None + pick_history Gen102 #1/#2；008875 current #1；018594 current #4，watch 非阻断（holdings_eligible=true，top1 55.83<60，top10 upper86.22<120）。
-  - compare：生产 metrics 同链经济路径；共同窗口 12-15；1年 472007 3.20% / 013492 2.2036%；3年 10.2436% / 7.5931%；3月 1.532% / 0.5313%；页面 3M/1Y/3Y、移除、economic 默认。
-  - 导出：核心榜单 CSV 16 列（Gen/publication_id/日期/近3月/近1年/回撤/成本/风险）；全部字段独立 view=full；自选 CSV 核心列+指标日；公式注入防护。
-- 交付物：`audit/deliverables/stage625/`（五报告 + README + `ui_screenshots_stage625_deployed.zip` 1,757,098B sha `5b9ed71b…` + `code_review_stage625.zip` 323,182B sha `9e6cfeec…`）。
-  截图工作目录 `audit/ui/stage625/deployed` 9 图 + 3 下载；before 5 图。
-- 证据：`audit/2026-12-api-audit/stage625/strict_reconciliation.json`、`facts.json`、`repo/*.json`（repo/main_commit/commits/releases/ci_49687842636/ls_remote）。
-- 备份：`backups/20261215T171439` gen103 valid manifest、9.3GB、includes_raw=false、rehash PENDING；含 raw 有效 115344-daily；保护包 110431。**隔离 restore PENDING**。
+  - 对比：核心 6 行直出（累计/年化/同窗 MDD/实际数据日期/跨度/质量依据/持有成本·费率·波动）+ 真实日期轴（缺口断线、tooltip）+ 3M/1Y/3Y aria-pressed 与 URL + 名称/代码添加 + 过期响应丢弃 + 专业 18 行折叠；472007/013492 90d 1.532%/0.5313%、365d 3.2000%/2.2036%、1095d 10.2436%/7.5931%。
+  - 详情：仅当前 committed publication 成员标正式榜（formal_boards）；472007/013835/002924/007616/004401 无正式榜，008875 稳健#1；`research_decision` 单独标注不计入正式榜；回撤与指标同一经济路径，`valid/verified` 显式。
+  - 自选：搜索 `q`、行内编辑分组/备注、分组改名/删除（不删基金）、CSV 跟随搜索、对比返回保留 from/group。
+  - 状态与报告：状态栏「当前候选覆盖 89.55%（严格到期 96.76%（7,732/7,991，差 20 只），目标日 2026-12-15，unqualified）」「候选覆盖证据 不合格」「更新状态 正式榜待更新（当前候选覆盖未达门槛）」；正式发布冻结证据（合格·12-14·gen103）独立显示。
+- 交付物：`audit/deliverables/stage626/`（五报告 + README + `ui_screenshots_stage626_deployed.zip` 2,217,425B sha `ceffe3c2…` + `code_review_stage626.zip` 609,690B sha `87018ab5…`）。截图工作目录 `audit/ui/stage626/deployed` 17 图 + 3 下载 + 32 checks 全过 0 pageerror。
+- 证据：`audit/2026-12-api-audit/stage626/facts.json`、`repo/*.json`、`capture_after.py`、`prod_before/`、`prod_after/`（原始快照不入库）。
+- 备份：部署前 `backups/20261216T104033` manifest valid=true、10,070,586,299B、includes_raw=false、gen103、db sha256 5a944df6…；隔离 restore 已验证（源 `backups/20261216T073359-daily` 含 raw gen103，RTO 267.6s，RPO≈0，reports_consistent=true，startable=true）。
 - 下一步：
-  1. 12-15 strict 差 22：按 fund_code×12-15 有限补采/证据核实，全门过立即无 force 发布。
-  2. 自选生产外隔离真实写验收（WATCHLIST-01）；D159 事件（013835/002924/007616）与 D160 费用/份额下一轮。
-  3. 12-16 22:50 自然窗口；自然 3/3、policy5 继续独立计数。
-  4. 隔离 restore（171439 或 115344）；完成 171439 全量 rehash；清理 .tmp/ci-49687842636、audit/ui/stage625、旧回滚镜像按依赖评估。
-- 工具：compress 工具本会话持续 404；Chrome/Playwright 用 desktop node_modules/playwright-core；截图脚本 `.tmp/capture_stage625.cjs`，源码包脚本 `.tmp/build_code_review_625.py`。
-- 关键文件：AGENTS §8 / README 当前生产 / CHANGELOG 1.1.0 / stage625 交付 / 本断点。
+  1. 12-15 strict 差 20（余 206 unknown/unverified due）：继续有限补采/证据核实，全门过立即无 force 发布。
+  2. 自然 3/3、policy 5 日、stable/latest（D162）继续独立计数。
+  3. D159 事件（013835/002924/007616）与 D160 费用/份额下一轮。
+  4. 旧回滚镜像与 `.tmp` 残留按依赖核对清理（不全局 prune）。
+- 工具：Chrome/Playwright 用 desktop node_modules/playwright-core；截图脚本 `audit/ui/stage626/deployed/_tools/capture_stage626.cjs`（副本 `.tmp/capture_stage626.cjs`），交付构建脚本 `.tmp/build_stage626_evidence.py`。
+- 关键文件：AGENTS §8 / README 当前生产 / CHANGELOG 1.1.1 / stage626 交付 / 本断点。
