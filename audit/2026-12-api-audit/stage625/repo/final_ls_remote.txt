@@ -1,0 +1,3 @@
+9d8aa42a5d44bca00f22bf80e0f4414caf50bfc8	refs/heads/main
+d2526ca2608b33e8b073a6bc489ee64be4b246f5	refs/tags/v1.1.0
+18f2a68de2d891db10c22aa63b6bb44eba91cd54	refs/tags/v1.1.0^{}
