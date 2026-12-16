@@ -169,105 +169,370 @@ def peer_rank(conn, fcode: str, contract: str) -> dict:
     return {"style_code": style_code, "n_peers": len(peers), "items": items}
 
 
-def drawdown_series(conn, fcode: str, days: int = COMPARE_DAYS, max_points: int = 600) -> dict:
-    """回撤曲线：以区间内历史最高净值为基准的水下深度（百分点，负数）。"""
-    end_row = conn.execute("SELECT MAX(nav_date) AS d FROM fund_nav_daily WHERE fcode=?",
-                           (fcode,)).fetchone()
-    end = end_row["d"] if end_row else None
-    if not end:
-        return {"points": [], "n_total": 0, "n_points": 0, "start": None, "end": None,
-                "max_dd_pct": None, "max_dd_date": None, "current_dd_pct": None}
-    start = (date.fromisoformat(end) - timedelta(days=days)).isoformat()
-    rows = conn.execute(
-        "SELECT nav_date, unit_nav FROM fund_nav_daily"
-        " WHERE fcode=? AND nav_date>? AND nav_date<=? AND unit_nav IS NOT NULL"
-        " ORDER BY nav_date", (fcode, start, end)).fetchall()
-    peak = None
-    points = []
-    max_dd = None
-    max_dd_date = None
-    for r in rows:
-        nav = float(r["unit_nav"])
-        peak = nav if peak is None else max(peak, nav)
-        dd = (nav / peak - 1.0) * 100.0 if peak else 0.0
-        points.append({"date": r["nav_date"], "dd_pct": round(dd, 4)})
-        if max_dd is None or dd < max_dd:
-            max_dd, max_dd_date = dd, r["nav_date"]
-    n_total = len(points)
-    if n_total > max_points:
-        step = math.ceil(n_total / max_points)
-        sampled = points[::step]
-        if sampled[-1] != points[-1]:
-            sampled.append(points[-1])
-        points = sampled
-    return {"points": points, "n_total": n_total, "n_points": len(points),
-            "start": rows[0]["nav_date"] if rows else None, "end": end,
-            "max_dd_pct": round(max_dd, 4) if max_dd is not None else None,
-            "max_dd_date": max_dd_date,
-            "current_dd_pct": points[-1]["dd_pct"] if points else None}
+ECON_FATAL_PREFIXES = ("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded")
+ECON_MAX_PATH_POINTS = 260
+
+
+def _fatal_reasons(win) -> list[str]:
+    out = []
+    for r in (getattr(win, "reasons", None) or []):
+        if r == "no_observations" or r.startswith(ECON_FATAL_PREFIXES):
+            out.append(r)
+    return out
+
+
+def _thin_path(points: list[dict], max_n: int = ECON_MAX_PATH_POINTS) -> list[dict]:
+    """真实日期路径抽样：保留端点与全局极值点，避免等步长丢峰谷。"""
+    if len(points) <= max_n:
+        return list(points)
+    vals = [float(p["dd_pct"] if p.get("value") is None and p.get("dd_pct") is not None
+                  else (p.get("value") if p.get("value") is not None else 0.0))
+            for p in points]
+    hi = max(range(len(vals)), key=lambda i: vals[i])
+    lo = min(range(len(vals)), key=lambda i: vals[i])
+    keep = {0, len(points) - 1, hi, lo}
+    slots = max_n - len(keep)
+    if slots > 0:
+        step = (len(points) - 1) / float(slots)
+        for k in range(1, slots + 1):
+            keep.add(int(round(k * step)))
+    return [points[i] for i in sorted(keep) if 0 <= i < len(points)]
 
 
 def _economic_series(conn, cfg, fcode: str, as_of: str, days: int) -> dict | None:
-    """与生产 metrics_engine 同一输入/窗口/事件/收益还原链，返回可画财富路径的序列。"""
+    """与生产 metrics_engine 同一输入/窗口/事件/收益还原链，返回可画财富路径的序列。
+
+    不再吞掉事件加载失败、不再回退到未对齐的窗口：失败信息随结果带回，由
+    `_econ_payload` 判为不可用（valid=False），对比页不展示数字。
+    """
     series = metrics_engine.load_series(conn, fcode, as_of)
     if not series:
         return None
-    events = {}
+    event_meta: dict = {}
+    events: dict = {}
+    events_error = None
     try:
-        events = totalreturn.load_events(conn, fcode, series[0].nav_date, as_of)
-    except Exception:                     # noqa: BLE001
+        events = totalreturn.load_events(conn, fcode, series[0].nav_date, as_of, meta=event_meta)
+    except Exception as exc:              # noqa: BLE001 —— 事件库故障 = 证据不可用，不是空事件
         events = {}
+        events_error = "%s: %s" % (type(exc).__name__, str(exc)[:160])
     grace = int(cfg.get("risk", "coverage_grace_days", default=7)) if cfg else 7
     gap_cap = int(cfg.get("risk", "max_gap_days", default=0) or 0) if cfg else 0
-    win = window_mod.build_window(series, days, as_of, grace, gap_cap or None)
+    win = window_mod.build_window(series, int(days), as_of, grace, gap_cap or None)
     returns, basis, proxy = window_mod.resolve_returns(win, win.anchor_row, events)
-    return {"win": win, "returns": returns, "basis": basis, "proxy_rows": proxy}
+    return {"win": win, "returns": returns, "basis": basis, "proxy_rows": proxy,
+            "events_error": events_error, "event_meta": event_meta}
+
+
+def _path_start(s: dict | None) -> str | None:
+    if not s or not s.get("win"):
+        return None
+    win = s["win"]
+    if getattr(win, "base_date", None):
+        return win.base_date
+    if getattr(win, "anchor_date", None):
+        return win.anchor_date
+    rows = getattr(win, "rows", None) or []
+    return rows[0].nav_date if rows else None
+
+
+def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
+                  common_days: int | None, days: int) -> dict | None:
+    """把一条经济收益还原结果变成可披露的对比载荷。
+
+    与 engine.compute_fund 同一有效性契约：empty_window / insufficient_points /
+    coverage_gap / gap_exceeded / unconfirmed_steps 任一命中即不出数字；事件库
+    加载失败同样不出数字。quality=primary 只代表收益口径本身，不等于已验证。
+    """
+    if s is None:
+        return None
+    win = s["win"]
+    returns = list(s.get("returns") or [])
+    fatal = _fatal_reasons(win)
+    unconfirmed = int(getattr(win, "unconfirmed_steps", 0) or 0)
+    events_error = s.get("events_error")
+    reasons = list(getattr(win, "reasons", None) or [])
+    if unconfirmed and ("unconfirmed_steps:%d" % unconfirmed) not in reasons:
+        reasons.append("unconfirmed_steps:%d" % unconfirmed)
+    dates = list(getattr(win, "return_dates", None) or [])
+    dates_ok = len(dates) == len(returns)
+    valid = bool(returns) and not fatal and not unconfirmed and not events_error and dates_ok
+    basis_key = s.get("basis") or "none"
+    proxy_basis = basis_key in ("accum_proxy", "price_return_proxy")
+    warnings = []
+    if proxy_basis:
+        warnings.append("proxy_basis")
+    if events_error:
+        warnings.append("events_unavailable")
+    if not dates_ok:
+        warnings.append("return_dates_mismatch")
+    for k, v in (s.get("event_meta") or {}).items():
+        if v:
+            warnings.append("%s:%s" % (k, v))
+    if getattr(win, "dropped_obs", 0):
+        warnings.append("dropped_obs:%d" % win.dropped_obs)
+    if getattr(win, "reconstructed_rows", 0):
+        warnings.append("reconstructed_rows:%d" % win.reconstructed_rows)
+    if getattr(win, "split_unproven", 0):
+        warnings.append("split_unproven:%d" % win.split_unproven)
+    for r in reasons:
+        if r not in warnings:
+            warnings.append(r)
+    return_evidence = ("none" if (not returns or fatal)
+                       else "unconfirmed" if unconfirmed else "confirmed")
+    span = getattr(win, "return_span_days", None) or getattr(win, "span_days", None) or 0
+    base_date = None
+    if valid:
+        # 与 resolve_returns 的 base_date 对齐（缺失时退回 anchor / 首行）
+        if getattr(win, "base_date", None):
+            base_date = win.base_date
+        elif getattr(win, "anchor_date", None):
+            base_date = win.anchor_date
+        else:
+            rows = getattr(win, "rows", None) or []
+            base_date = rows[0].nav_date if rows else None
+    payload = {
+        "valid": valid,
+        "verified": valid and not proxy_basis,
+        "return_evidence": return_evidence,
+        "events_available": events_error is None,
+        "start": base_date if valid else None,
+        "end": dates[-1] if (valid and dates) else None,
+        "span_days": span if valid else None,
+        "total_return_pct": None,
+        "cagr_pct": None,
+        "mdd_pct": None,
+        "max_dd_peak_date": None,
+        "max_dd_trough_date": None,
+        "current_dd_pct": None,
+        "n_obs": len(returns),
+        "basis": {basis_key: len(returns)},
+        "basis_key": basis_key,
+        "basis_quality": window_mod.basis_quality(basis_key),
+        "quality": "invalid",
+        "events_seen": int(getattr(win, "events_applied", 0) or 0),
+        "events_applied": int(getattr(win, "events_applied", 0) or 0),
+        "event_rows": int(getattr(win, "event_returns", 0) or 0),
+        "events_orphan": int(getattr(win, "events_orphan", 0) or 0),
+        "dropped": int(getattr(win, "dropped_obs", 0) or 0),
+        "unconfirmed_steps": unconfirmed,
+        "fatal_reasons": fatal,
+        "reasons": reasons,
+        "window_reasons": reasons,
+        "warnings": warnings,
+        "events_error": events_error,
+        "quality_note": ("收益口径：" + str(basis_key)),
+        "aligned_start": start,
+        "aligned_end": end,
+        "aligned_days": common_days,
+        "requested_days": days,
+        "window": {
+            "requested_days": days,
+            "aligned_start": start,
+            "aligned_end": end,
+            "aligned_days": common_days,
+            "start": getattr(win, "start_date", None),
+            "end": getattr(win, "end_date", None),
+            "anchor_date": getattr(win, "anchor_date", None),
+            "base_date": getattr(win, "base_date", None),
+            "span_days": getattr(win, "span_days", None),
+            "return_span_days": getattr(win, "return_span_days", None),
+            "n_rows": int(getattr(win, "n", 0) or 0),
+            "n_returns": len(returns),
+        },
+        "points": [],
+    }
+    if fatal:
+        payload["quality"] = "invalid"
+        return payload
+    if not valid:
+        payload["quality"] = "invalid" if (not returns or not dates_ok or events_error) else "partial"
+        return payload
+    wealth, peak = 1.0, 1.0
+    peak_date = base_date
+    max_dd = 0.0
+    max_dd_peak = None
+    max_dd_trough = None
+    points = [{"date": base_date, "value": 100.0, "dd_pct": 0.0}]
+    for d, r in zip(dates, returns):
+        wealth *= (1.0 + r)
+        if wealth > peak:
+            peak = wealth
+            peak_date = d
+        dd = wealth / peak - 1.0
+        if dd < max_dd:
+            max_dd = dd
+            max_dd_peak = peak_date
+            max_dd_trough = d
+        points.append({"date": d, "value": round(wealth * 100.0, 4),
+                       "dd_pct": round(dd * 100.0, 4)})
+    total = (wealth - 1.0) * 100.0
+    cagr = ((wealth ** (365.25 / span) - 1.0) * 100.0) if span and span > 0 and wealth > 0 else None
+    degraded = bool(proxy_basis or getattr(win, "dropped_obs", 0)
+                    or getattr(win, "reconstructed_rows", 0)
+                    or getattr(win, "split_unproven", 0)
+                    or reasons or basis_key != "daily_growth_pct")
+    payload.update({
+        "total_return_pct": round(total, 4),
+        "cagr_pct": round(cagr, 4) if cagr is not None else None,
+        "mdd_pct": round(max_dd * 100.0, 4),
+        "max_dd_peak_date": max_dd_peak,
+        "max_dd_trough_date": max_dd_trough,
+        "current_dd_pct": round(points[-1]["dd_pct"], 4),
+        "quality": "proxy" if proxy_basis else ("partial" if degraded else "primary"),
+        "verified": bool(not proxy_basis and not degraded),
+        "points": _thin_path(points),
+    })
+    return payload
+
+
+def drawdown_series(conn, fcode: str, days: int = COMPARE_DAYS, max_points: int = 600,
+                    cfg=None, contract: str | None = None) -> dict:
+    """回撤曲线：与 compute_fund / compare 同一经济收益路径（事件+拆分+有效性契约）。
+
+    日期为真实净值观测日；无效窗口（空窗/点数不足/覆盖缺口/未证实跳变/事件不可用）
+    不出数字，返回 valid=False 与原因，调用方据此不画伪造的平滑回撤。
+    """
+    days = max(30, min(int(days or COMPARE_DAYS), 3650))
+    end_row = conn.execute(
+        "SELECT MAX(nav_date) AS d FROM fund_nav_daily"
+        " WHERE fcode=? AND unit_nav IS NOT NULL", (fcode,)).fetchone()
+    end = end_row["d"] if end_row else None
+    base = {"points": [], "n_total": 0, "n_points": 0, "start": None, "end": None,
+            "max_dd_pct": None, "max_dd_date": None, "current_dd_pct": None,
+            "valid": False, "verified": False, "quality": "invalid", "reasons": [],
+            "basis_key": None, "span_days": None, "days": days, "requested_days": days}
+    if not end:
+        base["reasons"] = ["no_observations"]
+        return base
+    try:
+        s = _economic_series(conn, cfg, fcode, end, days)
+    except Exception as exc:              # noqa: BLE001
+        base["reasons"] = ["economic_error:%s" % type(exc).__name__]
+        return base
+    if s is None:
+        base["reasons"] = ["no_series"]
+        return base
+    payload = _econ_payload(s, start=None, end=None, common_days=None, days=days)
+    base.update({
+        "reasons": payload.get("reasons") or [],
+        "basis_key": payload.get("basis_key"),
+        "span_days": payload.get("span_days"),
+        "n_total": int(payload.get("n_obs") or 0),
+        "valid": payload.get("valid"),
+        "verified": payload.get("verified"),
+        "quality": payload.get("quality"),
+        "events_available": payload.get("events_available"),
+    })
+    if not payload.get("valid"):
+        return base
+    dd_points = [{"date": p["date"], "dd_pct": p.get("dd_pct", 0.0)}
+                 for p in payload.get("points") or []]
+    if len(dd_points) > max_points:
+        dd_points = _thin_path(dd_points, max_points)
+    base.update({
+        "points": dd_points,
+        "n_points": len(dd_points),
+        "start": payload.get("start"),
+        "end": payload.get("end"),
+        "max_dd_pct": payload.get("mdd_pct"),
+        "max_dd_date": payload.get("max_dd_trough_date"),
+        "current_dd_pct": payload.get("current_dd_pct"),
+        "max_dd_peak_date": payload.get("max_dd_peak_date"),
+    })
+    return base
+
+
+def _picks_for_run(conn, fcode: str, run_id: str | None) -> list[dict]:
+    """当前正式发布 run 内该基金的全部榜位（多榜按固定榜序、名次排序）。
+
+    只认传入的 committed publication run；run_id 为空时返回空 —— 未发布 run 的
+    screen_pick 不是"正式榜"。
+    """
+    if not run_id:
+        return []
+    from ..screen import thresholds as _thr
+    order = {b: i for i, b in enumerate(_thr.ALL_BOARDS)}
+    rows = conn.execute(
+        "SELECT board, rank, formal_score FROM screen_pick WHERE fcode=? AND run_id=?",
+        (fcode, run_id)).fetchall()
+    picks = [dict(r) for r in rows]
+    picks.sort(key=lambda r: (order.get(r.get("board"), 99),
+                              r.get("rank") if r.get("rank") is not None else 10 ** 9,
+                              str(r.get("board") or "")))
+    return picks
 
 
 def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg=None) -> dict:
-    """并排对比：档案 + 1 年期指标 + 归一化净值（同一窗口、起点=100）+ 年度收益。"""
+    """并排对比（ECON-PATH-01）：经济收益、净值路径、回撤全部走 compute_fund 同一口径。
+
+    有效期契约与 engine 一致：失败窗口不出数字；共同窗以各基金真实有效窗口的起点
+    较晚者为边界，失败基金不参与边界定义（除非全部失败），不再回退到未对齐序列。
+    """
     from ..labels import label_board, label_confidence, label_style
     from . import periods as periods_mod
 
     items = []
     days = max(30, min(int(days or COMPARE_DAYS), 1825))
-    # COMPARE-01：所有对比共用同一后台经济收益引擎（metrics.totalreturn，事件驱动
-    # 总收益 + 质量/证据依据），不再由前端按 growth_pct 自行复利；共同结束日取各基金
-    # 最新可靠净值日的较早者，共同起点取各基金在目标窗口内实际首日的较晚者。
+    codes = codes[:MAX_COMPARE]
     ends = []
-    for code in codes[:MAX_COMPARE]:
+    for code in codes:
         row = conn.execute("SELECT MAX(nav_date) AS d FROM fund_nav_daily"
                            " WHERE fcode=? AND unit_nav IS NOT NULL", (code,)).fetchone()
         if row and row["d"]:
             ends.append(row["d"])
     pub_row = conn.execute("SELECT run_id, generation, publication_id, nav_as_of FROM publication"
                            " WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
-    metric_as_of_row = conn.execute("SELECT MAX(as_of) FROM fund_metric_daily"
-                                    " WHERE period_days=365").fetchone()
+    metric_as_of_row = conn.execute(
+        "SELECT MAX(as_of) FROM fund_metric_daily WHERE period_days=365 AND formula_contract=?",
+        (contract,)).fetchone()
     metric_as_of = metric_as_of_row[0] if metric_as_of_row else None
-    # 与“当前指标”对齐（覆盖失败时仍更新的 fund_metric_daily），不晚于当前指标日；
-    # 正式冻结榜的日期由 publication 字段单独标注，二者不混。
     end = min(ends + ([metric_as_of] if metric_as_of else [])) if ends else None
     start = (date.fromisoformat(end) - timedelta(days=days)).isoformat() if end else None
-    series0 = {}
-    for code in codes[:MAX_COMPARE]:
+    series0: dict = {}
+    for code in codes:
         try:
-            series0[code] = _economic_series(conn, cfg, code, end, days)
-        except Exception:                     # noqa: BLE001 —— 单只失败不拖垮对比
+            series0[code] = _economic_series(conn, cfg, code, end, days) if end else None
+        except Exception:                 # noqa: BLE001 —— 单只失败不拖垮对比
             series0[code] = None
-    starts = [(s["win"].anchor_date or s["win"].base_date or s["win"].rows[0].nav_date) for s in series0.values()
-              if s and s.get("win") and s["win"].rows]
-    common_start = max(starts) if starts else None
-    common_days = (date.fromisoformat(end) - date.fromisoformat(common_start)).days if end and common_start else days
-    series = {}
-    for code in codes[:MAX_COMPARE]:
+    base_starts = {}
+    for code, s in series0.items():
+        if not s or not s.get("win"):
+            continue
+        win = s["win"]
+        if not (getattr(win, "rows", None) and (s.get("returns") or [])):
+            continue
+        if _fatal_reasons(win) or int(getattr(win, "unconfirmed_steps", 0) or 0) \
+                or s.get("events_error"):
+            continue
+        st = _path_start(s)
+        if st:
+            base_starts[code] = st
+    if not base_starts:
+        for code, s in series0.items():
+            st = _path_start(s) if s and s.get("win") and (s["win"].rows) else None
+            if st:
+                base_starts[code] = st
+    common_start = max(base_starts.values()) if base_starts else None
+    common_days = ((date.fromisoformat(end) - date.fromisoformat(common_start)).days
+                   if end and common_start else days)
+    if common_start and common_days <= 0:
+        common_days = days
+        common_start = start
+    series: dict = {}
+    for code in codes:
+        if not end or not common_start:
+            series[code] = None
+            continue
         try:
-            series[code] = _economic_series(conn, cfg, code, end, max(1, common_days))
-        except Exception:                     # noqa: BLE001
-            series[code] = series0.get(code)
+            rebuilt = _economic_series(conn, cfg, code, end, max(1, common_days))
+        except Exception:                 # noqa: BLE001
+            rebuilt = None
+        # 重建失败不悄悄回退到旧窗口：保留 None，由 _econ_payload 标为不可用
+        series[code] = rebuilt
     cur_pub = pub_row
     pub_run = cur_pub["run_id"] if cur_pub else None
-    for code in codes[:MAX_COMPARE]:
+    for code in codes:
         fund = conn.execute("SELECT fcode, name, type_text, estab_date, company_name"
                             " FROM fund WHERE fcode=?", (code,)).fetchone()
         if not fund:
@@ -280,7 +545,6 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
                                " FROM fund_profile WHERE fcode=?", (code, code)).fetchone()
         style = conn.execute("SELECT style_code, confidence FROM fund_style WHERE fcode=?",
                              (code,)).fetchone()
-        # D-124：对比页同样要能区分"原始值"与"评分截断值"，raw_*/cap_hit 一并取。
         metric = conn.execute(
             "SELECT annual_dec, total_return_pct, sharpe, sortino, calmar_dec, mdd_dec,"
             " vol_dec, positive_ratio_pct, n_obs,"
@@ -294,70 +558,43 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
                             " AND window_days=? AND formula_contract=?"
                             " ORDER BY computed_at DESC LIMIT 1",
                             (code, TAIL_WINDOW_DAYS, TAIL_CONTRACT)).fetchone()
-        if pub_run:
-            pick = conn.execute("SELECT board, rank, formal_score FROM screen_pick"
-                                " WHERE fcode=? AND run_id=? LIMIT 1", (code, pub_run)).fetchone()
-        else:
-            pick = conn.execute("SELECT board, rank, formal_score FROM screen_pick WHERE fcode=?"
-                                " ORDER BY run_id DESC LIMIT 1", (code,)).fetchone()
+        picks = _picks_for_run(conn, code, pub_run)
+        primary = picks[0] if picks else None
+        formal_boards = [{"board": p["board"], "board_label": label_board(p["board"]),
+                          "rank": p["rank"], "formal_score": p["formal_score"]} for p in picks]
         red_tiers = conn.execute(
             "SELECT days_lo, days_hi, rate_pct FROM fund_fee_tier"
             " WHERE fcode=? AND kind='redemption' ORDER BY tier_no", (code,)).fetchall()
         nav = []
-        if start:
+        if common_start and end:
             rows = conn.execute(
                 "SELECT nav_date, unit_nav FROM fund_nav_daily"
                 " WHERE fcode=? AND nav_date>=? AND nav_date<=? AND unit_nav IS NOT NULL"
-                " ORDER BY nav_date", (code, start, end)).fetchall()
+                " ORDER BY nav_date", (code, common_start, end)).fetchall()
             if rows:
                 base = float(rows[0]["unit_nav"])
-                raw = [{"date": r["nav_date"], "value": round(float(r["unit_nav"]) / base * 100.0, 4)}
-                       for r in rows]
-                step = max(1, math.ceil(len(raw) / 260))
-                nav = raw[::step]
-                if nav[-1] != raw[-1]:
-                    nav.append(raw[-1])
+                raw = [{"date": r["nav_date"],
+                        "value": round(float(r["unit_nav"]) / base * 100.0, 4)} for r in rows]
+                nav = _thin_path(raw)
         annual = []
         try:
             for row in reversed(periods_mod.period_rows(conn, code, "year", 6)["rows"]):
                 annual.append({"period": row["period"], "chain_return_pct": row["chain_return_pct"],
                                "partial": row["partial"]})
-        except Exception:                     # noqa: BLE001 —— 聚合失败不应拖垮对比
+        except Exception:                 # noqa: BLE001 —— 聚合失败不应拖垮对比
             annual = []
         econ = None
         s = series.get(code)
-        if s is not None and s.get("returns"):
-            win = s["win"]
-            wealth, peak, max_dd = 1.0, 1.0, 0.0
-            points = [{"date": win.base_date or win.rows[0].nav_date, "value": 100.0}]
-            for d, r in zip(win.return_dates or [], s["returns"]):
-                wealth *= (1.0 + r)
-                peak = max(peak, wealth)
-                max_dd = min(max_dd, wealth / peak - 1.0)
-                points.append({"date": d, "value": round(wealth * 100.0, 4)})
-            span = win.span_days
-            total = (wealth - 1.0) * 100.0
-            cagr = ((wealth ** (365.25 / span) - 1.0) * 100.0) if span > 0 and wealth > 0 else None
-            bc = {s.get("basis") or "none": len(s["returns"])}
-            proxy = bool(s.get("basis") in ("accum_proxy", "price_return_proxy"))
-            warnings = []
-            if proxy:
-                warnings.append("proxy_basis")
-            if win.dropped_obs:
-                warnings.append("dropped_obs:%d" % win.dropped_obs)
-            if win.reasons:
-                warnings.extend(win.reasons[:4])
-            step = max(1, math.ceil(len(points) / 260.0))
-            sampled = points[::step]
-            if sampled[-1] != points[-1]:
-                sampled.append(points[-1])
-            econ = {"start": points[0]["date"], "end": points[-1]["date"], "span_days": span,
-                    "total_return_pct": round(total, 4), "cagr_pct": round(cagr, 4) if cagr is not None else None,
-                    "mdd_pct": round(max_dd * 100.0, 4), "n_obs": len(s["returns"]),
-                    "basis": bc, "quality": "proxy" if proxy else ("partial" if win.dropped_obs or win.reasons else "primary"),
-                    "events_seen": len(win.return_dates or []), "events_applied": getattr(win, "events_applied", 0),
-                    "dropped": win.dropped_obs, "warnings": warnings, "points": sampled,
-                    "window_reasons": win.reasons}
+        if s is not None:
+            try:
+                econ = _econ_payload(s, start=common_start, end=end,
+                                     common_days=common_days, days=days)
+            except Exception as exc:       # noqa: BLE001
+                econ = {"valid": False, "verified": False, "quality": "invalid",
+                        "total_return_pct": None, "cagr_pct": None, "mdd_pct": None,
+                        "points": [], "reasons": ["economic_error:%s" % type(exc).__name__],
+                        "start": None, "end": None, "span_days": None, "n_obs": 0,
+                        "events_seen": 0, "events_applied": 0, "dropped": 0}
         items.append({
             "fcode": fund["fcode"], "name": fund["name"], "type_text": fund["type_text"],
             "company_name": fund["company_name"], "estab_date": fund["estab_date"],
@@ -368,9 +605,15 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
             "recurring_fee_pct": profile["recurring_fee_pct"] if profile else None,
             "cost": _cost_profile(profile, red_tiers),
             "benchmark_text": profile["benchmark_text"] if profile else None,
-            "board_label": label_board(pick["board"]) if pick else None,
-            "rank": pick["rank"] if pick else None,
-            "formal_score": pick["formal_score"] if pick else None,
+            "formal": bool(picks),
+            "formal_boards": formal_boards,
+            "board_label": (" / ".join(label_board(p["board"]) for p in picks)
+                            if picks else None),
+            "rank": primary["rank"] if primary else None,
+            "formal_score": primary["formal_score"] if primary else None,
+            "pick": ({"board": primary["board"], "board_label": label_board(primary["board"]),
+                      "rank": primary["rank"], "formal_score": primary["formal_score"]}
+                     if primary else None),
             "metrics": dict(metric) if metric else None,
             "mdd_3y": tail["mdd_dec"] if tail else None,
             "nav": nav, "annual": annual,

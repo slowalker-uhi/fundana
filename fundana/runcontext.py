@@ -182,11 +182,15 @@ def _context_id(run_id: str, business_date: str) -> str:
 def build(conn, cfg, run_id: str, business_date: str, types=None,
           min_coverage: float | None = None, lookback_days: int | None = None,
           config_hash: str | None = None,
-          not_before: str | None = None) -> dict[str, Any]:
+          not_before: str | None = None, refresh: bool = False) -> dict[str, Any]:
     """建立本轮运行上下文：基金池 + 有效净值日 + 覆盖率，append-only 落库。
 
     F-37（Stage 6.5）：`not_before` 是候选有效净值日的下界（当前已发布 nav_as_of）。
     自动 daily 路径必须传它；显式业务日的历史回放/修复路径传 None 才能选旧日期。
+
+    AUTO-GAP-01：`refresh=True` 表示同一 run 内补采命中后重建候选上下文——
+    同一 context_id 原位重算覆盖/证据（先删后插），不产生第二条候选记录；
+    已链接的 screen_run 尚未发生（重建发生在筛选之前）。
     """
     from . import freshness
 
@@ -194,8 +198,13 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
     if _has_table(conn, CONTEXT_V2):
         existing = conn.execute("SELECT * FROM run_context_v2 WHERE run_id=?",
                                 (run_id,)).fetchone()
-        if existing:
+        if existing and not refresh:
             return _ctx_from_row(conn, dict(existing))
+        if existing and refresh:
+            conn.execute("DELETE FROM run_context_v2 WHERE run_id=?", (run_id,))
+            if _has_table(conn, "universe_scope_v2"):
+                conn.execute("DELETE FROM universe_scope_v2 WHERE context_id=?", (ctx_id,))
+            conn.commit()
 
     lookback = lookback_days or freshness.DEFAULT_LOOKBACK_DAYS
     need = (min_coverage if min_coverage is not None

@@ -36,6 +36,15 @@
 - **DATA-FRESH-01 / DATA-METRIC-01**：每个应披露交易日自动推进最新净值 -> 当前可信指标 ->
   当日业务报告；全市场发布门禁不阻止单基金最新可信指标更新；正式榜只在全部门通过时更新，
   节假日/未到披露时点不得制造净值或假发布。发布恢复后自然 3/3 与策略研究仍独立验收。
+- **DAILY-REPORT-01 / STATUS-REPORT-01（Stage 6.25 起）**：每日报告必须记录 `daily_run_id /
+  screen_run_id / context_id` 与完整 8 榜；状态展示区分「最新 daily 候选覆盖」与「正式发布冻结快照」，
+  不得用旧 screen_run 的合格结论覆盖当前候选状态；报告写 `runs/<run>` 不可变 + `latest` 单调。
+- **AUTO-GAP-01（Stage 6.26 起）**：缺口发现/补采独立于 qualified `nav_as_of`，每键有界重试
+  （目标日 ≤2 次）+ 单轮预算，补采解决后重建候选上下文再评估门禁；不得因覆盖不足把缺口补采和门禁一起跳过。
+- **ECON-PATH-01（Stage 6.26 起）**：对比/详情回撤/指标计算共用 `build_window/resolve_returns` 有效性
+  合同（fatal reasons、unconfirmed_steps、events_error 不出数）；图表使用真实日期轴；前端不得自算经济路径。
+- **REPO-REVIEW-01**：每轮开始与结束用真实 `git ls-remote`、`gh api` 查询主分支 commit、release/tag peeled、
+  CI run 与制品 sha；交付 `code_review_stageNNN.zip` 或等价证据，区分已审/未审范围；旧失败记录不得抹除。
 
 ## 4. 质量门禁不可降
 

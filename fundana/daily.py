@@ -161,16 +161,36 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         out = _run_inner(cfg, conn, types=types, force=force, business_date=business_date,
                          skip_publish=skip_publish, verbose=verbose, source=source,
                          lease=lease)
+        # STATUS-REPORT-01：先归一化结果身份（daily_run_id / screen_run_id），
+        # 早退路径（覆盖门禁跳过、无实质变化、held 等）也必须有正确身份，
+        # 报告不得把 daily run 当成 screen run 或沿用上一轮成功 run。
+        _rid = str(out.get("run_id") or "")
+        _screen_id = out.get("screen_run_id")
+        _daily_id = out.get("daily_run_id")
+        if _screen_id is None and _rid and (isinstance(out.get("screen"), dict)
+                                            or "-screen-" in _rid):
+            _screen_id = _rid
+        if _screen_id is None:
+            for _st in (out.get("stages") or []):
+                if (_st.get("stage") == "screen" and _st.get("ok")
+                        and str(_st.get("run_id") or "")):
+                    _screen_id = _st.get("run_id")
+                    break
+        if _daily_id is None and _rid and _rid != _screen_id:
+            _daily_id = _rid
+        out["daily_run_id"] = _daily_id
+        out["screen_run_id"] = _screen_id
+        # DAILY-REPORT-01：每轮 daily 结束都写本轮业务报告（独立于正式 publication）。
+        # 必须在日更 lease 内生成：否则较慢的旧轮次在释放锁后可能覆盖较新报告。
+        try:
+            from . import daily_report
+            rep = daily_report.generate(
+                cfg, conn, business_date=business_date or db.today_cn(), result=out)
+            say("本轮业务报告：%s（%s）" % (rep.get("business_date"), rep.get("kind")))
+        except Exception as exc:                             # noqa: BLE001
+            say(f"本轮业务报告生成失败（不阻断日更）：{exc}")
     finally:
         lease.__exit__(None, None, None)
-    # DAILY-REPORT-01：每轮 daily 结束都写当日业务数据更新报告（独立于正式 publication）。
-    try:
-        from . import daily_report
-        rep = daily_report.generate(cfg, conn, business_date=business_date or db.today_cn(),
-                                    result=out)
-        say("每日业务报告：%s（%s）" % (rep.get("business_date"), rep.get("kind")))
-    except Exception as exc:                                # noqa: BLE001
-        say(f"每日业务报告生成失败（不阻断日更）：{exc}")
     return out
 
 
@@ -479,37 +499,10 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
             stages.append({"stage": "nav_backfill", "ok": False,
                            "error": str(exc)[:200]})
             say(f"净值回补失败（不阻断）：{exc}")
-    # P0-1 缺口队列：回补只覆盖候选池，剩下的单日缺口过去只活在日志里。
-    # 这里把"前后都有净值、只缺那一天"的 (基金, 交易日) 显式排队，先消费上一轮
-    # 的队列，再把本轮新发现的缺口入队；失败只记 stage，绝不阻断日更。
-    try:
-        gap_max = int(cfg.get("collect", "gap_queue_max", default=500))
-        gap_tries = int(cfg.get("collect", "gap_max_attempts", default=5))
-        # 先按真实披露日历给队列打状态（due/not_due/not_expected），再消费：
-        # 过去 63% 的重试发给了"本来就不该有净值"的日期（周更基金的非披露日）。
-        cal = ops_health.refresh_gap_states(conn, as_of=nav_date)
-        stages.append({"stage": "gap_calendar", "ok": True,
-                       "checked": cal["checked"], "by_state": cal["by_state"],
-                       "by_class": cal["by_class"]})
-        say(f"缺口日历：{cal['checked']} 条 → {cal['by_state']}")
-        consumed = ops_health.consume_gaps(
-            conn, lambda code: collect.collect_pzd_one(fetcher, code, business_date,
-                                                       force=True),
-            limit=gap_max, max_attempts=gap_tries)
-        # 新缺口在 run_context 建好之后再发现（要按应披露池 + 有效净值日算），
-        # 旧实现只在"整日覆盖 < 50%"时才发现缺口，缺 30 只但覆盖 96% 就永远不入队。
-        enqueued = 0
-        stats = ops_health.gap_stats(conn)
-        stages.append({"stage": "nav_gap_queue", "ok": True,
-                       "consumed": consumed, "enqueued": enqueued, "open": stats["open"],
-                       "oldest": stats["oldest_gap_date"],
-                       "by_state": stats.get("by_state")})
-        if consumed["attempted"]:
-            say(f"缺口队列：重试 {consumed['attempted']} 条，补上 {consumed['resolved']}，"
-                f"未解决 {stats['open']}（其中放弃重试 {stats['gave_up']}）")
-    except Exception as exc:                                 # noqa: BLE001
-        stages.append({"stage": "nav_gap_queue", "ok": False, "error": str(exc)[:200]})
-        say(f"缺口队列处理失败（不阻断）：{exc}")
+    # AUTO-GAP-01：缺口发现/补采已移到候选上下文建立之后（见下方 _gap_recovery_round），
+    # 与本轮真实目标日（快照 nav_date）绑定，不再依赖"已合格 as_of"；覆盖门禁早退前
+    # 也会执行同一轮补采并复评。这里不再提前消费队列，避免一轮重复请求/超出预算。
+
     # §13.1（Stage 6.9）：多源受控补缺。默认关闭（multi_source.<src>.enabled），
     # 打开后仍默认 dry_run。必须落在 run_context 之前 —— fuse 只写 nav 与
     # fusion_event、不重算指标；若在 metrics 之后再融合，本轮指标会漏掉新补的行，
@@ -551,6 +544,26 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         say(f"候选有效净值日 {as_of} 早于已发布 {published_nav}，本轮不推进：{detail['reason']}")
         return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
                 "reason": "candidate_before_published", "stages": stages}
+    # AUTO-GAP-01：目标日缺口发现 → 有界补采 → 重建候选 context → 复评门禁。
+    # 目标日 = 本轮快照的真实候选净值日（nav_date），绝不用旧正式日或系统"今天"。
+    # 即使本轮 as_of=None（覆盖不足）也执行；只消费到期待证缺口，not_due 不动。
+    target_date = str(nav_date)[:10]
+    rec = _gap_recovery_round(cfg, conn, fetcher, business_date=business_date,
+                              target_date=target_date, types=type_codes,
+                              context_id=ctx.get("context_id"), stages=stages, say=say)
+    if int(rec.get("resolved") or 0) > 0:
+        try:
+            ctx = runcontext.build(conn, cfg, run_id, nav_date, type_codes,
+                                   not_before=not_before, refresh=True)
+            as_of = ctx.get("nav_as_of")
+            stages.append({"stage": "gap_recovery_recontext", "ok": True,
+                           "context_id": ctx.get("context_id"),
+                           "target_date": target_date, "nav_as_of": as_of,
+                           "resolved": rec.get("resolved")})
+            say(f"补采命中 {rec.get('resolved')} 条，重建候选上下文：有效净值日 {as_of}")
+        except Exception as exc:                             # noqa: BLE001
+            stages.append({"stage": "gap_recovery_recontext", "ok": False,
+                           "error": str(exc)[:200]})
     # P0-1：选日合格 ≠ 允许发布。选日分母是 eligible（F-37），发布门槛认
     # 应披露池全量；两者不一致时安全等待披露，不拿口径把 90% 做上去。
     _sd = (ctx.get("coverage_report") or {}).get("should_disclose") or {}
@@ -662,19 +675,17 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     say(f"快照 {nav_date}：本类型写入 {snap['written']} 行（全市场 {snap['snapshot_rows']} 行），"
         f"基金池 {ctx.get('universe')} 只，有效净值日 {as_of}"
         f"（覆盖 {ctx.get('coverage_pct')}%）")
-    # C 批 F-06：按基金逐个发现缺口。旧实现只在"整交易日覆盖 < 50%"时才发现，
-    # 且要求基金前后都有净值——缺 30 只但整日覆盖 96%、或新基金还没净值，都不入队。
+    # C 批 F-06：按基金逐个发现缺口（目标日 + 历史 + 从未净值）。
+    # AUTO-GAP-01：发现与有界补采已在上方 _gap_recovery_round 完成并写入 stage
+    # gap_recovery；这里只保留一次幂等的补齐调用，覆盖补采后新写入行引起的池变化，
+    # 不再另开消费，避免重复请求与超出每轮预算。
     try:
-        gap_max = int(cfg.get("collect", "gap_queue_max", default=500))
         disc = ops_health.discover_gaps(
-            conn, cfg, nav_date, as_of=as_of, types=type_codes, limit=gap_max,
+            conn, cfg, nav_date, as_of=as_of or target_date, types=type_codes,
+            limit=int(cfg.get("collect", "gap_queue_max", default=500)),
             context_id=ctx.get("context_id"),
             lookback_days=int(cfg.get("collect", "gap_lookback_days", default=5)))
         stages.append({"stage": "nav_gap_discover", "ok": True, **disc})
-        if disc.get("enqueued"):
-            say(f"缺口发现：当天缺 {disc['missing_on_as_of']} 只，历史单日 "
-                f"{disc['historical_gap']} 条，从未净值 {disc['never_nav']} 只，"
-                f"新入队 {disc['enqueued']}")
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "nav_gap_discover", "ok": False, "error": str(exc)[:200]})
     if prev_max and as_of and as_of <= (prev_effective or ""):
@@ -1118,6 +1129,129 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                               publication_id=built["revision_id"], verbose=verbose,
                               fetcher=fetcher)
     return out
+
+
+def _gap_recovery_round(cfg, conn, fetcher, *, business_date: str, target_date: str,
+                        types=None, context_id: str | None = None,
+                        stages: list[dict[str, Any]] | None = None,
+                        say=None, batch_limit: int | None = None,
+                        max_attempts: int | None = None) -> dict[str, Any]:
+    """AUTO-GAP-01：以本轮真实候选净值日为目标日的有界缺口补采。
+
+    与旧实现的关键区别：目标日缺口发现不再以"本轮 as_of 已合格"为前提——
+    覆盖门禁在 check 之后才执行，所以即使本轮 as_of=None，也会先把目标日
+    应披露池里缺失的基金入队并做有限次补采，再重建候选上下文复评门禁。
+    - 目标日（target_date）：只消费 missing_on_as_of（同一天；not_due 由
+      refresh_gap_states 标记后会被 plan_gaps 跳过），最多 gap_recovery_batch 条、
+      每条最多 gap_target_max_attempts 次；
+    - 其余缺口：用剩余预算（round_cap - 已消费）按默认分类配额继续修复，避免
+      挤占旧历史缺口修复；
+    - 全程复用 nav_gap_queue 的 attempts / next_attempt_at / gave_up_at。
+    """
+    stages = stages if stages is not None else []
+    say = say or (lambda _msg: None)
+    collect_cfg = cfg.get("collect", default={}) or {}
+
+    def _int(key, fallback):
+        try:
+            return int(collect_cfg.get(key, fallback))
+        except Exception:                                    # noqa: BLE001
+            return fallback
+
+    queue_max = _int("gap_queue_max", 500)
+    batch = _int("gap_recovery_batch", 40) if batch_limit is None else int(batch_limit)
+    cap = _int("gap_recovery_round_cap", 100)
+    tries = _int("gap_max_attempts", 5) if max_attempts is None else int(max_attempts)
+    target_tries = _int("gap_target_max_attempts", 2)
+    lookback = _int("gap_lookback_days", 5)
+    batch = max(0, min(batch, cap))
+    target_tries = max(1, target_tries)
+    tries = max(1, tries)
+
+    rec: dict[str, Any] = {
+        "target_date": target_date, "business_date": business_date,
+        "budget": {"batch": batch, "round_cap": cap,
+                   "target_max_attempts": target_tries},
+        "enqueued": 0, "attempted": 0, "resolved": 0,
+        "still_missing": 0, "fetch_failed": 0,
+        "target": None, "other": None, "by_state": {}, "by_reason": {},
+        "skipped_states": {},
+    }
+
+    # 1) 发现：目标日 + 近几个交易日历史 + 从未净值（幂等入队）。
+    try:
+        disc = ops_health.discover_gaps(
+            conn, cfg, business_date, as_of=target_date, types=types,
+            limit=queue_max, context_id=context_id, lookback_days=lookback)
+        rec["enqueued"] = int(disc.get("enqueued") or 0)
+        rec["discover"] = disc
+    except Exception as exc:                                 # noqa: BLE001
+        rec["discover_error"] = str(exc)[:200]
+        say(f"缺口发现失败（不阻断）：{exc}")
+
+    # 2) 披露日法定状态：due 才补，not_due / not_expected 不碰。
+    try:
+        cal = ops_health.refresh_gap_states(conn, as_of=target_date)
+        rec["by_state"] = cal.get("by_state") or {}
+        rec["calendar"] = {k: cal.get(k) for k in ("checked", "updated", "by_class")}
+    except Exception as exc:                                 # noqa: BLE001
+        rec["calendar_error"] = str(exc)[:200]
+        say(f"缺口日历刷新失败（不阻断）：{exc}")
+
+    # 3) 目标日优先：只取 target_date 的 missing_on_as_of，attempts < target_tries。
+    if batch > 0:
+        try:
+            target = ops_health.consume_gaps(
+                conn,
+                lambda code: collect.collect_pzd_one(fetcher, code, business_date,
+                                                     force=True),
+                limit=batch, max_attempts=tries,
+                shares={"missing_on_as_of": 1.0},
+                include_never=False, gap_date=target_date,
+                attempts_below=target_tries)
+            rec["target"] = target
+            rec["attempted"] += int(target.get("attempted") or 0)
+            rec["resolved"] += int(target.get("resolved") or 0)
+            rec["still_missing"] += int(target.get("still_missing") or 0)
+            rec["fetch_failed"] += int(target.get("fetch_failed") or 0)
+            rec["skipped_states"] = target.get("plan", {}).get("skipped_states") or {}
+            for k, v in (target.get("by_reason") or {}).items():
+                rec["by_reason"][k] = rec["by_reason"].get(k, 0) + int(v or 0)
+        except Exception as exc:                             # noqa: BLE001
+            rec["target_error"] = str(exc)[:200]
+            say(f"目标日缺口补采失败（不阻断）：{exc}")
+
+    # 4) 旧历史/从未净值缺口：用剩余预算按默认配额继续修复。
+    rest = cap - rec["attempted"]
+    if rest > 0:
+        try:
+            other = ops_health.consume_gaps(
+                conn,
+                lambda code: collect.collect_pzd_one(fetcher, code, business_date,
+                                                     force=True),
+                limit=rest, max_attempts=tries,
+                exclude_gap_date=target_date)
+            rec["other"] = other
+            rec["attempted"] += int(other.get("attempted") or 0)
+            rec["resolved"] += int(other.get("resolved") or 0)
+            rec["still_missing"] += int(other.get("still_missing") or 0)
+            rec["fetch_failed"] += int(other.get("fetch_failed") or 0)
+            for k, v in (other.get("by_reason") or {}).items():
+                rec["by_reason"][k] = rec["by_reason"].get(k, 0) + int(v or 0)
+            for k, v in (other.get("plan", {}).get("skipped_states") or {}).items():
+                rec["skipped_states"][k] = rec["skipped_states"].get(k, 0) + int(v or 0)
+        except Exception as exc:                             # noqa: BLE001
+            rec["other_error"] = str(exc)[:200]
+            say(f"其它缺口补采失败（不阻断）：{exc}")
+
+    rec["ok"] = not any(rec.get(k) for k in
+                        ("discover_error", "calendar_error", "target_error", "other_error"))
+    stages.append({"stage": "gap_recovery", **rec})
+    say(f"缺口补采（目标日 {target_date}）：入队 {rec['enqueued']}，尝试 "
+        f"{rec['attempted']}（目标日 {int((rec['target'] or {}).get('attempted') or 0)}），"
+        f"补上 {rec['resolved']}，仍未补 {rec['still_missing']}，抓取失败 "
+        f"{rec['fetch_failed']}，日历 {rec['by_state']}")
+    return rec
 
 
 def _post_publish_independent(cfg, conn, run_id: str, as_of: str, screen_run: str | None,

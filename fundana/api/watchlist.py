@@ -187,6 +187,39 @@ def groups(conn) -> list[dict[str, Any]]:
     return [{"group_name": r["group_name"], "count": int(r["n"])} for r in rows]
 
 
+def rename_group(conn, old_name: str, new_name: str | None) -> int:
+    """整组改名（含把组内全部基金移到另一个已有组/未分组）。
+
+    分组不是独立实体表，没有空组：改名后要么并入目标组，要么落到未分组。
+    返回受影响的基金行数；旧组不存在返回 0（不删任何基金）。
+    """
+    if not has_group_cols(conn):
+        raise WatchlistError("当前数据库结构不支持分组（缺少 0080 迁移）")
+    old = (old_name or "").strip()
+    if not old:
+        raise WatchlistError("分组名不能为空")
+    new = (new_name or "").strip() or None
+    cur = conn.execute(
+        "UPDATE fund_watchlist SET group_name=?, updated_at=? WHERE group_name=?",
+        (new, db.now_iso(), old))
+    conn.commit()
+    return int(cur.rowcount or 0)
+
+
+def delete_group(conn, name: str) -> int:
+    """删除分组 = 组内基金移到未分组，不删基金。返回受影响的基金行数。"""
+    if not has_group_cols(conn):
+        raise WatchlistError("当前数据库结构不支持分组（缺少 0080 迁移）")
+    old = (name or "").strip()
+    if not old:
+        raise WatchlistError("分组名不能为空")
+    cur = conn.execute(
+        "UPDATE fund_watchlist SET group_name=NULL, updated_at=? WHERE group_name=?",
+        (db.now_iso(), old))
+    conn.commit()
+    return int(cur.rowcount or 0)
+
+
 def list_filtered(conn, formula_contract: str, group_name: str | None = None
                   ) -> list[dict[str, Any]]:
     items = list_items(conn, formula_contract)

@@ -30,6 +30,11 @@ collect:
   # 避免中间交易日的缺口只靠日志暴露、永远静默。
   gap_queue_max: 500        # 单轮消费上限（只重试队列里最老的缺口）
   gap_max_attempts: 5       # 单条缺口重试上限，超过即放弃但保留记录供健康页查看
+  # AUTO-GAP-01：目标日（本轮真实候选净值日）缺口补采预算。目标日首次缺口
+  # 单独一批优先消费，不被旧历史缺口抢占；整轮额外消费总上限 100 条。
+  gap_recovery_batch: 40
+  gap_recovery_round_cap: 100
+  gap_target_max_attempts: 2   # 目标日补偿轮对同一条缺口最多尝试 2 次
 multi_source:
   # D-60（Stage 6.10 §13.1）：备用源默认关闭。dj_nav 先以 dry_run 验证配置/预算/
   # 隔离/幂等，取得真实交易日证据后再切 dry_run: false；tx_nav 保持备用观察。

@@ -283,8 +283,12 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(body, dict):
             self._json(400, False, error={"code": "bad_request", "message": "请求体必须是 JSON 对象"})
             return
+        target = unquote(parsed.path[len(prefix):]).strip("/")
         try:
-            self._watchlist_update(parsed.path[len(prefix):].strip("/"), body)
+            if target.startswith("groups/"):
+                self._watchlist_group_update(target[len("groups/"):], body)
+            else:
+                self._watchlist_update(target, body)
         except Exception as exc:              # noqa: BLE001
             self._json(500, False, error={"code": "internal_error", "message": str(exc)})
 
@@ -298,8 +302,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json(401, False, error={"code": "unauthorized",
                                           "message": "需要 Authorization: Bearer <token>"})
             return
+        target = unquote(parsed.path[len(prefix):]).strip("/")
         try:
-            self._watchlist_remove(parsed.path[len(prefix):].strip("/"))
+            if target.startswith("groups/"):
+                self._watchlist_group_delete(target[len("groups/"):])
+            else:
+                self._watchlist_remove(target)
         except Exception as exc:              # noqa: BLE001
             self._json(500, False, error={"code": "internal_error", "message": str(exc)})
 
@@ -1404,7 +1412,12 @@ class Handler(BaseHTTPRequestHandler):
         raw_group = qs.get("group")
         group = None if raw_group is None else raw_group[0]
         fmt = (qs.get("fmt") or [""])[0].strip().lower()
+        q = ((qs.get("q") or [""])[0] or "").strip().lower()
         rows = watchlist_mod.list_filtered(conn, self._contract(), group)
+        if q:   # 池内搜索：代码或名称包含；页面过滤与 CSV 下载共用同一规则
+            rows = [r for r in rows
+                    if q in str(r.get("fcode") or "").lower()
+                    or q in str(r.get("name") or "").lower()]
         items = [self._watch_item(r) for r in rows]
         label = group or ""
         if fmt == "csv":
@@ -1461,6 +1474,39 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, False, error={"code": "not_found", "message": fcode})
             return
         self._json(200, True, {"removed": fcode})
+
+    def _watchlist_group_update(self, name: str, body) -> None:
+        """整组改名/移动：只改 group_name，不删基金；空串 = 移到未分组。"""
+        conn = db.connect(self.cfg)
+        nn = body.get("name")
+        if not isinstance(nn, str):
+            self._json(400, False, error={"code": "bad_request", "message": "name 必须为字符串"})
+            return
+        if len(nn.strip()) > 40:
+            self._json(400, False, error={"code": "bad_request", "message": "分组名最多 40 字"})
+            return
+        try:
+            moved = watchlist_mod.rename_group(conn, name, nn)
+        except watchlist_mod.WatchlistError as exc:
+            self._json(400, False, error={"code": "watchlist_rejected", "message": str(exc)})
+            return
+        if not moved:
+            self._json(404, False, error={"code": "not_found", "message": name})
+            return
+        self._json(200, True, {"renamed": name, "to": nn.strip() or None, "moved": moved})
+
+    def _watchlist_group_delete(self, name: str) -> None:
+        """删除分组 = 组内基金移到未分组，不删基金。"""
+        conn = db.connect(self.cfg)
+        try:
+            moved = watchlist_mod.delete_group(conn, name)
+        except watchlist_mod.WatchlistError as exc:
+            self._json(400, False, error={"code": "watchlist_rejected", "message": str(exc)})
+            return
+        if not moved:
+            self._json(404, False, error={"code": "not_found", "message": name})
+            return
+        self._json(200, True, {"deleted_group": name, "kept": moved})
 
     def _nav_rows(self, fcode: str, qs) -> None:
         """逐日净值明细：默认全历史，可用 start/end 收窄，分页返回。"""
@@ -1588,7 +1634,8 @@ class Handler(BaseHTTPRequestHandler):
         if days < 30 or days > 3650:
             self._json(400, False, error={"code": "bad_request", "message": "days 需在 [30,3650]"})
             return
-        self._json(200, True, insights_mod.drawdown_series(conn, fcode, days))
+        self._json(200, True, insights_mod.drawdown_series(
+            conn, fcode, days, cfg=self.cfg, contract=self._contract()))
 
     def _compare(self, qs) -> None:
         raw = (qs.get("codes") or [""])[0]
@@ -1829,25 +1876,43 @@ class Handler(BaseHTTPRequestHandler):
             "SELECT run_id, generation, publication_id FROM publication"
             " WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
         pub_run = cur_pub["run_id"] if cur_pub else None
+        # FIX-FORMAL-01（Stage 6.26）：只有当前 committed publication 的 run 里的
+        # screen_pick 才能标成"正式榜"。没有 publication 时，研究 run 的 pick/decision
+        # 不是正式结论，不能落到 labels.board/"正式榜 #N"；研究决策单独放 research_decision。
+        # 同一 run 内一只基金可能同时出现在多榜（核心/长期/观察），固定榜序取全部榜位，
+        # 不再用 LIMIT 1 按行序随便取一个。
+        from ..screen import thresholds as _screen_thr
+        _board_order = {b: i for i, b in enumerate(_screen_thr.ALL_BOARDS)}
+        picks_rows = []
+        if pub_run:
+            picks_rows = [dict(r) for r in conn.execute(
+                "SELECT board, rank, formal_score, confidence FROM screen_pick"
+                " WHERE fcode=? AND run_id=?", (fcode, pub_run)).fetchall()]
+            picks_rows.sort(key=lambda r: (_board_order.get(r.get("board"), 99),
+                                           r.get("rank") if r.get("rank") is not None else 10 ** 9,
+                                           str(r.get("board") or "")))
+        pick = picks_rows[0] if picks_rows else None
+        formal_boards = [{"board": p["board"],
+                          "board_label": labels_mod.label_board(p["board"]),
+                          "rank": p["rank"], "formal_score": p["formal_score"]}
+                         for p in picks_rows]
         if pub_run:
             decision = conn.execute(
                 "SELECT * FROM screen_decision WHERE fcode=? AND run_id=? LIMIT 1",
                 (fcode, pub_run)).fetchone()
-            pick = conn.execute(
-                "SELECT board, rank, formal_score, confidence FROM screen_pick"
-                " WHERE fcode=? AND run_id=? LIMIT 1", (fcode, pub_run)).fetchone()
             pick_history = conn.execute(
-                "SELECT board, rank, formal_score, run_id FROM screen_pick"
-                " WHERE fcode=? AND run_id<>? ORDER BY run_id DESC LIMIT 1",
+                "SELECT sp.board, sp.rank, sp.formal_score, sp.run_id FROM screen_pick sp"
+                " JOIN publication pb ON pb.run_id=sp.run_id AND pb.status='committed'"
+                " WHERE sp.fcode=? AND sp.run_id<>? ORDER BY pb.generation DESC LIMIT 1",
                 (fcode, pub_run)).fetchone()
         else:
-            decision = conn.execute(
-                "SELECT * FROM screen_decision WHERE fcode=? ORDER BY run_id DESC LIMIT 1",
-                (fcode,)).fetchone()
-            pick = conn.execute(
-                "SELECT board, rank, formal_score, confidence FROM screen_pick WHERE fcode=?"
-                " ORDER BY run_id DESC LIMIT 1", (fcode,)).fetchone()
+            decision = None
             pick_history = None
+        research_decision = conn.execute(
+            "SELECT run_id, layer_reached FROM screen_decision WHERE fcode=?"
+            " ORDER BY run_id DESC LIMIT 1", (fcode,)).fetchone()
+        if research_decision and pub_run and research_decision["run_id"] == pub_run:
+            research_decision = None
         # Stage 6.15 §6 P0：持仓必须绑定**单一报告期**。
         # 旧实现按 fcode 把 43 个季度的 pct_nav 加在一起 → 472007 详情环图中心显示
         # 2021.95%（rate 1391.46 + other 380.71 + convertible 249.78）。同期必须
@@ -1939,7 +2004,11 @@ class Handler(BaseHTTPRequestHandler):
                                "factors": factors_mod.latest(conn, fcode),
                                "quality_profile": quality_mod.profile(conn, self.cfg, fcode),
                                "decision": dict(decision) if decision else None,
+                               "research_decision": (dict(research_decision)
+                                                     if research_decision else None),
                                "pick": dict(pick) if pick else None,
+                               "formal_member": bool(picks_rows),
+                               "formal_boards": formal_boards,
                                "pick_history": dict(pick_history) if pick_history else None,
                                "publication_binding": ({"run_id": pub_run,
                                                         "generation": cur_pub["generation"],

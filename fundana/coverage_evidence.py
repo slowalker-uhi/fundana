@@ -342,100 +342,212 @@ def assess_publication(evidence: dict[str, Any], *, publication_id: str,
         "business_date": business_date,
     }
 
-def latest_status(conn, cfg=None) -> dict[str, Any]:
-    """当前对外状态：正式净值日 + 它是哪份证据证明的 + 是否合格（API/UI 单一来源）。
-
-    只读。没有发布或没有证据时照样返回结构，qualified=None 表示"无法证明"，
-    绝不用覆盖率数字暗示合格。
-    """
+def _evidence_state(ctx_row: dict[str, Any] | None, *, what: str) -> dict[str, Any]:
+    """校验一份候选/正式上下文的冻结覆盖证据，返回结构化状态（只读）。"""
     out: dict[str, Any] = {
-        "schema_version": SCHEMA_VERSION, "nav_as_of": None, "coverage_as_of": None,
-        "target_nav_date": None, "latest_observed_date": None, "business_date": None,
-        "qualified": None, "status": STATUS_UNVERIFIED, "blocked_by": [],
-        "evidence_id": None, "basis": None, "generation": None,
-        "publication_id": None, "run_id": None, "full_88": None, "due_97": None,
-        "legacy_90": None, "note": None,
+        "nav_as_of": None, "coverage_as_of": None, "target_nav_date": None,
+        "latest_observed_date": None, "qualified": None, "status": STATUS_UNVERIFIED,
+        "blocked_by": [], "evidence_id": None, "basis": None, "full_88": None,
+        "due_97": None, "legacy_90": None, "note": None,
     }
-    try:
-        run = conn.execute(
-            "SELECT run_id, business_date, nav_as_of, context_id FROM screen_run"
-            " WHERE nav_as_of IS NOT NULL ORDER BY business_date DESC, created_at DESC"
-            " LIMIT 1").fetchone()
-    except Exception:                                          # noqa: BLE001
-        run = None
-    if run is None:
-        out["note"] = "没有正式筛选轮（screen_run）"
-        return out
-    run = dict(run)
-    out.update({"run_id": run.get("run_id"), "business_date": run.get("business_date"),
-                "nav_as_of": run.get("nav_as_of")})
-    pub = None
-    try:
-        pub = conn.execute(
-            "SELECT publication_id, generation, nav_as_of, coverage_as_of,"
-            " coverage_evidence_id, coverage_pct, coverage_qualified, coverage_basis"
-            " FROM publication WHERE run_id=? ORDER BY generation DESC LIMIT 1",
-            (run.get("run_id"),)).fetchone()
-    except Exception:                                          # noqa: BLE001
-        pub = None
-    if pub is not None:
-        pub = dict(pub)
-        out.update({"publication_id": pub.get("publication_id"),
-                    "generation": pub.get("generation"),
-                    "coverage_as_of": pub.get("coverage_as_of"),
-                    "evidence_id": pub.get("coverage_evidence_id"),
-                    "basis": pub.get("coverage_basis"),
-                    "qualified": None if pub.get("coverage_qualified") is None
-                    else bool(pub.get("coverage_qualified"))})
-    ctx_id = run.get("context_id")
-    if not ctx_id:
-        out["note"] = "本轮没有运行上下文：无法证明净值日的覆盖资格"
+    if not ctx_row:
+        out["note"] = "%s没有运行上下文" % what
         out["qualified"] = False
         out["blocked_by"] = [BLOCK_MISSING]
         return out
-    try:
-        row = conn.execute(
-            "SELECT coverage_evidence_json, coverage_as_of, latest_observed_date"
-            " FROM run_context_v2 WHERE context_id=?", (ctx_id,)).fetchone()
-    except Exception:                                          # noqa: BLE001
-        row = None
-    if row is None:
-        out["note"] = "run_context_v2 没有该上下文"
-        out["qualified"] = False
-        out["blocked_by"] = [BLOCK_MISSING]
-        return out
-    row = dict(row)
-    raw = row.get("coverage_evidence_json")
+    ctx = dict(ctx_row)
+    out["nav_as_of"] = ctx.get("nav_as_of")
+    out["coverage_as_of"] = ctx.get("coverage_as_of")
+    out["latest_observed_date"] = ctx.get("latest_observed_date")
+    raw = ctx.get("coverage_evidence_json")
     if not raw:
-        out["note"] = "该上下文建于 0064 之前，没有冻结覆盖证据"
-        out["coverage_as_of"] = row.get("coverage_as_of")
-        out["latest_observed_date"] = row.get("latest_observed_date")
+        out["note"] = "%s上下文没有冻结覆盖证据" % what
         out["qualified"] = False
         out["blocked_by"] = [BLOCK_MISSING]
         return out
     try:
-        evidence = json.loads(raw)
+        evidence = json.loads(raw) if isinstance(raw, str) else raw
     except (TypeError, ValueError):
         out["note"] = "覆盖证据无法解析"
         out["qualified"] = False
         out["blocked_by"] = [BLOCK_MISSING]
         return out
-    res = verify(evidence, nav_as_of=run.get("nav_as_of"),
-                 business_date=run.get("business_date"))
+    if not isinstance(evidence, dict):
+        out["note"] = "覆盖证据格式不可识别"
+        out["qualified"] = False
+        out["blocked_by"] = [BLOCK_MISSING]
+        return out
+    # 未合格候选的 run_context_v2.nav_as_of 会被清空；用证据自身目标日校验门禁，
+    # 否则会把"覆盖不足"误报成"日期不一致"。
+    nav_for_check = ctx.get("nav_as_of") or evidence.get("target_nav_date")
+    res = verify(evidence, nav_as_of=nav_for_check,
+                 business_date=ctx.get("business_date"))
     out.update({
         "target_nav_date": evidence.get("target_nav_date"),
         "latest_observed_date": evidence.get("latest_observed_date"),
-        "coverage_as_of": evidence.get("target_nav_date"),
+        "coverage_as_of": evidence.get("target_nav_date") or ctx.get("coverage_as_of"),
         "evidence_id": evidence.get("evidence_id"),
         "qualified": bool(evidence.get("qualified")) and res["ok"],
-        "status": res["status"], "blocked_by": res["codes"] or evidence.get("blocked_by") or [],
+        "status": res["status"],
+        "blocked_by": res["codes"] or evidence.get("blocked_by") or [],
         "full_88": evidence.get("full_88"), "due_97": evidence.get("due_97"),
         "legacy_90": evidence.get("legacy_90"),
         "basis": (evidence.get("source_snapshot") or {}).get("policy_mode"),
     })
     if not res["ok"]:
-        out["note"] = ("证据目标日 %s 与发布净值日 %s 不一致"
-                       % (evidence.get("target_nav_date"), run.get("nav_as_of"))
+        out["note"] = ("证据目标日 %s 与上下文净值日 %s 不一致"
+                       % (evidence.get("target_nav_date"), ctx.get("nav_as_of"))
                        if BLOCK_DATE in res["codes"] else "覆盖证据未通过校验")
     return out
 
+
+def _candidate_context(conn) -> dict[str, Any] | None:
+    """最新一次已发生的 daily 轮及其候选上下文（不是旧正式 screen_run）。"""
+    run_row = None
+    try:
+        run_row = conn.execute(
+            "SELECT run_id, status, started_at, finished_at, notes, mode"
+            " FROM run WHERE mode='daily' ORDER BY started_at DESC, run_id DESC LIMIT 1"
+        ).fetchone()
+    except Exception:                                          # noqa: BLE001
+        run_row = None
+    ctx_row = None
+    try:
+        if run_row is not None:
+            run_row = dict(run_row)
+            ctx_row = conn.execute(
+                "SELECT context_id, run_id, screen_run_id, business_date, nav_as_of,"
+                " metric_as_of, coverage_evidence_json, coverage_as_of,"
+                " latest_observed_date, created_at, status"
+                " FROM run_context_v2 WHERE run_id=? LIMIT 1", (run_row["run_id"],)).fetchone()
+        else:
+            # 兼容：没有 run 表记录的历史库，退回最近一次构建的候选上下文。
+            ctx_row = conn.execute(
+                "SELECT context_id, run_id, screen_run_id, business_date, nav_as_of,"
+                " metric_as_of, coverage_evidence_json, coverage_as_of,"
+                " latest_observed_date, created_at, status"
+                " FROM run_context_v2 ORDER BY created_at DESC, context_id DESC LIMIT 1"
+            ).fetchone()
+    except Exception:                                          # noqa: BLE001
+        ctx_row = None
+    ctx = dict(ctx_row) if ctx_row is not None else None
+    if run_row is not None:
+        if ctx is None:
+            ctx = {"context_id": None, "run_id": run_row.get("run_id"),
+                   "screen_run_id": None, "business_date": None, "nav_as_of": None,
+                   "coverage_evidence_json": None, "created_at": None}
+        ctx["run_status"] = run_row.get("status")
+        ctx["started_at"] = run_row.get("started_at")
+        ctx["finished_at"] = run_row.get("finished_at")
+        ctx["run_notes"] = run_row.get("notes")
+    return ctx
+
+
+def _formal_publication(conn) -> dict[str, Any] | None:
+    """最新 committed 正式发布（冻结事实，不表示当前候选合格）。"""
+    try:
+        row = conn.execute(
+            "SELECT publication_id, generation, run_id, context_id, nav_as_of,"
+            " metric_as_of, created_at, coverage_as_of, coverage_evidence_id,"
+            " coverage_pct, coverage_qualified, coverage_basis"
+            " FROM publication WHERE status='committed'"
+            " ORDER BY generation DESC LIMIT 1").fetchone()
+    except Exception:                                          # noqa: BLE001
+        return None
+    if row is None:
+        return None
+    pub = dict(row)
+    out = {
+        "publication_id": pub.get("publication_id"),
+        "generation": pub.get("generation"),
+        "nav_as_of": pub.get("nav_as_of"),
+        "metric_as_of": pub.get("metric_as_of"),
+        "created_at": pub.get("created_at"),
+        "run_id": pub.get("run_id"),
+        "context_id": pub.get("context_id"),
+        "business_date": None,
+        "coverage_as_of": pub.get("coverage_as_of"),
+        "evidence_id": pub.get("coverage_evidence_id"),
+        "basis": pub.get("coverage_basis"),
+        "qualified": (None if pub.get("coverage_qualified") is None
+                      else bool(pub.get("coverage_qualified"))),
+        "status": (STATUS_QUALIFIED if pub.get("coverage_qualified")
+                   else (STATUS_UNQUALIFIED if pub.get("coverage_qualified") is not None
+                         else STATUS_UNVERIFIED)),
+        "full_88": None, "due_97": None, "legacy_90": None,
+        "frozen": True,
+        "note": "正式发布冻结快照（发布当时资格，不代表当前候选覆盖）",
+    }
+    try:
+        if pub.get("context_id"):
+            crow = conn.execute(
+                "SELECT business_date, coverage_evidence_json, latest_observed_date"
+                " FROM run_context_v2 WHERE context_id=?", (pub.get("context_id"),)).fetchone()
+            if crow is not None:
+                crow = dict(crow)
+                out["business_date"] = crow.get("business_date")
+                raw = crow.get("coverage_evidence_json")
+                ev = json.loads(raw) if raw else None
+                if isinstance(ev, dict):
+                    out["full_88"] = ev.get("full_88")
+                    out["due_97"] = ev.get("due_97")
+                    out["legacy_90"] = ev.get("legacy_90")
+    except Exception:                                          # noqa: BLE001
+        pass
+    return out
+
+
+def latest_status(conn, cfg=None) -> dict[str, Any]:
+    """当前对外状态：最新候选覆盖 + 正式冻结 + 证据（API/UI 单一来源）。
+
+    顶层字段以**最新一次已发生的 daily 轮及其候选上下文**为起点（不再从旧
+    screen_run 起算），并单独给出 `candidate` 与 `formal` 两段：
+      * candidate：最新候选覆盖资格、证据、目标日、阻塞原因与运行身份；
+      * formal：最新 committed 正式发布冻结的净值日/指标日/发布当时资格。
+    只读。没有发布或没有证据时照样返回结构，qualified=None 表示"无法证明"，
+    绝不用覆盖率数字暗示合格，也不用上次正式合格覆盖今天的候选。
+    """
+    candidate_ctx = _candidate_context(conn)
+    formal = _formal_publication(conn)
+    cand = _evidence_state(candidate_ctx, what="最新候选")
+    cand.update({
+        "scope": "candidate",
+        "run_id": (candidate_ctx or {}).get("run_id"),
+        "daily_run_id": (candidate_ctx or {}).get("run_id"),
+        "screen_run_id": (candidate_ctx or {}).get("screen_run_id"),
+        "context_id": (candidate_ctx or {}).get("context_id"),
+        "business_date": (candidate_ctx or {}).get("business_date"),
+        "created_at": (candidate_ctx or {}).get("created_at"),
+        "run_status": (candidate_ctx or {}).get("run_status"),
+        "started_at": (candidate_ctx or {}).get("started_at"),
+        "finished_at": (candidate_ctx or {}).get("finished_at"),
+        "run_notes": (candidate_ctx or {}).get("run_notes"),
+    })
+    if candidate_ctx is None:
+        cand["note"] = "没有已发生的 daily 候选运行"
+    elif not (candidate_ctx or {}).get("context_id"):
+        cand["note"] = ("最新 daily 轮 %s 尚未建立候选上下文（状态 %s）"
+                        % (candidate_ctx.get("run_id"),
+                           candidate_ctx.get("run_status")))
+    out: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION, "scope": "candidate",
+        "nav_as_of": cand.get("nav_as_of"), "coverage_as_of": cand.get("coverage_as_of"),
+        "target_nav_date": cand.get("target_nav_date"),
+        "latest_observed_date": cand.get("latest_observed_date"),
+        "business_date": cand.get("business_date"),
+        "qualified": cand.get("qualified"), "status": cand.get("status"),
+        "blocked_by": cand.get("blocked_by") or [],
+        "evidence_id": cand.get("evidence_id"), "basis": cand.get("basis"),
+        "generation": (formal or {}).get("generation"),
+        "publication_id": (formal or {}).get("publication_id"),
+        "run_id": cand.get("run_id"),
+        "daily_run_id": cand.get("daily_run_id"),
+        "screen_run_id": cand.get("screen_run_id"),
+        "context_id": cand.get("context_id"),
+        "full_88": cand.get("full_88"), "due_97": cand.get("due_97"),
+        "legacy_90": cand.get("legacy_90"),
+        "note": cand.get("note"),
+        "candidate": cand,
+        "formal": formal,
+    }
+    return out

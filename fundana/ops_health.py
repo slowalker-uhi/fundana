@@ -383,8 +383,14 @@ def _gap_rank_key(row: dict[str, Any], now: datetime) -> tuple:
 
 def plan_gaps(conn, limit: int = 200, *, now: datetime | None = None,
               shares: dict[str, float] | None = None,
-              include_never: bool = True) -> dict[str, Any]:
-    """按"分类配额 + 等待加权"挑本轮要回补的缺口，返回可审计的分配明细。"""
+              include_never: bool = True,
+              gap_date: str | None = None, exclude_gap_date: str | None = None,
+              attempts_below: int | None = None) -> dict[str, Any]:
+    """按"分类配额 + 等待加权"挑本轮要回补的缺口，返回可审计的分配明细。
+
+    AUTO-GAP-01：gap_date 把配额限定在某一目标日（目标日缺口优先、不许被历史
+    缺口挤掉）；exclude_gap_date / attempts_below 供"目标日额外重试 ≤N 次"使用。
+    """
     now = now or datetime.now(db.CN)
     stamp = now.isoformat(timespec="seconds")
     limit = max(1, int(limit))
@@ -414,6 +420,13 @@ def plan_gaps(conn, limit: int = 200, *, now: datetime | None = None,
                 skipped[state] = skipped.get(state, 0) + 1
                 continue
         if not include_never and r.get("reason") == "never_nav":
+            continue
+        gd = str(r.get("gap_date") or "")[:10]
+        if gap_date is not None and gd != str(gap_date)[:10]:
+            continue
+        if exclude_gap_date is not None and gd == str(exclude_gap_date)[:10]:
+            continue
+        if attempts_below is not None and int(r.get("attempts") or 0) >= int(attempts_below):
             continue
         eligible.append(r)
     share = dict(GAP_SHARES_DEFAULT)
@@ -629,14 +642,22 @@ def discover_gaps(conn, cfg, business_date: str, *, as_of: str | None = None,
 
 def consume_gaps(conn, fetch_one, *, limit: int = 200, max_attempts: int = 5,
                  now: datetime | None = None, backoff_base_min: int = 60,
-                 backoff_max_min: int = 24 * 60) -> dict[str, Any]:
+                 backoff_max_min: int = 24 * 60,
+                 shares: dict[str, float] | None = None,
+                 include_never: bool = True,
+                 gap_date: str | None = None,
+                 exclude_gap_date: str | None = None,
+                 attempts_below: int | None = None) -> dict[str, Any]:
     """按队列顺序重试缺口：fetch_one(fcode) 由调用方注入（通常是 pzd 单只抓取）。
 
     判定以库内事实为准：抓取成功但该日仍无 unit_nav，就不算解决，继续留在
     队列里并累加 attempts；到 max_attempts 后不再取用（记录保留给健康页）。
+    shares 可覆盖按 reason 的配额（AUTO-GAP-01 目标日优先时用）。
     """
     now = now or datetime.now(db.CN)
-    plan = plan_gaps(conn, limit, now=now)
+    plan = plan_gaps(conn, limit, now=now, shares=shares, include_never=include_never,
+                     gap_date=gap_date, exclude_gap_date=exclude_gap_date,
+                     attempts_below=attempts_below)
     rows = [r for r in plan["picked"] if int(r["attempts"] or 0) < max_attempts]
     stats = {"attempted": 0, "resolved": 0, "still_missing": 0, "fetch_failed": 0,
              "gave_up": 0, "by_reason": {},

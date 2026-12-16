@@ -327,6 +327,191 @@ async function main() {
       return codes.join(",");
     });
 
+    /* ── 5b. 对比页：核心对照表直接可见 + 周期选中态/地址栏 + 旧口径真实日期轴 ── */
+    await step("compare-core-and-dates", async () => {
+      await page.evaluate(() => { location.hash = "#/compare?codes=007001,007002&days=90"; });
+      await page.waitForFunction(() => {
+        const el = document.getElementById("cmp-body");
+        return !!el && el.innerText.indexOf("核心对照") >= 0 && el.innerText.indexOf("同窗累计收益") >= 0;
+      }, null, { timeout: 30000 });
+      const core = await page.evaluate(() => {
+        const body = document.getElementById("cmp-body");
+        const h = Array.from(body.querySelectorAll("h2")).find((x) => x.innerText.indexOf("核心对照") >= 0);
+        const card = h ? h.nextElementSibling : null;
+        const trs = card ? card.querySelectorAll("tbody tr") : [];
+        const rows = Array.from(trs).map((tr) => ((tr.querySelector("td") || {}).innerText || "").trim())
+          .filter(Boolean);
+        const pressed = Array.from(document.querySelectorAll("button.seg-btn"))
+          .filter((b) => String(b.getAttribute("onclick") || "").indexOf("cmpSetDays") >= 0
+            && b.getAttribute("aria-pressed") === "true")
+          .map((b) => b.innerText.trim());
+        const table = body.querySelector("details.cmp-table");
+        const chart = body.querySelector(".cmp-chart");
+        return {
+          rows, pressed,
+          coreVisible: !!(card && card.offsetParent !== null),
+          chartBeforeTable: !!(chart && table && (chart.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        };
+      });
+      assert(core.coreVisible, "核心对照表没有直接显示（被折叠）");
+      assert(core.rows.length === 6, "核心对照行数不是 6：" + JSON.stringify(core.rows));
+      assert(core.rows.indexOf("同窗累计收益") >= 0 && core.rows.indexOf("数据质量 / 依据") >= 0,
+        "核心对照缺少行：" + JSON.stringify(core.rows));
+      assert(JSON.stringify(core.pressed) === JSON.stringify(["3月"]), "周期选中态未反映 URL days=90：" + JSON.stringify(core.pressed));
+      assert(core.chartBeforeTable, "对比页图表应在专业指标表之前");
+      await page.click('button.seg-btn[onclick="cmpSetDays(365)"]');
+      await page.waitForFunction(() => location.hash.indexOf("days=365") >= 0, null, { timeout: 15000 });
+      await page.waitForFunction(() => {
+        const b = document.querySelector('button.seg-btn[onclick="cmpSetDays(365)"]');
+        return !!b && b.getAttribute("aria-pressed") === "true";
+      }, null, { timeout: 30000 });
+      await page.waitForFunction(() => {
+        const el = document.getElementById("cmp-body");
+        return !!el && el.innerText.indexOf("请求 365 天") >= 0;
+      }, null, { timeout: 30000 });
+      await page.evaluate(() => {
+        const d = document.querySelector("#cmp-body .cmp-chart details.inline-help");
+        if (d) d.open = true;
+      });
+      await page.click('button[data-basis="tr"]');
+      await page.waitForFunction(() => {
+        const b = document.querySelector('button[data-basis="tr"]');
+        return !!b && b.getAttribute("aria-pressed") === "true";
+      }, null, { timeout: 30000 });
+      await page.waitForFunction(() => !!document.querySelector("#cmp-svg path"), null, { timeout: 30000 });
+      const axis = await page.evaluate(() => {
+        const svg = document.getElementById("cmp-svg");
+        const dates = Array.from(svg.querySelectorAll("text")).map((t) => (t.textContent || "").trim())
+          .filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t));
+        return { dates, hasTip: !!document.getElementById("cmp-tip"),
+          pressed: (document.querySelector('button[data-basis="tr"]') || {}).getAttribute("aria-pressed") };
+      });
+      assert(axis.dates.length >= 2, "对比图横轴不是真实日期：" + JSON.stringify(axis.dates));
+      assert(axis.pressed === "true", "口径按钮选中态未切换");
+      assert(axis.hasTip, "对比图缺少悬停提示层 #cmp-tip");
+      observations.compareCore = { rows: core.rows, dates: axis.dates };
+      return core.rows.join("/") + " · 轴 " + axis.dates.join(",");
+    });
+
+    /* ── 5c. 自选（隔离 fixture 库）：添加/编辑/搜索/分组/CSV/对比/移除 ── */
+    await step("watchlist-journey", async () => {
+      /* 上一步对比页留下了 state.compareCodes（跨视图保留），清掉再从自选勾选。 */
+      await page.evaluate(() => { state.compareCodes = []; });
+      await page.evaluate(async () => {
+        const r = await fetch("/api/v1/watchlist");
+        const j = await r.json();
+        for (const it of ((j.data && j.data.items) || [])) {
+          await fetch("/api/v1/watchlist/" + encodeURIComponent(it.fcode), { method: "DELETE" });
+        }
+      });
+      await page.evaluate(() => { location.hash = "#/watchlist"; });
+      await page.waitForSelector("#watch-code", { timeout: 20000 });
+      await page.waitForFunction(
+        () => !document.querySelector("#watch-body .loading"), null, { timeout: 20000 });
+      for (const [code, note] of [["007001", "观察"], ["007002", "备选"]]) {
+        await page.fill("#watch-code", code);
+        await page.fill("#watch-note", note);
+        await page.fill("#watch-group", "组A");
+        await page.click('button:has-text("加入收藏")');
+        await page.waitForFunction((c) => {
+          const trs = Array.from(document.querySelectorAll("#watch-body tbody tr"));
+          return trs.some((tr) => (tr.innerText || "").indexOf(c) >= 0);
+        }, code, { timeout: 15000 });
+      }
+      await page.waitForFunction(() => document.querySelectorAll("#watch-body tbody tr").length === 2,
+        null, { timeout: 15000 });
+      const rowText = () => page.$$eval("#watch-body tbody tr",
+        (trs) => trs.map((t) => (t.innerText || "").replace(/\s+/g, " ")));
+      let rows = await rowText();
+      assert(rows.some((t) => t.indexOf("007001") >= 0 && t.indexOf("组A") >= 0 && t.indexOf("观察") >= 0),
+        "自选行缺 007001/组A/观察：" + JSON.stringify(rows));
+      assert(await page.$('#watch-groups button[data-k="named"][data-g="组A"]'), "分组按钮未出现：组A");
+      // 行内编辑备注：007001 → 保存 → 持久化
+      await page.evaluate(() => {
+        const tr = Array.from(document.querySelectorAll("#watch-body tbody tr"))
+          .find((x) => (x.innerText || "").indexOf("007001") >= 0);
+        const as = tr ? tr.querySelectorAll("td.watch-cell a") : [];
+        if (as[as.length - 1]) as[as.length - 1].click();
+      });
+      await page.waitForSelector("#watch-edit-note", { timeout: 10000 });
+      await page.fill("#watch-edit-note", "转债观察");
+      await page.click("#watch-body button.primary");
+      await page.waitForFunction(() => {
+        const tr = Array.from(document.querySelectorAll("#watch-body tbody tr"))
+          .find((x) => (x.innerText || "").indexOf("007001") >= 0);
+        return !!tr && tr.innerText.indexOf("转债观察") >= 0 && !document.getElementById("watch-edit-note");
+      }, null, { timeout: 15000 });
+      // 池内搜索
+      await page.fill("#watch-q", "007002");
+      await page.waitForFunction(() => document.querySelectorAll("#watch-body tbody tr").length === 1,
+        null, { timeout: 10000 });
+      rows = await rowText();
+      assert(rows[0].indexOf("007002") >= 0, "搜索过滤结果不符：" + rows[0]);
+      // CSV 导出（可见行 = 当前分组与搜索范围）
+      const [dl] = await Promise.all([
+        page.waitForEvent("download", { timeout: 30000 }),
+        page.click('button:has-text("导出 CSV")'),
+      ]);
+      const dlPath = path.resolve(ART, "watchlist_stage626.csv");
+      await dl.saveAs(dlPath);
+      const csvText = fs.readFileSync(dlPath, "utf8");
+      const csvLines = csvText.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+      assert(csvLines.length === 2, "自选 CSV 行数不符（表头+搜索命中 1 行）：" + csvLines.length);
+      assert(csvLines[0].indexOf("基金代码") >= 0, "自选 CSV 表头缺基金代码：" + csvLines[0].slice(0, 80));
+      assert(csvText.indexOf("007002") >= 0 && csvText.indexOf("007001") < 0, "自选 CSV 未跟随搜索过滤");
+      observations.watchCsv = { bytes: Buffer.byteLength(csvText, "utf8"), lines: csvLines.length };
+      await page.fill("#watch-q", "");
+      await page.waitForFunction(() => document.querySelectorAll("#watch-body tbody tr").length === 2,
+        null, { timeout: 10000 });
+      // 整组改名
+      page.once("dialog", (d) => d.accept("组B"));
+      await page.click('.watch-group-pill:has(button[data-g="组A"]) a:has-text("✎")');
+      await page.waitForSelector('#watch-groups button[data-k="named"][data-g="组B"]', { timeout: 15000 });
+      // 分组筛选
+      await page.click('#watch-groups button[data-g="组B"]');
+      await page.waitForFunction(() => location.hash.indexOf("group=") >= 0, null, { timeout: 10000 });
+      await page.waitForFunction(() => document.querySelectorAll("#watch-body tbody tr").length === 2,
+        null, { timeout: 10000 });
+      // 删除分组：基金保留为未分组
+      page.once("dialog", (d) => d.accept());
+      await page.click('.watch-group-pill:has(button[data-g="组B"]) a:has-text("×")');
+      await page.waitForFunction(() => !document.querySelector('#watch-groups button[data-g="组B"]'),
+        null, { timeout: 15000 });
+      await page.waitForFunction(() => document.querySelectorAll("#watch-body tbody tr").length === 2,
+        null, { timeout: 15000 });
+      rows = await rowText();
+      assert(rows.some((t) => t.indexOf("未分组") >= 0), "删除分组后基金未保留为未分组：" + JSON.stringify(rows));
+      // 从自选勾选 2 只 → 去对比 → 返回自选
+      await page.click('#watch-body tbody tr:has-text("007001") input.cmp');
+      await page.click('#watch-body tbody tr:has-text("007002") input.cmp');
+      const bar = await page.$eval("#cmp-bar", (el) => (el.innerText || "").replace(/\s+/g, " "));
+      assert(/已选\s*2\/3/.test(bar), "自选对比条未显示已选 2/3：" + bar);
+      await Promise.all([
+        page.waitForFunction(() => location.hash.indexOf("#/compare") === 0, null, { timeout: 15000 }),
+        page.click('#cmp-bar button:has-text("去对比")'),
+      ]);
+      await page.waitForFunction(() => {
+        const el = document.getElementById("cmp-body");
+        return !!el && el.innerText.indexOf("核心对照") >= 0;
+      }, null, { timeout: 30000 });
+      const back = await page.$eval("main a", (a) => a.textContent || "").catch(() => "");
+      assert(back.indexOf("返回我的自选") >= 0, "从自选进入对比页后缺少返回链接：" + back);
+      await Promise.all([
+        page.waitForFunction(() => location.hash.indexOf("#/watchlist") === 0, null, { timeout: 15000 }),
+        page.click('main a:has-text("返回我的自选")'),
+      ]);
+      await page.waitForFunction(() => document.querySelectorAll("#watch-body tbody tr").length === 2,
+        null, { timeout: 15000 });
+      // 移除收藏
+      await page.click('#watch-body tbody tr:has-text("007001") button:has-text("移除")');
+      await page.waitForFunction(() => {
+        const trs = Array.from(document.querySelectorAll("#watch-body tbody tr"));
+        return trs.length === 1 && (trs[0].innerText || "").indexOf("007001") < 0;
+      }, null, { timeout: 15000 });
+      observations.watchlist = { afterRemove: await rowText() };
+      return "添加2→编辑备注→搜索→CSV→改组名→分组筛选→删组保留→对比→返回→移除";
+    });
+
     /* ── 6. 移动 390×844：无横向溢出 + 关键列在首屏 ── */
     const mobile = await browser.newContext({
       viewport: { width: 390, height: 844 },

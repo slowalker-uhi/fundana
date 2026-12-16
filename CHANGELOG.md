@@ -6,6 +6,23 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.1.1] - 2026-12-16
+
+Stage 6.26：缺口补采与候选覆盖脱钩、可信经济对比与真实日期轴、自选分组/搜索工作流、每日状态报告 v2。
+
+### Fixed / Added
+- **AUTO-GAP-01**：daily 在候选上下文建立后执行有界缺口补采（`_gap_recovery_round`：discover → refresh_gap_states → 目标日优先补采 → 其余历史/从未披露）；目标日每键最多 2 次尝试、单轮预算 100；`plan_gaps/consume_gaps` 支持 `gap_date/exclude_gap_date/attempts_below`；有补采解决时重建 run_context_v2；`nav_gap_discover` 仅做幂等同步。
+- **ECON-PATH-01（后端）**：`/api/v1/compare` 与 `/funds/<code>/drawdown` 与 `compute_fund` 共用 `build_window/resolve_returns` 合同：fatal reasons / unconfirmed_steps / events_error 时不出数；返回 `valid/verified/quality`、`fatal_reasons`、真实日期点；共同窗口只取有效经济路径的基金；`events_seen = events_applied`；CAGR 用 `return_span_days`；正式榜成员只认当前 committed publication（`formal_boards`、`formal_member`，研究结论单独放 `research_decision`）。
+- **ECON-PATH-01（前端）**：对比页默认直接显示核心对照 6 行（同窗累计 / 同窗年化 / 同窗最大回撤同一收益路径 / 实际数据日期 / 数据质量依据 / 持有成本·费率·波动），专业 18 行与年度收益折叠；图表真实 UTC 日期轴、缺口断线、悬停 tooltip、口径切换同步选中态；3M/1Y/3Y 周期写入 URL 并同步按钮态；按代码或名称添加、去重与上限 3 提示、过期响应丢弃；自选→对比→返回自选保留分组。
+- **WATCHLIST-01**：自选行内编辑备注/分组（失败保留输入可重试）、搜索框且 CSV 跟随搜索过滤、分组整组改名/删除（基金保留为未分组）；新 API `PATCH/DELETE /api/v1/watchlist/groups/<name>`、`GET /api/v1/watchlist?q=`。
+- **STATUS-REPORT-01**：`coverage_evidence.latest_status` 以最新 daily 候选 run_context 为准（`scope=candidate`，发布冻结快照在 `formal`）；`daily_report.py` 重写为 `daily-data-report-v2`：run 身份、候选覆盖、gap_recovery、business_status 8 态、跨日 changes（真实 board enter/exit）、`runs/<run>` 不可变 + `daily_update`/`latest` 单调守卫；日报生成在 daily lease 内完成；报告卡/概览状态栏/榜单页读候选覆盖；`fundHero`/`pick` 只展示真实 committed 成员。
+- 配置：`collect.gap_recovery_batch=40`、`gap_recovery_round_cap=100`、`gap_target_max_attempts=2`；`runcontext.build(..., refresh=True)`。
+
+### 验证
+- 隔离 fixture 真实浏览器 13/13 通过（含 `compare-core-and-dates`、`watchlist-journey`、移动端无横向溢出、0 page error）。
+- 本地定向后端 62 tests OK（`tests.test_stage626` + `test_watchlist` + `test_stage621_watchlist` + `test_ops_health` + `test_daily`）；`compileall`、`check_ui_contract`、`node --check` 通过。
+- CI 全量、生产部署与验收结果见 Stage 6.26 交付记录。
+
 ## [1.1.0] - 2026-12-16
 
 Stage 6.25：正式身份修复、可信对比经济路径、核心导出、每日报告身份与严格覆盖复核。

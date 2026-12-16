@@ -25,6 +25,7 @@ const state = {
   navEnd: "",
   watchCodes: new Set(),
   compareCodes: [],
+  compareDays: 365,
   /* D-154：自选工作台的分组筛选与排序。watchGroup 三态：undefined=全部、""=未分组、名字=该组。 */
   watchGroup: undefined, watchSort: "annual_1y", watchOrder: "desc",
   lockup: "", lockBucket: "", lockOffset: 0, dedupe: false, decisionCache: null,
@@ -160,14 +161,16 @@ function coverageParts(cov, legacy) {
       title: "后端未返回 coverage 结构，暂按 nav.effective_date / coverage_pct 旧口径显示；部署后自动切换" };
   }
   let title = "evidence_id " + String(c.evidence_id || "—").slice(0, 8) +
-    " · 状态 " + (c.status || "—") + (c.generation == null ? "" : " · generation " + c.generation);
+    " · 候选状态 " + (c.status || "—") + (c.generation == null ? "" : " · 正式 generation " + c.generation);
   if (c.note) title += " · " + c.note;
   if (c.qualified === true || c.status === "qualified") {
-    return { text: "正式净值日 " + (c.nav_as_of || "—") + " · 覆盖 " + coveragePct(c.full_88) +
-      "（到期 " + coveragePct(c.due_97) + "）· 状态：合格", legacy: false, status: "qualified", title: title };
+    return { text: "当前候选净值日 " + (c.nav_as_of || c.target_nav_date || "—") +
+      " · 覆盖 " + coveragePct(c.full_88) + "（到期 " + coveragePct(c.due_97) + "）· 候选状态：合格",
+      legacy: false, status: "qualified", title: title };
   }
-  return { text: "正式净值日 " + (c.nav_as_of || "—") + " · 状态：" +
-    (COVERAGE_STATUS_CN[c.status] || c.status) + coverageBlockedText(c),
+  return { text: "当前候选净值日 " + (c.nav_as_of || c.target_nav_date || "—") + " · 候选状态：" +
+    (COVERAGE_STATUS_CN[c.status] || c.status) + coverageBlockedText(c) +
+    (c.formal && c.formal.nav_as_of ? " · 正式发布净值日 " + c.formal.nav_as_of + "（冻结）" : ""),
     legacy: false, status: c.status, title: title };
 }
 function coverageHtml(parts) {
@@ -191,7 +194,8 @@ function holdBannerText(hold) {
   return "正式榜暂停更新 · 最新数据与基金指标照常每日更新";
 }
 function markHeldStatus(text) {
-  return String(text || "").replace("状态：合格", "状态：发布当时通过 · 当前暂停更新");
+  return String(text || "").replace("候选状态：合格", "发布当时通过 · 当前暂停更新")
+    .replace("状态：合格", "状态：发布当时通过 · 当前暂停更新");
 }
 
 /* 榜单 meta 没有 coverage，单独取一次并缓存（404 时留 null，页面降级） */
@@ -226,6 +230,25 @@ function coverageEvidenceText(cov) {
   return { text: "未验证", cls: "warn", why: coverageBlockedText(cov) };
 }
 
+/* STATUS-REPORT-01：页面上的"更新状态"不再只看 hold.active。
+   主题是「当前候选覆盖证据」：候选不合格/未就绪时明确说"待更新/未就绪"，
+   不把「已暂停」或「上次发布合格」当成当前正常。 */
+function updateStatusInfo(cov, hold) {
+  if (hold && hold.active) {
+    return { text: "正式榜已暂停（数据与指标照常更新）", cls: "warn",
+             why: "hold: " + (hold.reason || "") };
+  }
+  if (!cov) return { text: "状态未知（覆盖证据不可用）", cls: "warn", why: "" };
+  if (cov.qualified === true || cov.status === "qualified")
+    return { text: "当前候选覆盖合格", cls: "good", why: "coverage.status=qualified" };
+  if (cov.status === "unqualified")
+    return { text: "正式榜待更新（当前候选覆盖未达门槛）", cls: "warn",
+             why: coverageBlockedText(cov) };
+  if (cov.status === "stale_evidence")
+    return { text: "覆盖证据过期，等待更新", cls: "warn", why: coverageBlockedText(cov) };
+  return { text: "覆盖证据未就绪，等待更新", cls: "warn", why: coverageBlockedText(cov) };
+}
+
 function frozenValueText(d) {
   if (d.frozen_value == null) {
     return d.frozen === true ? "已冻结（值缺失）" : (d.frozen === false ? "未冻结" : "—");
@@ -235,10 +258,13 @@ function frozenValueText(d) {
   return String(v);
 }
 
-function statusBarHtml(cov, ds) {
+function statusBarHtml(cov, ds, hold) {
   const pub = (ds && ds.publication) || {};
-  const navAsOf = pub.nav_as_of || (cov && cov.nav_as_of) || null;
-  const metricAsOf = pub.metric_as_of || null;
+  const formal = (cov && cov.formal) || {};
+  /* cov 顶层是「当前候选上下文」的覆盖证据，formal 才是发布冻结快照；
+     正式榜单日期只能取 pub / formal，不能拿候选日期回填。 */
+  const navAsOf = pub.nav_as_of || formal.nav_as_of || null;
+  const metricAsOf = pub.metric_as_of || formal.metric_as_of || null;
   /* 最新可靠数据日 / 当前指标日来自数据集清单（当前库内可用日期），
      与上面的「发布冻结」日期分开显示，不再把净值日当指标日。 */
   const liveDs = (ds && ds.datasets) || [];
@@ -247,19 +273,22 @@ function statusBarHtml(cov, ds) {
   const full = cov && cov.full_88;
   const due = cov && cov.due_97;
   const ev = coverageEvidenceText(cov);
+  const upd = updateStatusInfo(cov, hold);
   const bits = [];
   bits.push('<span><span class="status-key">最新可靠数据日</span> ' + esc(liveNav || "未提供") + "</span>");
   bits.push('<span><span class="status-key">当前指标日</span> ' + esc(liveMetric || "未提供") + "</span>");
   bits.push('<span><span class="status-key">上次正式榜单日</span> ' + esc(navAsOf || "未发布") + "</span>");
   bits.push('<span><span class="status-key">榜单指标日</span> ' +
     (metricAsOf ? esc(metricAsOf) + '<span class="status-key">（发布冻结）</span>' : "未发布") + "</span>");
-  let covTxt = (full && full.pct != null) ? "覆盖 " + fmtNum(full.pct, 2) + "%" : "覆盖 未就绪";
+  let covTxt = (full && full.pct != null) ? "当前候选覆盖 " + fmtNum(full.pct, 2) + "%" : "当前候选覆盖 未就绪";
   const paren = [];
   if (due && due.pct != null) paren.push("到期 " + fmtNum(due.pct, 2) + "%");
+  if (cov && cov.target_nav_date) paren.push("目标日 " + esc(String(cov.target_nav_date)));
   if (cov && cov.status) paren.push(esc(String(cov.status)));
   if (paren.length) covTxt += "（" + paren.join("，") + "）";
   bits.push("<span>" + covTxt + "</span>");
-  bits.push('<span class="badge ' + ev.cls + '" title="' + esc(ev.why || "") + '">证据 ' + esc(ev.text) + "</span>");
+  bits.push('<span class="badge ' + ev.cls + '" title="' + esc(ev.why || "") + '">候选覆盖证据 ' + esc(ev.text) + "</span>");
+  bits.push('<span class="badge ' + upd.cls + '" title="' + esc(upd.why || "") + '">更新状态 ' + esc(upd.text) + "</span>");
 
   const list = (ds && ds.datasets) || [];
   const detailRows = list.map(function (d) {
@@ -294,6 +323,13 @@ function statusBarHtml(cov, ds) {
         return '<span class="badge warn" title="' + esc(c) + '">' + esc(COVERAGE_BLOCKED_CN[c] || c) + "</span>";
       }).join("") + "</div>" : "";
   const noteHtml = (cov && cov.note) ? '<p class="status-note">' + esc(cov.note) + "</p>" : "";
+  const formalEv = formal && formal.status ? coverageEvidenceText(formal) : null;
+  const formalHtml = formalEv
+    ? '<p class="status-note">正式发布冻结证据（仅代表发布当时）：' + esc(formalEv.text) +
+      (formal.nav_as_of ? " · 净值日 " + esc(formal.nav_as_of) : "") +
+      (formal.generation != null ? " · generation " + esc(String(formal.generation)) : "") +
+      (formal.note ? " · " + esc(formal.note) : "") + "</p>"
+    : "";
   const metaBits = [];
   if (cov && cov.generation != null) metaBits.push("generation " + cov.generation);
   if (pub.generation != null && (!cov || cov.generation !== pub.generation)) metaBits.push("发布 generation " + pub.generation);
@@ -302,7 +338,7 @@ function statusBarHtml(cov, ds) {
   if (ds && ds.business_date) metaBits.push("业务日 " + ds.business_date);
   return '<div class="status-bar" id="status-bar" title="' + esc(metaBits.join(" · ")) + '">' +
     '<div class="status-line">' + bits.join('<span class="status-dot">·</span>') + "</div>" +
-    blockedHtml + noteHtml + warnHtml +
+    blockedHtml + noteHtml + formalHtml + warnHtml +
     '<details class="status-details"><summary>数据口径明细（' +
       (list.length ? list.length + " 个数据集" : "接口未就绪") + "）</summary>" + details + "</details></div>";
 }
@@ -356,6 +392,7 @@ async function toggleWatch(code, source, btn) {
     if (on) {
       await api("/watchlist/" + encodeURIComponent(fcode), { method: "DELETE" });
       state.watchCodes.delete(fcode);
+      state.compareCodes = (state.compareCodes || []).filter(function (x) { return x !== fcode; });
       if (btn) { btn.textContent = "☆"; btn.classList.remove("on"); btn.title = "加入自选"; }
       toast("已取消收藏 " + fcode);
     } else {
@@ -1288,6 +1325,10 @@ async function route() {
     if (params.get("style")) state.style = params.get("style");
     if (params.get("q")) state.q = params.get("q");
     if (params.get("codes")) state.compareCodes = params.get("codes").split(",").filter(Boolean).slice(0, 3);
+    if (params.get("days")) {
+      var _cd = Number(params.get("days"));
+      if (_cd === 90 || _cd === 365 || _cd === 1095) state.compareDays = _cd;
+    }
     if (params.get("tab")) state.fundTabParam = params.get("tab");
     if (params.get("dedupe")) state.dedupe = params.get("dedupe") !== "0";
     if (params.get("sort")) {
@@ -1301,6 +1342,16 @@ async function route() {
     } else if (pathPart.split("/")[0] === "rankings") {
       loadSortPrefs();   /* 地址栏没带排序时，用这个榜上次的排序 */
     }
+  }
+  /* 自选分组从地址栏恢复（刷新/从对比返回保持同一分组）；对比页保留返回自选的来源。 */
+  if (pathPart === "watchlist") {
+    const gp = queryPart ? new URLSearchParams(queryPart) : null;
+    state.watchGroup = gp && gp.has("group") ? gp.get("group") : undefined;
+  }
+  if (pathPart === "compare") {
+    const cp = queryPart ? new URLSearchParams(queryPart) : null;
+    state.cmpReturn = (cp && cp.get("from") === "watchlist")
+      ? { view: "watchlist", group: cp.has("group") ? cp.get("group") : null } : null;
   }
   const [view, arg] = pathPart.split("/");
   state.view = VIEWS[view] ? view : "rankings";
@@ -1326,7 +1377,7 @@ async function route() {
 
 /* ── 概览 ───────────────────────────────────────────── */
 async function renderOverview() {
-  const [ovRes, stRes, pub, mkRes, statusCov, statusDs] = await Promise.all([
+  const [ovRes, stRes, pub, mkRes, statusCov, statusDs, hold] = await Promise.all([
     api("/overview"),
     api("/stats/storage"),
     api("/publications/current").catch(() => ({ data: null })),
@@ -1334,6 +1385,7 @@ async function renderOverview() {
     /* F-84：概览状态栏只读这两个接口，日期不从 MAX(nav_date)/今日/榜单回填 */
     getCoverage(),
     getDatasets(),
+    getHold(),
   ]);
   const ov = ovRes.data;
   const nav = ov.nav || {};
@@ -1350,12 +1402,12 @@ async function renderOverview() {
   const distMax = Math.max(1, ...dist.map((d) => d.count));
   const mkStyles = ((mk && mk.styles) || []).slice().sort((a, b) => b.n - a.n);
   $main.innerHTML =
-    statusBarHtml(statusCov, statusDs) +
+    statusBarHtml(statusCov, statusDs, hold) +
     '<div class="hero"><div class="hero-main">' +
       '<div class="hero-kicker">债券型基金研究台</div>' +
       '<h1>全市场债券基金，先看横截面再看个体</h1>' +
       /* 日期与覆盖证据统一由顶部状态栏给出，hero 不再拼第二份，避免两处日期打架 */
-      '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只 · 日期与覆盖以「发布冻结」为准</p>' +
+      '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只 · 正式榜位与发布冻结日期见下方；覆盖状态是当前候选口径</p>' +
       /* run_id / generation 是排障信息，降级为折叠副标题，不占主位（Stage 6.14 §9.5） */
       '<details class="hero-meta"><summary>运行信息（run_id / generation）</summary>' +
         '<div class="mono small">' + esc(ov.screen_run ? ov.screen_run.run_id : "无筛选运行") +
@@ -1438,6 +1490,7 @@ function heroKv(label, value, source, tone) {
 }
 function overviewHeroSide(pub, cov, ds) {
   const p = pub || {};
+  const formal = (cov && cov.formal) || {};
   const ev = coverageEvidenceText(cov);
   const full = cov && cov.full_88;
   const due = cov && cov.due_97;
@@ -1462,16 +1515,18 @@ function overviewHeroSide(pub, cov, ds) {
     dsCount.other ? dsCount.other + " 其他" : ""
   ].filter(Boolean).join(" / ") : "";
   return '<div class="hero-side" aria-label="发布口径与覆盖状态">' +
-    heroKv("已发布净值日", esc(p.nav_as_of || (cov && cov.nav_as_of) || "未提供"), "publication.nav_as_of") +
-    heroKv("指标日（发布冻结）", esc(p.metric_as_of || "未提供"), "publication.metric_as_of") +
-    heroKv("覆盖 / 到期",
+    heroKv("已发布净值日", esc(p.nav_as_of || formal.nav_as_of || "未提供"), "publication.nav_as_of") +
+    heroKv("指标日（发布冻结）", esc(p.metric_as_of || formal.metric_as_of || "未提供"), "publication.metric_as_of") +
+    heroKv("当前候选净值日", esc((cov && cov.nav_as_of) || (cov && cov.target_nav_date) || "未提供"),
+      "coverage.nav_as_of（候选）") +
+    heroKv("候选覆盖 / 到期",
       (full && full.pct != null ? fmtNum(full.pct, 2) + "%" : "未提供") + " / " +
       (due && due.pct != null ? fmtNum(due.pct, 2) + "%" : "未提供"),
       "coverage.full_88 / due_97") +
     heroKv("数据集",
       list.length ? fmtInt(list.length) + " 个" + (staleN ? " · " + fmtInt(staleN) + " 个异常" : "") : "未提供",
       (dsDetail ? dsDetail + " · " : "") + (maxLag == null ? "" : "最大滞后 " + fmtInt(maxLag) + " 天")) +
-    '<div class="hero-kv"><span class="hero-kv-label">覆盖证据</span>' +
+    '<div class="hero-kv"><span class="hero-kv-label">候选覆盖证据</span>' +
       '<span class="badge ' + ev.cls + '" title="' + esc(ev.why || "") + '">' + esc(ev.text) + "</span>" +
       '<span class="hero-kv-src">coverage.status</span></div>' +
     "</div>";
@@ -1602,7 +1657,15 @@ function renderCompareBar() {
     (n >= 2 ? ' <button class="primary small" onclick="goCompare()">去对比</button>' : "");
 }
 
-function goCompare() { location.hash = "#/compare?codes=" + state.compareCodes.join(","); }
+function goCompare() {
+  var q = "codes=" + state.compareCodes.join(",");
+  if (state.view === "watchlist") {
+    var g = watchGroupParam();
+    q += "&from=watchlist";
+    if (g !== null) q += "&group=" + encodeURIComponent(g);
+  }
+  location.hash = "#/compare?" + q;
+}
 
 var METRIC_FLAG_LABELS = { amortized_cost: "摊余成本/定开", zero_risk: "零风险净值",
   sparse_nav: "稀疏净值", stale_nav: "过期净值" };
@@ -2315,7 +2378,9 @@ async function loadRankings() {
     if (el) {
       var bits = [];
       const hold = await getHold();
-      const covParts = coverageParts(await getCoverage(), { nav_as_of: meta.nav_as_of });
+      const cov = await getCoverage();
+      const covParts = coverageParts(cov, { nav_as_of: meta.nav_as_of });
+      const upd = updateStatusInfo(cov, hold);
       const cur = meta.freshness_current || {};
       /* 当前日期口径以数据集清单为准（nav/metric_daily 的实际最新日）；
          freshness_current 是旧 90% 有效日口径，在全量 88% 政策下会回退到旧日。 */
@@ -2337,7 +2402,7 @@ async function loadRankings() {
       bits.push("当前指标日 " + liveMetric);
       bits.push("上次正式榜单日 " + (meta.nav_as_of || "—") +
         (meta.generation ? "（第 " + meta.generation + " 版）" : ""));
-      bits.push(hold && hold.active ? "更新状态：正式榜暂停，数据与指标照常更新" : "更新状态：正常");
+      bits.push("更新状态：" + upd.text);
       if (hold && hold.active) bits.push(holdBannerText(hold));
       bits.push(covParts.text);
       if (meta.freshness_status && meta.freshness_status !== "ok") bits.push("新鲜度 " + meta.freshness_status);
@@ -2548,8 +2613,16 @@ function fundHeroSide(d) {
     else if (d.pick) { riskTxt = "正式入榜"; riskTone = "good"; }
     else if ((d.decision || {}).passed) { riskTxt = "通过筛选"; riskTone = "good"; }
     else if ((d.decision || {}).layer_reached) { riskTxt = "筛选未通过（最远 " + (d.decision || {}).layer_reached + "）"; riskTone = "warn"; }
+    else if (!d.decision && d.research_decision) {
+      riskTxt = "尚未正式发布（研究筛选：最远 " + (d.research_decision.layer_reached || "—") + "）";
+      riskTone = "warn";
+    }
   } catch (e) {
     if (d.pick) { riskTxt = "正式入榜"; riskTone = "good"; }
+    else if (!d.decision && d.research_decision) {
+      riskTxt = "尚未正式发布（仅有研究筛选记录）";
+      riskTone = "warn";
+    }
     else if ((d.decision || {}).layer_reached) { riskTxt = "筛选未通过（最远 " + (d.decision || {}).layer_reached + "）"; riskTone = "warn"; }
   }
   return '<div class="hero-side" aria-label="关键指标与口径说明">' +
@@ -2586,9 +2659,23 @@ function fundHero(d) {
   const f = fundIdent(d), p = d.profile || {}, L = d.labels || {}, n = d.latest_nav || {};
   const m1 = (d.metrics || []).filter(function (m) { return m.period_days === 365; })[0] || {};
   const ma = d.metric_as_of || m1.end_date || "—";
-  const pick = d.pick
-    ? '<span class="badge good">' + esc(L.board || "入选") + " #" + (d.pick.rank == null ? "—" : d.pick.rank) + "</span>"
-    : '<span class="badge">未入选</span>';
+  /* STATUS-REPORT-01：只有当前 committed publication 的正式成员才能标「正式入榜」；
+     未发布时研究筛选里的 pick 不是正式榜位。 */
+  const fb = Array.isArray(d.formal_boards) && d.formal_boards.length
+    ? d.formal_boards
+    : (d.pick ? [{ board_label: L.board, rank: d.pick.rank }] : []);
+  let pick;
+  if (!d.publication_binding) {
+    pick = '<span class="badge">尚未正式发布</span>' +
+      (d.research_decision ? '<span class="badge">研究筛选未计入正式榜</span>' : "");
+  } else if (fb.length) {
+    pick = fb.map(function (b) {
+      return '<span class="badge good">' + esc(b.board_label || L.board || "入选") + " #" +
+        (b.rank == null ? "—" : b.rank) + "</span>";
+    }).join("");
+  } else {
+    pick = '<span class="badge">未入选正式榜（generation ' + esc(d.publication_binding.generation == null ? "?" : d.publication_binding.generation) + "）</span>";
+  }
   const buyCls = (d.buyable || {}).buyable_state === "confirmed_yes" ? "good" : "warn";
   /* 首屏身份一律落在 h1：名称 + 代码。
      · 名称来源：/search 短名 → profile.full_name → 兜底「基金 <代码>」；
@@ -2883,9 +2970,11 @@ function drawdownCard() {
 
 function decisionBlock(d) {
   const L = d.labels || {}, dec = d.decision || {};
+  const rd = d.research_decision || null;
+  const formalBound = !!d.publication_binding;
   const reasons = (L.reasons && L.reasons.length) ? L.reasons : [];
   const pick = d.pick;
-  if (!pick && !Object.keys(dec).length) {
+  if (!pick && !Object.keys(dec).length && !rd) {
     return noData("筛选结论", "该基金没有进入筛选链路的结论记录（decision / pick 均为空）");
   }
   return '<div class="card"><h2 style="margin-top:0">筛选结论</h2>' +
@@ -2893,8 +2982,13 @@ function decisionBlock(d) {
     "<dt>结论</dt><dd>" + (pick
       ? '<span class="badge good">' + esc(L.board || "入选") + " #" + (pick.rank == null ? "—" : pick.rank) + "</span> 正式分 " + fmtNum(pick.formal_score) +
         " · 数据质量 " + fmtNum(pick.confidence, 1)
-      : '<span class="badge">未进入正式榜</span>') + "</dd>" +
-    "<dt>最远通过层</dt><dd>" + esc(L.layer || "—") + (dec.passed ? " · 通过" : "") + "</dd>" +
+      : rd
+        ? '<span class="badge warn">尚未正式发布</span> <span class="muted">研究筛选：最远 ' +
+          esc(rd.layer_reached || "—") + (rd.run_id ? "，run " + esc(rd.run_id) : "") + "（不计入正式榜）</span>"
+        : '<span class="badge">' + (formalBound ? "未进入正式榜" : "尚无正式发布") + "</span>") + "</dd>" +
+    "<dt>最远通过层</dt><dd>" + (Object.keys(dec).length
+      ? esc(L.layer || "—") + (dec.passed ? " · 通过" : "")
+      : rd ? esc(rd.layer_reached || "—") + ' <span class="muted">（研究筛选，不计入正式榜）</span>' : "—") + "</dd>" +
     "<dt>风格判定</dt><dd>" + esc(L.style || "—") + " · " + esc(L.confidence || "—") + "</dd>" +
     "<dt>规模口径</dt><dd>" + esc(L.scale_source || "—") + "</dd>" +
     "</dl>" +
@@ -3185,13 +3279,21 @@ async function loadDrawdown(code) {
 
 function ddSvg(d) {
   const pts = d.points || [];
-  if (pts.length < 2) return noData("", "近 3 年净值点不足 2 个，无法绘制回撤曲线");
+  if (d.valid === false) {
+    return noData("", "该窗口不满足有效收益口径，暂不绘制回撤曲线：来自同一经济收益路径。" +
+      ((d.reasons || []).join("；") || "无有效收益序列"));
+  }
+  if (pts.length < 2) return noData("", "近 3 年有效观测不足 2 个，无法绘制回撤曲线");
   const w = 900, h = 200, padL = 48, padR = 12, padT = 12, padB = 24;
   const ys = pts.map(function (p) { return p.dd_pct; });
   const lo = Math.min.apply(null, ys.concat([0]));
   const hi = 0;
   const span = Math.max(0.1, hi - lo);
-  function X(i) { return padL + i * (w - padL - padR) / (pts.length - 1); }
+  /* 真实日期横轴（UTC）：不再按数组下标等距铺开；周末/停更自然拉长，不做假补点。 */
+  const T0 = Date.parse(pts[0].date), T1 = Date.parse(pts[pts.length - 1].date);
+  const TD = T1 - T0 || 1;
+  function Xd(date) { return padL + ((Date.parse(date) - T0) / TD) * (w - padL - padR); }
+  function X(i) { return Xd(pts[i].date); }
   function Y(v) { return padT + (hi - v) * (h - padT - padB) / span; }
   const line = pts.map(function (p, i) {
     return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.dd_pct).toFixed(1);
@@ -3204,14 +3306,23 @@ function ddSvg(d) {
       '" text-anchor="end" class="axis">' + v.toFixed(2) + "%</text>";
   }).join("");
   const xl = [0, 0.5, 1].map(function (f) {
-    const i = Math.min(pts.length - 1, Math.round(f * (pts.length - 1)));
+    const t = T0 + TD * f;
+    let i = 0, best = Infinity;
+    pts.forEach(function (p, k) {
+      const dd = Math.abs(Date.parse(p.date) - t);
+      if (dd < best) { best = dd; i = k; }
+    });
     const anchor = f === 0 ? "start" : (f === 1 ? "end" : "middle");
     return '<text x="' + X(i).toFixed(1) + '" y="' + (h - 6) +
       '" text-anchor="' + anchor + '" class="axis">' + esc(pts[i].date) + "</text>";
   }).join("");
+  const qTxt = d.quality === "primary" ? "主口径（确认事件收益）" :
+    (d.quality === "proxy" ? "代理口径（复权/价格代理）" : "部分口径（存在降级或缺失观测）");
   return '<div class="chart-head"><span class="down">最大回撤 ' + fmtPctPoint(d.max_dd_pct, 2) + "</span>" +
     '<span class="muted">最低点 ' + esc(d.max_dd_date || "—") + " · 当前 " +
-    fmtPctPoint(d.current_dd_pct, 2) + " · " + fmtInt(pts.length) + " 个观测</span></div>" +
+    fmtPctPoint(d.current_dd_pct, 2) + " · " + fmtInt(pts.length) + " 个观测 · " + qTxt +
+    (d.verified === false ? " · 未验证" : "") + "</span></div>" +
+    ((d.reasons || []).length ? '<p class="code-hint">窗口说明：' + esc(d.reasons.join("；")) + "</p>" : "") +
     '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="回撤曲线">' +
     '<path d="' + area + '" class="area down-area"></path><path d="' + line + '" class="line down"></path>' +
     ticks + xl + "</svg>";
@@ -4172,6 +4283,8 @@ function pricePathPct(f) {
    1 + Δacc/unit_prev 补齐），区间末值 − 100 与详情页 metrics[1095].total_return_pct
    对账一致（472007: 10.24% / 10.24%，013492: 7.65% / 7.65%）。
    累计净值（ac_nav）与价格路径（unit_nav）保留为可切换对照，标签各自写清口径。 */
+/* ECON-PATH-01：对比页默认口径 = 后台同窗经济收益（与 compute_fund 同一收益路径
+   与有效性契约）；旧前端复投/累计/价格路径降级为专业对照，折叠收纳。 */
 const CMP_BASES = {
   economic: { label: "同窗经济收益", note: "后台事件驱动总收益",
     desc: "后台同一收益引擎（事件/增长率/质量依据逐日记账）；按共同窗口归一化，不是前端自行复利" },
@@ -4182,25 +4295,94 @@ const CMP_BASES = {
   unit: { label: "价格路径", note: "不含分红",
     desc: "单位净值 unit_nav 归一化：不含分红的价格路径，低于复投累计的部分即分红" },
 };
+const CMP_DAYS = [90, 365, 1095];
+const CMP_DAY_LABELS = { 90: "3月", 365: "1年", 1095: "3年" };
 function cmpBasisKey() { return CMP_BASES[state.cmpBasis] ? state.cmpBasis : "economic"; }
+function cmpCodes() { return (state.compareCodes || []).filter(Boolean).slice(0, 3); }
+function cmpDays() {
+  const d = Number(state.compareDays);
+  return CMP_DAYS.indexOf(d) >= 0 ? d : 365;
+}
+function cmpWriteUrl() {
+  const codes = cmpCodes();
+  const q = [];
+  if (codes.length) q.push("codes=" + codes.join(","));
+  q.push("days=" + cmpDays());
+  if (state.cmpReturn && state.cmpReturn.view === "watchlist") {
+    q.push("from=watchlist");
+    if (state.cmpReturn.group !== null) q.push("group=" + encodeURIComponent(state.cmpReturn.group));
+  }
+  try { history.replaceState(null, "", "#/compare?" + q.join("&")); } catch (e) {}
+}
+function cmpNameOf(code) { return (state.__cmpNames || {})[code] || null; }
+function cmpChipsHtml() {
+  const codes = cmpCodes();
+  if (!codes.length) return '<span class="muted">尚未选择基金</span>';
+  return codes.map(function (c) {
+    const nm = cmpNameOf(c);
+    return '<span class="badge">' + (nm
+      ? esc(nm) + ' <span class="mono muted">' + esc(c) + "</span>"
+      : '<span class="mono">' + esc(c) + "</span>") +
+      ' <a href="#/compare" onclick="event.preventDefault();cmpRemoveCode(\'' + esc(c) +
+      '\')" title="移除" aria-label="移除 ' + esc(c) + '">×</a></span>';
+  }).join(" ");
+}
+function cmpEconReason(f) {
+  const e = f && f.economic;
+  if (!e) return "未返回经济收益证据";
+  if (e.valid === false) {
+    const rs = (e.fatal_reasons || []).concat(e.reasons || []);
+    const uniq = [];
+    rs.forEach(function (r) { if (uniq.indexOf(r) < 0) uniq.push(r); });
+    if (e.events_error) uniq.push("事件数据不可用：" + e.events_error);
+    return "窗口不满足有效收益口径" + (uniq.length ? "：" + uniq.join("；") : "");
+  }
+  return "";
+}
+/* 等步抽样保留端点与全局极值点（经济路径后台已抽样，这里只处理旧口径）。 */
+function thinCmpSeries(pts, maxN) {
+  if (!pts || pts.length <= maxN) return (pts || []).slice();
+  let hi = 0, lo = 0;
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].value > pts[hi].value) hi = i;
+    if (pts[i].value < pts[lo].value) lo = i;
+  }
+  const keep = {};
+  keep[0] = 1; keep[pts.length - 1] = 1; keep[hi] = 1; keep[lo] = 1;
+  const slots = maxN - 4;
+  if (slots > 0) {
+    const step = (pts.length - 1) / slots;
+    for (let k = 1; k <= slots; k++) keep[Math.round(k * step)] = 1;
+  }
+  const out = [];
+  for (let i = 0; i < pts.length; i++) if (keep[i]) out.push(pts[i]);
+  return out;
+}
 function cmpBasisSeries(f, basis) {
   if (basis === "economic") {
     const e = f && f.economic;
-    return (e && e.points) ? e.points.filter(function (p) { return numOk(p.value); }) : [];
+    if (!e || e.valid === false) return [];
+    return (e.points || []).filter(function (p) { return numOk(p.value) && p.date; });
   }
   const b = f && f.__bases && f.__bases[basis];
   if (!b || !b.points) return [];
-  return b.points.filter(function (p) { return numOk(p.value); });
+  return thinCmpSeries(b.points.filter(function (p) { return numOk(p.value) && p.date; }), 260);
 }
 function cmpBasisPct(f, basis) {
-  if (basis === "economic") return (f && f.economic && f.economic.total_return_pct != null) ? f.economic.total_return_pct : null;
+  if (basis === "economic") {
+    const e = f && f.economic;
+    if (!e || e.valid === false || e.total_return_pct == null) return null;
+    return e.total_return_pct;
+  }
   const pts = cmpBasisSeries(f, basis);
   if (pts.length < 2) return null;
   return pts[pts.length - 1].value - 100;
 }
 function cmpBasisCell(f, basis) {
   const v = cmpBasisPct(f, basis);
-  if (v == null) return '<span class="muted" title="该基金没有这条序列">—</span>';
+  if (v == null) {
+    return '<span class="muted" title="该基金没有这条序列或窗口无效">—</span>';
+  }
   return '<span class="' + trendCls(v) + '">' + signPctPoint(v) + "</span>";
 }
 /* 逐日净值明细分页取全（≤8 页，>4000 个交易日不取，避免把整段历史拉进页面）。 */
@@ -4270,82 +4452,148 @@ function cmpBasisToggle() {
         '<span class="seg-note">' + esc(CMP_BASES[k].note) + "</span></button>";
     }).join("") + "</div>";
 }
-function cmpSetBasis(b) {
+async function cmpSetBasis(b) {
   if (!CMP_BASES[b]) return;
   state.cmpBasis = b;
-  if (state.__cmpCache) renderCompareBody(state.__cmpCache.d, state.__cmpCache.items);
+  const cache = state.__cmpCache;
+  if (!cache) { return; }
+  if (b !== "economic") {
+    await Promise.all(cache.items.map(async function (f) {
+      if (f.__bases || f.missing) return;
+      try {
+        const rows = await fetchCmpNavRows(f.fcode, cache.d.start, cache.d.end);
+        f.__rows = rows.length;
+        f.__bases = buildCmpBases(rows);
+      } catch (e) { f.__bases = null; }
+    }));
+  }
+  if (state.__cmpCache === cache) renderCompareBody(cache.d, cache.items);
 }
 
 async function renderCompare() {
-  const codes = state.compareCodes.slice(0, 3);
-  const days = state.compareDays || 365;
+  const codes = cmpCodes();
+  const days = cmpDays();
+  const back = (state.cmpReturn && state.cmpReturn.view === "watchlist")
+    ? '<p class="sub"><a href="#/watchlist' + (state.cmpReturn.group === null ? "" : "?group=" + encodeURIComponent(state.cmpReturn.group)) +
+      '" title="返回自选并保留分组筛选">← 返回我的自选</a></p>'
+    : "";
   $main.innerHTML =
-    '<h1>基金对比</h1><p class="sub">最多 3 只。默认是<b>后台同窗经济收益路径</b>' +
-      '（事件/增长率/质量依据逐日记账，按共同窗口归一化）；旧前端复投/累计净值/价格路径仅作对照。' +
-      '可切换 3月 / 1年 / 3年，点基金旁 × 移除，或在输入框替换代码。</p>' +
-    '<div class="pill-row" id="cmp-chips" style="margin:8px 0">' + codes.map(function (c) {
-      return '<span class="badge">' + esc(c) + ' <a href="#/compare" onclick="event.preventDefault();cmpRemoveCode(\'' + esc(c) + '\')" title="移除">×</a></span>';
-    }).join(" ") + '</div>' +
+    '<h1>基金对比</h1>' + back + '<p class="sub">最多 3 只。默认展示<b>后台同窗经济收益路径</b>' +
+      '（与详情页/榜单同一收益引擎与有效性契约）：无效窗口不出数字，质量/依据随行标注。' +
+      '3月 / 1年 / 3年 可切换并写入地址栏。</p>' +
+    '<div class="pill-row" id="cmp-chips" style="margin:8px 0">' + cmpChipsHtml() + '</div>' +
     '<div class="toolbar"><div class="seg" role="group" aria-label="对比周期">' +
-      [90, 365, 1095].map(function (d) {
-        return '<button type="button" class="seg-btn' + (days === d ? ' on' : '') + '" onclick="cmpSetDays(' + d + ')">' +
-          (d === 90 ? '3月' : (d === 365 ? '1年' : '3年')) + '</button>';
+      CMP_DAYS.map(function (d) {
+        return '<button type="button" class="seg-btn' + (days === d ? ' on' : '') + '" aria-pressed="' +
+          (days === d ? "true" : "false") + '" onclick="cmpSetDays(' + d + ')">' + CMP_DAY_LABELS[d] + '</button>';
       }).join("") + '</div>' +
-    '<div class="toolbar">' +
-    '<input id="cmp-codes" type="text" placeholder="代码，用逗号分隔，如 000032,000003" value="' +
-      esc(codes.join(",")) + '" style="width:340px">' +
-    '<button class="primary" onclick="applyCompare()">对比</button>' +
-    '<span class="muted">也可以先在榜单勾选再点「去对比」</span></div></div>' +
+    '<input id="cmp-codes" type="text" placeholder="输入代码或基金名称添加，如 000032 或 天弘某某债" style="width:340px">' +
+    '<button class="primary" onclick="applyCompare()">添加并对比</button>' +
+    '<span class="muted">也可在榜单勾选后点「去对比」</span></div>' +
     '<div id="cmp-body">' +
-      (codes.length >= 2 ? '<p class="loading">加载中…</p>' : notice("至少需要 2 只基金。")) + "</div>";
+      (codes.length >= 2 ? '<p class="loading">加载中…</p>'
+        : notice(codes.length === 1 ? "还需再添加 1 只基金（至少 2 只才能对比）。" : "至少需要 2 只基金：输入代码或基金名称添加。")) +
+    "</div>";
   if (codes.length >= 2) await loadCompare(codes);
 }
 
 function cmpRemoveCode(code) {
   state.compareCodes = (state.compareCodes || []).filter(function (c) { return c !== code; });
-  const codes = state.compareCodes.slice(0, 3);
-  try { history.replaceState(null, "", "#/compare" + (codes.length ? "?codes=" + codes.join(",") : "")); } catch (e) {}
+  state.__cmpSeq = (state.__cmpSeq || 0) + 1;   /* 让在途响应过期 */
+  cmpWriteUrl();
   renderCompare();
 }
 
 function cmpSetDays(days) {
+  if (CMP_DAYS.indexOf(days) < 0) return;
   state.compareDays = days;
-  const codes = (state.compareCodes || []).slice(0, 3);
+  cmpWriteUrl();
+  /* 周期选中态就地更新：只重载表格不重建工具栏时，也要让用户看到当前周期。 */
+  document.querySelectorAll('button.seg-btn[onclick^="cmpSetDays"]').forEach(function (b) {
+    var on = (b.getAttribute("onclick") || "") === "cmpSetDays(" + days + ")";
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const codes = cmpCodes();
   if (codes.length >= 2) loadCompare(codes); else renderCompare();
 }
 
-function applyCompare() {
-  const raw = ((document.getElementById("cmp-codes") || {}).value || "");
-  const codes = raw.split(/[,，\s]+/).filter(Boolean).slice(0, 3);
-  if (codes.length < 2) { toast("至少输入 2 个基金代码", "warn"); return; }
-  state.compareCodes = codes;
-  location.hash = "#/compare?codes=" + codes.join(",");
-  loadCompare(codes);
+async function applyCompare() {
+  const inp = document.getElementById("cmp-codes");
+  const raw = (inp && inp.value || "").trim();
+  if (!raw) { toast("请输入基金代码或名称", "warn"); return; }
+  const tokens = raw.split(/[,，;；\s]+/).filter(Boolean);
+  const picked = [];
+  const msgs = [];
+  for (let t = 0; t < tokens.length; t++) {
+    const tok = tokens[t];
+    let code = /^\d{6}$/.test(tok) ? tok : null;
+    let name = null;
+    if (!code) {
+      try {
+        const res = await api("/search?q=" + encodeURIComponent(tok) + "&limit=5");
+        const rows = res.data || [];
+        const hit = rows.filter(function (r) {
+          return r.name === tok || r.full_name === tok;
+        })[0] || rows[0];
+        if (hit && hit.fcode) { code = String(hit.fcode); name = hit.name || null; }
+      } catch (e) { code = null; }
+    }
+    if (!code) { msgs.push("未找到：" + tok); continue; }
+    if (picked.indexOf(code) >= 0) { msgs.push(code + " 在本次输入中重复，已合并"); continue; }
+    picked.push(code);
+    if (name) { state.__cmpNames = state.__cmpNames || {}; state.__cmpNames[code] = name; }
+  }
+  if (!picked.length) { toast(msgs.join("；") || "没有可添加的基金", "warn"); return; }
+  const codes = cmpCodes().slice();
+  for (let k = 0; k < picked.length; k++) {
+    const c = picked[k];
+    if (codes.indexOf(c) >= 0) { msgs.push(c + " 已在对比中，忽略重复"); continue; }
+    if (codes.length >= 3) { msgs.push("最多同时对比 3 只，未加入 " + c); continue; }
+    codes.push(c);
+  }
+  if (msgs.length) toast(msgs.join("；"), "warn");
+  state.compareCodes = codes.slice(0, 3);
+  if (inp) inp.value = "";
+  cmpWriteUrl();
+  renderCompare();
 }
 
 async function loadCompare(codes) {
   const body = document.getElementById("cmp-body");
   if (!body) return;
+  state.__cmpSeq = (state.__cmpSeq || 0) + 1;
+  const seq = state.__cmpSeq;
+  const days = cmpDays();
+  body.innerHTML = '<p class="loading">加载中…</p>';
   try {
-    const days = state.compareDays || 365;
     const res = await api("/compare?codes=" + encodeURIComponent(codes.join(",")) + "&days=" + days);
+    if (seq !== state.__cmpSeq) return;   /* 过期响应：丢弃，不覆盖新选择 */
     const d = res.data || {};
     const items = d.items || [];
+    state.__cmpNames = state.__cmpNames || {};
+    items.forEach(function (f) {
+      if (f && f.fcode && f.name) state.__cmpNames[f.fcode] = f.name;
+    });
+    const chips = document.getElementById("cmp-chips");
+    if (chips) chips.innerHTML = cmpChipsHtml();
     if (!items.length) { body.innerHTML = notice("没有取到这些基金的数据"); return; }
     /* 默认经济路径来自后台 compare.economic，不在前端重算；旧口径仅当用户显式切换时按需加载。 */
     if (cmpBasisKey() !== "economic") {
       await Promise.all(items.map(async function (f) {
-        if (f.__bases) return;
+        if (f.__bases || f.missing) return;
         try {
           const rows = await fetchCmpNavRows(f.fcode, d.start, d.end);
           f.__rows = rows.length;
           f.__bases = buildCmpBases(rows);
         } catch (e) { f.__bases = null; }
       }));
+      if (seq !== state.__cmpSeq) return;
     }
     state.__cmpCache = { d: d, items: items };
     renderCompareBody(d, items);
   } catch (e) {
+    if (seq !== state.__cmpSeq) return;
     body.innerHTML = '<p class="err">' + esc(e.message) + "</p>";
   }
 }
@@ -4355,24 +4603,79 @@ function renderCompareBody(d, items) {
   if (!body) return;
   const basis = cmpBasisKey();
   const meta = CMP_BASES[basis];
+  const th = '<tr><th>指标</th>' + items.map(function (f, i) {
+    if (f.missing) {
+      return '<th><span class="mono muted">' + esc(f.fcode) + '</span><div class="small muted">未找到基金</div></th>';
+    }
+    const badge = (metricStateBadge(f.metric_state) || {}).html || "";
+    return '<th><span style="color:' + CMP_COLORS[i % 3] + '">●</span> ' + esc(f.name) +
+      '<div class="mono muted small">' + esc(f.fcode) + " " + badge + "</div></th>";
+  }).join("") + "</tr>";
+  const cell = function (fn) {
+    return items.map(function (f) {
+      if (f.missing) return '<td class="num muted">—</td>';
+      return '<td class="num">' + fn(f) + "</td>";
+    }).join("");
+  };
+  const eMiss = function (f) {
+    return '<span class="muted" title="' + esc(cmpEconReason(f)) + '">—</span>';
+  };
+  /* 默认核心对照（6 行）：不看折叠表也能完成 2–3 只的选择。 */
+  const coreRows = [
+    ["同窗累计收益", cell(function (f) {
+      const e = f.economic || {};
+      if (e.valid === false || e.total_return_pct == null) return eMiss(f);
+      return '<span class="' + trendCls(e.total_return_pct) + '">' + signPctPoint(e.total_return_pct) + "</span>";
+    })],
+    ["同窗年化（CAGR）", cell(function (f) {
+      const e = f.economic || {};
+      if (e.valid === false || e.cagr_pct == null) return eMiss(f);
+      return signPctPoint(e.cagr_pct);
+    })],
+    ["同窗最大回撤（同一收益路径）", cell(function (f) {
+      const e = f.economic || {};
+      if (e.valid === false || e.mdd_pct == null) return eMiss(f);
+      return fmtNum(e.mdd_pct) + "%" +
+        (e.max_dd_trough_date ? '<div class="small muted">低点 ' + esc(e.max_dd_trough_date) + "</div>" : "");
+    })],
+    ["实际数据日期 / 跨度", cell(function (f) {
+      const e = f.economic || {};
+      if (e.valid === false || !e.start || !e.end) {
+        return '<span class="muted" title="' + esc(cmpEconReason(f)) + '">窗口无效</span>';
+      }
+      return '<span class="mono small">' + esc(e.start) + " → " + esc(e.end) + "</span>" +
+        '<div class="small muted">' + (e.span_days == null ? "—" : fmtInt(e.span_days) + " 天") +
+        " · " + fmtInt(e.n_obs) + " 个收益观测</div>";
+    })],
+    ["数据质量 / 依据", cell(function (f) {
+      const e = f.economic || {};
+      if (!e || e.valid === false) {
+        return '<span class="badge warn" title="' + esc(cmpEconReason(f)) + '">窗口无效</span>';
+      }
+      const q = e.quality || "—";
+      const v = e.verified ? "已验证" : "未完成验证";
+      const bk = Object.keys(e.basis || {}).join(",") || e.basis_key || "—";
+      return '<span class="badge ' + (q === "primary" && e.verified ? "good" : "warn") + '" title="' +
+        esc((e.warnings || []).join("；") || (e.quality_note || "")) + '">' + esc(q) + " · " + esc(v) + "</span>" +
+        '<div class="small muted">' + esc(bk) + "</div>";
+    })],
+    ["持有1年成本 / 费率 / 近一年波动", cell(function (f) {
+      const cost = f.cost && f.cost["365"] != null ? fmtNum(f.cost["365"].total_pct) + "%" : "—";
+      const fee = f.recurring_fee_pct == null ? "—" : fmtNum(f.recurring_fee_pct) + "%";
+      const vol = f.metrics && f.metrics.vol_dec != null ? fmtPct(f.metrics.vol_dec) : "—";
+      return '<div class="small">持有成本 ' + cost + " · 持续费 " + fee + "</div>" +
+        '<div class="small muted">波动率 ' + vol + (f.formal ? " · 正式榜成员" : " · 非正式榜") + "</div>";
+    })],
+  ];
+  const coreTable = '<h2>核心对照</h2><div class="card"><div class="table-wrap"><table>' + th +
+    "<tbody>" + coreRows.map(function (r) { return "<tr><td>" + r[0] + "</td>" + r[1] + "</tr>"; }).join("") +
+    "</tbody></table></div></div>";
+
   const tagOf = function (k) {
     return ' <span class="muted" style="font-size:11px">' + esc(CMP_BASES[k].note) + "</span>";
   };
   const tagRR = ' <span class="muted" style="font-size:11px">复投</span>';
-  /* 每一行都写清口径：[标签(可含 HTML), 取值函数, 指标信息键]。
-     三条区间收益并列，避免再用「净值归一化」暗示它们可比。 */
-  const rows = [
-    ["同窗经济累计" + tagOf("economic") + ' <span class="muted" style="font-size:11px">' + fmtInt(d.days) + " 天</span>",
-      function (f) { return f.economic ? '<span class="' + trendCls(f.economic.total_return_pct) + '">' + signPctPoint(f.economic.total_return_pct) + '</span>' : '<span class="muted">—</span>'; }, null],
-    ["同窗年化（CAGR）", function (f) { return f.economic && f.economic.cagr_pct != null ? signPctPoint(f.economic.cagr_pct) : '<span class="muted">—</span>'; }, null],
-    ["同窗最大回撤（路径）", function (f) { return f.economic && f.economic.mdd_pct != null ? fmtNum(f.economic.mdd_pct) + "%" : '<span class="muted">—</span>'; }, null],
-    ["数据质量 / 依据", function (f) { return f.economic ? esc(f.economic.quality) + ' <span class="muted small">' + esc(Object.keys(f.economic.basis || {}).join(",")) + '</span>' : '<span class="muted">—</span>'; }, null],
-    ["持有1年总成本（%）", function (f) { return f.cost && f.cost["365"] != null ? fmtNum(f.cost["365"].total_pct) : '<span class="muted">—</span>'; }, null],
-    ["风格", function (f) { return esc(f.style_label || "—"); }, null],
-    ["基金公司", function (f) { return esc(f.company_name || "—"); }, null],
-    ["成立日", function (f) { return '<span class="mono">' + esc(f.estab_date || "—") + "</span>"; }, null],
-    ["家族规模（亿元）", function (f) { return fmtNum(f.scale_billion); }, null],
-    ["持续计提费（%）", function (f) { return fmtNum(f.recurring_fee_pct); }, null],
+  const profRows = [
     ["旧口径·区间复投累计" + tagOf("tr") + ' <span class="muted" style="font-size:11px">' + fmtInt(d.days) + " 天</span>",
       function (f) { return cmpBasisCell(f, "tr"); }, null],
     ["旧口径·区间累计净值" + tagOf("acc"), function (f) { return cmpBasisCell(f, "acc"); }, null],
@@ -4388,15 +4691,24 @@ function renderCompareBody(d, items) {
     ["波动率", function (f) { return fmtPct(f.metrics && f.metrics.vol_dec); }, "vol"],
     ["日胜率", function (f) { return fmtPctPoint(f.metrics && f.metrics.positive_ratio_pct, 1); }, "positive"],
     ["近三年最大回撤", function (f) { return fmtPct(f.mdd_3y); }, "mdd_3y"],
-    ["正式榜", function (f) { return f.rank ? esc(f.board_label || "入选") + " #" + f.rank : '<span class="muted">未入选</span>'; }, null],
+    ["风格", function (f) { return esc(f.style_label || "—"); }, null],
+    ["基金公司", function (f) { return esc(f.company_name || "—"); }, null],
+    ["成立日", function (f) { return '<span class="mono">' + esc(f.estab_date || "—") + "</span>"; }, null],
+    ["家族规模（亿元）", function (f) { return fmtNum(f.scale_billion); }, null],
+    ["持续计提费（%）", function (f) { return fmtNum(f.recurring_fee_pct); }, null],
+    ["正式榜（当前 committed 发布）", function (f) {
+      if (f.formal && Array.isArray(f.formal_boards) && f.formal_boards.length) {
+        return f.formal_boards.map(function (b) {
+          return '<span class="badge good">' + esc(b.board_label || b.board) + " #" +
+            (b.rank == null ? "—" : b.rank) + "</span>";
+        }).join(" ");
+      }
+      return '<span class="muted">未入选正式榜</span>';
+    }, null],
   ];
-  const head = '<tr><th>指标</th>' + items.map(function (f, i) {
-    const badge = (metricStateBadge(f.metric_state) || {}).html || "";
-    return '<th><span style="color:' + CMP_COLORS[i % 3] + '">●</span> ' + esc(f.name) +
-      '<div class="mono muted small">' + esc(f.fcode) + " " + badge + "</div></th>";
-  }).join("") + "</tr>";
-  const bodyRows = rows.map(function (r) {
+  const profBody = profRows.map(function (r) {
     return "<tr><td>" + r[0] + (r[2] ? infoBtn(r[2]) : "") + "</td>" + items.map(function (f) {
+      if (f.missing) return '<td class="num muted">—</td>';
       return '<td class="num">' + r[1](f) + "</td>";
     }).join("") + "</tr>";
   }).join("");
@@ -4409,41 +4721,60 @@ function renderCompareBody(d, items) {
     : ((ms.status === "snapshot")
       ? '<p class="sub" style="margin-top:8px">指标与最近一次发布快照一致（gen ' + esc(ms.generation == null ? "—" : ms.generation) + "）。</p>"
       : '<p class="sub" style="margin-top:8px">最近一次发布没有指标快照，以下为当前库内值（不能证明与发布时一致）。</p>');
-  const missingTr = items.filter(function (f) { return cmpBasisPct(f, basis) == null; });
+  const missingTr = items.filter(function (f) { return !f.missing && cmpBasisPct(f, basis) == null; });
   const missTxt = missingTr.length
     ? '<p class="sub" style="margin-top:6px">' + esc(missingTr.map(function (f) { return f.name; }).join("、")) +
-      " 缺少该口径的序列（接口未返回足够的逐日净值），图例中不显示其该口径数值。</p>"
+      " 在该口径下没有可比较序列（窗口无效或缺数据），图中不绘制、指标表中显示 —。</p>"
     : "";
-  /* UI-PC-01：图在最上，年度柱状其次，18 行指标表折叠。 */
+  const win = d.window || {};
   body.innerHTML =
-    '<div class="card cmp-chart">' + cmpBasisToggle() + cmpChart(items, d, basis) + missTxt + "</div>" +
-    '<h2>年度收益</h2><div class="card">' + cmpAnnual(items) + "</div>" +
-    '<details class="inline-help cmp-table"><summary>指标对照表（18 行，含三种区间口径 / 风格 / 费率 / 回撤）</summary>' +
+    '<div class="card cmp-chart">' +
+      '<details class="inline-help" style="margin-bottom:6px"><summary>口径切换（默认：同窗经济收益）</summary>' +
+        cmpBasisToggle() + "</details>" +
+      cmpChart(items, d, basis) + missTxt + "</div>" +
+    coreTable +
+    '<details class="inline-help cmp-table"><summary>专业指标表（' + profRows.length +
+      ' 行：旧三口径、区间收益、风险比率、风格、规模、正式榜）</summary>' +
       note +
-      '<div class="table-wrap"><table>' + head + "<tbody>" + bodyRows + "</tbody></table></div>" +
+      '<div class="table-wrap"><table>' + th + "<tbody>" + profBody + "</tbody></table></div>" +
     "</details>" +
+    '<details class="inline-help"><summary>年度收益</summary><div class="card">' + cmpAnnual(items) + "</div></details>" +
     '<p class="code-hint">共同窗口 ' + esc(d.start || "—") + " → " + esc(d.end || "—") +
-    "（" + fmtInt(d.days) + " 天）。当前曲线口径 = <b>" + esc(meta.label) + "</b>：" + esc(meta.desc) + "。" +
+    "（" + fmtInt(d.days) + " 天，请求 " + fmtInt(d.requested_days || d.days) + " 天；各基金对齐到有效起点较晚者）。" +
+    "当前曲线口径 = <b>" + esc(meta.label) + "</b>：" + esc(meta.desc) + "。" +
     "当前指标日 " + esc(d.metric_as_of || "—") + "（与后台当前指标同窗）。" +
     "经济路径来自后台 metrics.totalreturn（事件驱动总收益，逐笔记录 event/daily_growth/accum/price 依据）；" +
-    "价格/累计净值旧口径只作对照，不能当作复投收益。回撤为可见路径下界；年化为 365.25 天口径；" +
+    "无效窗口（空窗/点数不足/覆盖缺口/未证实跳变/事件不可用）不显示数字，不以旧口径替代。" +
+    "价格/累计净值旧口径只作对照，不能当作复投收益。回撤为同窗经济路径；年化为 365.25 天口径；" +
     "比率为评分口径：≥5/≥10/≥20 表示截断，悬停看原始值。</p>";
+  bindCmpChartHover();
 }
 
 function cmpChart(items, range, basis) {
-  const key = CMP_BASES[basis] ? basis : "tr";
+  const key = CMP_BASES[basis] ? basis : "economic";
   const meta = CMP_BASES[key];
-  const series = items.map(function (f, i) {
-    return { f: f, i: i, pts: cmpBasisSeries(f, key) };
-  }).filter(function (s) { return s.pts.length >= 2; });
+  const series = [];
+  items.forEach(function (f, i) {
+    if (f.missing) return;
+    const pts = cmpBasisSeries(f, key);
+    if (pts.length >= 2) series.push({ f: f, i: i, pts: pts });
+  });
   if (!series.length) {
-    return noData("对比曲线", "所选基金在该口径下都没有可比较的净值序列（接口未返回）。");
+    return noData("对比曲线", key === "economic"
+      ? "所选基金在该窗口都不满足有效收益口径（无效窗口不出数字），详见数据质量行。"
+      : "所选基金在该口径下都没有可比较的净值序列。");
   }
   const w = 900, h = 260, padL = 48, padR = 12, padT = 12, padB = 26;
-  let lo = Infinity, hi = -Infinity, longest = 0;
+  let T0 = Infinity, T1 = -Infinity;
+  series.forEach(function (s) {
+    T0 = Math.min(T0, Date.parse(s.pts[0].date));
+    T1 = Math.max(T1, Date.parse(s.pts[s.pts.length - 1].date));
+  });
+  const TD = (T1 - T0) || 1;
+  function X(t) { return padL + ((t - T0) / TD) * (w - padL - padR); }
+  let lo = Infinity, hi = -Infinity;
   series.forEach(function (s) {
     s.pts.forEach(function (p) { lo = Math.min(lo, p.value); hi = Math.max(hi, p.value); });
-    longest = Math.max(longest, s.pts.length);
   });
   if (!isFinite(lo) || !isFinite(hi)) return noData("对比曲线", "所选基金在该口径下区间无效（接口返回空值）。");
   if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
@@ -4451,40 +4782,123 @@ function cmpChart(items, range, basis) {
   lo -= span * 0.05;
   hi += span * 0.05;
   function Y(v) { return padT + (hi - v) * (h - padT - padB) / (hi - lo); }
+  /* 真实日期横轴：缺口超过自身中位观测间隔 3.5 倍（且 ≥7 天）处断开，不跨缺口连直线。 */
+  const gapInfo = [];
   const paths = series.map(function (s) {
-    const m = s.pts.length;
-    const d = s.pts.map(function (p, k) {
-      const x = padL + k * (w - padL - padR) / Math.max(1, m - 1);
-      return (k ? "L" : "M") + x.toFixed(1) + " " + Y(p.value).toFixed(1);
-    }).join(" ");
-    return '<path d="' + d + '" fill="none" stroke="' + CMP_COLORS[s.i % 3] + '" stroke-width="1.8"></path>';
+    const pts = s.pts;
+    const gaps = [];
+    for (let k = 1; k < pts.length; k++) {
+      gaps.push((Date.parse(pts[k].date) - Date.parse(pts[k - 1].date)) / 86400000);
+    }
+    const sorted = gaps.slice().sort(function (a, b) { return a - b; });
+    const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 1;
+    const limit = Math.max(7, med * 3.5);
+    let dstr = "";
+    let breaks = 0;
+    for (let k = 0; k < pts.length; k++) {
+      const p = pts[k];
+      const t = Date.parse(p.date);
+      const g = k ? (t - Date.parse(pts[k - 1].date)) / 86400000 : 0;
+      if (k === 0) { dstr += "M" + X(t).toFixed(1) + " " + Y(p.value).toFixed(1); continue; }
+      if (g > limit) {
+        breaks += 1;
+        dstr += " M" + X(t).toFixed(1) + " " + Y(p.value).toFixed(1);
+      } else {
+        dstr += " L" + X(t).toFixed(1) + " " + Y(p.value).toFixed(1);
+      }
+    }
+    gapInfo.push({ code: s.f.fcode, breaks: breaks });
+    return '<path d="' + dstr + '" fill="none" stroke="' + CMP_COLORS[s.i % 3] +
+      '" stroke-width="1.8"></path>';
   }).join("");
   const ticks = [0, 0.5, 1].map(function (f) {
     const v = lo + (hi - lo) * f;
     return '<text x="' + (padL - 6) + '" y="' + (Y(v) + 4).toFixed(1) +
       '" text-anchor="end" class="axis">' + v.toFixed(1) + "</text>";
   }).join("");
-  const base = series[0].pts;
   const xl = [0, 0.5, 1].map(function (f) {
-    const k = Math.min(base.length - 1, Math.round(f * (base.length - 1)));
+    const t = T0 + TD * f;
     const anchor = f === 0 ? "start" : (f === 1 ? "end" : "middle");
-    return '<text x="' + (padL + k * (w - padL - padR) / Math.max(1, base.length - 1)).toFixed(1) +
-      '" y="' + (h - 6) + '" text-anchor="' + anchor + '" class="axis">' + esc(base[k].date) + "</text>";
+    return '<text x="' + X(t).toFixed(1) + '" y="' + (h - 6) +
+      '" text-anchor="' + anchor + '" class="axis">' + esc(new Date(t).toISOString().slice(0, 10)) + "</text>";
   }).join("");
   const legend = series.map(function (s) {
     const last = s.pts[s.pts.length - 1].value;
+    const gi = gapInfo.filter(function (g) { return g.code === s.f.fcode; })[0] || { breaks: 0 };
     return '<span style="margin-right:14px;color:' + CMP_COLORS[s.i % 3] + '">● ' + esc(s.f.name) +
-      " " + signNum(last - 100, 2) + '%<span style="opacity:.7"> ' + esc(meta.label) + "</span></span>";
+      " " + signNum(last - 100, 2) + '%<span style="opacity:.7"> ' + esc(meta.label) +
+      (gi.breaks ? " · " + gi.breaks + " 处缺口断开" : "") + "</span></span>";
   }).join("");
   const rangeTxt = (range && range.start && range.end)
     ? esc(range.start) + " → " + esc(range.end) + "（" + fmtInt(range.days) + " 天）"
     : "区间起点 → 末日";
+  state.__cmpChart = {
+    series: series.map(function (s) {
+      return { name: s.f.name, color: CMP_COLORS[s.i % 3],
+        pts: s.pts.map(function (p) { return { date: p.date, value: p.value }; }) };
+    }),
+    T0: T0, T1: T1, padL: padL, padR: padR, w: w, h: h, padT: padT, padB: padB,
+  };
   return '<div class="chart-head">' + legend + "</div>" +
-    '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc(meta.label) + '指数对比（区间起点 = 100，' + esc(meta.note) + '）">' +
-    paths + ticks + xl + "</svg>" +
+    '<div class="cmp-chart-wrap" style="position:relative">' +
+    '<svg id="cmp-svg" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' +
+      esc(meta.label) + '指数对比（区间起点 = 100，' + esc(meta.note) + '）" style="width:100%;height:auto">' +
+      paths + ticks + xl +
+      '<line id="cmp-guide" x1="0" x2="0" y1="' + padT + '" y2="' + (h - padB) +
+      '" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" style="display:none"></line>' +
+    "</svg>" +
+    '<div id="cmp-tip" class="small" style="display:none;position:absolute;top:6px;left:0;background:var(--bg-card,#fff);' +
+      'border:1px solid var(--border,#cbd5e1);border-radius:6px;padding:4px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.08)"></div>' +
+    "</div>" +
     '<p class="sub" style="margin:6px 0 0">当前口径 <b>' + esc(meta.label) + "（" + esc(meta.note) + "）</b>：" +
     esc(meta.desc) + "。" + rangeTxt + " 内首值归一化到 100，末端值 − 100 即该口径的区间涨幅；" +
-    "条数按不同口径并列在指标表「区间复投累计 / 区间累计净值 / 区间价格路径」三行，切换口径不会改变任何指标计算。</p>";
+    "横轴为真实净值日期（UTC），缺口处断线不补点；悬停查看各基金最近观测日与数值。切换口径不会改变任何指标计算。</p>";
+}
+
+function bindCmpChartHover() {
+  const svg = document.getElementById("cmp-svg");
+  const tip = document.getElementById("cmp-tip");
+  const guide = document.getElementById("cmp-guide");
+  const data = state.__cmpChart;
+  if (!svg || !tip || !data) return;
+  svg.onmousemove = function (ev) {
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    const sx = (ev.clientX - r.left) / r.width * data.w;
+    const t = data.T0 + (sx - data.padL) / (data.w - data.padL - data.padR) * (data.T1 - data.T0);
+    if (t < data.T0 || t > data.T1) {
+      tip.style.display = "none";
+      if (guide) guide.style.display = "none";
+      return;
+    }
+    const rows = [];
+    data.series.forEach(function (s) {
+      let best = null, bd = Infinity;
+      s.pts.forEach(function (p) {
+        const dd = Math.abs(Date.parse(p.date) - t);
+        if (dd < bd) { bd = dd; best = p; }
+      });
+      if (best) rows.push({ name: s.name, color: s.color, date: best.date, value: best.value });
+    });
+    if (!rows.length) return;
+    const x = Math.max(data.padL, Math.min(data.w - data.padR, sx));
+    if (guide) {
+      guide.setAttribute("x1", x.toFixed(1));
+      guide.setAttribute("x2", x.toFixed(1));
+      guide.style.display = "";
+    }
+    tip.innerHTML = rows.map(function (x2) {
+      return '<div style="white-space:nowrap"><span style="color:' + x2.color + '">●</span> ' +
+        esc(x2.name) + ' <span class="mono">' + esc(x2.date) + "</span> " + fmtNum(x2.value, 2) + "</div>";
+    }).join("");
+    tip.style.display = "block";
+    const px = (x / data.w) * r.width;
+    tip.style.left = Math.min(Math.max(0, r.width - 220), Math.max(0, px + 10)) + "px";
+  };
+  svg.onmouseleave = function () {
+    tip.style.display = "none";
+    if (guide) guide.style.display = "none";
+  };
 }
 
 function cmpAnnual(items) {
@@ -4514,17 +4928,23 @@ function cmpAnnual(items) {
 /* ── 收藏 ───────────────────────────────────────────── */
 async function renderWatchlist() {
   $main.innerHTML =
-    '<h1>我的自选</h1><p class="sub">长期观察用：只存代码与备注，指标每次取最新一次采集，不存过期快照。</p>' +
+    '<h1>我的自选</h1><p class="sub">长期观察用：只存代码与备注，指标每次取最新一次采集，不存过期快照。' +
+      '分组没有独立空组模型：给基金填一个新组名即创建该组，组内最后一只基金移出后该组自然消失；删除分组只把基金移到未分组。</p>' +
     '<div class="toolbar">' +
     '<input id="watch-code" type="text" placeholder="输入 6 位基金代码" style="width:170px">' +
     '<input id="watch-note" type="text" placeholder="备注（可选）" style="width:190px">' +
     '<input id="watch-group" type="text" placeholder="分组（可选）" list="watch-group-list" style="width:130px">' +
     '<datalist id="watch-group-list"></datalist>' +
     '<button class="primary" onclick="addWatchInput()">加入收藏</button>' +
-    '<button class="ghost" onclick="exportWatchlistCsv()" title="按当前分组导出全部行（含备注与分组），UTF-8 带 BOM">导出 CSV</button>' +
+    '<button class="ghost" onclick="exportWatchlistCsv()" title="按当前分组与搜索范围导出可见行（15 列，含备注与分组），UTF-8 带 BOM">导出 CSV</button>' +
     '<span class="muted" id="watch-meta"></span></div>' +
+    '<div class="toolbar" style="gap:6px">' +
+    '<input id="watch-q" type="text" placeholder="池内搜索：名称或代码" style="width:220px" value="' + esc(state.watchQuery || "") + '"' +
+      ' oninput="state.watchQuery=this.value;paintWatchlist()">' +
+    '<span class="muted small" id="cmp-bar"></span></div>' +
     '<div id="watch-groups" class="toolbar" style="gap:6px"></div>' +
     '<div id="watch-body"><p class="loading">加载中…</p></div>';
+  renderCompareBar();
   await loadWatchlist();
 }
 
@@ -4537,6 +4957,10 @@ function watchGroupParam() {
 
 function setWatchGroup(name) {
   state.watchGroup = name;
+  var q = (name === undefined || name === null) ? "" : ("?group=" + encodeURIComponent(name));
+  try {
+    if (location.hash.indexOf("#/watchlist") === 0) history.replaceState(null, "", "#/watchlist" + q);
+  } catch (e) {}
   loadWatchlist();
 }
 
@@ -4595,87 +5019,194 @@ async function loadWatchlist() {
     var g = watchGroupParam();
     if (g !== null) params.set("group", g);
     const res = await api("/watchlist" + (params.toString() ? "?" + params.toString() : ""));
-    const all = res.data.items || [];
-    const groups = res.data.groups || [];
-    const rows = watchSortRows(all);
-    renderWatchGroups(groups, res.data.total);
-    var list = document.getElementById("watch-group-list");
-    if (list) {
-      list.innerHTML = groups.filter(function (x) { return x.group_name; })
-        .map(function (x) { return '<option value="' + esc(x.group_name) + '">'; }).join("");
+    state.__watchAll = res.data.items || [];
+    state.__watchGroups = res.data.groups || [];
+    state.__watchTotal = res.data.total || state.__watchAll.length;
+    if (state.watchEdit && !state.__watchAll.some(function (x) { return x.fcode === state.watchEdit.code; })) {
+      state.watchEdit = null;
     }
-    const meta = document.getElementById("watch-meta");
-    if (meta) {
-      var total = res.data.total || all.length;
-      var mdates = all.map(function (x) { return x.metric_as_of; }).filter(Boolean).sort();
-      var mdateTxt = "";
-      if (mdates.length) {
-        mdateTxt = " · 指标日 " + (mdates[0] === mdates[mdates.length - 1] ? mdates[0]
-          : mdates[0] + " ~ " + mdates[mdates.length - 1]);
-      }
-      meta.textContent = all.length
-        ? "当前 " + fmtInt(all.length) + " 只" + (g === null ? "" : "（共 " + fmtInt(total) + " 只）") + mdateTxt
-        : "";
-    }
-    if (!rows.length) {
-      body.innerHTML = notice(g === null
-        ? "还没有收藏。可以在上面的输入框填代码，或在榜单/基金详情点 ☆ 加入。"
-        : "这个分组里还没有基金。改分组的办法：在行内「分组」输入框里填名字后回车。");
-      return;
-    }
-    let tr = "";
-    rows.forEach(function (r) {
-      tr += '<tr class="clickable" onclick="location.hash=\'#/fund/' + esc(r.fcode) + '\'">' +
-        cmpBox(r.fcode) +
-        '<td class="mono">' + esc(r.fcode) + '</td><td>' + esc(r.name || "—") + '</td>' +
-        '<td><span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + '</span></td>' +
-        '<td class="num ' + trendCls(r.ret_3m_pct) + '">' + signPctPoint(r.ret_3m_pct) + '</td>' +
-        '<td class="num ' + trendCls(r.ret_1y_pct) + '">' + signPctPoint(r.ret_1y_pct) + '</td>' +
-        '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
-        '<td class="num">' + (r.cost_1y_pct == null ? "—" : fmtNum(r.cost_1y_pct) + "%") + '</td>' +
-        '<td>' + esc(r.buyable_label || labelOf("buyable", r.buyable_state)) + '</td>' +
-        '<td class="mono small">' + esc(r.metric_as_of || r.metric_end_date || "—") + '</td>' +
-        '<td><input class="mini watch-group-input" type="text" list="watch-group-list" value="' +
-          esc(r.group_name || "") + '" placeholder="未分组" onclick="event.stopPropagation()" ' +
-          'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'group_name\',this.value)"></td>' +
-        '<td><input class="mini watch-note-input" type="text" maxlength="200" value="' +
-          esc(r.note || "") + '" placeholder="（无备注）" onclick="event.stopPropagation()" ' +
-          'onchange="saveWatchField(\'' + esc(r.fcode) + '\',\'note\',this.value)"></td>' +
-        '<td><button class="ghost" onclick="event.stopPropagation();toggleWatch(\'' +
-          esc(r.fcode) + '\',\'watchlist\',null)">移除</button></td></tr>';
-    });
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr><th data-col="cmp"></th><th>代码</th><th>名称</th>' +
-      '<th>风格</th>' + watchTh("ret_3m", "近3月累计") + watchTh("ret_1y", "近1年累计") +
-      watchTh("mdd", "1年最大回撤") +
-      '<th>1年持有成本</th><th>可投</th><th>指标截至日</th>' +
-      '<th>分组</th><th>备注</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
-      '<p class="sub">勾选左列可加入对比（最多 3 只）；分组与备注在行内直接改，回车即保存。</p>';
+    paintWatchlist();
   } catch (err) {
     body.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
   }
+}
+
+function watchMatches(r, q) {
+  if (!q) return true;
+  var needle = q.toLowerCase();
+  return String(r.fcode || "").toLowerCase().indexOf(needle) >= 0 ||
+    String(r.name || "").toLowerCase().indexOf(needle) >= 0;
+}
+
+/* 重绘缓存的自选数据：搜索/排序/编辑只重绘不重新请求；后端 CSV 下载用同一过滤规则。 */
+function paintWatchlist() {
+  const body = document.getElementById("watch-body");
+  if (!body) return;
+  const all = state.__watchAll || [];
+  const groups = state.__watchGroups || [];
+  const g = watchGroupParam();
+  const q = (state.watchQuery || "").trim();
+  const rows = watchSortRows(all.filter(function (r) { return watchMatches(r, q); }));
+  renderWatchGroups(groups, state.__watchTotal || all.length);
+  var list = document.getElementById("watch-group-list");
+  if (list) {
+    list.innerHTML = groups.filter(function (x) { return x.group_name; })
+      .map(function (x) { return '<option value="' + esc(x.group_name) + '">'; }).join("");
+  }
+  const meta = document.getElementById("watch-meta");
+  if (meta) {
+    var total = state.__watchTotal || all.length;
+    var mdates = all.map(function (x) { return x.metric_as_of; }).filter(Boolean).sort();
+    var mdateTxt = "";
+    if (mdates.length) {
+      mdateTxt = " · 指标日 " + (mdates[0] === mdates[mdates.length - 1] ? mdates[0]
+        : mdates[0] + " ~ " + mdates[mdates.length - 1]);
+    }
+    meta.textContent = rows.length
+      ? "显示 " + fmtInt(rows.length) + " 只 · 当前分组共 " + fmtInt(all.length) + " 只" +
+        (g === null ? "" : "（全部 " + fmtInt(total) + " 只）") + (q ? " · 搜索「" + q + "」" : "") + mdateTxt
+      : "";
+  }
+  if (!rows.length) {
+    body.innerHTML = q
+      ? notice("当前分组里没有匹配「" + q + "」的基金（按代码或名称搜索）。")
+      : notice(g === null
+        ? "还没有收藏。可以在上面的输入框填代码，或在榜单/基金详情点 ☆ 加入。"
+        : "这个分组里还没有基金。改分组的办法：点行内分组单元格的「改」，填名字保存。");
+    renderCompareBar();
+    return;
+  }
+  let tr = "";
+  rows.forEach(function (r) {
+    tr += '<tr class="clickable" onclick="location.hash=\'#/fund/' + esc(r.fcode) + '\'">' +
+      cmpBox(r.fcode) +
+      '<td class="mono">' + esc(r.fcode) + '</td><td>' + esc(r.name || "—") + '</td>' +
+      '<td><span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + '</span></td>' +
+      '<td class="num ' + trendCls(r.ret_3m_pct) + '">' + signPctPoint(r.ret_3m_pct) + '</td>' +
+      '<td class="num ' + trendCls(r.ret_1y_pct) + '">' + signPctPoint(r.ret_1y_pct) + '</td>' +
+      '<td class="num">' + fmtPct(r.mdd_1y_dec) + '</td>' +
+      '<td class="num">' + (r.cost_1y_pct == null ? "—" : fmtNum(r.cost_1y_pct) + "%") + '</td>' +
+      '<td>' + esc(r.buyable_label || labelOf("buyable", r.buyable_state)) + '</td>' +
+      '<td class="mono small">' + esc(r.metric_as_of || r.metric_end_date || "—") +
+        (r.nav_date ? '<div class="muted">净值 ' + esc(r.nav_date) + '</div>' : "") + '</td>' +
+      '<td class="watch-cell">' + watchFieldHtml(r, "group_name") + '</td>' +
+      '<td class="watch-cell">' + watchFieldHtml(r, "note") + '</td>' +
+      '<td><button class="ghost" onclick="event.stopPropagation();removeWatch(\'' +
+        esc(r.fcode) + '\')">移除</button></td></tr>';
+  });
+  body.innerHTML = '<div class="table-wrap"><table><thead><tr><th data-col="cmp"></th><th>代码</th><th>名称</th>' +
+    '<th>风格</th>' + watchTh("ret_3m", "近3月累计") + watchTh("ret_1y", "近1年累计") +
+    watchTh("mdd", "1年最大回撤") +
+    '<th>1年持有成本</th><th>可投</th><th>指标截至日</th>' +
+    '<th>分组</th><th>备注</th><th>操作</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
+    '<p class="sub">勾选左列可加入对比（最多 3 只）；点「改」编辑分组/备注，回车或保存，Esc 取消；失败时保留输入可重试。</p>';
+  renderCompareBar();
 }
 
 function renderWatchGroups(groups, total) {
   var box = document.getElementById("watch-groups");
   if (!box) return;
   var cur = watchGroupParam();
-  var btn = function (label, value, count) {
-    var on = (cur === value) || (cur === undefined && value === null);
-    return '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="setWatchGroup(' +
-      (value === null ? "undefined" : "'" + esc(String(value).replace(/'/g, "")) + "'") + ')">' +
+  var btn = function (label, kind, value, count) {
+    var on = kind === "all" ? cur === undefined : (kind === "ungrouped" ? cur === "" : cur === value);
+    return '<button class="' + (on ? "primary small" : "ghost small") + '" data-k="' + esc(kind) +
+      '" data-g="' + esc(kind === "named" ? value : "") + '" onclick="setWatchGroupFromBtn(this)">' +
       esc(label) + " " + fmtInt(count || 0) + "</button>";
   };
   var ungrouped = 0;
   groups.forEach(function (x) { if (!x.group_name) ungrouped += x.count; });
-  var html = btn("全部", null, total);
-  html += btn("未分组", "", ungrouped);
+  var html = btn("全部", "all", null, total);
+  html += btn("未分组", "ungrouped", "", ungrouped);
   groups.filter(function (x) { return x.group_name; }).forEach(function (x) {
-    html += btn(x.group_name, x.group_name, x.count);
+    html += '<span class="watch-group-pill">' + btn(x.group_name, "named", x.group_name, x.count) +
+      '<a href="#/watchlist" class="small" title="整组改名/并入已有组（不删基金，留空=移到未分组）" ' +
+        'onclick="event.preventDefault();renameWatchGroup(this.getAttribute(\'data-group\'))" data-group="' + esc(x.group_name) + '">✎</a>' +
+      '<a href="#/watchlist" class="small" title="删除分组（组内基金移到未分组，不删基金）" ' +
+        'onclick="event.preventDefault();deleteWatchGroup(this.getAttribute(\'data-group\'))" data-group="' + esc(x.group_name) + '">×</a></span>';
   });
-  box.innerHTML = html + '<span class="muted" style="margin-left:6px">点分组可筛选；行内「分组」改名后即时归组</span>';
+  box.innerHTML = html + '<span class="muted" style="margin-left:6px">点分组筛选；✎ 整组改名/移动；× 删除分组（基金保留为未分组）；空组不独立保存</span>';
 }
 
-async function saveWatchField(code, field, value) {
+function setWatchGroupFromBtn(el) {
+  var k = el.getAttribute("data-k");
+  if (k === "all") setWatchGroup(undefined);
+  else if (k === "ungrouped") setWatchGroup("");
+  else setWatchGroup(el.getAttribute("data-g"));
+}
+
+async function renameWatchGroup(name) {
+  var nn = prompt("把分组「" + name + "」改名为（留空=把组内基金移到未分组；填已有组名=并入该组）：", name);
+  if (nn === null) return;
+  nn = nn.trim().slice(0, 40);
+  try {
+    await api("/watchlist/groups/" + encodeURIComponent(name), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: nn })
+    });
+    toast("分组已更新（" + name + " → " + (nn || "未分组") + "）", "success");
+    if (state.watchGroup === name) setWatchGroup(nn || "");
+    else await loadWatchlist();
+  } catch (err) {
+    toast("分组改名失败：" + err.message, "warn");
+  }
+}
+
+async function deleteWatchGroup(name) {
+  if (!confirm("删除分组「" + name + "」？组内基金保留在自选里并变为未分组。")) return;
+  try {
+    await api("/watchlist/groups/" + encodeURIComponent(name), { method: "DELETE" });
+    toast("分组已删除（基金保留为未分组）", "success");
+    if (state.watchGroup === name) setWatchGroup(undefined);
+    else await loadWatchlist();
+  } catch (err) {
+    toast("删除分组失败：" + err.message, "warn");
+  }
+}
+
+function watchFieldHtml(r, field) {
+  var ed = state.watchEdit;
+  var cur = r[field] || "";
+  if (ed && ed.code === r.fcode && ed.field === field) {
+    return '<span class="watch-edit" onclick="event.stopPropagation()">' +
+      '<input class="mini" id="watch-edit-' + field + '" maxlength="' + (field === "note" ? 200 : 40) +
+        '" value="' + esc(ed.value) + '"' + (field === "group_name" ? ' list="watch-group-list"' : "") +
+        ' oninput="state.watchEdit.value=this.value"' +
+        ' onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveWatchEdit()}else if(event.key===\'Escape\'){cancelWatchEdit()}">' +
+      '<button class="primary small" onclick="saveWatchEdit()">保存</button>' +
+      '<button class="ghost small" onclick="cancelWatchEdit()">取消</button>' +
+      (ed.err ? '<div class="small bad">保存失败：' + esc(ed.err) + '（输入已保留，可再点保存重试）</div>' : "") +
+      '</span>';
+  }
+  return '<span class="small">' + (cur ? esc(cur) : '<span class="muted">' +
+    (field === "note" ? "（无备注）" : "未分组") + '</span>') +
+    ' <a href="#/watchlist" class="small" onclick="event.preventDefault();event.stopPropagation();startWatchEdit(\'' +
+    esc(r.fcode) + '\',\'' + field + '\')">改</a></span>';
+}
+
+function startWatchEdit(code, field) {
+  var all = state.__watchAll || [];
+  var r = all.filter(function (x) { return x.fcode === code; })[0];
+  state.watchEdit = { code: code, field: field, value: r ? (r[field] || "") : "", err: null };
+  paintWatchlist();
+  var inp = document.getElementById("watch-edit-" + field);
+  if (inp) { inp.focus(); try { inp.select(); } catch (e) {} }
+}
+
+function cancelWatchEdit() {
+  state.watchEdit = null;
+  paintWatchlist();
+}
+
+function saveWatchEdit() {
+  var ed = state.watchEdit;
+  if (!ed) return;
+  var inp = document.getElementById("watch-edit-" + ed.field);
+  if (inp) ed.value = inp.value;
+  saveWatchField(ed.code, ed.field, ed.value, true);
+}
+
+async function saveWatchField(code, field, value, fromEdit) {
   var payload = {};
   payload[field] = String(value || "").trim();
   try {
@@ -4685,10 +5216,17 @@ async function saveWatchField(code, field, value) {
       body: JSON.stringify(payload)
     });
     toast((field === "note" ? "备注已保存" : "分组已更新") + "：" + code, "success");
+    if (fromEdit) state.watchEdit = null;
     await loadWatchlist();
   } catch (err) {
-    toast("保存失败：" + err.message, "warn");
-    await loadWatchlist();
+    if (fromEdit) {
+      state.watchEdit = { code: code, field: field, value: String(value || "").trim(), err: err.message };
+      paintWatchlist();
+      var inp = document.getElementById("watch-edit-" + field);
+      if (inp) { inp.focus(); try { inp.select(); } catch (e) {} }
+    } else {
+      toast("保存失败：" + err.message, "warn");
+    }
   }
 }
 
@@ -4696,6 +5234,8 @@ function exportWatchlistCsv() {
   var params = new URLSearchParams({ fmt: "csv" });
   var g = watchGroupParam();
   if (g !== null) params.set("group", g);
+  var q = (state.watchQuery || "").trim();
+  if (q) params.set("q", q);
   window.location = "/api/v1/watchlist?" + params.toString();
 }
 
@@ -4723,6 +5263,8 @@ async function addWatch(code, source, btn, note, group) {
     if (btn) { btn.textContent = "★"; btn.classList.add("on"); }
     const box = document.getElementById("watch-code");
     if (box) box.value = "";
+    const nbox = document.getElementById("watch-note");
+    if (nbox) nbox.value = "";
     const gbox = document.getElementById("watch-group");
     if (gbox) gbox.value = "";
     toast("收藏成功：" + fcode, "success");
@@ -4735,9 +5277,13 @@ async function addWatch(code, source, btn, note, group) {
 async function removeWatch(code) {
   try {
     await api("/watchlist/" + encodeURIComponent(code), { method: "DELETE" });
+    state.watchCodes.delete(code);
+    state.compareCodes = (state.compareCodes || []).filter(function (x) { return x !== code; });
+    toast("已移除收藏：" + code, "success");
     await loadWatchlist();
   } catch (err) {
     showBanner(err.message);
+    await loadWatchlist();
   }
 }
 
@@ -4972,32 +5518,57 @@ async function renderReport() {
     api("/publications/summary").catch((e) => ({ data: null, error: e })),
     api("/report/daily").catch((e) => ({ data: null, error: e })),
   ]);
-  if (!pub.data) {
-    $main.innerHTML = `<h1>发布报告</h1>${notice("当前没有可用的发布：" + esc(pub.error.message), "warn")}`;
-    return;
-  }
-  const files = pub.data.files || [];
+  const files = (pub.data && pub.data.files) || [];
   const dr = (daily && daily.data && daily.data.report) || null;
   const drHtml = dr ? (function () {
     const f = dr.facts || {}, pubf = f.formal_publication || {};
+    const v2 = dr.schema === "daily-data-report-v2";
+    const cov = f.coverage || {}, due = cov.due_97 || {}, full = cov.full_88 || {};
+    const st = f.business_status || {}, rec = f.gap_recovery || {}, run = f.run || {}, hold = f.hold || {};
     const kindTxt = dr.kind === "formal_publication" ? "正式榜单已更新" : "当日数据/指标更新（正式榜未更新）";
+    const stTxt = v2 ? (dr.status_label || st.label || "状态未知")
+      : (hold.active ? "正式榜暂停 · 数据/指标照常更新" : "正常");
+    const stCls = (st.state === "formal_updated" || st.state === "formal_unchanged") ? "good"
+      : (st.state === "blocked" || st.state === "failed" || st.state === "held") ? "warn" : "";
+    const stSub = v2
+      ? ((st.blocked_by ? "阻塞：" + esc(String(st.blocked_by)) : "状态 " + esc(String(st.state || "—"))) +
+         " · 本轮运行 " + esc(String(run.status || "—")) +
+         (run.reason ? "（" + esc(String(run.reason)) + "）" : "") +
+         " · daily " + esc(String(run.daily_run_id || "—")))
+      : ("上次正式发布 " + esc(String(pubf.created_at || "—").slice(0, 19)));
     const link = "/api/v1/report/daily?format=md" + (dr.business_date ? "&date=" + encodeURIComponent(dr.business_date) : "");
+    const covCard = v2 ? stat("当前候选覆盖", esc(String(cov.status || "未就绪")),
+      "到期 " + coveragePct(due) + "（" + fmtInt(due.num) + "/" + fmtInt(due.den) + "）· 全量 " +
+      coveragePct(full) + "（" + fmtInt(full.num) + "/" + fmtInt(full.den) + "）· 目标净值日 " +
+      esc(String(cov.target_nav_date || "—")) + " · 当前候选净值日 " + esc(String(cov.nav_as_of || "—"))) : "";
+    const recCard = v2 ? stat("缺口补采",
+      rec.target_date ? (fmtInt(rec.resolved) + " 只补上 / " + fmtInt(rec.attempted) + " 只尝试") : "本轮未执行",
+      rec.target_date ? ("新入队 " + fmtInt(rec.enqueued) + " · 仍未补 " + fmtInt(rec.still_missing) +
+        " · 抓取失败 " + fmtInt(rec.fetch_failed) + " · 目标日 " + esc(String(rec.target_date))) : "") : "";
     return '<div class="card" id="daily-report-card">' +
       '<div class="md-head"><h2 style="margin:0">每日业务更新报告（' + esc(dr.business_date || "—") + '）</h2>' +
       '<a class="linkbtn" href="' + link + '" download>下载当日报告 md</a></div>' +
-      '<p class="sub">报告类型：' + esc(kindTxt) + ' · 生成于 ' + esc(String(dr.generated_at || "—").slice(0, 19)) + '</p>' +
+      '<p class="sub">更新状态：<b>' + esc(stTxt) + '</b> · 报告类型：' + esc(kindTxt) +
+      ' · 修订 r' + esc(String(dr.revision == null ? "—" : dr.revision)) +
+      ' · 生成于 ' + esc(String(dr.generated_at || "—").slice(0, 19)) + '</p>' +
       '<div class="grid cols-4">' +
         stat("最新可靠净值日", esc(f.latest_nav_date || "未提供"), fmtInt(f.latest_nav_count) + " 只（当日有净值）") +
-        stat("当前指标日", esc(f.current_metric_date || "未提供"), fmtInt(f.current_metric_count) + " 只（按日截面）") +
+        stat("本轮指标日", esc(f.current_metric_date || "本轮未刷新"), fmtInt(f.current_metric_count) + " 只（按日截面）") +
         stat("正式榜单", "第 " + esc(pubf.generation == null ? "—" : pubf.generation) + " 版",
           "净值日 " + esc(pubf.nav_as_of || "—") + " · 指标日 " + esc(pubf.metric_as_of || "—")) +
-        stat("更新状态", (f.hold || {}).active ? "正式榜暂停 · 数据/指标照常更新" : "正常",
-          "上次正式发布 " + esc(String(pubf.created_at || "—").slice(0, 19))) +
+        stat("更新状态", esc(stTxt), stSub, stCls) +
       '</div>' +
+      ((covCard || recCard) ? '<div class="grid cols-2">' + covCard + recCard + '</div>' : "") +
       '<ul class="small">' + (dr.changes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>' +
+      '<div class="mono small muted">报告 ID ' + esc(String(dr.report_id || "—")) +
+      (dr.previous_report_id ? " · 上一份 " + esc(String(dr.previous_report_id)) : "") + '</div>' +
       '<details><summary>报告原文（Markdown）</summary><pre class="small" style="white-space:pre-wrap">' +
         esc((daily.data && daily.data.markdown) || "") + '</pre></details></div>';
   })() : notice("每日业务更新报告尚未生成：" + esc((daily && daily.error && daily.error.message) || "接口无数据"), "warn");
+  if (!pub.data) {
+    $main.innerHTML = `<h1>发布报告</h1>${notice("当前没有可用的正式发布：" + esc((pub.error && pub.error.message) || "无数据"), "warn")}${drHtml}`;
+    return;
+  }
   $main.innerHTML = `
     <h1>发布报告</h1><p class="sub">generation ${pub.data.generation} · ${esc(pub.data.publication_id || "")}</p>
     ${drHtml}
