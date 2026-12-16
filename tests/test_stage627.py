@@ -105,6 +105,16 @@ class SameCutoffPeerTest(unittest.TestCase):
         self.assertAlmostEqual(by["sharpe"]["percentile"], 1 / 3, places=12)
 
 
+class CalendarGapTest(unittest.TestCase):
+    def test_exchange_holiday_is_not_a_data_gap(self):
+        self.assertEqual(insights._missing_trade_days("2026-02-13", "2026-02-24"), 0)
+        self.assertEqual(insights._missing_trade_days("2026-09-30", "2026-10-08"), 0)
+
+    def test_missing_single_trading_day_is_detected(self):
+        # 11-16(一) -> 11-18(三)，11-17(二) 是交易日且无观测。
+        self.assertEqual(insights._missing_trade_days("2026-11-16", "2026-11-18"), 1)
+
+
 class MobileCssTest(unittest.TestCase):
     def test_mobile_card_styles_have_real_newlines_and_no_carriage_escape(self):
         css = (Path(__file__).resolve().parent.parent / "web" / "styles.css").read_text(
