@@ -1,264 +1,723 @@
 {
-  "current": {
-    "stage": "Stage 6.26",
-    "updated_at": "2026-12-16T11:50:00+08:00",
-    "production": {
-      "image": "fundana:1.1.1",
-      "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8",
-      "git_sha": "0d34c615816a943448a1a0f09783061200149bae",
-      "version": "1.1.1",
-      "schema": "0081_publish_hold.sql",
-      "tables": 98
-    },
-    "publication": {
-      "generation": 103,
-      "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
-      "nav_as_of": "2026-12-14",
-      "metric_as_of": "2026-12-14"
-    },
-    "current_nav_date": "2026-12-15",
-    "current_nav_funds": 7833,
-    "current_metric_date": "2026-12-15",
-    "current_metric_funds": 7831,
-    "candidate_coverage": {
-      "status": "unqualified",
-      "blocked_by": ["due_strict_obligation_below_97"],
-      "strict_due": "7732/7991=96.7589%",
-      "strict_needed": 7752,
-      "strict_shortfall": 20,
-      "due": "7732/7938=97.4049%",
-      "full": "7832/8746=89.5495%"
-    },
-    "natural_windows": {
-      "2026-12-15 22:50": "controlled_skip (due_strict_obligation_below_97)",
-      "2026-12-16 07:30": "controlled_skip (due_strict_obligation_below_97)",
-      "2026-12-16 11:14 (manual post-deploy)": "controlled_skip",
-      "2026-12-16 11:28 (manual post-deploy)": "controlled_skip",
-      "natural_3_of_3": "PENDING",
-      "policy_5": "PENDING"
-    }
+ "current": {
+  "stage": "Stage 6.26",
+  "updated_at": "2026-12-16T11:50:38+08:00",
+  "production": {
+   "image": "fundana:1.1.1",
+   "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8",
+   "git_sha": "0d34c615816a943448a1a0f09783061200149bae",
+   "version": "1.1.1",
+   "schema": "0081_publish_hold.sql",
+   "tables": 98
   },
-  "stage626": {
-    "repo_review": {
-      "status": "PASS (local export; external independent access not claimed)",
-      "remote": "https://github.com/slowalker-uhi/fundana.git",
-      "base_sha": "18f2a68de2d891db10c22aa63b6bb44eba91cd54",
-      "deployed_sha": "0d34c615816a943448a1a0f09783061200149bae",
-      "local_head": "3318e659da5328e50f46d7e6eb28527130deade9",
-      "remote_head_at_query": "3318e659da5328e50f46d7e6eb28527130deade9",
-      "release": {
-        "tag": "v1.1.1",
-        "tag_object": "c0028c38e4de45aac7027aeb94364722d8ef51a6",
-        "peeled": "0d34c615816a943448a1a0f09783061200149bae",
-        "id": 484229812,
-        "prerelease": true,
-        "url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.1.1"
-      },
-      "code_review_zip": {
-        "path": "audit/deliverables/stage626/code_review_stage626.zip",
-        "bytes": 609690,
-        "sha256": "87018ab5fb4dea2cad6f8f024b60440decef4084e9d50b4222740589756f5bc3",
-        "source_files": 41,
-        "diff_bytes": null,
-        "note": "diff = git diff 18f2a68..0d34c61; includes changes.diff, diff_stat.txt, name_status.txt, review_notes.md, repo/*.json, source/deployed/*"
-      },
-      "evidence_dir": "audit/2026-12-api-audit/stage626/repo"
-    },
-    "auto_gap_recovery": {
-      "status": "PASS (implemented + isolated + production executed); publication BLOCKED by real data",
-      "design": {
-        "plan_gaps_filters": ["gap_date", "exclude_gap_date", "attempts_below", "include_never", "shares"],
-        "config": {
-          "gap_recovery_batch": 40,
-          "gap_recovery_round_cap": 100,
-          "gap_target_max_attempts": 2,
-          "gap_max_attempts": 5,
-          "gap_queue_max": 500,
-          "gap_lookback_days": 5
-        },
-        "order_in_daily": "runcontext.build -> _gap_recovery_round (discover -> refresh_gap_states -> target consume -> other consume -> rebuild context if resolved>0) -> publish_gate -> early exits",
-        "recontext_on_resolved": true,
-        "mark_gap_persistence": "attempts / next_attempt_at (exponential backoff 60min..24h) / gave_up_at (>=5)"
-      },
-      "production_runs": [
-        {
-          "run_id": "20261216T111409-daily-0f8d91",
-          "context_id": "6583bd6213107f46698e77bf89f7b500",
-          "discover": {"missing_on_as_of": 500, "historical_gap": 1529, "never_nav": 105, "enqueued": 617, "skipped_over_limit": true},
-          "refresh": {"checked": 6948, "updated": 6948, "by_state": {"not_expected": 3748, "not_due": 2279, "due": 921}},
-          "gap_recovery": {"enqueued": 617, "attempted": 55, "resolved": 2, "still_missing": 43, "fetch_failed": 10, "target_attempted": 40, "other_attempted": 15},
-          "gate": {"status": "controlled_skip", "reason": "coverage_below_publish_threshold", "blocked_by": ["due_strict_obligation_below_97"], "published": false}
-        },
-        {
-          "run_id": "20261216T112853-daily-9d97db",
-          "context_id": "1bb838814234742aad502741782b64af",
-          "gap_recovery": {"enqueued": 2, "attempted": 40, "resolved": 0, "still_missing": 40, "fetch_failed": 0, "by_state": {"not_expected": 3748, "not_due": 2280, "due": 920}},
-          "gate": {"status": "controlled_skip", "reason": "coverage_below_publish_threshold", "blocked_by": ["due_strict_obligation_below_97"], "published": false}
-        }
-      ],
-      "real_remaining": {
-        "target_date": "2026-12-15",
-        "strict_due": "7732/7991=96.7589%",
-        "strict_needed": 7752,
-        "strict_shortfall": 20,
-        "unknown_or_unverified_due": 206,
-        "forced_publication": false,
-        "gen103_unchanged": true
-      },
-      "tests": "tests/test_stage626.py::GapPlanFilterTest; CI backend 2178 tests OK (skipped=1)",
-      "evidence": ["audit/2026-12-api-audit/stage626/facts.json", "audit/2026-12-api-audit/stage626/prod_after/report_daily.json", "audit/2026-12-api-audit/stage626/prod_after/coverage_status.json"]
-    },
-    "daily_update_pipeline": {
-      "status": "PASS (natural + post-deploy runs execute; publication blocked by real coverage)",
-      "natural_runs_predeploy": [
-        {"run_id": "20261215T225000-daily-698314", "result": "controlled_skip", "reason": "coverage_below_publish_threshold", "blocked_by": ["due_strict_obligation_below_97"]},
-        {"run_id": "20261216T073000-daily-015eb2", "result": "controlled_skip", "reason": "coverage_below_publish_threshold", "blocked_by": ["due_strict_obligation_below_97"]}
-      ],
-      "postdeploy_runs": ["20261216T111409-daily-0f8d91", "20261216T112853-daily-9d97db"],
-      "report_inside_lease": true,
-      "report_lock": "RLock + lock.Lease('daily_report', ttl=120) grace; atomic os.replace",
-      "latest_nav_date": "2026-12-15",
-      "latest_nav_count": 7833,
-      "current_metric_date": "2026-12-15",
-      "current_metric_count": 7831,
-      "publication_unchanged": {"generation": 103, "publication_id": "4558915fb1a141fba3e161ef68ddab5c", "nav_as_of": "2026-12-14"}
-    },
-    "daily_status_report": {
-      "status": "PASS (implemented + isolated + production)",
-      "coverage_evidence": {
-        "candidate_scope": true,
-        "candidate_run_id": "20261216T112853-daily-9d97db",
-        "candidate_context_id": "1bb838814234742aad502741782b64af",
-        "candidate_status": "unqualified",
-        "candidate_blocked_by": ["due_strict_obligation_below_97"],
-        "candidate_nav_as_of": null,
-        "candidate_target_nav_date": "2026-12-15",
-        "candidate_due_strict_97": {"num": 7732, "den": 7991, "pct": 96.7589, "needed": 7752, "shortfall": 20, "pass": false},
-        "candidate_due_97": {"num": 7732, "den": 7938, "pct": 97.4049, "pass": true},
-        "candidate_full_88": {"num": 7832, "den": 8746, "pct": 89.5495, "pass": true},
-        "formal_frozen": {"generation": 103, "nav_as_of": "2026-12-14", "status": "qualified", "frozen": true, "due_strict_97": {"num": 7762, "den": 7987, "pct": 97.1829, "pass": true, "slack": 14}}
-      },
-      "report_v2": {
-        "schema": "daily-data-report-v2",
-        "report_id": "20261216T112853-daily-9d97db#r3",
-        "revision": 3,
-        "kind": "data_update",
-        "status_label": "正式榜待更新（本轮未达发布门槛）",
-        "business_date": "2026-12-16",
-        "generated_at": "2026-12-16T11:31:20+08:00",
-        "previous_report_id": "20261216T111409-daily-0f8d91#r2",
-        "run": {"daily_run_id": "20261216T112853-daily-9d97db", "screen_run_id": null, "context_id": "1bb838814234742aad502741782b64af", "status": "controlled_skip", "reason": "coverage_below_publish_threshold", "blocked_by": ["due_strict_obligation_below_97"], "nav_date": "2026-12-15"},
-        "business_status": {"state": "blocked", "label": "正式榜待更新（本轮未达发布门槛）", "blocked_by": ["due_strict_obligation_below_97"]},
-        "md_contains": ["严格到期 7732/7991=96.7589%（需 7752，差 20 只）", "普通到期 7732/7938=97.4049%", "全量 7832/8746=89.5495%", "报告标识 20261216T112853-daily-9d97db#r3 · 修订 r3 · 格式 daily-data-report-v2", "上一份报告 20261216T111409-daily-0f8d91#r2"]
-      },
-      "runs_immutable": true,
-      "latest_monotonic": true,
-      "early_return_context_backfilled": true,
-      "ui_checks": {"status_bar": "PASS", "report_card": "PASS", "report_md_download": "PASS"},
-      "evidence": ["audit/ui/stage626/deployed/screenshot_index.json", "audit/ui/stage626/deployed/checks.json", "audit/2026-12-api-audit/stage626/prod_after/report_daily.json", "audit/2026-12-api-audit/stage626/prod_after/coverage_status.json"]
-    },
-    "economic_path_validity": {
-      "status": "PASS (implemented + isolated + production)",
-      "contract": "same build_window/resolve_returns as compute_fund; fatal reasons (empty_window/insufficient_points/coverage_gap/gap_exceeded/no_observations), unconfirmed_steps, events_error => valid=false and no numbers",
-      "span_days": "return_span_days or span_days",
-      "events_seen": "win.events_applied",
-      "formal_binding": "screen_pick of committed publication run only; no publication => no formal member; research_decision separate",
-      "production_compare": {
-        "90d": {"472007": {"total_pct": 1.532, "cagr_pct": 6.3644, "mdd_pct": -0.11, "n_obs": 57}, "013492": {"total_pct": 0.5313, "cagr_pct": 2.1738, "mdd_pct": -0.06}},
-        "365d": {"472007": {"total_pct": 3.2, "cagr_pct": 3.2022, "mdd_pct": -0.1499, "n_obs": 241}, "013492": {"total_pct": 2.2036, "cagr_pct": 2.2052, "mdd_pct": -0.06}},
-        "1095d": {"472007": {"total_pct": 10.2436, "cagr_pct": 3.3034, "mdd_pct": -0.818, "span_days": 1096, "n_obs": 726}, "013492": {"total_pct": 7.5931, "cagr_pct": 2.469, "mdd_pct": -0.2098, "span_days": 1096, "n_obs": 726}},
-        "flags": {"valid": true, "verified": false, "quality": "partial", "return_evidence": "confirmed", "events_seen": 0, "events_applied": 0, "formal": false}
-      },
-      "fund_472007": {"formal_member": false, "formal_boards": [], "decision_layer": "L8H", "research_decision": null},
-      "fund_008875": {"formal_member": true, "formal_boards": [{"board": "bond_stable", "board_label": "纯债稳健榜", "rank": 1, "formal_score": 75.3387}], "decision_layer": "L9"},
-      "funds_with_undefined_reasons": {"013835": ["unconfirmed_steps:1", "growth_reconstructed:4", "dropped_obs:1", "split_unproven:1"], "002924": ["unconfirmed_steps:2", "growth_reconstructed:46"], "007616": ["growth_reconstructed:2"], "004401": ["mdd 16.70469384%"]},
-      "tests": "tests/test_stage626.py::EconPayloadValidityTest; CI browser compare-core-and-dates",
-      "evidence": ["audit/2026-12-api-audit/stage626/prod_after/compare_90.json", "audit/2026-12-api-audit/stage626/prod_after/compare_365.json", "audit/2026-12-api-audit/stage626/prod_after/compare_1095.json", "audit/2026-12-api-audit/stage626/prod_after/funds_472007.json", "audit/2026-12-api-audit/stage626/prod_after/funds_008875.json"]
-    },
-    "date_axis_and_drawdown": {
-      "status": "PASS (implemented + isolated + production)",
-      "chart_x_axis": "real UTC dates (Date.parse normalized); gaps > max(7, median_gap*3.5) days break the line; tooltip nearest point; thinned path keeps endpoints + global hi/lo",
-      "drawdown_same_economic_path": true,
-      "production_drawdown_472007": {"valid": true, "verified": false, "quality": "partial", "start": "2023-12-15", "end": "2026-12-15", "span_days": 1096, "max_dd_pct": -0.818, "max_dd_date": "2024-10-08", "max_dd_peak_date": "2024-09-25", "current_dd_pct": 0.0, "n_total": 726, "n_points": 259},
-      "production_drawdown_008875": {"valid": true, "verified": false, "quality": "partial", "max_dd_pct": -0.569, "max_dd_date": "2025-03-11", "max_dd_peak_date": "2025-01-06"},
-      "evidence": ["audit/ui/stage626/deployed/compare-472007-013492-1y-1440.png", "audit/ui/stage626/deployed/detail-472007-risk-1440.png", "audit/2026-12-api-audit/stage626/prod_after/drawdown_472007.json"]
-    },
-    "watchlist_journeys": {
-      "status": "PASS (isolated browser fixture full journey; production read-only verified)",
-      "isolated_fixture": "CI browser job 13/13 includes watchlist-journey: add 2 (007001/007002, group A) -> edit note -> search filter -> CSV download follows filter -> rename group -> group filter -> delete group (funds kept) -> compare selected 2 -> return keeps group -> remove 1",
-      "production_readonly": {"count": 5, "codes": ["472007", "004401", "485119", "000003", "000032"], "note_000003": "转债观察", "unchanged": true, "real_writes": false},
-      "api": ["PATCH /api/v1/watchlist/groups/<name>", "DELETE /api/v1/watchlist/groups/<name>", "GET /api/v1/watchlist?q="],
-      "tests": "tests.test_watchlist + tests.test_stage621_watchlist + tests.test_stage626 (targeted 92 tests OK)"
-    },
-    "visible_delivery": {
-      "status": "PASS",
-      "deployed_before_after": {
-        "status_bar": "candidate coverage vs frozen formal separated; update status from business_status",
-        "daily_report": "v2 with strict gap need/shortfall dynamic; business_date 2026-12-16",
-        "compare": "core 6 rows visible after chart, real date axis with gaps + tooltip, 3M/1Y/3Y aria-pressed + URL, name add, remove",
-        "detail": "formal_boards / research_decision / drawdown valid contract",
-        "watchlist": "search / inline edit / group rename-delete / CSV follows q"
-      },
-      "screenshots": {"count": 17, "checks_pass": 32, "pageerrors": 0, "captured_at": "2026-12-16T03:38:39.376Z", "version": "1.1.1", "git_sha": "0d34c615816a943448a1a0f09783061200149bae", "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8"},
-      "downloads": ["bond_rankings_core_bond_stable_20261216.csv", "watchlist_all_20261216.csv", "fundana_daily_2026-12-16.md"],
-      "evidence": ["audit/ui/stage626/deployed/screenshot_index.json", "audit/ui/stage626/deployed/checks.json"]
-    },
-    "ci_delivery": {
-      "status": "PASS",
-      "run_id": 49709485906,
-      "event": "workflow_dispatch",
-      "build_image": true,
-      "head_sha": "0d34c615816a943448a1a0f09783061200149bae",
-      "conclusion": "success",
-      "jobs": {
-        "backend": "2178 tests OK (skipped=1)",
-        "browser": "BROWSER_CHECKS_PASSED 13/13",
-        "frontend-static-verified": "OK",
-        "image": "OK",
-        "image-verify": "2151 tests OK (skipped=13); IMAGE_VERIFY_OK"
-      },
-      "artifact": {"name": "fundana-image.tar.gz", "bytes": 54559021, "sha256": "9b2212bed69012214bfbdc6faf5784f079f367478479d0a03300c6a6fa49585f"},
-      "image": {"tag": "fundana:ci-0d34c615816a943448a1a0f09783061200149bae", "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8", "arch": "linux/amd64", "build_version": "sha-0d34c61"},
-      "history_failures": [
-        {"run_id": 49702151095, "head_sha": "d2a236d", "conclusion": "failure", "note": "release version mismatch + old overview subtitle assertion; fixed in 4995f1d"},
-        {"run_id": 49702751622, "head_sha": "4995f1d", "conclusion": "success"},
-        {"run_id": 49709484582, "conclusion": "cancelled", "note": "superseded by newer push"},
-        {"run_id": 49709342421, "conclusion": "cancelled", "note": "superseded by newer push"}
-      ],
-      "local_tests": {"targeted": "92 tests OK (tests.test_stage626 + tests.test_daily + tests.test_coverage_policy + tests.test_ops_health + tests.test_stage614_ui_p1)", "watchlist_subset": "24 tests OK", "stage626_module": "12 tests OK", "compileall": "OK", "check_ui_contract": "全部一致", "node_check": "OK"},
-      "evidence": ["audit/2026-12-api-audit/stage626/repo/ci_49709485906.json"]
-    },
-    "github_delivery": {
-      "status": "PASS",
-      "commits": ["d2a236d1828fa8071a19151c963fa3f1aebd1c4e", "4995f1d86626e36490d63533628acd15627a0095", "5442ad0", "0d34c615816a943448a1a0f09783061200149bae", "3318e659da5328e50f46d7e6eb28527130deade9"],
-      "tag": {"name": "v1.1.1", "annotated": true, "peeled": "0d34c615816a943448a1a0f09783061200149bae", "tag_object": "c0028c38e4de45aac7027aeb94364722d8ef51a6"},
-      "release": {"id": 484229812, "tag_name": "v1.1.1", "prerelease": true, "draft": false, "created_at": "2026-12-16T03:41:38Z", "published_at": "2026-12-16T03:42:06Z", "url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.1.1"},
-      "previous_tag_untouched": {"v1.1.0": {"id": 484108858, "peeled": "18f2a68de2d891db10c22aa63b6bb44eba91cd54"}},
-      "evidence": ["audit/2026-12-api-audit/stage626/repo/ls_remote.txt", "audit/2026-12-api-audit/stage626/repo/ls_remote_tags.txt", "audit/2026-12-api-audit/stage626/repo/release_v1.1.1.json"]
-    },
-    "backup_safety": {
-      "status": "PASS",
-      "predeploy_backup": {"path": "backups/20261216T104033", "valid": true, "total_bytes": 10070586299, "includes_raw": false, "generation": 103, "nav_as_of": "2026-12-14", "schema": "0081_publish_hold.sql", "created_at": "2026-12-16T11:12:26+08:00", "db_sha256": "5a944df6abfea4fcdc15619fecb3aed35825d4a5b1339cc4abf0754c0f8caea2"},
-      "rollback_image": {"tag": "fundana:1.1.0", "image_id": "sha256:05bb5cd7cfcdd153cdbacb9212fb2834d51dcc1e9384030e0bb4fd5dd5ed0589"}
-    },
-    "restore_drill": {
-      "status": "PASS (isolated restore of latest valid 0081 backup with raw)",
-      "source": {"path": "backups/20261216T073359-daily", "valid": true, "includes_raw": true, "total_bytes": 10247167021, "db_generation": 103, "db_nav_as_of": "2026-12-14", "created_at": "2026-12-16T08:01:17+08:00"},
-      "result": {"ok": true, "problems": [], "restore_s": 267.6, "db_copy_s": 45.6, "reports_extract_s": 31.1, "state_extract_s": 1.1, "raw_extract_s": 14.9, "recovery_point": {"generation": 103, "nav_as_of": "2026-12-15", "schema_version": "0081_publish_hold.sql", "reports_generation": 103, "reports_consistent": true}, "report_files": 10207, "raw_files": 5711, "raw_bytes": 175847996, "startable": true},
-      "rto_s": 267.6,
-      "rpo_note": "backup created 08:01, contains 12-15 observations; no production writes",
-      "production_writes": false
-    },
-    "resource_cleanup": {
-      "status": "PENDING (to be executed before final handoff)",
-      "notes": "remove .tmp/restore626 (10.2GB), .tmp/fixture626.db, old capture profiles after confirming no dependency; keep audit evidence and current+rollback images; never global prune"
-    },
-    "decision_register": [
-      {"id": "D1", "decision": "未 force 发布：12-15 strict 96.7589% < 97%，保持 gen103（12-14）", "reason": "门禁不可降；真实数据不足应 BLOCKED 而非 PASS"},
-      {"id": "D2", "decision": "对比/回撤使用同一经济收益路径与 engine 有效性合同", "reason": "消除 unit_nav 路径与假完整周期数字"},
-      {"id": "D3", "decision": "正式榜成员只认 committed publication run 的 screen_pick，研究筛选单列 research_decision", "reason": "无发布/多榜时不得冒充正式成员"},
-      {"id": "D4", "decision": "候选覆盖与正式冻结分开展示，latest_status 顶层为最新 daily 候选", "reason": "历史冻结当时合格不等当前正常"},
-      {"id": "D5", "decision": "新增 1.1.1 版本与 tag v1.1.1 prerelease，不移动 v1.1.0", "reason": "版本与部署镜像一致；旧 tag 不动"}
-    ]
+  "publication": {
+   "generation": 103,
+   "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+   "nav_as_of": "2026-12-14",
+   "metric_as_of": "2026-12-14"
+  },
+  "current_nav_date": "2026-12-15",
+  "current_nav_funds": 7833,
+  "current_metric_date": "2026-12-15",
+  "current_metric_funds": 7831,
+  "candidate_coverage": {
+   "status": "unqualified",
+   "blocked_by": [
+    "due_strict_obligation_below_97"
+   ],
+   "strict_due": "7732/7991=96.7589%",
+   "strict_needed": 7752,
+   "strict_shortfall": 20,
+   "due": "7732/7938=97.4049%",
+   "full": "7832/8746=89.5495%"
+  },
+  "natural_windows": {
+   "2026-12-15 22:50": "controlled_skip (due_strict_obligation_below_97)",
+   "2026-12-16 07:30": "controlled_skip (due_strict_obligation_below_97)",
+   "2026-12-16 11:14 (manual post-deploy)": "controlled_skip",
+   "2026-12-16 11:28 (manual post-deploy)": "controlled_skip",
+   "natural_3_of_3": "PENDING",
+   "policy_5": "PENDING"
   }
+ },
+ "stage626": {
+  "repo_review": {
+   "status": "PASS (local export; external independent access not claimed)",
+   "remote": "https://github.com/slowalker-uhi/fundana.git",
+   "base_sha": "18f2a68de2d891db10c22aa63b6bb44eba91cd54",
+   "deployed_sha": "0d34c615816a943448a1a0f09783061200149bae",
+   "local_head": "3318e659da5328e50f46d7e6eb28527130deade9",
+   "remote_head_at_query": "3318e659da5328e50f46d7e6eb28527130deade9",
+   "release": {
+    "tag": "v1.1.1",
+    "tag_object": "c0028c38e4de45aac7027aeb94364722d8ef51a6",
+    "peeled": "0d34c615816a943448a1a0f09783061200149bae",
+    "id": 484229812,
+    "prerelease": true,
+    "url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.1.1"
+   },
+   "code_review_zip": {
+    "path": "audit/deliverables/stage626/code_review_stage626.zip",
+    "bytes": 663578,
+    "sha256": "946d5a4dab309b66233b7ce9fdd15f22066c507bfbb61772aea4a7b6bd44ca86",
+    "source_files": 41,
+    "diff_bytes": null,
+    "note": "diff = git diff 18f2a68..0d34c61; includes changes.diff, diff_stat.txt, name_status.txt, review_notes.md, repo/*.json, source/deployed/*"
+   },
+   "evidence_dir": "audit/2026-12-api-audit/stage626/repo"
+  },
+  "auto_gap_recovery": {
+   "status": "PASS (implemented + isolated + production executed); publication BLOCKED by real data",
+   "design": {
+    "plan_gaps_filters": [
+     "gap_date",
+     "exclude_gap_date",
+     "attempts_below",
+     "include_never",
+     "shares"
+    ],
+    "config": {
+     "gap_recovery_batch": 40,
+     "gap_recovery_round_cap": 100,
+     "gap_target_max_attempts": 2,
+     "gap_max_attempts": 5,
+     "gap_queue_max": 500,
+     "gap_lookback_days": 5
+    },
+    "order_in_daily": "runcontext.build -> _gap_recovery_round (discover -> refresh_gap_states -> target consume -> other consume -> rebuild context if resolved>0) -> publish_gate -> early exits",
+    "recontext_on_resolved": true,
+    "mark_gap_persistence": "attempts / next_attempt_at (exponential backoff 60min..24h) / gave_up_at (>=5)"
+   },
+   "production_runs": [
+    {
+     "run_id": "20261216T111409-daily-0f8d91",
+     "context_id": "6583bd6213107f46698e77bf89f7b500",
+     "discover": {
+      "missing_on_as_of": 500,
+      "historical_gap": 1529,
+      "never_nav": 105,
+      "enqueued": 617,
+      "skipped_over_limit": true
+     },
+     "refresh": {
+      "checked": 6948,
+      "updated": 6948,
+      "by_state": {
+       "not_expected": 3748,
+       "not_due": 2279,
+       "due": 921
+      }
+     },
+     "gap_recovery": {
+      "enqueued": 617,
+      "attempted": 55,
+      "resolved": 2,
+      "still_missing": 43,
+      "fetch_failed": 10,
+      "target_attempted": 40,
+      "other_attempted": 15
+     },
+     "gate": {
+      "status": "controlled_skip",
+      "reason": "coverage_below_publish_threshold",
+      "blocked_by": [
+       "due_strict_obligation_below_97"
+      ],
+      "published": false
+     }
+    },
+    {
+     "run_id": "20261216T112853-daily-9d97db",
+     "context_id": "1bb838814234742aad502741782b64af",
+     "gap_recovery": {
+      "enqueued": 2,
+      "attempted": 40,
+      "resolved": 0,
+      "still_missing": 40,
+      "fetch_failed": 0,
+      "by_state": {
+       "not_expected": 3748,
+       "not_due": 2280,
+       "due": 920
+      }
+     },
+     "gate": {
+      "status": "controlled_skip",
+      "reason": "coverage_below_publish_threshold",
+      "blocked_by": [
+       "due_strict_obligation_below_97"
+      ],
+      "published": false
+     }
+    }
+   ],
+   "real_remaining": {
+    "target_date": "2026-12-15",
+    "strict_due": "7732/7991=96.7589%",
+    "strict_needed": 7752,
+    "strict_shortfall": 20,
+    "unknown_or_unverified_due": 206,
+    "forced_publication": false,
+    "gen103_unchanged": true
+   },
+   "tests": "tests/test_stage626.py::GapPlanFilterTest; CI backend 2178 tests OK (skipped=1)",
+   "evidence": [
+    "audit/2026-12-api-audit/stage626/facts.json",
+    "audit/2026-12-api-audit/stage626/prod_after/report_daily.json",
+    "audit/2026-12-api-audit/stage626/prod_after/coverage_status.json"
+   ]
+  },
+  "daily_update_pipeline": {
+   "status": "PASS (natural + post-deploy runs execute; publication blocked by real coverage)",
+   "natural_runs_predeploy": [
+    {
+     "run_id": "20261215T225000-daily-698314",
+     "result": "controlled_skip",
+     "reason": "coverage_below_publish_threshold",
+     "blocked_by": [
+      "due_strict_obligation_below_97"
+     ]
+    },
+    {
+     "run_id": "20261216T073000-daily-015eb2",
+     "result": "controlled_skip",
+     "reason": "coverage_below_publish_threshold",
+     "blocked_by": [
+      "due_strict_obligation_below_97"
+     ]
+    }
+   ],
+   "postdeploy_runs": [
+    "20261216T111409-daily-0f8d91",
+    "20261216T112853-daily-9d97db"
+   ],
+   "report_inside_lease": true,
+   "report_lock": "RLock + lock.Lease('daily_report', ttl=120) grace; atomic os.replace",
+   "latest_nav_date": "2026-12-15",
+   "latest_nav_count": 7833,
+   "current_metric_date": "2026-12-15",
+   "current_metric_count": 7831,
+   "publication_unchanged": {
+    "generation": 103,
+    "publication_id": "4558915fb1a141fba3e161ef68ddab5c",
+    "nav_as_of": "2026-12-14"
+   }
+  },
+  "daily_status_report": {
+   "status": "PASS (implemented + isolated + production)",
+   "coverage_evidence": {
+    "candidate_scope": true,
+    "candidate_run_id": "20261216T112853-daily-9d97db",
+    "candidate_context_id": "1bb838814234742aad502741782b64af",
+    "candidate_status": "unqualified",
+    "candidate_blocked_by": [
+     "due_strict_obligation_below_97"
+    ],
+    "candidate_nav_as_of": null,
+    "candidate_target_nav_date": "2026-12-15",
+    "candidate_due_strict_97": {
+     "num": 7732,
+     "den": 7991,
+     "pct": 96.7589,
+     "needed": 7752,
+     "shortfall": 20,
+     "pass": false
+    },
+    "candidate_due_97": {
+     "num": 7732,
+     "den": 7938,
+     "pct": 97.4049,
+     "pass": true
+    },
+    "candidate_full_88": {
+     "num": 7832,
+     "den": 8746,
+     "pct": 89.5495,
+     "pass": true
+    },
+    "formal_frozen": {
+     "generation": 103,
+     "nav_as_of": "2026-12-14",
+     "status": "qualified",
+     "frozen": true,
+     "due_strict_97": {
+      "num": 7762,
+      "den": 7987,
+      "pct": 97.1829,
+      "pass": true,
+      "slack": 14
+     }
+    }
+   },
+   "report_v2": {
+    "schema": "daily-data-report-v2",
+    "report_id": "20261216T112853-daily-9d97db#r3",
+    "revision": 3,
+    "kind": "data_update",
+    "status_label": "正式榜待更新（本轮未达发布门槛）",
+    "business_date": "2026-12-16",
+    "generated_at": "2026-12-16T11:31:20+08:00",
+    "previous_report_id": "20261216T111409-daily-0f8d91#r2",
+    "run": {
+     "daily_run_id": "20261216T112853-daily-9d97db",
+     "screen_run_id": null,
+     "context_id": "1bb838814234742aad502741782b64af",
+     "status": "controlled_skip",
+     "reason": "coverage_below_publish_threshold",
+     "blocked_by": [
+      "due_strict_obligation_below_97"
+     ],
+     "nav_date": "2026-12-15"
+    },
+    "business_status": {
+     "state": "blocked",
+     "label": "正式榜待更新（本轮未达发布门槛）",
+     "blocked_by": [
+      "due_strict_obligation_below_97"
+     ]
+    },
+    "md_contains": [
+     "严格到期 7732/7991=96.7589%（需 7752，差 20 只）",
+     "普通到期 7732/7938=97.4049%",
+     "全量 7832/8746=89.5495%",
+     "报告标识 20261216T112853-daily-9d97db#r3 · 修订 r3 · 格式 daily-data-report-v2",
+     "上一份报告 20261216T111409-daily-0f8d91#r2"
+    ]
+   },
+   "runs_immutable": true,
+   "latest_monotonic": true,
+   "early_return_context_backfilled": true,
+   "ui_checks": {
+    "status_bar": "PASS",
+    "report_card": "PASS",
+    "report_md_download": "PASS"
+   },
+   "evidence": [
+    "audit/ui/stage626/deployed/screenshot_index.json",
+    "audit/ui/stage626/deployed/checks.json",
+    "audit/2026-12-api-audit/stage626/prod_after/report_daily.json",
+    "audit/2026-12-api-audit/stage626/prod_after/coverage_status.json"
+   ]
+  },
+  "economic_path_validity": {
+   "status": "PASS (implemented + isolated + production)",
+   "contract": "same build_window/resolve_returns as compute_fund; fatal reasons (empty_window/insufficient_points/coverage_gap/gap_exceeded/no_observations), unconfirmed_steps, events_error => valid=false and no numbers",
+   "span_days": "return_span_days or span_days",
+   "events_seen": "win.events_applied",
+   "formal_binding": "screen_pick of committed publication run only; no publication => no formal member; research_decision separate",
+   "production_compare": {
+    "90d": {
+     "472007": {
+      "total_pct": 1.532,
+      "cagr_pct": 6.3644,
+      "mdd_pct": -0.11,
+      "n_obs": 57
+     },
+     "013492": {
+      "total_pct": 0.5313,
+      "cagr_pct": 2.1738,
+      "mdd_pct": -0.06
+     }
+    },
+    "365d": {
+     "472007": {
+      "total_pct": 3.2,
+      "cagr_pct": 3.2022,
+      "mdd_pct": -0.1499,
+      "n_obs": 241
+     },
+     "013492": {
+      "total_pct": 2.2036,
+      "cagr_pct": 2.2052,
+      "mdd_pct": -0.06
+     }
+    },
+    "1095d": {
+     "472007": {
+      "total_pct": 10.2436,
+      "cagr_pct": 3.3034,
+      "mdd_pct": -0.818,
+      "span_days": 1096,
+      "n_obs": 726
+     },
+     "013492": {
+      "total_pct": 7.5931,
+      "cagr_pct": 2.469,
+      "mdd_pct": -0.2098,
+      "span_days": 1096,
+      "n_obs": 726
+     }
+    },
+    "flags": {
+     "valid": true,
+     "verified": false,
+     "quality": "partial",
+     "return_evidence": "confirmed",
+     "events_seen": 0,
+     "events_applied": 0,
+     "formal": false
+    }
+   },
+   "fund_472007": {
+    "formal_member": false,
+    "formal_boards": [],
+    "decision_layer": "L8H",
+    "research_decision": null
+   },
+   "fund_008875": {
+    "formal_member": true,
+    "formal_boards": [
+     {
+      "board": "bond_stable",
+      "board_label": "纯债稳健榜",
+      "rank": 1,
+      "formal_score": 75.3387
+     }
+    ],
+    "decision_layer": "L9"
+   },
+   "funds_with_undefined_reasons": {
+    "013835": [
+     "unconfirmed_steps:1",
+     "growth_reconstructed:4",
+     "dropped_obs:1",
+     "split_unproven:1"
+    ],
+    "002924": [
+     "unconfirmed_steps:2",
+     "growth_reconstructed:46"
+    ],
+    "007616": [
+     "growth_reconstructed:2"
+    ],
+    "004401": [
+     "mdd 16.70469384%"
+    ]
+   },
+   "tests": "tests/test_stage626.py::EconPayloadValidityTest; CI browser compare-core-and-dates",
+   "evidence": [
+    "audit/2026-12-api-audit/stage626/prod_after/compare_90.json",
+    "audit/2026-12-api-audit/stage626/prod_after/compare_365.json",
+    "audit/2026-12-api-audit/stage626/prod_after/compare_1095.json",
+    "audit/2026-12-api-audit/stage626/prod_after/funds_472007.json",
+    "audit/2026-12-api-audit/stage626/prod_after/funds_008875.json"
+   ]
+  },
+  "date_axis_and_drawdown": {
+   "status": "PASS (implemented + isolated + production)",
+   "chart_x_axis": "real UTC dates (Date.parse normalized); gaps > max(7, median_gap*3.5) days break the line; tooltip nearest point; thinned path keeps endpoints + global hi/lo",
+   "drawdown_same_economic_path": true,
+   "production_drawdown_472007": {
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "start": "2023-12-15",
+    "end": "2026-12-15",
+    "span_days": 1096,
+    "max_dd_pct": -0.818,
+    "max_dd_date": "2024-10-08",
+    "max_dd_peak_date": "2024-09-25",
+    "current_dd_pct": 0.0,
+    "n_total": 726,
+    "n_points": 259
+   },
+   "production_drawdown_008875": {
+    "valid": true,
+    "verified": false,
+    "quality": "partial",
+    "max_dd_pct": -0.569,
+    "max_dd_date": "2025-03-11",
+    "max_dd_peak_date": "2025-01-06"
+   },
+   "evidence": [
+    "audit/ui/stage626/deployed/compare-472007-013492-1y-1440.png",
+    "audit/ui/stage626/deployed/detail-472007-risk-1440.png",
+    "audit/2026-12-api-audit/stage626/prod_after/drawdown_472007.json"
+   ]
+  },
+  "watchlist_journeys": {
+   "status": "PASS (isolated browser fixture full journey; production read-only verified)",
+   "isolated_fixture": "CI browser job 13/13 includes watchlist-journey: add 2 (007001/007002, group A) -> edit note -> search filter -> CSV download follows filter -> rename group -> group filter -> delete group (funds kept) -> compare selected 2 -> return keeps group -> remove 1",
+   "production_readonly": {
+    "count": 5,
+    "codes": [
+     "472007",
+     "004401",
+     "485119",
+     "000003",
+     "000032"
+    ],
+    "note_000003": "转债观察",
+    "unchanged": true,
+    "real_writes": false
+   },
+   "api": [
+    "PATCH /api/v1/watchlist/groups/<name>",
+    "DELETE /api/v1/watchlist/groups/<name>",
+    "GET /api/v1/watchlist?q="
+   ],
+   "tests": "tests.test_watchlist + tests.test_stage621_watchlist + tests.test_stage626 (targeted 92 tests OK)"
+  },
+  "visible_delivery": {
+   "status": "PASS",
+   "deployed_before_after": {
+    "status_bar": "candidate coverage vs frozen formal separated; update status from business_status",
+    "daily_report": "v2 with strict gap need/shortfall dynamic; business_date 2026-12-16",
+    "compare": "core 6 rows visible after chart, real date axis with gaps + tooltip, 3M/1Y/3Y aria-pressed + URL, name add, remove",
+    "detail": "formal_boards / research_decision / drawdown valid contract",
+    "watchlist": "search / inline edit / group rename-delete / CSV follows q"
+   },
+   "screenshots": {
+    "count": 17,
+    "checks_pass": 32,
+    "pageerrors": 0,
+    "captured_at": "2026-12-16T03:38:39.376Z",
+    "version": "1.1.1",
+    "git_sha": "0d34c615816a943448a1a0f09783061200149bae",
+    "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8"
+   },
+   "downloads": [
+    "bond_rankings_core_bond_stable_20261216.csv",
+    "watchlist_all_20261216.csv",
+    "fundana_daily_2026-12-16.md"
+   ],
+   "evidence": [
+    "audit/ui/stage626/deployed/screenshot_index.json",
+    "audit/ui/stage626/deployed/checks.json"
+   ]
+  },
+  "ci_delivery": {
+   "status": "PASS",
+   "run_id": 49709485906,
+   "event": "workflow_dispatch",
+   "build_image": true,
+   "head_sha": "0d34c615816a943448a1a0f09783061200149bae",
+   "conclusion": "success",
+   "jobs": {
+    "backend": "2178 tests OK (skipped=1)",
+    "browser": "BROWSER_CHECKS_PASSED 13/13",
+    "frontend-static-verified": "OK",
+    "image": "OK",
+    "image-verify": "2151 tests OK (skipped=13); IMAGE_VERIFY_OK"
+   },
+   "artifact": {
+    "name": "fundana-image.tar.gz",
+    "bytes": 54559021,
+    "sha256": "9b2212bed69012214bfbdc6faf5784f079f367478479d0a03300c6a6fa49585f"
+   },
+   "image": {
+    "tag": "fundana:ci-0d34c615816a943448a1a0f09783061200149bae",
+    "image_id": "sha256:864926703a0f0201ab7837da32adf2c7869278c6a21e80de9edf345e54adbde8",
+    "arch": "linux/amd64",
+    "build_version": "sha-0d34c61"
+   },
+   "history_failures": [
+    {
+     "run_id": 49702151095,
+     "head_sha": "d2a236d",
+     "conclusion": "failure",
+     "note": "release version mismatch + old overview subtitle assertion; fixed in 4995f1d"
+    },
+    {
+     "run_id": 49702751622,
+     "head_sha": "4995f1d",
+     "conclusion": "success"
+    },
+    {
+     "run_id": 49709484582,
+     "conclusion": "cancelled",
+     "note": "superseded by newer push"
+    },
+    {
+     "run_id": 49709342421,
+     "conclusion": "cancelled",
+     "note": "superseded by newer push"
+    }
+   ],
+   "local_tests": {
+    "targeted": "92 tests OK (tests.test_stage626 + tests.test_daily + tests.test_coverage_policy + tests.test_ops_health + tests.test_stage614_ui_p1)",
+    "watchlist_subset": "24 tests OK",
+    "stage626_module": "12 tests OK",
+    "compileall": "OK",
+    "check_ui_contract": "全部一致",
+    "node_check": "OK"
+   },
+   "evidence": [
+    "audit/2026-12-api-audit/stage626/repo/ci_49709485906.json"
+   ]
+  },
+  "github_delivery": {
+   "status": "PASS",
+   "commits": [
+    "d2a236d1828fa8071a19151c963fa3f1aebd1c4e",
+    "4995f1d86626e36490d63533628acd15627a0095",
+    "5442ad0",
+    "0d34c615816a943448a1a0f09783061200149bae",
+    "3318e659da5328e50f46d7e6eb28527130deade9"
+   ],
+   "tag": {
+    "name": "v1.1.1",
+    "annotated": true,
+    "peeled": "0d34c615816a943448a1a0f09783061200149bae",
+    "tag_object": "c0028c38e4de45aac7027aeb94364722d8ef51a6"
+   },
+   "release": {
+    "id": 484229812,
+    "tag_name": "v1.1.1",
+    "prerelease": true,
+    "draft": false,
+    "created_at": "2026-12-16T03:41:38Z",
+    "published_at": "2026-12-16T03:42:06Z",
+    "url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.1.1"
+   },
+   "previous_tag_untouched": {
+    "v1.1.0": {
+     "id": 484108858,
+     "peeled": "18f2a68de2d891db10c22aa63b6bb44eba91cd54"
+    }
+   },
+   "evidence": [
+    "audit/2026-12-api-audit/stage626/repo/ls_remote.txt",
+    "audit/2026-12-api-audit/stage626/repo/ls_remote_tags.txt",
+    "audit/2026-12-api-audit/stage626/repo/release_v1.1.1.json"
+   ]
+  },
+  "backup_safety": {
+   "status": "PASS",
+   "predeploy_backup": {
+    "path": "backups/20261216T104033",
+    "valid": true,
+    "total_bytes": 10070586299,
+    "includes_raw": false,
+    "generation": 103,
+    "nav_as_of": "2026-12-14",
+    "schema": "0081_publish_hold.sql",
+    "created_at": "2026-12-16T11:12:26+08:00",
+    "db_sha256": "5a944df6abfea4fcdc15619fecb3aed35825d4a5b1339cc4abf0754c0f8caea2"
+   },
+   "rollback_image": {
+    "tag": "fundana:1.1.0",
+    "image_id": "sha256:05bb5cd7cfcdd153cdbacb9212fb2834d51dcc1e9384030e0bb4fd5dd5ed0589"
+   }
+  },
+  "restore_drill": {
+   "status": "PASS (isolated restore of latest valid 0081 backup with raw)",
+   "source": {
+    "path": "backups/20261216T073359-daily",
+    "valid": true,
+    "includes_raw": true,
+    "total_bytes": 10247167021,
+    "db_generation": 103,
+    "db_nav_as_of": "2026-12-14",
+    "created_at": "2026-12-16T08:01:17+08:00"
+   },
+   "result": {
+    "ok": true,
+    "problems": [],
+    "restore_s": 267.6,
+    "db_copy_s": 45.6,
+    "reports_extract_s": 31.1,
+    "state_extract_s": 1.1,
+    "raw_extract_s": 14.9,
+    "recovery_point": {
+     "generation": 103,
+     "nav_as_of": "2026-12-15",
+     "schema_version": "0081_publish_hold.sql",
+     "reports_generation": 103,
+     "reports_consistent": true
+    },
+    "report_files": 10207,
+    "raw_files": 5711,
+    "raw_bytes": 175847996,
+    "startable": true
+   },
+   "rto_s": 267.6,
+   "rpo_note": "backup created 08:01, contains 12-15 observations; no production writes",
+   "production_writes": false
+  },
+  "resource_cleanup": {
+   "status": "DONE (2026-12-16 11:55 +08:00)",
+   "disk_before": {
+    "c_free_gb": 301.53,
+    "docker_images_size": "7.842GB",
+    "docker_images_reclaimable": "5.205GB"
+   },
+   "disk_after": {
+    "c_free_gb": 320.77,
+    "docker_images_size": "7.516GB",
+    "docker_images_reclaimable": "4.879GB"
+   },
+   "host_freed_gb_approx": 19.24,
+   "removed_tmp_dirs": [
+    ".tmp/restore626 (10.2GB)",
+    ".tmp/shadow621 (8.76GB)",
+    ".tmp/dist621",
+    ".tmp/img132",
+    ".tmp/ci-49702751622",
+    ".tmp/ci-49709485906",
+    ".tmp/browser_art626",
+    ".tmp/deploy626",
+    ".tmp/stage621"
+   ],
+   "removed_tmp_files": [
+    ".tmp/fixture626.db",
+    ".tmp/fixture626.db-shm",
+    ".tmp/fixture626.db-wal"
+   ],
+   "removed_images": [
+    "fundana:1.0.39 (e152d29cf028)",
+    "fundana:1.0.38 (f0e93e7ba76c)",
+    "fundana:1.0.37 (ff47d3ebdf9f)",
+    "fundana:1.0.37-pre1 (4bcae6d64117)",
+    "fundana:1.0.36 (effb1f93ea91)",
+    "fundana:ci-4995f1d... (90742500e4a9, superseded 1.1.1 candidate)"
+   ],
+   "removed_local_stage625": [
+    "code_review_stage625.zip",
+    "ui_screenshots_stage625_deployed.zip",
+    "tracked reports via git rm (kept in git history)"
+   ],
+   "kept": [
+    "fundana:1.1.1 + ci-0d34c61 (deployed)",
+    "fundana:1.1.0 + ci-18f2a68 (verified rollback)",
+    "fundana:1.0.40",
+    "fundana:1.0.34 (pre-1.0.34 PROTECTED backup 0080 dependency)",
+    "older images/tags untouched",
+    "audit evidence, current backups, PROTECTED/raw, real user watchlist"
+   ],
+   "not_run": [
+    "docker system prune",
+    "docker volume prune",
+    "other-project resources"
+   ],
+   "notes": "C: free 301.53GB -> 320.77GB after cleanup; docker images 7.842GB -> 7.516GB. Remaining images retained for rollback/PROTECTED dependency. Build cache 43.14GB left untouched (shared)."
+  },
+  "decision_register": [
+   {
+    "id": "D1",
+    "decision": "未 force 发布：12-15 strict 96.7589% < 97%，保持 gen103（12-14）",
+    "reason": "门禁不可降；真实数据不足应 BLOCKED 而非 PASS"
+   },
+   {
+    "id": "D2",
+    "decision": "对比/回撤使用同一经济收益路径与 engine 有效性合同",
+    "reason": "消除 unit_nav 路径与假完整周期数字"
+   },
+   {
+    "id": "D3",
+    "decision": "正式榜成员只认 committed publication run 的 screen_pick，研究筛选单列 research_decision",
+    "reason": "无发布/多榜时不得冒充正式成员"
+   },
+   {
+    "id": "D4",
+    "decision": "候选覆盖与正式冻结分开展示，latest_status 顶层为最新 daily 候选",
+    "reason": "历史冻结当时合格不等当前正常"
+   },
+   {
+    "id": "D5",
+    "decision": "新增 1.1.1 版本与 tag v1.1.1 prerelease，不移动 v1.1.0",
+    "reason": "版本与部署镜像一致；旧 tag 不动"
+   }
+  ]
+ }
 }

@@ -31,6 +31,6 @@
   1. 12-15 strict 差 20（余 206 unknown/unverified due）：继续有限补采/证据核实，全门过立即无 force 发布。
   2. 自然 3/3、policy 5 日、stable/latest（D162）继续独立计数。
   3. D159 事件（013835/002924/007616）与 D160 费用/份额下一轮。
-  4. 旧回滚镜像与 `.tmp` 残留按依赖核对清理（不全局 prune）。
+  4. 旧回滚镜像与 `.tmp` 残留按依赖核对清理（本轮已清 `.tmp/restore626` 等与 1.0.36–1.0.39 镜像，C: 可用 301.53→320.77GB；保留 1.1.1/1.1.0/1.0.40/1.0.34）。
 - 工具：Chrome/Playwright 用 desktop node_modules/playwright-core；截图脚本 `audit/ui/stage626/deployed/_tools/capture_stage626.cjs`（副本 `.tmp/capture_stage626.cjs`），交付构建脚本 `.tmp/build_stage626_evidence.py`。
 - 关键文件：AGENTS §8 / README 当前生产 / CHANGELOG 1.1.1 / stage626 交付 / 本断点。
