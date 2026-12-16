@@ -17,7 +17,9 @@ Stage 6.29：收益依据可核验、榜单排序与发布快照一致、首页�
 - 首页研究摘要四个入口分别直达 `#/rankings?change=formal|returned|exited|hidden`；榜单变化中心支持分类筛选与对比/自选操作；自选快捷筛选进 URL 并随 CSV 导出；跟踪榜区分首次与回归。
 - 日报修复 `_metric_of_run` 缺 cfg 的 NameError 回退：分别记录记录数/至少一周期有值/近1年有值/近1年实际截止同日；`_coverage` 对明确但查不到的 context 不再回退到最新合格；报告修订可显式绑定真实业务 daily（`business_daily_run_id`）。
 - forward `_chain` 与 tail 继承主指标的未确认步骤失效合同：存在未确认步骤时不出数。
-- 验证：CI 49813417505；生产验收见 `audit/deliverables/stage629/`。
+- 日报 `_business_status`：controlled_skip 优先使用本轮自身原因（不再被早退导致的 `coverage_evidence_missing` 覆盖）。
+- 历史缺口：`nav-fuse --source dj_nav` 补齐 6 只重点基金 2026-11-17 + 019161 2023-10-11 共 7 行（`provider_dated`）。
+- 验证：CI 49825648746（93b6fcd）backend/browser/frontend-static 成功（image 两 job 默认手动跳过）；本地全量 2200 tests OK；生产 27/27 checks、10 张截图、0 pageerror；Gen104 恢复点 `backups/20261216T215559-pre-1.4.0` valid/protected/含 raw；自然 22:50 daily 仍被 snapshot_guard 阻断（12.5 尚未进入新 publication）。交付见 `audit/deliverables/stage629/`。
 
 ## [1.3.0] - 2026-12-16
 

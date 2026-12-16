@@ -82,13 +82,13 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.3.0`（image `sha256:ee07cdd551a959e80ad1a777e3027e2ffe850e06535346c7c578625fb9c2e778`，GIT_SHA `dc729b3`，CI `49793148378` 五 job success），schema 0081/98 表；api/scheduler healthy。
-- 发布基线：Gen104 `31882e6c…`（nav/metric 2026-12-15，冻结 `fundana-risk-2026.12.3`；稳健 3、增强 1、八榜去重 148）。
-- 当前指标：`fundana-risk-2026.12.4` 全量 8,924 只（2 no_nav）；161626 −2.6597%、720002 −14.5048%（partial，模型拒绝）、159110 +2.4651%、472007 3.0559%、013492 1.9733%。tail `fundana-tail-2026.12.4`，forward `forward-observe-2026.12.4`。
-- 用户可见：首页今日研究摘要；榜单本期榜单变化/退出原因/13 只合格未展示；自选本期榜单列+快速查看+API 22ms（原 1.4–2.0s）。
-- 报告：r5 不可变保留；新增 `20261216T200544-report_fix-7a948a#r6`（formal_publication，qualified，指标日 2026-12-15），为可追溯修订非自然 daily。
-- 回滚/备份：既有 PROTECTED `backups/20261216T170321-pre-1.2.0/20261216T170322-pre-1.2.0`；本轮新备份尝试 `20261216T194917-pre-1.3.0` 超时无 manifest，不声明成功。
-- PENDING：自动 daily snapshot_guard、11-17 历史断层、公告级事件、Gen104 前瞻 cohort、自然 3/3、策略 IC/DSR。
+- 生产镜像：`fundana:1.4.0`（image `sha256:59295c27d73269c33488ac1f625a49973d5788a5858c5d27ce1552e3abeb3246`，GIT_SHA `93b6fcd`，CI `49825648746` backend/browser/frontend-static success、image 两 job 默认手动跳过），schema 0081/98 表；api/scheduler healthy。
+- 发布基线：Gen104 `31882e6c…`（nav/metric 2026-12-15，冻结 `fundana-risk-2026.12.3`；稳健 3、增强 1、八榜去重 148）；12.5 指标尚未进入新 publication（22:50 自然 daily 被 snapshot_guard controlled_skip）。
+- 当前指标：`fundana-risk-2026.12.5` 全量 8,924 只（80,316 行）；010803 3/5 年 10.0164%/16.0417%、472007 5 年 17.2482%、008875 3/5 年 10.0033%/15.9421%（与公开分红逐笔复算一致）、161626 −2.6597%、720002 −14.5048%（降级）、159110 +2.4651%、013835 三周期 unconfirmed 不出数；降级窗口 206 条/33 只。tail `fundana-tail-2026.12.5`（未确认步骤 null）、forward `forward-observe-2026.12.5`。
+- 用户可见：详情「收益依据与数据可信度」卡片（`return_basis_card`）；榜单排序与发布快照一致（000465 8.81% 第 1 行）；首页摘要入口直达 `#/rankings?change=formal|returned|exited|hidden`；变化中心分类筛选+对比/自选操作；自选快捷筛选进 URL 并随 CSV 导出（5/1/1/1）；跟踪榜「回归」；日报指标计数拆分与真实 daily 身份。
+- 报告：r5/r6/r7 不可变保留；最新 `20261216T225712-report_fix-a8aab3#r9`（data_update，daily=`20261216T225000-daily-1216d5`，计数 8,924/8,027/7,378/6,925/453，阻塞 `unverified_snapshot_label`）。
+- 回滚/备份：Gen104 恢复点 `backups/20261216T215559-pre-1.4.0`（valid/protected/含 raw，recovery_point `4b7cb6da…`）；11-17 重点缺口 6 只 + 019161 2023-10-11 共 7 行由 `dj_nav` 补齐（`provider_dated`）。
+- PENDING：自然 daily snapshot_guard（22:50 `insufficient_sample`）、12.5 新 publication、peer 分位排除降级模型、公告级分红事件、11-17 其余缺口、新契约 forward cohort、自然 3/3、策略 IC/DSR。
 
 ## 9. 变更流程
 

@@ -1,0 +1,57 @@
+{
+  "stage": "6.29",
+  "version": "1.4.0",
+  "deploy_commit": "93b6fcd5be7378df1dec7ea40a814c3ee9b1ee64",
+  "local": {
+    "full_suite": {
+      "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -t .",
+      "tests": 2200,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 275.4
+    },
+    "new_tests": {
+      "file": "tests/test_stage629.py",
+      "cases": 9,
+      "result": "OK",
+      "names": [
+        "RealDividendFundNotRejectedTest.test_stepwise_dividend_fund_keeps_precise_path",
+        "RealDividendFundNotRejectedTest.test_drifting_acc_is_still_rejected",
+        "RankingSortAfterSnapshotTest.test_sort_rows_desc_nulls_last_tiebreak_rank",
+        "RankingSortAfterSnapshotTest.test_sort_rows_multi_key_and_rank_asc",
+        "ForwardAndTailUnconfirmedTest.test_forward_chain_refuses_unconfirmed_step",
+        "ForwardAndTailUnconfirmedTest.test_tail_returns_null_when_unconfirmed",
+        "DailyReportCountsTest.test_metric_counts_distinguish_records_and_values",
+        "DailyReportCountsTest.test_missing_context_does_not_fall_back_to_latest",
+        "ReturnBasisCardTest.test_status_labels_and_gap"
+      ]
+    },
+    "added_assertion": "tests/test_stage626.py::BusinessStatusTest::test_states (run reason over coverage blocker)"
+  },
+  "ci": {
+    "49813417505": {
+      "sha": "76fdefd24f1bc9da8f97f4323594d9973d153dc4",
+      "conclusion": "success",
+      "jobs": ["backend", "browser", "frontend-static-verified", "image(skipped)", "image-verify(skipped)"]
+    },
+    "49813826591": {
+      "sha": "776f8c1769ec3eeee193f9068b84752eb2a0bbe4",
+      "conclusion": "success",
+      "jobs": ["backend", "browser", "frontend-static-verified", "image(skipped)", "image-verify(skipped)"]
+    },
+    "49825648746": {
+      "sha": "93b6fcd5be7378df1dec7ea40a814c3ee9b1ee64",
+      "conclusion": "success",
+      "jobs": ["backend", "browser", "frontend-static-verified", "image(skipped)", "image-verify(skipped)"],
+      "artifact": "browser-artifacts sha256:e5d4a538b83b41cd85cf4ee7ce6c80587b8f8d61e52c0542462578c9192920fd"
+    }
+  },
+  "production": {
+    "checks": 27,
+    "passed": 27,
+    "failed": 0,
+    "page_errors": 0,
+    "screenshots": 10,
+    "evidence": "audit/ui/stage629/deployed/checks.json"
+  }
+}
