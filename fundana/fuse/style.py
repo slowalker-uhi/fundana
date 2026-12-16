@@ -14,7 +14,7 @@ from typing import Any
 
 from .. import db, disclosure
 
-CLASSIFIER_VERSION = "style-2026.11.3"
+CLASSIFIER_VERSION = "style-2026.12.3"
 
 # P1-4：久期校验阈值（beta_duration 来自 factors 的利率因子回归，1.0 ≈ 与中债
 # 总财富指数同久期）。名称说“短债”但 beta>0.80 视为名实不符；名称含“短”而
