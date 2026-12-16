@@ -69,7 +69,7 @@ OBSERVATION_FIELDS = ("status", "start_date", "end_date", "n_obs", "max_gap_days
 # 否则"同 hash"会被误读成"同输入"（F-109）。
 # 2026.12.2：指纹从"净值行 + 版本"扩到真实输入全集（公司行为 / 费率 / 窗口规则 /
 # config_hash），旧口径的 hash 与新口径不可比，故进位。
-FORWARD_CONTRACT = "forward-observe-2026.12.4"
+FORWARD_CONTRACT = "forward-observe-2026.12.5"
 
 # 0071 给修订台账补的列（F-109）。旧库/最小 schema 没有这些列时，写入端按
 # PRAGMA table_info 自动降级，绝不因缺列抛异常（与 0065/0069 的兼容策略一致）。
@@ -531,22 +531,35 @@ def _series(conn, fcode: str, start: str, end: str) -> list[dict]:
 
 
 def _chain(rows: list[dict],
-           events: dict[str, tuple[float, float]] | None = None
+           events: dict[str, tuple[float, float]] | None = None,
+           meta: dict[str, Any] | None = None
            ) -> tuple[float | None, float | None, int]:
     """返回 (total_return_pct, mdd_dec, max_gap_days)。
 
     直接复用生产 `_return_series_precise`，禁止在 forward 里维护第二套事件公式。
+    2026.12.5：同时继承主指标的有效性合同 —— 窗口内出现未确认步骤（异常台阶/冲突拆分）
+    时不出数（返回 None），由 `_observe` 标为 unverifiable；旧实现跳过后照算，
+    013835 的 +221% 异常台阶被当成真实收益。
     """
+    from .metrics import window as _window_mod
     from .metrics.window import _return_series_precise, NavRow
     nav = [NavRow(str(r["nav_date"]), r.get("unit_nav"), r.get("acc_nav"),
                   r.get("growth_pct")) for r in rows]
-    rets, _dates, _base, _recon, _dropped = _return_series_precise(nav, None, events or {})
+    win = _window_mod.Window(period_days=0, rows=nav, anchor_date=None,
+                             end_date=(nav[-1].nav_date if nav else ""),
+                             start_date=(nav[0].nav_date if nav else ""))
+    rets, _dates, _base, _recon, _dropped = _return_series_precise(
+        nav, None, events or {}, win)
     max_gap = 0
     for a, b in zip(nav, nav[1:]):
         try:
             max_gap = max(max_gap, (date.fromisoformat(b.nav_date) - date.fromisoformat(a.nav_date)).days)
         except ValueError:
             pass
+    if win.unconfirmed_steps:
+        if meta is not None:
+            meta["unconfirmed_steps"] = int(win.unconfirmed_steps)
+        return None, None, max_gap
     if not rets:
         return None, None, max_gap
     wealth = 1.0
@@ -612,7 +625,8 @@ def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
         ev = tr.load_events(conn, fcode, start, target)
     except Exception:                    # noqa: BLE001
         ev = {}
-    total, mdd, max_gap = _chain(rows, ev)
+    chain_meta: dict[str, Any] = {}
+    total, mdd, max_gap = _chain(rows, ev, chain_meta)
     expected = max(3, int(round(horizon * 252.0 / 365.0 * min_ratio)))
     base = {"start_date": rows[0]["nav_date"], "end_date": end, "n_obs": len(rows),
             "max_gap_days": max_gap, "start_lag_days":
@@ -628,6 +642,13 @@ def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
         return base
     if len(rows) < expected:
         base.update({"status": "not_ready", "reason_code": "insufficient_points_%d<%d" % (len(rows), expected),
+                     "total_return_pct": None, "mdd_dec": None})
+        return base
+    if total is None:
+        # 2026.12.5：收益链无法确认（未确认步骤）或无法还原，不产生 matured 数值。
+        reason = ("unconfirmed_steps_%d" % int(chain_meta.get("unconfirmed_steps") or 0)
+                  if chain_meta.get("unconfirmed_steps") else "no_return_series")
+        base.update({"status": "unverifiable", "reason_code": reason,
                      "total_return_pct": None, "mdd_dec": None})
         return base
     years = horizon / 365.25

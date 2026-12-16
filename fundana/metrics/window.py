@@ -503,29 +503,39 @@ def _return_series_precise(rows: Sequence[NavRow], anchor: NavRow | None = None,
     dropped = 0
     events = events or {}
 
-    # 先验证加法累计净值模型是否适用于本窗口：若超过 5% 的相邻步都像“分配”，
-    # 或绝对次数 >3，说明 acc 不是 unit+累计现金分红（常见于 LOF/复权序列漂移），
-    # 整窗拒绝推断分配，退回供应商 growth 路径并显式降级。
-    steps = 0
-    candidates = 0
-    _scan_prev = anchor
-    for _r in rows:
-        if _scan_prev is not None and _scan_prev.unit_nav and _r.unit_nav \
-                and _r.acc_nav is not None and _scan_prev.acc_nav is not None \
-                and not _is_constant_acc_scale(_scan_prev, _r):
-            _div, _split, _hit = _event_window(events, _scan_prev.nav_date, _r.nav_date)
-            if not _hit:
+    # 2026.12.5：用“累计分配阶梯性”验证加法累计净值模型是否适用于本窗口。
+    # 真实分红基金 acc = unit + 累计分红，差额 d = acc − unit 在非除息日保持不变、
+    # 只在除息日阶梯式上升；部分 LOF/特殊复权基金的 acc 不满足加法模型，d 几乎每天
+    # 漂移（Δacc−Δunit 会产生上百次伪分红）。
+    # 旧版用 candidates 对比 `steps`，而 steps 排除了 _is_constant_acc_scale 判为比例
+    # 恒定的步：真实分红基金累计分红累积后 acc/unit 比例缓慢变化，大量非除息日被误判为
+    # 恒定比例，steps 只剩几十步，真实分红（17 次/1212 步）也超过 max(3, 5%·steps) 被
+    # 整窗拒绝（010803/472007/008875 长周期收益偏差 15–74bp）。现在改为：
+    #   1) 只对非结构性缩放报价的窗口做检测（中位 acc/unit 落在 [0.2, 5]）；
+    #   2) 统计所有相邻观测里 d 发生漂移的步数占比，而不是被过滤后的分母。
+    # 真实分红基金漂移占比 <2%；伪分配基金 >75%。阈值 25% 且至少 6 步。
+    _ratios = sorted(
+        r.acc_nav / r.unit_nav for r in rows
+        if r.unit_nav and r.unit_nav > 0 and r.acc_nav is not None and r.acc_nav > 0)
+    _med_ratio = _ratios[len(_ratios) // 2] if _ratios else None
+    if _med_ratio is not None and 0.2 <= _med_ratio <= 5.0:
+        steps = 0
+        drift = 0
+        _scan_prev = anchor
+        for _r in rows:
+            if _scan_prev is not None and _scan_prev.unit_nav and _r.unit_nav \
+                    and _r.acc_nav is not None and _scan_prev.acc_nav is not None:
                 steps += 1
-                _dacc = _r.acc_nav - _scan_prev.acc_nav
-                _dnav = _r.unit_nav - _scan_prev.unit_nav
-                if _dacc - _dnav > 1e-4 and abs(_dacc) <= 0.5 * _scan_prev.unit_nav:
-                    candidates += 1
-        _scan_prev = _r
-    if candidates > max(3, int(steps * 0.05)):
-        if win is not None:
-            win.distribution_model_rejected = True
-        out, dates, base, recon, dropped = _return_series(rows, anchor, events, win)
-        return out, dates, base, recon, dropped
+                _d_prev = _scan_prev.acc_nav - _scan_prev.unit_nav
+                _d_cur = _r.acc_nav - _r.unit_nav
+                if abs(_d_cur - _d_prev) > 1e-4:
+                    drift += 1
+            _scan_prev = _r
+        if steps >= 20 and drift > max(5, int(steps * 0.25)):
+            if win is not None:
+                win.distribution_model_rejected = True
+            out, dates, base, recon, dropped = _return_series(rows, anchor, events, win)
+            return out, dates, base, recon, dropped
 
     for r in rows:
         if prev is None or not prev.unit_nav or prev.unit_nav <= 0 or r.unit_nav is None or r.unit_nav <= 0:

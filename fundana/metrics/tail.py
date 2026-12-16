@@ -16,7 +16,7 @@ from typing import Any, Sequence
 from .. import db
 from . import contract, risk, window as window_mod
 
-TAIL_CONTRACT = "fundana-tail-2026.12.4"
+TAIL_CONTRACT = "fundana-tail-2026.12.5"
 TAIL_WINDOW_DAYS = 1095          # 近 3 年
 ROLLING_TOLERANCE_DAYS = 7       # 自然日锚点允许的边界误差
 CVAR_MIN_OBS = 100               # 架构书要求有效样本 >= 100
@@ -148,6 +148,11 @@ def compute(series: Sequence[window_mod.NavRow], as_of: str, *,
         win, win.anchor_row, events, precision=precision)
     if not returns:
         return _null(["no_returns"])
+    # 2026.12.5：与主指标同一有效性合同 —— 窗口存在未确认的经济步骤（异常台阶/冲突拆分）
+    # 时尾部风险一律不出数。旧实现仍按剩余观测算回撤并给出 completeness=1.0，
+    # 出现“主指标拒绝出数、尾部却有回撤”的口径分裂（013835 等 7 只）。
+    if win.unconfirmed_steps:
+        return _null(list(win.reasons) + ["unconfirmed_steps:%d" % int(win.unconfirmed_steps)])
     # 全序列的有效收益（含伪零还原，ADR-051）；滚动窗口与自然月都用它，避免另造口径。
     # F-46：返回序列可能短于 series（无法还原的观测被丢弃），因此必须用"观测日"对齐。
     eff_dates, eff, recon = window_mod.effective_series(

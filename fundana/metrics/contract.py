@@ -6,9 +6,11 @@ from __future__ import annotations
 # F-148（Stage 6.21）改了"单位与累计同比例跳变"的处理规则 —— 真实行情不再被丢、
 # 标准因子/单位切换记 0 收益、缺 growth 或伪零按净值还原、极端台阶隔离，数值会变，
 # 因此再次升版到 2026.12.2。
-FORMULA_CONTRACT = "fundana-risk-2026.12.4"
+FORMULA_CONTRACT = "fundana-risk-2026.12.5"
 # 2026.12.3 起普通交易日以四位单位净值环比计算总收益，事件式处理分红/拆分；
 # 旧版本保留可复现，新版本不得与旧指标混入同一分位/筛选母体。
+# 2026.12.5：高频伪分配检测改为按“累计分配 d=acc−unit 的漂移占比”判定，
+# 修复 010803/472007/008875 等真实分红基金长周期被误判回退 growth 的回归。
 PRECISION_RETURN_CONTRACTS = frozenset({FORMULA_CONTRACT})
 STANDARD_METRIC_CLAIM = False
 

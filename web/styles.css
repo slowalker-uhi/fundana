@@ -758,3 +758,8 @@ details.cmp-table .table-wrap { margin-top: 8px; max-height: 420px; }
 }
 
 
+
+/* Stage 6.29: change center action column + return-basis card */
+td.nowrap { white-space: nowrap; }
+.change-tabs { margin: 8px 0; }
+.return-basis-card h3 { font-size: 13px; margin: 10px 0 6px; color: var(--muted); }

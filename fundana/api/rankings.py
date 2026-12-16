@@ -95,6 +95,8 @@ ROW_SQL = (
     "   WHERE mc.fcode=p.fcode AND mc.period_days=365"
     "   ORDER BY mc.as_of DESC LIMIT 1) AS metric_comparable,"
     " t.mdd_dec AS mdd_3y, t.worst_rolling90d_pct AS worst_rolling90d,"
+    " t.worst_rolling180d_pct, t.worst_day_pct, t.worst_week_pct,"
+    " t.positive_month_ratio_pct, t.max_underwater_obs,"
     " t.completeness AS tail_completeness"
     " FROM screen_pick p JOIN fund f ON f.fcode=p.fcode"
     " LEFT JOIN screen_run_input i ON i.run_id=p.run_id AND i.fcode=p.fcode"

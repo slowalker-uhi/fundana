@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import json
 import math
 from datetime import date, timedelta
 
@@ -706,3 +707,123 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
                                       "publication_id": cur_pub["publication_id"]} if cur_pub else None),
             "window": {"start": common_start, "end": end, "days": common_days,
                        "requested_days": days}}
+
+
+# ── 2026.12.5：基金详情「收益依据与数据可信度」 ─────────────────────────
+PERIOD_LABELS = {7: "近1周", 30: "近1月", 90: "近3月", 180: "近半年",
+                 365: "近1年", 730: "近2年", 1095: "近3年", 1460: "近4年", 1825: "近5年"}
+BASIS_LABEL = {
+    "unit_nav_total_return": "单位净值环比 + 事件式复权",
+    "daily_growth_pct": "供应商日增长率链式复利",
+    "accum_proxy": "累计净值代理",
+    "price_return_proxy": "价格收益代理",
+}
+
+
+def _reasons_list(raw) -> list[str]:
+    try:
+        v = json.loads(raw or "[]")
+    except (TypeError, ValueError):
+        return []
+    return [str(x) for x in v] if isinstance(v, list) else []
+
+
+def _card_status(row: dict, reasons: list[str]) -> tuple[str, str, str]:
+    """单周期证据状态 -> (label, tone, note)。tone: good / warn / bad。"""
+    ev = str(row.get("return_evidence") or "confirmed")
+    if row.get("total_return_pct") is None:
+        return ("不出数", "bad", "；".join(reasons[:2]) or "窗口无效或存在未确认步骤")
+    if ev == "unconfirmed" or int(row.get("unconfirmed_steps") or 0) > 0:
+        return ("未确认", "bad",
+                "存在 %s 个未确认收益步骤，不输出正式数值" % (row.get("unconfirmed_steps") or "?"))
+    if "distribution_model_rejected" in reasons:
+        return ("降级", "warn", "累计净值不满足加法模型，回退供应商日增长率（两位小数舍入）")
+    inf = [r for r in reasons if r.startswith("distribution_inferred_rows:")]
+    if inf:
+        n = inf[0].split(":", 1)[1]
+        return ("部分口径", "warn", "含 %s 次未公告分红推断（Δacc−Δnav），金额来自净值差" % n)
+    if row.get("basis_quality") == "primary":
+        return ("可核验", "good", "主口径：单位净值环比 + 事件式复权")
+    return ("代理口径", "warn", str(row.get("return_basis") or "非主口径"))
+
+
+def return_basis_card(conn, fcode: str, cfg, contract: str) -> dict:
+    """基金详情「收益依据与数据可信度」：逐周期口径/证据/缺口/公司行为。
+
+    与主指标同一来源（fund_metric + fund_nav_daily + fund_corporate_action），
+    不重算经济路径、不新增口径，只把已有证据整理给用户看。
+    """
+    out: dict = {"contract": contract, "as_of": None, "periods": [], "events": [],
+                 "gaps": [], "gap_summary": None}
+    rows = []
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(fund_metric)")}
+        extra = [c for c in ("return_basis", "basis_quality", "return_evidence",
+                             "unconfirmed_steps", "dropped_obs", "event_rows",
+                             "events_applied", "return_span_days") if c in cols]
+        sel = ("period_days, total_return_pct, annual_dec, mdd_dec, n_obs, start_date,"
+               " end_date, undefined_reasons_json"
+               + ("," + ",".join(extra) if extra else ""))
+        rows = conn.execute(
+            "SELECT " + sel + " FROM fund_metric WHERE fcode=? AND formula_contract=?"
+            " ORDER BY period_days", (fcode, contract)).fetchall()
+    except Exception:                                         # noqa: BLE001 - 旧库/测试桩
+        rows = []
+    for r in rows:
+        d = dict(r)
+        reasons = _reasons_list(d.get("undefined_reasons_json"))
+        label, tone, note = _card_status(d, reasons)
+        pd = int(d.get("period_days") or 0)
+        out["periods"].append({
+            "period_days": pd,
+            "label": PERIOD_LABELS.get(pd, str(pd)),
+            "total_return_pct": d.get("total_return_pct"),
+            "annual_dec": d.get("annual_dec"),
+            "mdd_dec": d.get("mdd_dec"),
+            "n_obs": d.get("n_obs"),
+            "start_date": d.get("start_date"),
+            "end_date": d.get("end_date"),
+            "return_basis": d.get("return_basis"),
+            "basis_quality": d.get("basis_quality"),
+            "return_evidence": d.get("return_evidence"),
+            "unconfirmed_steps": d.get("unconfirmed_steps"),
+            "dropped_obs": d.get("dropped_obs"),
+            "event_rows": d.get("event_rows"),
+            "events_applied": d.get("events_applied"),
+            "basis_label": BASIS_LABEL.get(str(d.get("return_basis") or ""),
+                                           str(d.get("return_basis") or "—")),
+            "status_label": label, "status_tone": tone, "note": note,
+            "reasons": reasons,
+        })
+    m365 = next((p for p in out["periods"] if p["period_days"] == 365), None)
+    out["as_of"] = (m365 or {}).get("end_date")
+    as_of = out["as_of"]
+    if as_of:
+        try:
+            ev_rows = conn.execute(
+                "SELECT ex_date, event_type, cash_per_unit, split_factor,"
+                " verification_status, source, unit_basis, note"
+                " FROM fund_corporate_action WHERE fcode=? AND ex_date<=? AND ex_date>=?"
+                " ORDER BY ex_date DESC LIMIT 40",
+                (fcode, as_of,
+                 (date.fromisoformat(as_of) - timedelta(days=1825)).isoformat())).fetchall()
+            out["events"] = [dict(r) for r in ev_rows]
+        except Exception:                                     # noqa: BLE001
+            out["events"] = []
+        try:
+            navs = [str(r[0]) for r in conn.execute(
+                "SELECT nav_date FROM fund_nav_daily WHERE fcode=? AND unit_nav IS NOT NULL"
+                " AND nav_date<=? AND nav_date>=? ORDER BY nav_date",
+                (fcode, as_of,
+                 (date.fromisoformat(as_of) - timedelta(days=365)).isoformat()))]
+            gaps = []
+            for a, b in zip(navs, navs[1:]):
+                n = _missing_trade_days(a, b)
+                if n > 0:
+                    gaps.append({"after": a, "before": b, "missing_trade_days": n})
+            out["gaps"] = gaps[:12]
+            out["gap_summary"] = {"count": len(gaps),
+                                  "missing_trade_days": sum(g["missing_trade_days"] for g in gaps)}
+        except Exception:                                     # noqa: BLE001
+            out["gaps"] = []
+    return out

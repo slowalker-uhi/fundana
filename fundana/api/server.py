@@ -1155,7 +1155,6 @@ class Handler(BaseHTTPRequestHandler):
                              sort_map)
         sort_key = spec[0][0]
         order = spec[0][1]
-        order_sql = sorting.order_sql(spec, sort_map)
         # 只服务已提交的 publication，而不是“最新一次 screen_run”。
         # 否则 gate 阻断或盘中重跑时，页面会提前展示尚未发布的榜单；
         # 失败保旧（commit.py 的原子切换）必须在 API 层也成立。
@@ -1209,10 +1208,15 @@ class Handler(BaseHTTPRequestHandler):
         for _ in range(7):
             row_params += [contract, metric_cut]
         row_params += [TAIL_WINDOW_DAYS, tail_contract, metric_cut]
+        # 2026.12.5：不在 SQL 里排序/分页 —— 榜单行随后会被发布快照值替换
+        # （apply_ranking_rows）。若 SQL 按实时 fund_metric 排序，页面展示值与排序
+        # 不一致（观察榜按一年收益降序时，展示 8.81% 的 000465 实际排在第 19 行，
+        # CSV 同样错序）。先取该榜全量（单榜最多百余只），快照回放后再用
+        # sorting.sort_rows 按同一白名单排序并分页，保证展示值、顺序、导出三处一致。
         rows = conn.execute(
             rankings_mod.ROW_SQL + " WHERE " + " AND ".join(where)
-            + " ORDER BY " + order_sql + " LIMIT ? OFFSET ?",
-            row_params + args + [limit, offset]).fetchall()
+            + " ORDER BY p.rank ASC",
+            row_params + args).fetchall()
         fam_counts = rankings_mod.family_member_count(conn, run["run_id"], board)
         out = []
         for r in rows:
@@ -1286,7 +1290,10 @@ class Handler(BaseHTTPRequestHandler):
         metric_snapshot_meta = metric_snapshot.apply_ranking_rows(
             conn, run["run_id"], out, formula_contract=contract,
             metric_as_of=metric_as_of)
+        # 快照回放之后排序：排序键取页面真正展示的值（与 SQL 同一白名单/NULLS LAST）。
+        out = sorting.sort_rows(out, spec)
         if fmt == "csv":
+            out = out[:limit]
             view = (qs.get("view") or ["core"])[0].strip().lower()
             if view == "full":
                 body = csv_export.build(csv_export.RANKING_COLUMNS, out)
@@ -1303,6 +1310,7 @@ class Handler(BaseHTTPRequestHandler):
                        {"Content-Disposition": 'attachment; filename="%s"'
                         % fname})
             return
+        out = out[offset:offset + limit]
         self._json(200, True, out,
                    meta={"run_id": run["run_id"], "board": board,
                          "board_label": labels_mod.label_board(board), "total": total,
@@ -1417,6 +1425,10 @@ class Handler(BaseHTTPRequestHandler):
         group = None if raw_group is None else raw_group[0]
         fmt = (qs.get("fmt") or [""])[0].strip().lower()
         q = ((qs.get("q") or [""])[0] or "").strip().lower()
+        # 2026.12.5：快捷筛选（quick）与页面同义，CSV 导出必须与页面显示同一批行：
+        # changed=本期榜单有变化（非 held）；formal=仍在正式榜（非 exited）；
+        # unavailable=不可申购/待确认。
+        quick = ((qs.get("quick") or [""])[0] or "").strip().lower()
         rows = watchlist_mod.list_filtered(conn, self._contract(), group)
         if q:   # 池内搜索：代码或名称包含；页面过滤与 CSV 下载共用同一规则
             rows = [r for r in rows
@@ -1439,6 +1451,14 @@ class Handler(BaseHTTPRequestHandler):
                     it["ranking_rank"] = ev.get("rank") if ev else None
         except Exception:                                 # noqa: BLE001
             pass
+        if quick == "changed":
+            items = [it for it in items
+                     if it.get("ranking_change") and it.get("ranking_change") != "held"]
+        elif quick == "formal":
+            items = [it for it in items
+                     if it.get("ranking_change") and it.get("ranking_change") != "exited"]
+        elif quick == "unavailable":
+            items = [it for it in items if it.get("buyable_state") != "confirmed_yes"]
         label = group or ""
         if fmt == "csv":
             body = csv_export.build(csv_export.WATCHLIST_COLUMNS, items)
@@ -1871,6 +1891,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         profile = conn.execute("SELECT * FROM fund_profile WHERE fcode=?", (fcode,)).fetchone()
         style = conn.execute("SELECT * FROM fund_style WHERE fcode=?", (fcode,)).fetchone()
+        mcols = {r[1] for r in conn.execute("PRAGMA table_info(fund_metric)")}
+        ev_cols = [c for c in ("return_basis", "basis_quality", "return_evidence",
+                               "unconfirmed_steps", "dropped_obs", "event_rows",
+                               "events_applied", "return_span_days") if c in mcols]
         metrics = [dict(r) for r in conn.execute(
             "SELECT period_days, annual_dec, vol_dec, mdd_dec, sharpe, sortino, calmar_dec,"
             " positive_ratio_pct, flat_ratio_pct, non_negative_ratio_pct,"
@@ -1881,7 +1905,8 @@ class Handler(BaseHTTPRequestHandler):
             " risk_estimable, risk_estimable_reason, max_gap_days, obs_freq_days,"
             " start_date, end_date, computed_at,"
             " undefined_reasons_json"
-            " FROM fund_metric WHERE fcode=? AND formula_contract=?"
+            + ("," + ",".join(ev_cols) if ev_cols else "")
+            + " FROM fund_metric WHERE fcode=? AND formula_contract=?"
             " ORDER BY period_days", (fcode, self._contract()))]
         # 每个周期自带 ratio：详情页按周期分别显示"原始值 / 截断 / 不可估计"，
         # 不能拿 1 年的状态去描述 3 年那一行。
@@ -2027,6 +2052,9 @@ class Handler(BaseHTTPRequestHandler):
                                # 让读者能分辨"发布时看见的数"和"后来重算的数"。
                                "publication_metric_compare": metric_snapshot.compare_fund(
                                    conn, fcode, formula_contract=self._contract()),
+                               # 2026.12.5：收益依据与数据可信度卡片（逐周期口径/证据/缺口/公司行为）
+                               "return_basis_card": insights_mod.return_basis_card(
+                                   conn, fcode, self.cfg, self._contract()),
                                "metric_comparability": comparability,
                                "factors": factors_mod.latest(conn, fcode),
                                "quality_profile": quality_mod.profile(conn, self.cfg, fcode),

@@ -192,6 +192,10 @@ def _coverage(conn, cfg, context_id: str | None = None) -> dict[str, Any] | None
                 "SELECT context_id, run_id, business_date, nav_as_of, metric_as_of,"
                 " coverage_as_of, coverage_evidence_json FROM run_context_v2 WHERE context_id=?",
                 (context_id,)).fetchone()
+            if not row:
+                # 2026.12.5：明确指定但查不到的 context 绝不回退到“最近一次合格”——
+                # 那会把别轮运行的成功结论算到自己头上（r5 错配的同类根因）。
+                return None
             if row:
                 ev = json.loads(row["coverage_evidence_json"]) if row["coverage_evidence_json"] else {}
                 pub = conn.execute("SELECT generation FROM publication WHERE status='committed'"
@@ -234,8 +238,14 @@ def _gap_recovery(stages: list | None) -> dict[str, Any] | None:
              "fetch_failed", "by_state", "budget", "broker_target")}
 
 
-def _metric_of_run(conn, result: dict[str, Any], stages: list | None) -> tuple[str | None, Any]:
-    """本轮指标日只认本轮受控刷新（result.as_of 或 metrics_current stage）。"""
+def _metric_of_run(conn, cfg, result: dict[str, Any],
+                   stages: list | None) -> dict[str, Any]:
+    """本轮指标日只认本轮受控刷新（result.as_of 或 metrics_current stage）。
+
+    2026.12.5 修复：旧签名缺 cfg，`cfg.get(...)` 的 NameError 被宽泛 except 吞掉，
+    回退到不按契约/周期/有值过滤的计数（8,924 条记录被说成 8,924 只有效指标）。
+    现在同时给出“记录数 / 至少一个周期有值 / 近1年有值 / 近1年实际截止同日”。
+    """
     metric_date = result.get("as_of")
     if not metric_date:
         for st in stages or []:
@@ -249,23 +259,38 @@ def _metric_of_run(conn, result: dict[str, Any], stages: list | None) -> tuple[s
                            (result.get("context_id"),)).fetchone()
         if row:
             metric_date = str(row["metric_as_of"] or row["nav_as_of"] or "") or None
-    if metric_date:
-        # 同一指标日可能混有历史 end_date；报告只统计当前契约、当前 as_of 截面有值的基金。
+    out: dict[str, Any] = {"metric_date": metric_date, "record_count": None,
+                           "any_period_count": None, "one_year_count": None,
+                           "one_year_as_of_count": None, "one_year_stale_count": None,
+                           "contract": None}
+    if not metric_date:
+        return out
+    try:
+        contract = cfg.get("risk", "formula_contract", default=None)
+    except Exception:                                         # noqa: BLE001
         contract = None
-        try:
-            contract = cfg.get("risk", "formula_contract", default=None)
-        except Exception:                                     # noqa: BLE001
-            contract = None
-        if contract:
-            cnt = _one(conn, "SELECT COUNT(DISTINCT fcode) FROM fund_metric_daily"
-                             " WHERE as_of=? AND formula_contract=? AND total_return_pct IS NOT NULL",
-                       (metric_date, contract))
-        else:
-            cnt = _one(conn, "SELECT COUNT(DISTINCT fcode) FROM fund_metric_daily"
-                             " WHERE as_of=?", (metric_date,))
-    else:
-        cnt = None
-    return metric_date, (int(cnt) if cnt is not None else None)
+    out["contract"] = contract
+    sql = ("SELECT COUNT(DISTINCT fcode),"
+           " COUNT(DISTINCT CASE WHEN total_return_pct IS NOT NULL THEN fcode END),"
+           " COUNT(DISTINCT CASE WHEN period_days=365 AND total_return_pct IS NOT NULL THEN fcode END),"
+           " COUNT(DISTINCT CASE WHEN period_days=365 AND total_return_pct IS NOT NULL"
+           "   AND end_date=? THEN fcode END)"
+           " FROM fund_metric_daily WHERE as_of=?")
+    params: list[Any] = [metric_date, metric_date]
+    if contract:
+        sql += " AND formula_contract=?"
+        params.append(contract)
+    try:
+        row = conn.execute(sql, params).fetchone()
+    except Exception:                                         # noqa: BLE001 - 旧库/测试桩
+        return out
+    if row:
+        out["record_count"] = int(row[0] or 0)
+        out["any_period_count"] = int(row[1] or 0)
+        out["one_year_count"] = int(row[2] or 0)
+        out["one_year_as_of_count"] = int(row[3] or 0)
+        out["one_year_stale_count"] = max(0, out["one_year_count"] - out["one_year_as_of_count"])
+    return out
 
 
 def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict[str, Any]:
@@ -276,7 +301,9 @@ def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict
     if nav_date:
         nav_count = _one(conn, "SELECT COUNT(DISTINCT fcode) FROM fund_nav_daily"
                                " WHERE nav_date=? AND unit_nav IS NOT NULL", (str(nav_date),))
-    metric_date, metric_count = _metric_of_run(conn, result, result.get("stages"))
+    metric_info = _metric_of_run(conn, cfg, result, result.get("stages"))
+    metric_date = metric_info.get("metric_date")
+    metric_count = metric_info.get("any_period_count")
     last_metric_date = _one(conn, "SELECT MAX(as_of) FROM fund_metric_daily")
     last_metric_count = None
     if last_metric_date:
@@ -301,8 +328,12 @@ def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict
             }
     except Exception:                                         # noqa: BLE001
         gaps = {}
+    business_daily = str(result.get("business_daily_run_id") or "").strip() or None
     run = {
-        "daily_run_id": result.get("daily_run_id"),
+        # 2026.12.5：报告修订运行（report_fix）不得冒充实际业务 daily；
+        # 显式给出 business_daily_run_id 时，“本轮运行”一律指真实业务轮次。
+        "daily_run_id": business_daily or result.get("daily_run_id"),
+        "report_run_key": result.get("daily_run_id") if business_daily else None,
         "screen_run_id": result.get("screen_run_id")
         or (result.get("run_id") if result.get("screen") else None),
         "context_id": result.get("context_id"),
@@ -321,6 +352,14 @@ def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict
         "latest_nav_count": int(nav_count) if nav_count is not None else None,
         "current_metric_date": metric_date,
         "current_metric_count": metric_count,
+        "current_metric_counts": {
+            "record_count": metric_info.get("record_count"),
+            "any_period_count": metric_info.get("any_period_count"),
+            "one_year_count": metric_info.get("one_year_count"),
+            "one_year_as_of_count": metric_info.get("one_year_as_of_count"),
+            "one_year_stale_count": metric_info.get("one_year_stale_count"),
+        },
+        "metric_contract": metric_info.get("contract"),
         "last_known_metric_date": str(last_metric_date) if last_metric_date else None,
         "last_known_metric_count": int(last_metric_count) if last_metric_count is not None else None,
         "formal_publication": pub,
@@ -376,19 +415,28 @@ def _md(report: dict[str, Any]) -> str:
         "- 报告标识：%s · 修订 r%s · 格式 %s" % (
             report.get("report_id") or "—", report.get("revision") or "—",
             report.get("schema") or "—"),
-        "- 本轮运行：daily=%s · screen=%s · context=%s" % (
+        "- 本轮运行：daily=%s · screen=%s · context=%s%s" % (
             run.get("daily_run_id") or "未关联",
             run.get("screen_run_id") or "无",
-            run.get("context_id") or "无"),
+            run.get("context_id") or "无",
+            ("（本报告由修订运行 %s 生成）" % run["report_run_key"])
+            if run.get("report_run_key") else ""),
         "- 本轮结果：%s%s%s" % (
             run.get("status") or "未知",
             ("（%s）" % run.get("reason")) if run.get("reason") else "",
             ("，阻塞：%s" % st.get("blocked_by")) if st.get("blocked_by") else ""),
         "- 最新可靠净值日：%s（%s 只）" % (f.get("latest_nav_date") or "未提供",
                                            f.get("latest_nav_count")),
-        "- 本轮指标日：%s（%s 只，按日截面）" % (
+        "- 本轮指标日：%s（%s 只，至少一个日截面周期有收益）" % (
             f.get("current_metric_date") or "本轮未刷新",
             f.get("current_metric_count") if f.get("current_metric_date") else "-"),
+        "- 本轮指标统计：记录 %s 只 · 至少一个周期有值 %s 只 · 近1年有值 %s 只 · 近1年实际截止同日 %s 只 · 截止更早 %s 只（契约 %s）" % (
+            (f.get("current_metric_counts") or {}).get("record_count"),
+            (f.get("current_metric_counts") or {}).get("any_period_count"),
+            (f.get("current_metric_counts") or {}).get("one_year_count"),
+            (f.get("current_metric_counts") or {}).get("one_year_as_of_count"),
+            (f.get("current_metric_counts") or {}).get("one_year_stale_count"),
+            f.get("metric_contract") or "—"),
         "- 最近指标快照：%s（%s 只）" % (
             f.get("last_known_metric_date") or "未提供",
             f.get("last_known_metric_count")),
