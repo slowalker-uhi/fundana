@@ -1011,9 +1011,14 @@ def _manual_publish_gate(conn, cfg, run_id: str) -> dict:
     mode = coverage_policy.mode_from_config(cfg)
     pools = {}
     try:
+        # daily 的上下文 run_id 是 daily run；screen run 通过 screen_run_id /
+        # screen_run.context_id 绑定。手工发布拿到的 --run-id 是 screen run，
+        # 只按 run_id 查会读不到 pools，误报 policy_unqualified。
         row = conn.execute(
-            "SELECT pools_json FROM run_context_v2 WHERE run_id=? ORDER BY created_at DESC LIMIT 1",
-            (run_id,)).fetchone()
+            "SELECT pools_json FROM run_context_v2"
+            " WHERE run_id=? OR screen_run_id=?"
+            " ORDER BY CASE WHEN screen_run_id=? THEN 0 ELSE 1 END, created_at DESC LIMIT 1",
+            (run_id, run_id, run_id)).fetchone()
         if row and row["pools_json"]:
             pools = json.loads(row["pools_json"]) or {}
     except Exception as exc:                              # noqa: BLE001 - 缺表/坏 JSON
