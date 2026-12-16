@@ -2252,8 +2252,8 @@ async function renderRankings() {
         '<label class="chk"><input type="checkbox" id="dedupe"' + (state.dedupe ? " checked" : "") +
           ' onchange="setDedupe(this.checked)"> 同家族只显示一只</label>' +
         (state.board === "bond_enhanced_watch" ? "" :
-          '<button class="ghost" onclick="exportRankingsCsv()" title="按当前筛选与排序导出核心列（与页面核心视图一致，含版本/日期）">导出核心 CSV</button>' +
-          '<button class="ghost" onclick="exportRankingsCsv(true)" title="专业全字段导出（含年化/夏普/索提诺/卡玛等，单位见表头）">全部字段</button>') +
+          '<button class="ghost" onclick="exportRankingsCsv()" title="按当前筛选与排序导出核心列（与页面核心视图一致，含版本/日期）">导出 CSV</button>' +
+          '<button class="ghost" onclick="exportRankingsCsv(true)" title="专业全字段导出（含年化/夏普/索提诺/卡玛等，单位见表头）">全部字段 CSV</button>') +
       '</div>' +
     '</details>' +
     '<div id="rank-body"><p class="loading">加载中…</p></div>' +
@@ -4503,8 +4503,9 @@ function cmpAnnual(items) {
     return "<tr><td>" + esc(y) + " 年</td>" + items.map(function (f) {
       const hit = (f.annual || []).filter(function (a) { return a.period === y; })[0];
       if (!hit) return '<td class="num muted">—</td>';
+      const partialLabel = String(y) === String(new Date().getFullYear()) ? "未结束" : "部分年度/成立后";
       return '<td class="num ' + trendCls(hit.chain_return_pct) + '">' + signPctPoint(hit.chain_return_pct) +
-        (hit.partial ? ' <span class="badge warn">未结束</span>' : "") + "</td>";
+        (hit.partial ? ' <span class="badge warn">' + partialLabel + '</span>' : "") + "</td>";
     }).join("") + "</tr>";
   }).join("");
   return '<div class="table-wrap" style="max-height:none"><table>' + head + "<tbody>" + rows + "</tbody></table></div>";

@@ -193,13 +193,8 @@ async function main() {
 
     /* ── 2. CSV 下载真实落盘 + 与页面绑定 ── */
     await step("csv-download", async () => {
-      // 口径对齐：页面「近1年」默认是区间累计，CSV 导出的 1年年化(%) 是年化值。
-      // 先切到「年化」，页面列与 CSV 列才可比 —— 否则这条绑定断言本身是错的。
-      await page.click('button[aria-label^="年化收益"]');
-      await page.waitForFunction(() => {
-        const th = document.querySelector('#rank-body thead th[data-col="annual_1y"]');
-        return !!th && th.innerText.indexOf("年化") >= 0;
-      }, null, { timeout: 20000 });
+      // Stage 6.25 / EXPORT-01：默认 CSV 是核心列（与页面默认区间累计同列同口径），
+      // 不再把「1年年化(%)」当页面「近1年累计」的绑定对象；专业全字段走独立按钮。
       await ensureFiltersOpen(page);
       const [download] = await Promise.all([
         page.waitForEvent("download", { timeout: 30000 }),
@@ -215,25 +210,30 @@ async function main() {
       const rows = parseCsv(text.replace(/^\ufeff/, ""));
       const header = rows[0];
       const body = rows.slice(1);
-      assert(header[0] === "排名", "首列不是排名：" + header[0]);
-      assert(header.indexOf("基金代码") === 1, "第 2 列不是基金代码：" + header[1]);
-      assert(header.indexOf("基金名称") === 2, "第 3 列不是基金名称：" + header[2]);
-      for (const need of ["1年年化(%)", "1年最大回撤(%)", "夏普", "索提诺", "卡玛"]) {
+      assert(header[0] === "正式榜版本(Gen)", "首列不是版本：" + header[0]);
+      assert(header.indexOf("publication_id") === 1, "第 2 列不是 publication_id：" + header[1]);
+      for (const need of ["基金代码", "基金名称", "近3月累计(%)", "近1年累计(%)",
+        "1年最大回撤(%)", "1年持有成本(%)", "可投", "风险状态", "指标截止日"]) {
         assert(header.indexOf(need) >= 0, "CSV 缺列：" + need);
       }
       assert(body.length === EXPECTED_CODES.length, "CSV 行数不符：" + body.length);
-      const csvCodes = body.map((r) => r[1]);
+      const iCode = header.indexOf("基金代码");
+      const csvCodes = body.map((r) => r[iCode]);
       assert(JSON.stringify(csvCodes) === JSON.stringify(EXPECTED_CODES), "CSV 代码顺序不符：" + JSON.stringify(csvCodes));
 
-      // 字段绑定：页面「近1年」与 CSV「1年年化(%)」必须是同一个数
+      // 字段绑定：页面默认「近3月/近1年累计/回撤」与核心 CSV 必须是同一个数。
       const pageRows = await tableRows(page);
-      const iAnnual = header.indexOf("1年年化(%)");
+      const iRet3 = header.indexOf("近3月累计(%)");
+      const iAnnual = header.indexOf("近1年累计(%)");
       const iMdd = header.indexOf("1年最大回撤(%)");
       for (let i = 0; i < pageRows.length; i += 1) {
+        const p3 = num(pageRows[i].cells.ret_3m);
+        const c3 = num(body[i][iRet3]);
+        assert(p3 !== null && c3 !== null && Math.abs(p3 - c3) < 0.011, "页面/CSV 近3月不一致 " + pageRows[i].fcode + "：" + p3 + " vs " + c3);
         const pv = num(pageRows[i].cells.annual_1y);
         const cv = num(body[i][iAnnual]);
         assert(pv !== null && cv !== null, "数值解析失败：" + pageRows[i].fcode);
-        assert(Math.abs(pv - cv) < 0.011, "页面/CSV 年化不一致 " + pageRows[i].fcode + "：" + pv + " vs " + cv);
+        assert(Math.abs(pv - cv) < 0.011, "页面/CSV 近1年累计不一致 " + pageRows[i].fcode + "：" + pv + " vs " + cv);
         const pm = num(pageRows[i].cells.mdd);
         const cm = num(body[i][iMdd]);
         assert(pm !== null && cm !== null && Math.abs(pm - cm) < 0.011, "页面/CSV 回撤不一致 " + pageRows[i].fcode + "：" + pm + " vs " + cm);
