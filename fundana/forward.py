@@ -69,7 +69,7 @@ OBSERVATION_FIELDS = ("status", "start_date", "end_date", "n_obs", "max_gap_days
 # 否则"同 hash"会被误读成"同输入"（F-109）。
 # 2026.12.2：指纹从"净值行 + 版本"扩到真实输入全集（公司行为 / 费率 / 窗口规则 /
 # config_hash），旧口径的 hash 与新口径不可比，故进位。
-FORWARD_CONTRACT = "forward-observe-2026.12.2"
+FORWARD_CONTRACT = "forward-observe-2026.12.3"
 
 # 0071 给修订台账补的列（F-109）。旧库/最小 schema 没有这些列时，写入端按
 # PRAGMA table_info 自动降级，绝不因缺列抛异常（与 0065/0069 的兼容策略一致）。
@@ -522,36 +522,63 @@ def create_cohort(conn, cfg, run_id: str, business_date: str | None = None,
 
 
 def _series(conn, fcode: str, start: str, end: str) -> list[dict]:
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(fund_nav_daily)")}
+    acc_expr = "acc_nav" if "acc_nav" in cols else "NULL AS acc_nav"
     return [dict(r) for r in conn.execute(
-        "SELECT nav_date, unit_nav, growth_pct FROM fund_nav_daily"
+        "SELECT nav_date, unit_nav, " + acc_expr + ", growth_pct FROM fund_nav_daily"
         " WHERE fcode = ? AND nav_date > ? AND nav_date <= ? ORDER BY nav_date",
         (fcode, start, end))]
 
 
-def _chain(rows: list[dict]) -> tuple[float | None, float | None, int]:
-    """返回 (total_return_pct, mdd_dec, max_gap_days)。优先日增长率链式复利。"""
+def _chain(rows: list[dict],
+           events: dict[str, tuple[float, float]] | None = None
+           ) -> tuple[float | None, float | None, int]:
+    """返回 (total_return_pct, mdd_dec, max_gap_days)。
+
+    2026.12.3 起与生产经济收益一致：登记事件 > 单位净值环比（未登记分配由
+    Δacc−Δnav 推出）；只有在单位净值缺失时才退回供应商 growth。
+    """
+    from .metrics import window as window_mod
+    from .metrics.window import _is_constant_acc_scale, NavRow
     wealth = 1.0
     peak = 1.0
     mdd = 0.0
-    prev_nav = None
+    prev = None
     prev_date = None
     max_gap = 0
     used = 0
     for r in rows:
-        g = r["growth_pct"]
-        if g is None and prev_nav and r["unit_nav"]:
-            g = (r["unit_nav"] / prev_nav - 1.0) * 100.0
-        if g is not None:
-            wealth *= 1.0 + float(g) / 100.0
+        cur = NavRow(str(r["nav_date"]), r.get("unit_nav"), r.get("acc_nav"),
+                     r.get("growth_pct"))
+        ret = None
+        if prev is not None and prev.unit_nav and cur.unit_nav and cur.unit_nav > 0:
+            div, split, hit = window_mod._event_window(events or {}, prev.nav_date, cur.nav_date)
+            if hit:
+                ret = (cur.unit_nav * split + div) / prev.unit_nav - 1.0
+            elif not _is_constant_acc_scale(prev, cur) and prev.acc_nav is not None \
+                    and cur.acc_nav is not None:
+                d_acc = cur.acc_nav - prev.acc_nav
+                d_nav = cur.unit_nav - prev.unit_nav
+                if 1e-4 < d_acc - d_nav and 0.0 < d_acc <= 0.5 * prev.unit_nav:
+                    ret = d_acc / prev.unit_nav - 1.0
+                else:
+                    ret = cur.unit_nav / prev.unit_nav - 1.0
+            else:
+                ret = cur.unit_nav / prev.unit_nav - 1.0
+        elif cur.growth_pct is not None and prev is not None:
+            # 单位净值缺失时才用 growth；首行没有基期不计收益（与 window 一致）。
+            ret = float(cur.growth_pct) / 100.0
+        if ret is not None:
+            wealth *= 1.0 + ret
             peak = max(peak, wealth)
             if peak > 0:
                 mdd = max(mdd, 1.0 - wealth / peak)
             used += 1
-        if r["unit_nav"]:
-            prev_nav = float(r["unit_nav"])
+        if cur.unit_nav:
+            prev = cur
         if prev_date:
-            max_gap = max(max_gap, (date.fromisoformat(r["nav_date"]) - date.fromisoformat(prev_date)).days)
-        prev_date = r["nav_date"]
+            max_gap = max(max_gap, (date.fromisoformat(cur.nav_date) - date.fromisoformat(prev_date)).days)
+        prev_date = cur.nav_date
     if used == 0:
         return None, None, max_gap
     return (wealth - 1.0) * 100.0, mdd, max_gap
@@ -583,8 +610,8 @@ def _input_hash(fcode: str, horizon: int, rows: list[dict], *, version: str | No
         "inputs_version": version,
         "events": events,
         "fees": {"model": "gross_no_fee_deduction", "digest": fees},
-        "rows": [[str(r.get("nav_date") or "")[:10], r.get("unit_nav"), r.get("growth_pct")]
-                 for r in rows],
+        "rows": [[str(r.get("nav_date") or "")[:10], r.get("unit_nav"),
+                  r.get("acc_nav"), r.get("growth_pct")] for r in rows],
     }
     return _digest(payload)
 
@@ -604,7 +631,12 @@ def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
         return {"status": "not_ready", "reason_code": "no_nav_after_cohort"}
     end = rows[-1]["nav_date"]
     lag = (date.fromisoformat(target) - date.fromisoformat(end)).days
-    total, mdd, max_gap = _chain(rows)
+    try:
+        from .metrics import totalreturn as tr
+        ev = tr.load_events(conn, fcode, start, target)
+    except Exception:                    # noqa: BLE001
+        ev = {}
+    total, mdd, max_gap = _chain(rows, ev)
     expected = max(3, int(round(horizon * 252.0 / 365.0 * min_ratio)))
     base = {"start_date": rows[0]["nav_date"], "end_date": end, "n_obs": len(rows),
             "max_gap_days": max_gap, "start_lag_days":

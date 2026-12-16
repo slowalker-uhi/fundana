@@ -4826,6 +4826,12 @@ function cmpChart(items, range, basis) {
     const sorted = gaps.slice().sort(function (a, b) { return a - b; });
     const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 1;
     const limit = Math.max(7, med * 3.5);
+    const mds = [];
+    for (let k = 1; k < pts.length; k++) {
+      if (pts[k].missing_trade_days != null) mds.push(Number(pts[k].missing_trade_days) || 0);
+    }
+    const smd = mds.slice().sort(function (a, b) { return a - b; });
+    const missingLimit = Math.max(1, smd.length ? smd[Math.floor(smd.length / 2)] * 3.5 : 1);
     let dstr = "";
     let breaks = 0;
     for (let k = 0; k < pts.length; k++) {
@@ -4833,7 +4839,12 @@ function cmpChart(items, range, basis) {
       const t = Date.parse(p.date);
       const g = k ? (t - Date.parse(pts[k - 1].date)) / 86400000 : 0;
       if (k === 0) { dstr += "M" + X(t).toFixed(1) + " " + Y(p.value).toFixed(1); continue; }
-      if (g > limit) {
+      const hasCal = p.missing_trade_days != null;
+      const md = Number(p.missing_trade_days) || 0;
+      const isGap = hasCal
+        ? ((g > limit && md > 0) || (md > 0 && md >= missingLimit))
+        : g > limit;
+      if (isGap) {
         breaks += 1;
         dstr += " M" + X(t).toFixed(1) + " " + Y(p.value).toFixed(1);
       } else {

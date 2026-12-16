@@ -172,7 +172,9 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
                 continue
         win = window_mod.build_window(series, period_days, as_of, grace,
                                       gap_cap or None)
-        returns, basis, proxy_rows = window_mod.resolve_returns(win, win.anchor_row, events)
+        precision = contract_id in contract.PRECISION_RETURN_CONTRACTS
+        returns, basis, proxy_rows = window_mod.resolve_returns(
+            win, win.anchor_row, events, precision=precision)
         if win.step_evidence and not dry_run:
             for _s in win.step_evidence:
                 step_rows.append({**_s, "fcode": fcode, "period_days": period_days,
@@ -235,12 +237,14 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             last_date=series[-1].nav_date, events_applied=int(win.events_applied or 0),
             event_returns=int(win.event_returns or 0))
         reasons = metrics.get("undefined_reasons") or []
-        if basis not in ("daily_growth_pct", "none"):
+        if basis not in ("daily_growth_pct", "unit_nav_total_return", "none"):
             reasons.append(f"return_basis:{basis}")
         if proxy_rows:
             reasons.append(f"proxy_rows:{proxy_rows}")
         if win.reconstructed_rows:
             reasons.append(f"growth_reconstructed:{win.reconstructed_rows}")
+        if win.distribution_inferred_rows:
+            reasons.append(f"distribution_inferred_rows:{win.distribution_inferred_rows}")
         # F-46：被丢弃的观测数必须显式记录。它同时是"数据不可比"的证据：
         # 丢弃越多，指标越依赖剩余观测，不能与完整序列同等对待。
         if win.dropped_obs:

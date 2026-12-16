@@ -16,7 +16,7 @@ from typing import Any, Sequence
 from .. import db
 from . import contract, risk, window as window_mod
 
-TAIL_CONTRACT = "fundana-tail-2026.11.2"
+TAIL_CONTRACT = "fundana-tail-2026.12.3"
 TAIL_WINDOW_DAYS = 1095          # 近 3 年
 ROLLING_TOLERANCE_DAYS = 7       # 自然日锚点允许的边界误差
 CVAR_MIN_OBS = 100               # 架构书要求有效样本 >= 100
@@ -136,21 +136,25 @@ def _cvar(returns: Sequence[float], min_obs: int = CVAR_MIN_OBS) -> float | None
 
 def compute(series: Sequence[window_mod.NavRow], as_of: str, *,
             window_days: int = TAIL_WINDOW_DAYS,
-            coverage_grace_days: int = 7) -> dict[str, Any]:
+            coverage_grace_days: int = 7,
+            events: dict[str, tuple[float, float]] | None = None,
+            precision: bool = False) -> dict[str, Any]:
     win = window_mod.build_window(series, window_days, as_of, coverage_grace_days)
     fatal = [r for r in win.reasons
              if r.startswith(("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded"))]
     if not win.rows or fatal:
         return _null(win.reasons or ["no_observations"])
-    returns, basis, proxy_rows = window_mod.resolve_returns(win, win.anchor_row)
+    returns, basis, proxy_rows = window_mod.resolve_returns(
+        win, win.anchor_row, events, precision=precision)
     if not returns:
         return _null(["no_returns"])
     # 全序列的有效收益（含伪零还原，ADR-051）；滚动窗口与自然月都用它，避免另造口径。
     # F-46：返回序列可能短于 series（无法还原的观测被丢弃），因此必须用"观测日"对齐。
-    eff_dates, eff, recon = window_mod.effective_series(series)
+    eff_dates, eff, recon = window_mod.effective_series(
+        series, events=events, precision=precision)
     pairs_all = list(zip(eff_dates, eff))
     reasons = list(win.reasons)
-    if basis not in ("daily_growth_pct", "none"):
+    if basis not in ("daily_growth_pct", "unit_nav_total_return", "none"):
         reasons.append(f"return_basis:{basis}")
     if proxy_rows:
         reasons.append(f"proxy_rows:{proxy_rows}")
@@ -234,7 +238,15 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, dry_run: bool = False) ->
     if not series:
         return {"fcode": fcode, "ok": False, "reason": "no_nav"}
     grace = int(cfg.get("risk", "coverage_grace_days", default=7))
-    res = compute(series, as_of, coverage_grace_days=grace)
+    from . import totalreturn as _totalreturn
+    try:
+        events = _totalreturn.load_events(conn, fcode, series[0].nav_date, as_of)
+    except Exception:                     # noqa: BLE001 - 事件故障不阻断尾部，但标记
+        events = {}
+        res = compute(series, as_of, coverage_grace_days=grace, precision=True)
+        res["undefined_reasons"] = list(res.get("undefined_reasons") or []) + ["events_unavailable"]
+    else:
+        res = compute(series, as_of, coverage_grace_days=grace, events=events, precision=True)
     if dry_run:
         return {"fcode": fcode, "ok": True, "tail": res, "nav_sig": engine.nav_signature(series)}
     sig = engine.nav_signature(series)

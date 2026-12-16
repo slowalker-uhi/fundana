@@ -73,7 +73,7 @@ class ShadowForwardTest(unittest.TestCase):
         rows = []
         for i in range(days):
             d = (d0 + timedelta(days=i)).isoformat()
-            rows.append((code, d, 1.0 + i * 0.0001, growth))
+            rows.append((code, d, round((1.0 + growth) ** i, 8), growth))
         self.conn.executemany(
             "INSERT OR REPLACE INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav,"
             " growth_pct, nav_source) VALUES(?,?,?,NULL,?,'test')", rows)

@@ -573,11 +573,14 @@ def discover_gaps(conn, cfg, business_date: str, *, as_of: str | None = None,
     base_pass = _base_pass_codes(conn)
 
     def missing_on(day: str) -> list[str]:
+        # 不在这里按代码前缀截断：应披露池可能有一千只当天未披露，其中大量
+        # not_due/周期披露基金排在前 500，会把真正到期的日频基金（含 ETF）
+        # 挤出发现结果。完整候选交给 plan_gaps 按缺口状态与优先级消费。
         return [r[0] for r in conn.execute(
             "SELECT s.fcode FROM _gap_pool s WHERE NOT EXISTS("
             " SELECT 1 FROM fund_nav_daily n WHERE n.fcode=s.fcode"
-            " AND n.nav_date=?" + unit + ") ORDER BY s.fcode LIMIT ?",
-            (day, max(1, int(limit))))]
+            " AND n.nav_date=?" + unit + ") ORDER BY s.fcode",
+            (day,))]
 
     out = {"as_of": as_of, "business_date": business_date,
            "missing_on_as_of": 0, "historical_gap": 0, "never_nav": 0,
@@ -593,7 +596,12 @@ def discover_gaps(conn, cfg, business_date: str, *, as_of: str | None = None,
                           reason="missing_on_as_of", priority=5, context_id=context_id)
     out["missing_on_as_of"] = len(today_missing)
     out["enqueued"] += added
-    out["skipped_over_limit"] = len(today_missing) >= int(limit)
+    out["candidate_count"] = len(today_missing)
+    out["discovery_limit"] = int(limit)
+    # 发现集合不再截断；skipped_over_limit 仅表示“超过单轮队列预算”，
+    # 不能把它误读为“超过预算的基金从未入队”。
+    out["skipped_over_limit"] = len(today_missing) > int(limit)
+    out["over_limit_candidates"] = max(0, len(today_missing) - int(limit))
 
     # 历史单日缺口：只回看最近几个交易日，且只取"之后有净值"的基金（说明它活着）。
     end_d = db.parse_ts(as_of)

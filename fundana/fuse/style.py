@@ -57,9 +57,9 @@ def classify_bond_name(bond_name: str | None, bond_code: str | None) -> str:
 
 BENCHMARK_SHORT_KEYS = ("1年以下", "0-1年", "0至1年", "中短债", "短债")
 BENCHMARK_CONV_KEYS = ("可转债", "可交换债")
-BENCHMARK_CREDIT_KEYS = ("信用债", "企业债", "公司债", "城投", "中票", "短融", "金融债",
+BENCHMARK_CREDIT_KEYS = ("信用债", "企业债", "公司债", "城投", "中票", "短融",
                          "二级资本债", "永续债")
-BENCHMARK_RATE_KEYS = ("国债", "国开", "政策性金融", "利率债", "地方政府债", "政金债")
+BENCHMARK_RATE_KEYS = ("国债", "国开", "政策性金融", "政金债", "利率债", "地方政府债")
 
 
 def classify_benchmark(benchmark_text: str | None) -> str | None:
@@ -79,10 +79,12 @@ def classify_benchmark(benchmark_text: str | None) -> str | None:
             cat = "short"
         elif any(k in part for k in BENCHMARK_CONV_KEYS):
             cat = "convertible"
+        elif any(k in part for k in BENCHMARK_RATE_KEYS):
+            # 必须先判利率/政策性金融：否则“政策性金融债”会先命中“金融债”
+            # 被归为信用债（472007 的实际误判根因）。
+            cat = "rate"
         elif any(k in part for k in BENCHMARK_CREDIT_KEYS):
             cat = "credit"
-        elif any(k in part for k in BENCHMARK_RATE_KEYS):
-            cat = "rate"
         if cat:
             weights[cat] = weights.get(cat, 0.0) + weight
     if weights:
@@ -94,10 +96,10 @@ def classify_benchmark(benchmark_text: str | None) -> str | None:
         return "short"
     if "可转债" in text and "信用债" not in text and "国债" not in text:
         return "convertible"
-    if any(k in text for k in BENCHMARK_CREDIT_KEYS) and "综合" not in text:
-        return "credit"
     if any(k in text for k in BENCHMARK_RATE_KEYS) and "综合" not in text:
         return "rate"
+    if any(k in text for k in BENCHMARK_CREDIT_KEYS) and "综合" not in text:
+        return "credit"
     return None
 
 

@@ -1891,11 +1891,18 @@ class Handler(BaseHTTPRequestHandler):
             picks_rows.sort(key=lambda r: (_board_order.get(r.get("board"), 99),
                                            r.get("rank") if r.get("rank") is not None else 10 ** 9,
                                            str(r.get("board") or "")))
-        pick = picks_rows[0] if picks_rows else None
+        # 只有 FORMAL_BOARDS 是正式入选；观察/受限/新锐/核心等研究榜位保留在
+        # published_boards，但不能被详情或对比当成正式成员。
+        published_boards = [{"board": p["board"],
+                             "board_label": labels_mod.label_board(p["board"]),
+                             "rank": p["rank"], "formal_score": p["formal_score"]}
+                            for p in picks_rows]
+        formal_rows = [p for p in picks_rows if p.get("board") in set(_screen_thr.FORMAL_BOARDS)]
+        pick = formal_rows[0] if formal_rows else None
         formal_boards = [{"board": p["board"],
                           "board_label": labels_mod.label_board(p["board"]),
                           "rank": p["rank"], "formal_score": p["formal_score"]}
-                         for p in picks_rows]
+                         for p in formal_rows]
         if pub_run:
             decision = conn.execute(
                 "SELECT * FROM screen_decision WHERE fcode=? AND run_id=? LIMIT 1",
@@ -2007,8 +2014,10 @@ class Handler(BaseHTTPRequestHandler):
                                "research_decision": (dict(research_decision)
                                                      if research_decision else None),
                                "pick": dict(pick) if pick else None,
-                               "formal_member": bool(picks_rows),
+                               "formal_member": bool(formal_rows),
                                "formal_boards": formal_boards,
+                               "published_boards": published_boards,
+                               "published_boards": published_boards,
                                "pick_history": dict(pick_history) if pick_history else None,
                                "publication_binding": ({"run_id": pub_run,
                                                         "generation": cur_pub["generation"],

@@ -6,7 +6,10 @@ from __future__ import annotations
 # F-148（Stage 6.21）改了"单位与累计同比例跳变"的处理规则 —— 真实行情不再被丢、
 # 标准因子/单位切换记 0 收益、缺 growth 或伪零按净值还原、极端台阶隔离，数值会变，
 # 因此再次升版到 2026.12.2。
-FORMULA_CONTRACT = "fundana-risk-2026.12.2"
+FORMULA_CONTRACT = "fundana-risk-2026.12.3"
+# 2026.12.3 起普通交易日以四位单位净值环比计算总收益，事件式处理分红/拆分；
+# 旧版本保留可复现，新版本不得与旧指标混入同一分位/筛选母体。
+PRECISION_RETURN_CONTRACTS = frozenset({FORMULA_CONTRACT})
 STANDARD_METRIC_CLAIM = False
 
 # 周期（自然日）→ 契约键
@@ -27,7 +30,10 @@ ANNUALIZATION_BASIS_DAYS = 365.25
 CAPS = {"sharpe": 5.0, "sortino": 10.0, "calmar": 20.0}
 
 CONTRACT_NOTES = {
-    "return_basis": "daily_growth_pct(首选) > accum_nav(accum_proxy) > unit_nav(price_return_proxy)",
+    "return_basis": "unit_nav_total_return(首选：单位净值环比+事件式复权) > daily_growth_pct(旧版) > accum_proxy > price_return_proxy",
+    "precision_returns": "2026.12.3 起普通交易日按四位单位净值环比计经济收益；登记事件按 (nav×split+dividend)/prev_nav；"
+                         "未登记分配仅在 Δacc−Δnav>0 且可信区间内由 Δacc/prev_nav 推得并计入 partial；"
+                         "acc=k·unit(k≠1) 的结构性比例不当作分红；供应商两位增长率不再作为连续日主口径",
     "annualization": "annual = wealth**(365.25/D) - 1；D = 首个收益的基期日到末观测的自然日"
                      "（window.return_span_days，无收益时退回 span_days）。与分子区间必须同源",
     "volatility": "sample_std(ddof=1) * sqrt(freq)，freq = max(1, min(252, n/Y))",

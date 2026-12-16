@@ -126,10 +126,11 @@ class ForwardChainTest(unittest.TestCase):
     def _row(self, d, nav, g=None):
         return {"nav_date": d, "unit_nav": nav, "growth_pct": g}
 
-    def test_growth_pct_is_preferred(self):
+    def test_unit_nav_is_preferred_over_rounded_growth(self):
+        # 2026.12.3：growth=1.0% 与单位净值 1.0→1.5 矛盾时，以高精度净值为准。
         rows = [self._row("2026-11-02", 1.0, 1.0), self._row("2026-11-03", 1.5, 1.0)]
         total, mdd, gap = _chain(rows)
-        self.assertAlmostEqual(total, 2.01, places=6)      # 1.01^2-1
+        self.assertAlmostEqual(total, 50.0, places=6)
         self.assertAlmostEqual(mdd, 0.0, places=9)
         self.assertEqual(gap, 1)
 
@@ -261,7 +262,8 @@ class ForwardObserveTest(unittest.TestCase):
         out = forward_mod._observe(self.conn, self.cohort, "000001", 30, 0.8, 10)
         self.assertEqual(out["status"], "matured")
         self.assertEqual(out["n_obs"], 25)
-        self.assertAlmostEqual(out["total_return_pct"], (1.0001 ** 25 - 1) * 100, places=6)
+        # 首行无基期不计收益；随后按单位净值环比链式。
+        self.assertAlmostEqual(out["total_return_pct"], (1.025 / 1.001 - 1) * 100, places=6)
         self.assertIsNotNone(out["annual_dec"])
 
     def test_nav_stopped_is_unverifiable_not_dropped(self):

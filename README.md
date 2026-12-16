@@ -7,7 +7,7 @@
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-2,112%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0081-blue)](#架构与目录)
-[![image](https://img.shields.io/badge/image-fundana%3A1.1.1-informational)](#维护升级与恢复)
+[![image](https://img.shields.io/badge/image-fundana%3A1.2.0-informational)](#维护升级与恢复)
 
 ---
 
@@ -61,7 +61,7 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 - 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
   影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
-**当前生产（2026-12-16 11:31 +08:00，fundana:1.1.1，镜像 sha256:86492670…，GIT_SHA 0d34c61）**：
+**当前生产（2026-12-16 11:31 +08:00，fundana:1.2.0，镜像 sha256:86492670…，GIT_SHA 0d34c61）**：
 正式榜单 generation **103**，净值日/指标日 **2026-12-14**（9 只正式入榜；稳健 9、核心 3、
 核心10 1、长期 1、观察 102、持有期受限 14、新锐 30；增强 0）。当前候选覆盖（目标日 12-15）
 严格到期 7732/7991=96.76%（需 7752，差 20 只）未达 97%，本轮 daily `20261216T112853-daily-9d97db`

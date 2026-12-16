@@ -61,6 +61,9 @@ class Window:
     market_move_rows: int = 0
     split_zero_rows: int = 0
     level_derived_rows: int = 0
+    # 2026.12.3：未登记事件、由 Δacc−Δnav 推出的分配行数；它参与经济收益，
+    # 但证据等级低于已登记事件，必须在 UI/接口标记为 partial。
+    distribution_inferred_rows: int = 0
     evidence_counts: dict[str, int] = field(default_factory=dict)
     step_evidence: list[dict] = field(default_factory=list)
 
@@ -265,6 +268,7 @@ def _reset_evidence(win: "Window") -> None:
     win.market_move_rows = 0
     win.split_zero_rows = 0
     win.level_derived_rows = 0
+    win.distribution_inferred_rows = 0
     win.evidence_counts = {}
     win.step_evidence = []
 
@@ -465,28 +469,140 @@ def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None,
     return out, dates, base, recon, dropped
 
 
+def _is_constant_acc_scale(prev: NavRow, cur: NavRow) -> bool:
+    """acc = k·unit（k≠1）的结构性比例：不能用 Δacc−Δnav 当分红。"""
+    if not (prev.unit_nav and cur.unit_nav and prev.acc_nav and cur.acc_nav):
+        return False
+    kp = prev.acc_nav / prev.unit_nav
+    kc = cur.acc_nav / cur.unit_nav
+    if abs(kp - 1.0) < 0.01 or abs(kc - 1.0) < 0.01:
+        return False
+    return abs(kc - kp) <= max(1e-4, 1e-4 * abs(kp))
+
+
+def _return_series_precise(rows: Sequence[NavRow], anchor: NavRow | None = None,
+                           events: dict[str, tuple[float, float]] | None = None,
+                           win: "Window | None" = None
+                           ) -> tuple[list[float], list[str], str | None, int, int]:
+    """2026.12.3 高精度路径：连续日以单位净值环比为准，事件/累计差额仅用于复权。
+
+    供应 growth_pct 只有两位百分数，240 次复利会把舍入噪声滚成 10–20bp 年收益
+    偏差。普通交易日直接用 4 位单位净值相除；有登记事件用事件式；未登记分配由
+    Δacc−Δnav 推得（单独计数并降证据等级）；结构性 acc=k·unit 不当作分红。
+    """
+    out: list[float] = []
+    dates: list[str] = []
+    prev = anchor
+    base = anchor.nav_date if anchor is not None else None
+    recon = 0
+    dropped = 0
+    events = events or {}
+    for r in rows:
+        if prev is None or not prev.unit_nav or prev.unit_nav <= 0 or r.unit_nav is None or r.unit_nav <= 0:
+            dropped += 1
+            if r.unit_nav is not None and r.unit_nav > 0:
+                prev = r
+            continue
+        div, split, hit = _event_window(events, prev.nav_date, r.nav_date)
+        if hit:
+            ret = (r.unit_nav * split + div) / prev.unit_nav - 1.0
+            if win is not None:
+                _record_step(win, evidence.classify_step(
+                    prev_date=prev.nav_date, cur_date=r.nav_date,
+                    unit_prev=prev.unit_nav, unit_cur=r.unit_nav,
+                    acc_prev=prev.acc_nav, acc_cur=r.acc_nav,
+                    growth_pct=r.growth_pct, ratio=split_ratio(r, prev), split_kind=None,
+                    has_event=True), prev.nav_date, r.nav_date)
+            if base is None:
+                base = prev.nav_date
+            out.append(ret)
+            dates.append(r.nav_date)
+            prev = r
+            continue
+        _sp = split_ratio(r, prev)
+        if _sp is not None and abs(_sp - 1.0) > 0.05:
+            ev = evidence.classify_step(
+                prev_date=prev.nav_date, cur_date=r.nav_date,
+                unit_prev=prev.unit_nav, unit_cur=r.unit_nav,
+                acc_prev=prev.acc_nav, acc_cur=r.acc_nav,
+                growth_pct=r.growth_pct, ratio=_sp, split_kind=split_kind(_sp))
+            if win is not None:
+                _record_step(win, ev, prev.nav_date, r.nav_date)
+            if ev.decision in (evidence.USE_GROWTH, evidence.USE_LEVEL):
+                # 真实行情（包括结构性 k 倍 acc 的普通上涨），按单位净值环比。
+                if base is None:
+                    base = prev.nav_date
+                out.append(r.unit_nav / prev.unit_nav - 1.0)
+                dates.append(r.nav_date)
+                prev = r
+                continue
+            if ev.decision == evidence.ZERO_SPLIT:
+                if base is None:
+                    base = prev.nav_date
+                out.append(0.0)
+                dates.append(r.nav_date)
+                prev = r
+                continue
+            dropped += 1
+            prev = r
+            continue
+
+        # 无拆分签名、无登记事件：连续日采用高精度单位净值环比。
+        if (r.acc_nav is not None and prev.acc_nav is not None
+                and not _is_constant_acc_scale(prev, r)):
+            d_acc = r.acc_nav - prev.acc_nav
+            d_nav = r.unit_nav - prev.unit_nav
+            if d_acc - d_nav > 1e-4:
+                if abs(d_acc) <= 0.5 * prev.unit_nav:
+                    if base is None:
+                        base = prev.nav_date
+                    # 总收益率 = (unit_cur + 隐含分配 − unit_prev) / unit_prev
+                    #           = (acc_cur − acc_prev) / unit_prev
+                    # d_acc 可正可负（市场下跌+分红可同时发生），必须保留其符号。
+                    out.append(d_acc / prev.unit_nav)
+                    dates.append(r.nav_date)
+                    if win is not None:
+                        win.distribution_inferred_rows += 1
+                    prev = r
+                    continue
+                # acc 序列自相矛盾：退回价格路径并留痕，绝不把异常当分红。
+                if win is not None:
+                    win.distribution_inferred_rows += 1
+        if base is None:
+            base = prev.nav_date
+        out.append(r.unit_nav / prev.unit_nav - 1.0)
+        dates.append(r.nav_date)
+        prev = r
+    return out, dates, base, recon, dropped
+
+
 def effective_returns(rows: Sequence[NavRow], anchor: NavRow | None = None,
-                      events: dict[str, tuple[float, float]] | None = None
+                      events: dict[str, tuple[float, float]] | None = None,
+                      *, precision: bool = False
                       ) -> tuple[list[float], int]:
     """逐观测的有效收益序列（小数），返回 (returns, 还原行数)。语义见 _return_series。"""
-    out, _dates, _base, recon, _dropped = _return_series(rows, anchor, events)
+    out, _dates, _base, recon, _dropped = (_return_series_precise(rows, anchor, events)
+                                             if precision else _return_series(rows, anchor, events))
     return out, recon
 
 
 def effective_series(rows: Sequence[NavRow], anchor: NavRow | None = None,
-                     events: dict[str, tuple[float, float]] | None = None
+                     events: dict[str, tuple[float, float]] | None = None,
+                     *, precision: bool = False
                      ) -> tuple[list[str], list[float], int]:
     """与 effective_returns 同口径，但额外返回每笔收益的观测日 -> (dates, returns, recon)。
 
     需要"按日期"而不是"按下标"对齐观测的调用方（尾部指标的自然月/滚动窗口）用这个。
     """
-    out, dates, _base, recon, _dropped = _return_series(rows, anchor, events)
+    out, dates, _base, recon, _dropped = (_return_series_precise(rows, anchor, events)
+                                            if precision else _return_series(rows, anchor, events))
     return dates, out, recon
 
 
 # F-46 §6.5：收益口径的证据等级。价格代理（单位净值差）不含分红与拆分，
 # 不能与总收益序列混进同一分位母体，只能作观察口径。
 BASIS_QUALITY = {
+    "unit_nav_total_return": "primary",
     "daily_growth_pct": "primary",
     "accum_proxy": "proxy_accum",
     "price_return_proxy": "proxy_price",
@@ -500,7 +616,8 @@ def basis_quality(basis: str) -> str:
 
 
 def resolve_returns(window: Window, anchor: NavRow | None = None,
-                    events: dict[str, tuple[float, float]] | None = None
+                    events: dict[str, tuple[float, float]] | None = None,
+                    *, precision: bool = False
                     ) -> tuple[list[float], str, int]:
     """按 daily_growth_pct > accum_nav > unit_nav 的优先级还原日收益序列。
 
@@ -522,6 +639,24 @@ def resolve_returns(window: Window, anchor: NavRow | None = None,
                                      if window.rows and d <= window.rows[-1].nav_date
                                      and d > (anchor.nav_date if anchor else window.rows[0].nav_date)})
         window.events_orphan = max(0, len(events) - window.events_applied)
+    if precision:
+        _reset_evidence(window)
+        returns, dates, base, recon, dropped = _return_series_precise(
+            window.rows, anchor or window.anchor_row, events, window)
+        if events:
+            window.event_returns = _count_event_returns(window.rows,
+                                                        anchor or window.anchor_row, events)
+        window.reconstructed_rows = recon
+        window.base_date = base
+        window.dropped_obs = dropped
+        window.return_dates = dates
+        window.events_applied = len({d for d in (events or {})
+                                     if window.rows and d <= window.rows[-1].nav_date
+                                     and d > (anchor.nav_date if anchor else window.rows[0].nav_date)})
+        window.events_orphan = max(0, len(events or {}) - window.events_applied)
+        if returns:
+            return returns, "unit_nav_total_return", 0
+
     if growth_ok >= max(1, int(len(window.rows) * 0.9)):
         _reset_evidence(window)
         returns, dates, base, recon, dropped = _return_series(

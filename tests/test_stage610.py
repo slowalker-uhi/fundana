@@ -45,8 +45,8 @@ class ForwardRefreshTest(unittest.TestCase):
         self.assertGreaterEqual(out["skipped"]["horizon_not_due"], 3)
         row = conn.execute("SELECT * FROM forward_observation WHERE horizon_days=30").fetchone()
         self.assertEqual(row["status"], "matured")
-        # 30 个 0.1% 的日增长链式复利
-        expect = ((1.001 ** 30) - 1.0) * 100.0
+        # 首行无基期不计收益；后 30 行按单位净值 1.001→1.030 环比。
+        expect = (1.030 / 1.001 - 1.0) * 100.0
         self.assertAlmostEqual(row["total_return_pct"], expect, places=6)
         self.assertIsNotNone(row["computed_at"])
         self.assertEqual(conn.execute(

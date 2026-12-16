@@ -143,19 +143,36 @@ def peer_rank(conn, fcode: str, contract: str) -> dict:
     style = conn.execute("SELECT style_code FROM fund_style WHERE fcode=?", (fcode,)).fetchone()
     style_code = style["style_code"] if style else None
     mine = conn.execute(
-        "SELECT annual_dec, sharpe, calmar_dec, mdd_dec, non_negative_ratio_pct"
+        "SELECT end_date, annual_dec, sharpe, raw_sharpe, calmar_dec, raw_calmar,"
+        " mdd_dec, non_negative_ratio_pct"
         " FROM fund_metric WHERE fcode=? AND period_days=365 AND formula_contract=?",
         (fcode, contract)).fetchone()
-    if not mine or not style_code:
-        return {"style_code": style_code, "n_peers": 0, "items": []}
+    if not mine or not style_code or not mine["end_date"]:
+        return {"style_code": style_code, "n_peers": 0, "items": [], "as_of": None}
+    # 同一横截面：同风格、同契约、同指标截止日、已确认收益且风险可估计；
+    # 不能把 12-11 的旧值塞进 12-15 的分位母体。比率分位用未截断 raw_*。
+    cutoff = mine["end_date"]
     peers = conn.execute(
-        "SELECT m.annual_dec, m.sharpe, m.calmar_dec, m.mdd_dec, m.non_negative_ratio_pct"
+        "SELECT m.annual_dec, COALESCE(m.raw_sharpe, m.sharpe) AS sharpe,"
+        " COALESCE(m.raw_calmar, m.calmar_dec) AS calmar_dec, m.mdd_dec,"
+        " m.non_negative_ratio_pct"
         " FROM fund_metric m JOIN fund_style s ON s.fcode=m.fcode"
-        " WHERE s.style_code=? AND m.period_days=365 AND m.formula_contract=?",
-        (style_code, contract)).fetchall()
+        " JOIN fund ON fund.fcode=m.fcode AND fund.fund_status='active'"
+        " WHERE s.style_code=? AND m.period_days=365 AND m.formula_contract=?"
+        " AND m.end_date=? AND COALESCE(m.return_evidence,'confirmed')='confirmed'"
+        " AND COALESCE(m.risk_estimable,1)=1",
+        (style_code, contract, cutoff)).fetchall()
     items = []
+    mine_vals = {
+        "annual_dec": mine["annual_dec"],
+        "sharpe": mine["raw_sharpe"] if mine["raw_sharpe"] is not None else mine["sharpe"],
+        "calmar_dec": (mine["raw_calmar"] if mine["raw_calmar"] is not None
+                       else mine["calmar_dec"]),
+        "mdd_dec": mine["mdd_dec"],
+        "non_negative_ratio_pct": mine["non_negative_ratio_pct"],
+    }
     for key, label, higher_better, unit in PEER_METRICS:
-        value = mine[key]
+        value = mine_vals.get(key)
         vals = [r[key] for r in peers if r[key] is not None]
         pct = None
         if value is not None and len(vals) >= MIN_PEERS:
@@ -166,7 +183,8 @@ def peer_rank(conn, fcode: str, contract: str) -> dict:
             pct = better / len(vals)
         items.append({"key": key, "label": label, "value": value, "percentile": pct,
                       "higher_better": higher_better, "unit": unit, "n": len(vals)})
-    return {"style_code": style_code, "n_peers": len(peers), "items": items}
+    return {"style_code": style_code, "n_peers": len(peers), "items": items,
+            "as_of": cutoff, "basis": "raw_ratios_same_end_date"}
 
 
 ECON_FATAL_PREFIXES = ("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded")
@@ -199,7 +217,8 @@ def _thin_path(points: list[dict], max_n: int = ECON_MAX_PATH_POINTS) -> list[di
     return [points[i] for i in sorted(keep) if 0 <= i < len(points)]
 
 
-def _economic_series(conn, cfg, fcode: str, as_of: str, days: int) -> dict | None:
+def _economic_series(conn, cfg, fcode: str, as_of: str, days: int,
+                     *, precision: bool = False) -> dict | None:
     """与生产 metrics_engine 同一输入/窗口/事件/收益还原链，返回可画财富路径的序列。
 
     不再吞掉事件加载失败、不再回退到未对齐的窗口：失败信息随结果带回，由
@@ -219,9 +238,11 @@ def _economic_series(conn, cfg, fcode: str, as_of: str, days: int) -> dict | Non
     grace = int(cfg.get("risk", "coverage_grace_days", default=7)) if cfg else 7
     gap_cap = int(cfg.get("risk", "max_gap_days", default=0) or 0) if cfg else 0
     win = window_mod.build_window(series, int(days), as_of, grace, gap_cap or None)
-    returns, basis, proxy = window_mod.resolve_returns(win, win.anchor_row, events)
+    returns, basis, proxy = window_mod.resolve_returns(
+        win, win.anchor_row, events, precision=precision)
     return {"win": win, "returns": returns, "basis": basis, "proxy_rows": proxy,
-            "events_error": events_error, "event_meta": event_meta}
+            "events_error": events_error, "event_meta": event_meta,
+            "distribution_inferred_rows": int(getattr(win, "distribution_inferred_rows", 0) or 0)}
 
 
 def _path_start(s: dict | None) -> str | None:
@@ -234,6 +255,22 @@ def _path_start(s: dict | None) -> str | None:
         return win.anchor_date
     rows = getattr(win, "rows", None) or []
     return rows[0].nav_date if rows else None
+
+
+def _missing_trade_days(a: str, b: str) -> int:
+    """(a,b) 之间按交易所日历仍是交易日、却没有观测的天数；长假不算缺口。"""
+    from .. import cn_calendar
+    try:
+        d0 = date.fromisoformat(a) + timedelta(days=1)
+        d1 = date.fromisoformat(b)
+    except (TypeError, ValueError):
+        return 0
+    n = 0
+    while d0 < d1:
+        if cn_calendar.trading_day_state(d0) == cn_calendar.TRADING:
+            n += 1
+        d0 += timedelta(days=1)
+    return n
 
 
 def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
@@ -273,6 +310,8 @@ def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
         warnings.append("dropped_obs:%d" % win.dropped_obs)
     if getattr(win, "reconstructed_rows", 0):
         warnings.append("reconstructed_rows:%d" % win.reconstructed_rows)
+    if s.get("distribution_inferred_rows"):
+        warnings.append("distribution_inferred_rows:%d" % s["distribution_inferred_rows"])
     if getattr(win, "split_unproven", 0):
         warnings.append("split_unproven:%d" % win.split_unproven)
     for r in reasons:
@@ -353,7 +392,9 @@ def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
     max_dd = 0.0
     max_dd_peak = None
     max_dd_trough = None
-    points = [{"date": base_date, "value": 100.0, "dd_pct": 0.0}]
+    points = [{"date": base_date, "value": 100.0, "dd_pct": 0.0,
+               "missing_trade_days": 0}]
+    _prev_date = base_date
     for d, r in zip(dates, returns):
         wealth *= (1.0 + r)
         if wealth > peak:
@@ -365,13 +406,16 @@ def _econ_payload(s: dict | None, *, start: str | None, end: str | None,
             max_dd_peak = peak_date
             max_dd_trough = d
         points.append({"date": d, "value": round(wealth * 100.0, 4),
-                       "dd_pct": round(dd * 100.0, 4)})
+                       "dd_pct": round(dd * 100.0, 4),
+                       "missing_trade_days": _missing_trade_days(_prev_date, d)})
+        _prev_date = d
     total = (wealth - 1.0) * 100.0
     cagr = ((wealth ** (365.25 / span) - 1.0) * 100.0) if span and span > 0 and wealth > 0 else None
     degraded = bool(proxy_basis or getattr(win, "dropped_obs", 0)
                     or getattr(win, "reconstructed_rows", 0)
                     or getattr(win, "split_unproven", 0)
-                    or reasons or basis_key != "daily_growth_pct")
+                    or s.get("distribution_inferred_rows")
+                    or reasons or basis_key not in ("daily_growth_pct", "unit_nav_total_return"))
     payload.update({
         "total_return_pct": round(total, 4),
         "cagr_pct": round(cagr, 4) if cagr is not None else None,
@@ -405,8 +449,9 @@ def drawdown_series(conn, fcode: str, days: int = COMPARE_DAYS, max_points: int 
     if not end:
         base["reasons"] = ["no_observations"]
         return base
+    precision = bool(contract and contract in metrics_engine.contract.PRECISION_RETURN_CONTRACTS)
     try:
-        s = _economic_series(conn, cfg, fcode, end, days)
+        s = _economic_series(conn, cfg, fcode, end, days, precision=precision)
     except Exception as exc:              # noqa: BLE001
         base["reasons"] = ["economic_error:%s" % type(exc).__name__]
         return base
@@ -487,12 +532,17 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
         "SELECT MAX(as_of) FROM fund_metric_daily WHERE period_days=365 AND formula_contract=?",
         (contract,)).fetchone()
     metric_as_of = metric_as_of_row[0] if metric_as_of_row else None
-    end = min(ends + ([metric_as_of] if metric_as_of else [])) if ends else None
+    # 对比截止日不能取 min(每只基金最新日)：一只停更/异常基金会把其他基金的
+    # 公共窗口整体拖回旧日期。以当前指标横截面日为准；没有指标日才用最新净值日。
+    end = metric_as_of or (max(ends) if ends else None)
     start = (date.fromisoformat(end) - timedelta(days=days)).isoformat() if end else None
     series0: dict = {}
     for code in codes:
         try:
-            series0[code] = _economic_series(conn, cfg, code, end, days) if end else None
+            series0[code] = (_economic_series(
+                conn, cfg, code, end, days,
+                precision=contract in metrics_engine.contract.PRECISION_RETURN_CONTRACTS)
+                if end else None)
         except Exception:                 # noqa: BLE001 —— 单只失败不拖垮对比
             series0[code] = None
     base_starts = {}
@@ -525,7 +575,9 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
             series[code] = None
             continue
         try:
-            rebuilt = _economic_series(conn, cfg, code, end, max(1, common_days))
+            rebuilt = _economic_series(
+                conn, cfg, code, end, max(1, common_days),
+                precision=contract in metrics_engine.contract.PRECISION_RETURN_CONTRACTS)
         except Exception:                 # noqa: BLE001
             rebuilt = None
         # 重建失败不悄悄回退到旧窗口：保留 None，由 _econ_payload 标为不可用
@@ -558,10 +610,16 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
                             " AND window_days=? AND formula_contract=?"
                             " ORDER BY computed_at DESC LIMIT 1",
                             (code, TAIL_WINDOW_DAYS, TAIL_CONTRACT)).fetchone()
-        picks = _picks_for_run(conn, code, pub_run)
+        all_picks = _picks_for_run(conn, code, pub_run)
+        from ..screen import thresholds as _thr
+        formal_picks = [p for p in all_picks if p.get("board") in set(_thr.FORMAL_BOARDS)]
+        picks = formal_picks
         primary = picks[0] if picks else None
         formal_boards = [{"board": p["board"], "board_label": label_board(p["board"]),
                           "rank": p["rank"], "formal_score": p["formal_score"]} for p in picks]
+        published_boards = [{"board": p["board"], "board_label": label_board(p["board"]),
+                             "rank": p["rank"], "formal_score": p["formal_score"]}
+                            for p in all_picks]
         red_tiers = conn.execute(
             "SELECT days_lo, days_hi, rate_pct FROM fund_fee_tier"
             " WHERE fcode=? AND kind='redemption' ORDER BY tier_no", (code,)).fetchall()
@@ -589,6 +647,22 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
             try:
                 econ = _econ_payload(s, start=common_start, end=end,
                                      common_days=common_days, days=days)
+                if econ and econ.get("valid") and (
+                        econ.get("end") != end
+                        or (common_start and econ.get("start") != common_start)):
+                    econ = dict(econ)
+                    econ["valid"] = False
+                    econ["verified"] = False
+                    econ["aligned"] = False
+                    econ["quality"] = "partial"
+                    econ["reasons"] = list(econ.get("reasons") or []) + ["common_window_mismatch"]
+                    econ["warnings"] = list(econ.get("warnings") or []) + ["common_window_mismatch"]
+                    econ["points"] = []
+                    for _k in ("total_return_pct", "cagr_pct", "mdd_pct"):
+                        econ[_k] = None
+                elif econ:
+                    econ = dict(econ)
+                    econ["aligned"] = bool(econ.get("valid"))
             except Exception as exc:       # noqa: BLE001
                 econ = {"valid": False, "verified": False, "quality": "invalid",
                         "total_return_pct": None, "cagr_pct": None, "mdd_pct": None,
@@ -607,6 +681,7 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
             "benchmark_text": profile["benchmark_text"] if profile else None,
             "formal": bool(picks),
             "formal_boards": formal_boards,
+            "published_boards": published_boards,
             "board_label": (" / ".join(label_board(p["board"]) for p in picks)
                             if picks else None),
             "rank": primary["rank"] if primary else None,
