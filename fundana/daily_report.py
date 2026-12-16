@@ -182,9 +182,30 @@ def _hold(conn) -> dict[str, Any]:
     return hold
 
 
-def _coverage(conn, cfg) -> dict[str, Any] | None:
+def _coverage(conn, cfg, context_id: str | None = None) -> dict[str, Any] | None:
     try:
         from . import coverage_evidence
+        if context_id:
+            # 报告必须绑定本轮 context，不能读取“最新 daily 轮”的覆盖证据；
+            # 否则历史 run 的报告会被后一轮运行污染（Stage 6.27 #r5 的实际错配）。
+            row = conn.execute(
+                "SELECT context_id, run_id, business_date, nav_as_of, metric_as_of,"
+                " coverage_as_of, coverage_evidence_json FROM run_context_v2 WHERE context_id=?",
+                (context_id,)).fetchone()
+            if row:
+                ev = json.loads(row["coverage_evidence_json"]) if row["coverage_evidence_json"] else {}
+                pub = conn.execute("SELECT generation FROM publication WHERE status='committed'"
+                                   " ORDER BY generation DESC LIMIT 1").fetchone()
+                return {
+                    "status": ev.get("status"), "qualified": ev.get("qualified"),
+                    "nav_as_of": row["nav_as_of"], "coverage_as_of": row["coverage_as_of"] or row["nav_as_of"],
+                    "target_nav_date": ev.get("target_nav_date") or row["nav_as_of"],
+                    "basis": ev.get("basis"), "blocked_by": ev.get("blocked_by") or [],
+                    "run_id": row["run_id"], "context_id": row["context_id"],
+                    "generation": pub["generation"] if pub else None,
+                    "full_88": ev.get("full_88"), "due_97": ev.get("due_97"),
+                    "due_strict_97": ev.get("due_strict_97"), "note": ev.get("note"),
+                }
         cov = coverage_evidence.latest_status(conn, cfg) or {}
     except Exception:                                         # noqa: BLE001
         return None
@@ -223,9 +244,25 @@ def _metric_of_run(conn, result: dict[str, Any], stages: list | None) -> tuple[s
                 metric_date = st.get("as_of")
                 break
     metric_date = str(metric_date) if metric_date else None
+    if not metric_date and result.get("context_id"):
+        row = conn.execute("SELECT metric_as_of, nav_as_of FROM run_context_v2 WHERE context_id=?",
+                           (result.get("context_id"),)).fetchone()
+        if row:
+            metric_date = str(row["metric_as_of"] or row["nav_as_of"] or "") or None
     if metric_date:
-        cnt = _one(conn, "SELECT COUNT(DISTINCT fcode) FROM fund_metric_daily"
-                         " WHERE as_of=?", (metric_date,))
+        # 同一指标日可能混有历史 end_date；报告只统计当前契约、当前 as_of 截面有值的基金。
+        contract = None
+        try:
+            contract = cfg.get("risk", "formula_contract", default=None)
+        except Exception:                                     # noqa: BLE001
+            contract = None
+        if contract:
+            cnt = _one(conn, "SELECT COUNT(DISTINCT fcode) FROM fund_metric_daily"
+                             " WHERE as_of=? AND formula_contract=? AND total_return_pct IS NOT NULL",
+                       (metric_date, contract))
+        else:
+            cnt = _one(conn, "SELECT COUNT(DISTINCT fcode) FROM fund_metric_daily"
+                             " WHERE as_of=?", (metric_date,))
     else:
         cnt = None
     return metric_date, (int(cnt) if cnt is not None else None)
@@ -249,7 +286,7 @@ def _facts(conn, cfg, result: dict[str, Any] | None, business_date: str) -> dict
     screen = _screen_of_run(conn, result.get("screen_run_id")
                             or (result.get("run_id") if result.get("screen") else None))
     hold = _hold(conn)
-    coverage = _coverage(conn, cfg)
+    coverage = _coverage(conn, cfg, result.get("context_id"))
     status = _business_status(result, hold, coverage)
     gaps = {}
     try:
