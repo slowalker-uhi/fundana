@@ -142,12 +142,31 @@ var COVERAGE_BLOCKED_CN = {
   coverage_denominator_mismatch: "分母不可对账",
   coverage_business_date_regression: "业务日回退",
   coverage_target_after_business_date: "目标日超出业务日",
+  due_strict_obligation_below_97: "严格到期覆盖率未达 97%",
+  due_coverage_below_97: "到期覆盖率未达 97%",
+  full_coverage_below_88: "全量覆盖率未达 88%",
+  date_anomaly_above_5pct: "日期异常率超过 5%",
+  calendar_unknown_year: "交易日历年份未知",
+  empty_universe: "应披露池为空",
 };
 const coveragePct = (b) => (b && b.pct != null ? fmtNum(b.pct, 1) + "%" : "—");
 function coverageBlockedText(cov) {
   const codes = (cov && cov.blocked_by) || [];
   const txt = codes.map((c) => COVERAGE_BLOCKED_CN[c] || c);
   return txt.length ? "（" + txt.join("；") + "）" : "";
+}
+/* 严格到期覆盖率（97% 真实门禁）：按后端证据动态显示 pct 与差额，
+   差额由真实分母/阈值算出（need=ceil(den*threshold/100)），不硬编码任何日期数字。 */
+function coverageStrictText(cov) {
+  const b = cov && cov.due_strict_97;
+  if (!b || b.pct == null) return "";
+  let t = "严格到期 " + fmtNum(b.pct, 2) + "%";
+  if (b.pass === false && b.num != null && b.den) {
+    const need = Math.ceil(Number(b.den) * Number(b.threshold || 97) / 100);
+    const gap = Math.max(0, need - Number(b.num));
+    t += "（" + fmtInt(Number(b.num)) + "/" + fmtInt(Number(b.den)) + "，差 " + fmtInt(gap) + " 只）";
+  }
+  return t;
 }
 /* 返回 { text, title, legacy, status }：text 走 textContent，title 走 hover。 */
 function coverageParts(cov, legacy) {
@@ -165,11 +184,14 @@ function coverageParts(cov, legacy) {
   if (c.note) title += " · " + c.note;
   if (c.qualified === true || c.status === "qualified") {
     return { text: "当前候选净值日 " + (c.nav_as_of || c.target_nav_date || "—") +
-      " · 覆盖 " + coveragePct(c.full_88) + "（到期 " + coveragePct(c.due_97) + "）· 候选状态：合格",
+      " · 覆盖 " + coveragePct(c.full_88) + "（" +
+      (coverageStrictText(c) || ("到期 " + coveragePct(c.due_97))) + "）· 候选状态：合格",
       legacy: false, status: "qualified", title: title };
   }
+  const strictTxt = coverageStrictText(c);
   return { text: "当前候选净值日 " + (c.nav_as_of || c.target_nav_date || "—") + " · 候选状态：" +
-    (COVERAGE_STATUS_CN[c.status] || c.status) + coverageBlockedText(c) +
+    (COVERAGE_STATUS_CN[c.status] || c.status) +
+    (strictTxt ? "（" + strictTxt + "）" : "") + coverageBlockedText(c) +
     (c.formal && c.formal.nav_as_of ? " · 正式发布净值日 " + c.formal.nav_as_of + "（冻结）" : ""),
     legacy: false, status: c.status, title: title };
 }
@@ -271,7 +293,7 @@ function statusBarHtml(cov, ds, hold) {
   const liveNav = (liveDs.filter(function (d) { return d.dataset === "nav"; })[0] || {}).as_of || null;
   const liveMetric = (liveDs.filter(function (d) { return d.dataset === "metric_daily"; })[0] || {}).as_of || null;
   const full = cov && cov.full_88;
-  const due = cov && cov.due_97;
+  const due = cov && (cov.due_strict_97 || cov.due_97);
   const ev = coverageEvidenceText(cov);
   const upd = updateStatusInfo(cov, hold);
   const bits = [];
@@ -282,7 +304,16 @@ function statusBarHtml(cov, ds, hold) {
     (metricAsOf ? esc(metricAsOf) + '<span class="status-key">（发布冻结）</span>' : "未发布") + "</span>");
   let covTxt = (full && full.pct != null) ? "当前候选覆盖 " + fmtNum(full.pct, 2) + "%" : "当前候选覆盖 未就绪";
   const paren = [];
-  if (due && due.pct != null) paren.push("到期 " + fmtNum(due.pct, 2) + "%");
+  if (cov && cov.due_strict_97 && cov.due_strict_97.pct != null) {
+    const sb = cov.due_strict_97;
+    let st = "严格到期 " + fmtNum(sb.pct, 2) + "%";
+    if (sb.pass === false && sb.num != null && sb.den) {
+      const need = Math.ceil(Number(sb.den) * Number(sb.threshold || 97) / 100);
+      st += "（" + fmtInt(Number(sb.num)) + "/" + fmtInt(Number(sb.den)) +
+        "，差 " + fmtInt(Math.max(0, need - Number(sb.num))) + " 只）";
+    }
+    paren.push(st);
+  } else if (due && due.pct != null) paren.push("到期 " + fmtNum(due.pct, 2) + "%");
   if (cov && cov.target_nav_date) paren.push("目标日 " + esc(String(cov.target_nav_date)));
   if (cov && cov.status) paren.push(esc(String(cov.status)));
   if (paren.length) covTxt += "（" + paren.join("，") + "）";
@@ -1493,6 +1524,7 @@ function overviewHeroSide(pub, cov, ds) {
   const formal = (cov && cov.formal) || {};
   const ev = coverageEvidenceText(cov);
   const full = cov && cov.full_88;
+  const dueStrict = cov && cov.due_strict_97;
   const due = cov && cov.due_97;
   const list = (ds && ds.datasets) || [];
   const lags = list.map(function (d) { return d.lag_days; })
@@ -1521,8 +1553,9 @@ function overviewHeroSide(pub, cov, ds) {
       "coverage.nav_as_of（候选）") +
     heroKv("候选覆盖 / 到期",
       (full && full.pct != null ? fmtNum(full.pct, 2) + "%" : "未提供") + " / " +
-      (due && due.pct != null ? fmtNum(due.pct, 2) + "%" : "未提供"),
-      "coverage.full_88 / due_97") +
+      ((dueStrict && dueStrict.pct != null) ? fmtNum(dueStrict.pct, 2) + "%"
+        : (due && due.pct != null ? fmtNum(due.pct, 2) + "%" : "未提供")),
+      (dueStrict ? "coverage.full_88 / due_strict_97" : "coverage.full_88 / due_97")) +
     heroKv("数据集",
       list.length ? fmtInt(list.length) + " 个" + (staleN ? " · " + fmtInt(staleN) + " 个异常" : "") : "未提供",
       (dsDetail ? dsDetail + " · " : "") + (maxLag == null ? "" : "最大滞后 " + fmtInt(maxLag) + " 天")) +
@@ -5524,6 +5557,7 @@ async function renderReport() {
     const f = dr.facts || {}, pubf = f.formal_publication || {};
     const v2 = dr.schema === "daily-data-report-v2";
     const cov = f.coverage || {}, due = cov.due_97 || {}, full = cov.full_88 || {};
+    const strict = cov.due_strict_97 || {};
     const st = f.business_status || {}, rec = f.gap_recovery || {}, run = f.run || {}, hold = f.hold || {};
     const kindTxt = dr.kind === "formal_publication" ? "正式榜单已更新" : "当日数据/指标更新（正式榜未更新）";
     const stTxt = v2 ? (dr.status_label || st.label || "状态未知")
@@ -5538,7 +5572,11 @@ async function renderReport() {
       : ("上次正式发布 " + esc(String(pubf.created_at || "—").slice(0, 19)));
     const link = "/api/v1/report/daily?format=md" + (dr.business_date ? "&date=" + encodeURIComponent(dr.business_date) : "");
     const covCard = v2 ? stat("当前候选覆盖", esc(String(cov.status || "未就绪")),
-      "到期 " + coveragePct(due) + "（" + fmtInt(due.num) + "/" + fmtInt(due.den) + "）· 全量 " +
+      (strict && strict.pct != null ? ("严格到期 " + coveragePct(strict) + "（" + fmtInt(strict.num) + "/" +
+        fmtInt(strict.den) + (strict.pass === false && strict.den
+          ? "，差 " + fmtInt(Math.max(0, Math.ceil(Number(strict.den) * Number(strict.threshold || 97) / 100) - Number(strict.num))) + " 只"
+          : "") + "）· ") : "") +
+      "普通到期 " + coveragePct(due) + "（" + fmtInt(due.num) + "/" + fmtInt(due.den) + "）· 全量 " +
       coveragePct(full) + "（" + fmtInt(full.num) + "/" + fmtInt(full.den) + "）· 目标净值日 " +
       esc(String(cov.target_nav_date || "—")) + " · 当前候选净值日 " + esc(String(cov.nav_as_of || "—"))) : "";
     const recCard = v2 ? stat("缺口补采",

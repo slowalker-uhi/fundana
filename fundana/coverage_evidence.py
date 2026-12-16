@@ -348,7 +348,7 @@ def _evidence_state(ctx_row: dict[str, Any] | None, *, what: str) -> dict[str, A
         "nav_as_of": None, "coverage_as_of": None, "target_nav_date": None,
         "latest_observed_date": None, "qualified": None, "status": STATUS_UNVERIFIED,
         "blocked_by": [], "evidence_id": None, "basis": None, "full_88": None,
-        "due_97": None, "legacy_90": None, "note": None,
+        "due_97": None, "due_strict_97": None, "legacy_90": None, "note": None,
     }
     if not ctx_row:
         out["note"] = "%s没有运行上下文" % what
@@ -382,6 +382,20 @@ def _evidence_state(ctx_row: dict[str, Any] | None, *, what: str) -> dict[str, A
     nav_for_check = ctx.get("nav_as_of") or evidence.get("target_nav_date")
     res = verify(evidence, nav_as_of=nav_for_check,
                  business_date=ctx.get("business_date"))
+    ev_blocked = [str(x) for x in (evidence.get("blocked_by") or []) if x]
+    res_codes = [str(x) for x in (res.get("codes") or []) if x]
+    if res["ok"]:
+        merged_blocked = ev_blocked
+    else:
+        # 证据自己的门禁码（如 due_strict_obligation_below_97）优先；泛化的
+        # coverage_gate_failed 只在证据没有更具体原因时才保留，避免 UI 只看到
+        # "覆盖未达门槛"而看不出到底是 strict 到期不足。
+        merged_blocked = list(ev_blocked)
+        for c in res_codes:
+            if c == BLOCK_GATE and ev_blocked:
+                continue
+            if c not in merged_blocked:
+                merged_blocked.append(c)
     out.update({
         "target_nav_date": evidence.get("target_nav_date"),
         "latest_observed_date": evidence.get("latest_observed_date"),
@@ -389,15 +403,20 @@ def _evidence_state(ctx_row: dict[str, Any] | None, *, what: str) -> dict[str, A
         "evidence_id": evidence.get("evidence_id"),
         "qualified": bool(evidence.get("qualified")) and res["ok"],
         "status": res["status"],
-        "blocked_by": res["codes"] or evidence.get("blocked_by") or [],
+        "blocked_by": merged_blocked,
         "full_88": evidence.get("full_88"), "due_97": evidence.get("due_97"),
+        "due_strict_97": evidence.get("due_strict_97"),
         "legacy_90": evidence.get("legacy_90"),
         "basis": (evidence.get("source_snapshot") or {}).get("policy_mode"),
     })
     if not res["ok"]:
-        out["note"] = ("证据目标日 %s 与上下文净值日 %s 不一致"
-                       % (evidence.get("target_nav_date"), ctx.get("nav_as_of"))
-                       if BLOCK_DATE in res["codes"] else "覆盖证据未通过校验")
+        if BLOCK_DATE in res_codes:
+            out["note"] = ("证据目标日 %s 与上下文净值日 %s 不一致"
+                           % (evidence.get("target_nav_date"), ctx.get("nav_as_of")))
+        elif ev_blocked:
+            out["note"] = "覆盖证据未达门槛：%s" % "、".join(ev_blocked)
+        else:
+            out["note"] = "覆盖证据未通过校验"
     return out
 
 
@@ -474,7 +493,7 @@ def _formal_publication(conn) -> dict[str, Any] | None:
         "status": (STATUS_QUALIFIED if pub.get("coverage_qualified")
                    else (STATUS_UNQUALIFIED if pub.get("coverage_qualified") is not None
                          else STATUS_UNVERIFIED)),
-        "full_88": None, "due_97": None, "legacy_90": None,
+        "full_88": None, "due_97": None, "due_strict_97": None, "legacy_90": None,
         "frozen": True,
         "note": "正式发布冻结快照（发布当时资格，不代表当前候选覆盖）",
     }
@@ -491,6 +510,7 @@ def _formal_publication(conn) -> dict[str, Any] | None:
                 if isinstance(ev, dict):
                     out["full_88"] = ev.get("full_88")
                     out["due_97"] = ev.get("due_97")
+                    out["due_strict_97"] = ev.get("due_strict_97")
                     out["legacy_90"] = ev.get("legacy_90")
     except Exception:                                          # noqa: BLE001
         pass
@@ -545,6 +565,7 @@ def latest_status(conn, cfg=None) -> dict[str, Any]:
         "screen_run_id": cand.get("screen_run_id"),
         "context_id": cand.get("context_id"),
         "full_88": cand.get("full_88"), "due_97": cand.get("due_97"),
+        "due_strict_97": cand.get("due_strict_97"),
         "legacy_90": cand.get("legacy_90"),
         "note": cand.get("note"),
         "candidate": cand,

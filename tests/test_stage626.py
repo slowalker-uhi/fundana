@@ -179,6 +179,51 @@ class LatestStatusScopeTest(unittest.TestCase):
         self.assertIn("尚未建立候选上下文", st["note"])
         self.assertIsNone(st["formal"])
 
+    def test_unqualified_evidence_keeps_strict_code_and_due_strict(self):
+        conn = self._conn()
+        conn.execute("INSERT INTO run VALUES('R3','skipped','2026-12-16T11:14:09',"
+                     "'2026-12-16T11:16:40','{}','daily')")
+        ev = {
+            "schema_version": "coverage-evidence-v1", "evidence_id": "E3",
+            "target_nav_date": "2026-12-15", "status": "unqualified",
+            "qualified": False, "blocked_by": ["due_strict_obligation_below_97"],
+            "denominator_sums_ok": True,
+            "full_88": {"num": 7832, "den": 8746, "pct": 89.5495,
+                        "threshold": 88.0, "pass": True},
+            "due_97": {"num": 7732, "den": 7938, "pct": 97.4049,
+                       "threshold": 97.0, "pass": True},
+            "due_strict_97": {"num": 7732, "den": 7991, "pct": 96.7589,
+                              "threshold": 97.0, "pass": False},
+            "legacy_90": {"num": 7832, "den": 8746, "pct": 89.5495,
+                          "threshold": 90.0, "pass": False},
+        }
+        conn.execute("INSERT INTO run_context_v2 VALUES('C3','R3',NULL,'2026-12-16',"
+                     "NULL,NULL,?,'2026-12-15','2026-12-15','2026-12-16T11:14:30',"
+                     "'unqualified')", (json.dumps(ev),))
+        conn.commit()
+        st = latest_status(conn)
+        self.assertEqual(st["status"], "unqualified")
+        self.assertFalse(st["qualified"])
+        # 具体门禁码必须保留，不能被泛化的 coverage_gate_failed 覆盖掉
+        self.assertEqual(st["blocked_by"], ["due_strict_obligation_below_97"])
+        self.assertNotIn("coverage_gate_failed", st["blocked_by"])
+        self.assertEqual(st["due_strict_97"]["pct"], 96.7589)
+        self.assertFalse(st["due_strict_97"]["pass"])
+        self.assertIn("未达门槛", st["note"])
+        self.assertEqual(st["candidate"]["due_strict_97"]["den"], 7991)
+
+    def test_report_strict_gap_text_dynamic(self):
+        self.assertEqual(
+            daily_report._strict_gap_text(
+                {"num": 7732, "den": 7991, "pct": 96.7589,
+                 "threshold": 97.0, "pass": False}),
+            "（需 7752，差 20 只）")
+        self.assertEqual(
+            daily_report._strict_gap_text(
+                {"num": 7991, "den": 7991, "pct": 100.0,
+                 "threshold": 97.0, "pass": True}), "")
+        self.assertEqual(daily_report._strict_gap_text({}), "")
+
 
 class BusinessStatusTest(unittest.TestCase):
     def test_states(self):

@@ -180,6 +180,18 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
             _daily_id = _rid
         out["daily_run_id"] = _daily_id
         out["screen_run_id"] = _screen_id
+        # STATUS-REPORT-01：早退路径（覆盖门禁跳过等）的返回字典不带 context_id，
+        # 但本轮候选上下文已经真实写入 run_context_v2；报告必须记录真实 context，
+        # 不能因为早退就写成"无"。只按本轮 daily_run_id 精确回查，不取上一轮。
+        if not out.get("context_id") and _daily_id:
+            try:
+                _crow = conn.execute(
+                    "SELECT context_id FROM run_context_v2 WHERE run_id=?"
+                    " ORDER BY created_at DESC LIMIT 1", (_daily_id,)).fetchone()
+                if _crow is not None and _crow[0]:
+                    out["context_id"] = _crow[0]
+            except Exception:                                # noqa: BLE001
+                pass
         # DAILY-REPORT-01：每轮 daily 结束都写本轮业务报告（独立于正式 publication）。
         # 必须在日更 lease 内生成：否则较慢的旧轮次在释放锁后可能覆盖较新报告。
         try:

@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import threading
 import uuid
@@ -195,6 +196,7 @@ def _coverage(conn, cfg) -> dict[str, Any] | None:
         "run_id": cov.get("run_id"), "context_id": cov.get("context_id"),
         "generation": cov.get("generation"),
         "full_88": cov.get("full_88"), "due_97": cov.get("due_97"),
+        "due_strict_97": cov.get("due_strict_97"),
         "note": cov.get("note"),
     }
 
@@ -302,11 +304,26 @@ def _fmt_pct(x: Any) -> str:
         return str(x)
 
 
+def _strict_gap_text(b: dict[str, Any]) -> str:
+    """严格到期覆盖率差多少：按真实分母/阈值动态计算需补只数，不硬编码。"""
+    try:
+        num = int(b.get("num"))
+        den = int(b.get("den"))
+        thr = float(b.get("threshold") or 97.0)
+    except Exception:                                         # noqa: BLE001
+        return ""
+    if b.get("pass") is True or den <= 0:
+        return ""
+    need = int(math.ceil(den * thr / 100.0))
+    return "（需 %d，差 %d 只）" % (need, max(0, need - num))
+
+
 def _md(report: dict[str, Any]) -> str:
     f = report["facts"]
     pub = f.get("formal_publication") or {}
     cov = f.get("coverage") or {}
     due = cov.get("due_97") or {}
+    strict = cov.get("due_strict_97") or {}
     full = cov.get("full_88") or {}
     st = f.get("business_status") or {}
     run = f.get("run") or {}
@@ -338,8 +355,10 @@ def _md(report: dict[str, Any]) -> str:
         "- 正式榜单：generation %s · 净值日 %s · 指标日 %s · 发布时间 %s" % (
             pub.get("generation"), pub.get("nav_as_of"), pub.get("metric_as_of"),
             pub.get("created_at")),
-        "- 候选覆盖（目标净值日 %s）：到期 %s/%s=%s；全量 %s/%s=%s（%s）" % (
+        "- 候选覆盖（目标净值日 %s）：严格到期 %s/%s=%s%s；普通到期 %s/%s=%s；全量 %s/%s=%s（%s）" % (
             cov.get("target_nav_date") or "无",
+            strict.get("num"), strict.get("den"), _fmt_pct(strict.get("pct")),
+            _strict_gap_text(strict),
             due.get("num"), due.get("den"), _fmt_pct(due.get("pct")),
             full.get("num"), full.get("den"), _fmt_pct(full.get("pct")),
             cov.get("status")),
