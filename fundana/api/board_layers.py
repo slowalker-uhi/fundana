@@ -253,7 +253,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
     passed = [r for r in rows if int(r.get("passed") or 0) == 1]
     out["funnel"]["holdings_pending"] = sum(1 for r in rows if r.get("layer_reached") == "L8H"
                                             and r.get("holdings_state") == "holdings_unknown")
-    out["funnel"]["holdings_violation"] = sum(1 for r in rows if r.get("holdings_state") == "holdings_violation")
+    out["funnel"]["holdings_violation"] = sum(
+        1 for r in rows if r.get("layer_reached") in ("L8H", "L8R")
+        and r.get("holdings_state") == "holdings_violation")
     out["funnel"]["qualified"] = len(passed)
 
     # ── 正式入选 ───────────────────────────────────────────

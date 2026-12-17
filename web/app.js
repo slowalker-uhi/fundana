@@ -1360,6 +1360,7 @@ async function route() {
   state.rankLayer = "formal";
   state.q = "";
   state.style = "";
+  state.__layers = null;
   if (queryPart) {
     const params = new URLSearchParams(queryPart);
     if (params.get("board")) state.board = params.get("board");
@@ -2738,7 +2739,7 @@ function renderRankLayer(body, d, layer) {
     }
     const extra = (r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '') +
       '<div class="small muted">' + esc(r.buyable_label || '') +
-      (r.cost_1y_pct == null ? '' : ' ? ?? ' + fmtNum(r.cost_1y_pct, 2) + '%') + '</div>';
+      (r.cost_1y_pct == null ? '' : ' · 成本 ' + fmtNum(r.cost_1y_pct, 2) + '%') + '</div>';
     const fextra = (layer === "pending" || layer === "violation" || layer === "research") && r.scope
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
@@ -2780,7 +2781,9 @@ async function loadRankings() {
   if (!body) return;
   if (state.board === "bond_enhanced_watch") return loadEnhancedWatch(body);
   if (state.board === "bond_stable" || state.board === "bond_enhanced") {
-    const layers = await loadRankLayerBar();
+    /* 同一榜单在筛选/排序/翻页/切换分层时复用已加载的分层数据，避免每次交互都重新等 API。 */
+    const layers = (state.__layers && state.__layers.board === state.board)
+      ? state.__layers : await loadRankLayerBar();
     if (layers && state.rankLayer && state.rankLayer !== "formal") {
       /* 候选分层视图：折叠变化中心，避免把分层表推到首屏下方 */
       const chBox = document.getElementById("rank-changes");
@@ -4386,7 +4389,7 @@ function exportRankingsCsv(full) {
   if (state.board === "bond_enhanced_watch") return;
   if (state.rankLayer && state.rankLayer !== "formal" && state.__layers) {
     const rows = layerViewRows(state.rankLayer, state.__layers);
-    const head = ["代码", "名称", "风格", "近1年收益%", "最大回撤%", "状态", "原因", "披露范围", "覆盖率%", "报告期"];
+    const head = ["代码", "名称", "风格", "近1年收益%", "最大回撤%", "状态", "原因", "披露范围", "覆盖率%", "报告期", "申购状态", "1年成本%", "夏普", "规模(亿)", "经理任职天"];
     const lines = [head.map(csvEsc).join(",")].concat(rows.map(function (r) {
       const mddPct = (r.mdd_1y == null || Number.isNaN(Number(r.mdd_1y)))
         ? "" : (Number(r.mdd_1y) * 100).toFixed(4);
