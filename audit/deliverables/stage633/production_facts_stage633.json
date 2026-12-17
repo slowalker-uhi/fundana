@@ -1,0 +1,728 @@
+{
+  "stage": "6.33",
+  "version": "1.8.0",
+  "deploy_commit": "db2d670adddd2cbb87644f1d1739b78a715249af",
+  "final_main_commit": "3bea34e073a80bbf4e1c8264e344f6b51e4b23d1",
+  "tag": {
+    "name": "v1.8.0",
+    "object": "38a272f27f605c040b2c826b81f176e3622b9dd0",
+    "peeled": "db2d670adddd2cbb87644f1d1739b78a715249af",
+    "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.0",
+    "release_prerelease": true,
+    "release_published_at": "2026-12-17T07:06:58Z",
+    "final_main_ci": {
+      "run": "49997492788",
+      "commit": "3bea34e073a80bbf4e1c8264e344f6b51e4b23d1",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 651244,
+        "digest": "sha256:4075b3fa4c3e440159e4d576de72369af169b6d767a521880a66d1bb45f23c20"
+      }
+    }
+  },
+  "image": {
+    "tag": "fundana:1.8.0",
+    "id": "sha256:3ffd7c79f3520aac7e8b2595a6ef27106d5ee06bc63362118e237e6ea8128004",
+    "built_from_commit": "db2d670adddd2cbb87644f1d1739b78a715249af",
+    "git_sha_label": "db2d670adddd2cbb87644f1d1739b78a715249af",
+    "created": "2026-12-17T06:50:17Z"
+  },
+  "health": {
+    "status": "ok",
+    "tables": 100,
+    "code_version": "1.8.0",
+    "containers": [
+      "fundana-api fundana:1.8.0 healthy",
+      "fundana-scheduler fundana:1.8.0 healthy"
+    ]
+  },
+  "recovery_point": {
+    "path": "backups/20261217T131918-pre-1.8.0",
+    "created_at": "2026-12-17T13:59:00+08:00",
+    "elapsed_s": 2382.2,
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "total_bytes": 11434909489,
+    "recovery_point_id": "79b2632269baa7c98601fd329678b784",
+    "db": {
+      "schema_version": "0082_report_evidence.sql",
+      "generation": 109,
+      "publication_id": "0f64cdefb7774863adf13ba38dffb938",
+      "nav_rows": 10492569,
+      "quick_check": "ok"
+    },
+    "consistency": {
+      "publication_during_backup": false,
+      "reports_vs_db": true,
+      "reports_empty": false
+    },
+    "artifacts": {
+      "fundana.db": {
+        "bytes": 10823815168,
+        "sha256": "ccb7b97ebe6d294108d429a2d5b981155807900a8f4bee869fb87df055f86f51"
+      },
+      "reports.tar.gz": {
+        "bytes": 113108348,
+        "sha256": "23fa020163a24bdc6c5e72de2eb9f7c27cf89fc3e512391db1087f33bd18902c"
+      },
+      "config/app.yaml": {
+        "bytes": 13583,
+        "sha256": "7e37411a63800fdb0d4f249fbc232a122840b7fded649563eeea5c819b97bb94"
+      },
+      "config/source_registry.yaml": {
+        "bytes": 9167,
+        "sha256": "851f44691d6a36e5f374327bf993586c2b6ab1e08541565c3698d06878bb4f2b"
+      },
+      "config/field_policy.yaml": {
+        "bytes": 955,
+        "sha256": "2d22ab3ce85f994527bd8173aa670380ba334f6724dd6ed171b04ab06d576ea7"
+      },
+      "state.tar.gz": {
+        "bytes": 299690301,
+        "sha256": "1d4cdd907d7359c47ac996b9a3af67953d185ba66ce5e57bc012e4b17d4b5303"
+      },
+      "raw.tar.gz": {
+        "bytes": 198271967,
+        "sha256": "2bf2e49be70911ddf4c9eeaf2503a89b1d6b593c05e693cb4659311d4e508c7e"
+      }
+    }
+  },
+  "migration": {
+    "applied": [
+      "0083_purchase_fee_snapshot.sql"
+    ],
+    "applied_at": "2026-12-17T14:07:00+08:00",
+    "sha256": "684fc4cf87a596bdabd418577350d78696fc4311f8a10903c11762fbe8ad5722",
+    "risk": "low",
+    "tables_added": [],
+    "column_added": "screen_run_input.purchase_fee_pct",
+    "note": "applied after verified PROTECTED recovery point; schema_migration upsert confirmed; healthz reports 100 tables"
+  },
+  "publication": {
+    "generation": 111,
+    "publication_id": "3d0892f54a0f422a8072aa64face434f",
+    "run_id": "20261217T143419-screen-693f33",
+    "rescreen_run_id": "20261217T143415-rescreen-bb8eeb",
+    "context_id": "e01bddc6d59dadf2dc784083d6a35582",
+    "formula_contract": "fundana-risk-2026.12.6",
+    "screen_contract": "screen-bond-v12.1-2026.12.15",
+    "nav_as_of": "2026-12-16",
+    "metric_as_of": "2026-12-16",
+    "created_at": "2026-12-17T14:35:33+08:00",
+    "gate": {
+      "checks": 42,
+      "blocks": [],
+      "warnings": [
+        "board_drift",
+        "dsr_skill",
+        "stale_publication",
+        "validation_cross_source",
+        "valuation_unavailable"
+      ],
+      "blocking_count": 0,
+      "warning_count": 5
+    },
+    "previous_generation": {
+      "generation": 110,
+      "publication_id": "7beaa14f22c74d2bb4cfdbe2d90f94fa",
+      "run_id": "20261217T143019-screen-8c5790",
+      "note": "intermediate controlled rescreen after target-date snapshot fix; superseded by Gen111"
+    }
+  },
+  "boards": {
+    "bond_stable": {
+      "counts": {
+        "formal": 11,
+        "qualified": 11,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 3,
+        "holdings_pending": 104,
+        "holdings_violation": 2,
+        "near_miss": 592,
+        "research_candidates": 115
+      },
+      "funnel": {
+        "admission_reached": 2192,
+        "admission_failed": 2016,
+        "admission_passed": 176,
+        "dynamic_failed": 22,
+        "manager_blocked": 34,
+        "holdings_pending": 104,
+        "risk_blocked": 1,
+        "qualified": 14,
+        "formal": 11,
+        "holdings_violation": 2
+      },
+      "quota_mode": "independent",
+      "cap": 50,
+      "formal": [
+        {
+          "fcode": "019161",
+          "name": "博时悦楚纯债债券C",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "472007",
+          "name": "汇添富利率债",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "009615",
+          "name": "南方中债0-2年国开行债券指数A",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "008875",
+          "name": "国寿安保尊恒利率债债券A",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "018594",
+          "name": "格林泓盈利率债",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "018138",
+          "name": "景顺长城中债0-3年政策性金融债指数C",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "009593",
+          "name": "国泰中债1-3年国开债A",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "011880",
+          "name": "国泰中债1-5年政金债A",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "008761",
+          "name": "南方骏元中短期利率债债券A",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "006645",
+          "name": "银华安丰中短期政策性金融债债券A",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "006934",
+          "name": "平安3-5年期政策性金融债债券A",
+          "style_code": "bond_rate"
+        }
+      ]
+    },
+    "bond_enhanced": {
+      "counts": {
+        "formal": 2,
+        "qualified": 2,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 0,
+        "holdings_pending": 13,
+        "holdings_violation": 0,
+        "near_miss": 67,
+        "research_candidates": 15
+      },
+      "funnel": {
+        "admission_reached": 891,
+        "admission_failed": 867,
+        "admission_passed": 24,
+        "dynamic_failed": 0,
+        "manager_blocked": 9,
+        "holdings_pending": 13,
+        "risk_blocked": 0,
+        "qualified": 2,
+        "formal": 2,
+        "holdings_violation": 0
+      },
+      "quota_mode": "independent",
+      "cap": 50,
+      "formal": [
+        {
+          "fcode": "010803",
+          "name": "天弘庆享债券A",
+          "style_code": "bond_secondary_enhanced",
+          "holdings_state": "holdings_limited"
+        },
+        {
+          "fcode": "003167",
+          "name": "前海开源鼎瑞债券A",
+          "style_code": "bond_secondary_enhanced",
+          "holdings_state": "holdings_limited"
+        }
+      ]
+    },
+    "board_counts": {
+      "bond_stable": 11,
+      "bond_enhanced": 2,
+      "bond_core": 3,
+      "bond_core10": 1,
+      "bond_long": 1,
+      "bond_watch": 94,
+      "bond_locked": 12,
+      "bond_rookie": 30
+    },
+    "tracker": {
+      "skipped": false,
+      "publication_id": "3d0892f54a0f422a8072aa64face434f",
+      "business_date": "2026-12-16",
+      "prev_publication_id": "31882e6c538642bc9c188132cf53e01e",
+      "snapshots_total": 22,
+      "formal_count": 13,
+      "superseded": [
+        "7beaa14f22c74d2bb4cfdbe2d90f94fa"
+      ],
+      "entered": 1,
+      "held": 4,
+      "returned": 8,
+      "exited": 0
+    }
+  },
+  "validation": {
+    "batch_id": "daily-6b18ef9bfa0846ff",
+    "business_date": "2026-12-17",
+    "nav_as_of": "2026-12-16",
+    "rows": 17183,
+    "unit_nav": {
+      "pass_target": 7897,
+      "non_target_date": 570,
+      "undetermined": 249,
+      "mismatch": 0
+    },
+    "nav_date": {
+      "pass_target": 7897,
+      "soft_lag": 570
+    },
+    "formal_target": {
+      "formal": 13,
+      "verified": 13,
+      "missing": []
+    },
+    "hard_block": {
+      "comparable": 7897,
+      "same_day": 7897,
+      "by_date_class": {
+        "same_day": 7897
+      },
+      "legacy_rows": 0,
+      "mismatch_ratio": 0.0
+    },
+    "blocked_attempts_observed": [
+      {
+        "batch_id": "daily-20db890814f9351d",
+        "result": "validation_formal_target blocked; stale raw date produced non_target_date rows"
+      },
+      {
+        "batch_id": "daily-355e57082c1f116b",
+        "result": "still blocked before status re-collect; then fixed by full-day replace"
+      }
+    ]
+  },
+  "holdings_repair": {
+    "repair_run": "20261217T141123-holdings-repair-edf08e",
+    "command": "holdings-repair --from-raw --periods 2026Q1,2026Q2",
+    "stats": {
+      "keys": 15275,
+      "codes": 7729,
+      "scanned": 15275,
+      "mismatched": 4250,
+      "src_replaced": 377,
+      "canonical_replaced": 4250,
+      "ledger_written": 4250,
+      "unresolved": 0,
+      "raw_missing": 10,
+      "sha_errors": 0,
+      "errors": 0
+    },
+    "dry_runs": [
+      {
+        "run_id": "20261217T141104-holdings-repair-88a195",
+        "mismatched": 4250
+      },
+      {
+        "run_id": "20261217T141134-holdings-repair-1ea287",
+        "mismatched": 0
+      }
+    ],
+    "note": "2026Q3 remained at prior repair baseline; Q1/Q2 canonical/ledger reconciled to raw; 10 raw sha versions missing but all keys resolved by available raw versions"
+  },
+  "report_evidence": {
+    "table": "fund_report_evidence",
+    "period": "2026Q3",
+    "rows": 18,
+    "codes": 18,
+    "complete": 18,
+    "incomplete": 0,
+    "run": "20261217T140923-report-evidence-1946ae",
+    "run_summary": {
+      "codes": 11,
+      "ok": 11,
+      "complete": 10,
+      "incomplete": 1
+    },
+    "note": "upsert preserves existing complete rows; final table 18/18 complete=1; 010803 2026Q3 5 rows/45.41%, bond_total 94.07, policy_financial 62.60, convertible 0, non_rate_upper 10.02; 003167 non_rate_upper 7.23"
+  },
+  "dividends": {
+    "run": "20261217T142133-dividends-a4741f",
+    "command": "dividends --codes 010803,019161,009615,003167 --pages 14",
+    "events": 8,
+    "confirmed": 4,
+    "confirmed_events": [
+      {
+        "fcode": "010803",
+        "ex_date": "2026-06-15",
+        "cash_per_unit": 0.0122
+      },
+      {
+        "fcode": "010803",
+        "ex_date": "2026-09-28",
+        "cash_per_unit": 0.0063
+      },
+      {
+        "fcode": "010803",
+        "ex_date": "2026-12-10",
+        "cash_per_unit": 0.0069
+      },
+      {
+        "fcode": "019161",
+        "ex_date": "2026-11-09",
+        "cash_per_unit": 0.013
+      }
+    ],
+    "vendor_declared_events": [
+      {
+        "fcode": "003167",
+        "ex_date": "2025-11-26",
+        "cash_per_unit": 0.026
+      },
+      {
+        "fcode": "009615",
+        "ex_date": "2026-07-07",
+        "cash_per_unit": 0.028
+      },
+      {
+        "fcode": "010803",
+        "ex_date": "2025-12-03",
+        "cash_per_unit": 0.005
+      },
+      {
+        "fcode": "019161",
+        "ex_date": "2025-11-18",
+        "cash_per_unit": 0.0057
+      }
+    ]
+  },
+  "nav_evidence": {
+    "repair_run": "20261217T140753-nav-evidence-repair-aaa9b0",
+    "date": "2026-12-16",
+    "rows": 7902,
+    "null_date_evidence": 0,
+    "by_source_evidence": {
+      "em_b1": {
+        "change": 6261,
+        "provider_dated": 1576
+      },
+      "em_pzd": {
+        "change": 2,
+        "provider_dated": 63
+      }
+    }
+  },
+  "coverage": {
+    "context_id": "e01bddc6d59dadf2dc784083d6a35582",
+    "status": "qualified",
+    "evidence_id": "d6ed5478cd4ead6608c8753e59042382",
+    "target_nav_date": "2026-12-16",
+    "coverage_as_of": "2026-12-16",
+    "due_strict_97": {
+      "num": 7795,
+      "den": 7998,
+      "pct": 97.4619,
+      "pass": true,
+      "slack": 36
+    },
+    "due_97": {
+      "num": 7795,
+      "den": 7939,
+      "pct": 98.1862,
+      "pass": true
+    },
+    "full_88": {
+      "num": 7900,
+      "den": 8756,
+      "pct": 90.2238,
+      "pass": true
+    },
+    "due_evidence_mix": {
+      "proven": 7795,
+      "legacy": 0,
+      "unproven": 0,
+      "missing": 144
+    },
+    "api_status": "qualified (latest_status follows rescreen context; fixed by db2d670)"
+  },
+  "daily_report": {
+    "report_id": "manual-2026-12-17T14:35:33+08:00#r10",
+    "run_key": "manual-2026-12-17T14:35:33+08:00",
+    "revision": 10,
+    "kind": "formal_publication",
+    "status_label": "正式榜单已更新",
+    "generated_at": "2026-12-17T14:35:34+08:00",
+    "business_date": "2026-12-17",
+    "daily_run_id": null,
+    "screen_run_id": "20261217T143419-screen-693f33",
+    "context_id": "e01bddc6d59dadf2dc784083d6a35582",
+    "formal_publication": {
+      "publication_id": "3d0892f54a0f422a8072aa64face434f",
+      "generation": 111,
+      "nav_as_of": "2026-12-16",
+      "metric_as_of": "2026-12-16",
+      "created_at": "2026-12-17T14:35:33+08:00",
+      "run_id": "20261217T143419-screen-693f33"
+    },
+    "metric_counts": {
+      "record_count": 8478,
+      "any_period_count": 8000,
+      "one_year_count": 7381,
+      "one_year_as_of_count": 6960,
+      "one_year_stale_count": 421
+    },
+    "due_evidence_mix": {
+      "legacy": 0,
+      "missing": 144,
+      "proven": 7795,
+      "unproven": 0
+    },
+    "markdown_evidence_mix": "已证 7795 · 历史兼容 0 · 未证 0 · 缺行 144",
+    "ui_card_evidence_mix": "证据构成：已验证 7,795 · 历史兼容 0 · 未证 0 · 缺行 144",
+    "note": "generated manually bound to Gen111 after controlled rescreen; natural 3-day scheduler proof pending"
+  },
+  "cost_samples": {
+    "010803": {
+      "purchase_fee_pct": 0.06,
+      "recurring_fee_pct": 0.4,
+      "max_sub_fee_pct": 0.6
+    },
+    "022842": {
+      "purchase_fee_pct": 0.4,
+      "recurring_fee_pct": 0.63,
+      "max_sub_fee_pct": 0.8
+    },
+    "023040": {
+      "purchase_fee_pct": 0.4,
+      "recurring_fee_pct": 0.75,
+      "max_sub_fee_pct": 0.8
+    },
+    "003452": {
+      "purchase_fee_pct": 0.03,
+      "recurring_fee_pct": 0.4,
+      "max_sub_fee_pct": 0.8
+    },
+    "010053": {
+      "purchase_fee_pct": null,
+      "recurring_fee_pct": 0.9,
+      "max_sub_fee_pct": null,
+      "note": "unbounded fixed 1000 CNY tier not assumed for default 10k purchase; fee_missing"
+    }
+  },
+  "api_capability": {
+    "probed_sources": 17,
+    "http_200": 17,
+    "checked_at": "2026-12-17T13:34:42+0800",
+    "result": "audit/2026-12-api-audit/stage633/api_audit_result.json",
+    "matrix": "audit/deliverables/stage633/api_capability_matrix.json",
+    "key_limits": [
+      "em_status_snapshot 30000 hard cap < em_directory 30927",
+      "em_nav_snapshot 26048 rows",
+      "em_lsjz_nav 1405 total pages (sample 20 rows/page)",
+      "dj_nav/tx_nav upstream independence unverified",
+      "fundgz offline (no real-time valuation)",
+      "full portfolio / issuer concentration / ratings / exact duration / historical daily purchase limits unavailable"
+    ]
+  },
+  "strategy_ablation": {
+    "script": "audit/2026-12-api-audit/stage633/strategy_ablation.py",
+    "result": "audit/2026-12-api-audit/stage633/strategy_ablation_result.json",
+    "generation": 111,
+    "run_id": "20261217T143419-screen-693f33",
+    "experiment_a": {
+      "fixed_composite_only_fail": 520,
+      "family_count": 390,
+      "composite_60_62": 49,
+      "dynamic_evaluated": 520,
+      "dynamic_except_composite_dimensions_ge_k": 125,
+      "would_still_fail_dynamic": 520,
+      "composite_lt_55": 373,
+      "would_pass_dynamic_samples": []
+    },
+    "experiment_b": {
+      "strict_overlay_only_fail": 42,
+      "would_enter_admission_if_min_4": 21,
+      "strict_value_distribution": {
+        "3": 21,
+        "4": 21
+      },
+      "families": 30,
+      "would_enter_families_if_min_4": 17,
+      "would_pass_downstream_if_min_4": 0,
+      "downstream_blockers_for_min4": {
+        "manager,holdings:holdings_unknown": 4,
+        "holdings:holdings_unknown": 15,
+        "manager,risk,holdings:holdings_unknown": 1,
+        "risk,holdings:holdings_unknown": 1
+      },
+      "downstream_not_reevaluated": false,
+      "note": "L6E 仅 strict_overlay 失败；下游按当前 manager/holdings/risk 真实复核"
+    },
+    "validation": {
+      "scope": "current_snapshot_only",
+      "ic_ci": null,
+      "dsr": null,
+      "status": "RESEARCH_ONLY",
+      "note": "单截面回放；未做历史滚动样本外、IC 置信区间与 DSR"
+    },
+    "production_thresholds_changed": false
+  },
+  "tests": {
+    "local_full_suite": {
+      "tests": 2225,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 287.676
+    },
+    "image_full_suite": {
+      "image": "sha256:3ffd7c79f3520aac7e8b2595a6ef27106d5ee06bc63362118e237e6ea8128004",
+      "tests": 2198,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 285.966
+    },
+    "local_targeted": {
+      "tests": 28,
+      "result": "OK",
+      "command": "python -m unittest tests.test_stage626 tests.test_stage633 tests.test_release_version"
+    },
+    "new_tests_file": "tests/test_stage633.py",
+    "new_tests_cases": 9,
+    "additional_regression": "tests/test_stage626.py::test_domain_collect_run_does_not_mask_rescreen_context"
+  },
+  "ci": {
+    "deploy_run": {
+      "run": "49995392402",
+      "commit": "db2d670adddd2cbb87644f1d1739b78a715249af",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 651245,
+        "digest": "sha256:88c0658fadc3afb06a107d1790f5fe63e9f8a01ad550747f0d84e252f53d9eee"
+      }
+    },
+    "final_main_run": {
+      "run": "49997492788",
+      "commit": "3bea34e073a80bbf4e1c8264e344f6b51e4b23d1",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 651244,
+        "digest": "sha256:4075b3fa4c3e440159e4d576de72369af169b6d767a521880a66d1bb45f23c20"
+      }
+    }
+  },
+  "ui_acceptance": {
+    "checks": 20,
+    "passed": 20,
+    "failed": 0,
+    "screenshots": 8,
+    "page_errors": 0,
+    "captured_at": "2026-12-17T06:52:09.263Z",
+    "evidence_dir": "audit/ui/stage633/deployed",
+    "screenshots_list": [
+      {
+        "file": "rankings-stable-formal-1440.png",
+        "viewport": "1440x900",
+        "bytes": 156512,
+        "sha256": "c799b1c1396f260a34705313ecd78c7046172718656a8488f29cbb9861897ed3",
+        "scenario": "稳健榜正式榜"
+      },
+      {
+        "file": "rankings-stable-research-filter-1440.png",
+        "viewport": "1440x900",
+        "bytes": 134354,
+        "sha256": "d0a071e9f814fab4348818fb6ce4e8c9dbd4428213d385a55b82d1464d6006e9",
+        "scenario": "研究候选多维筛选与真实排序"
+      },
+      {
+        "file": "rankings-stable-research-export-1440.png",
+        "viewport": "1440x900",
+        "bytes": 132190,
+        "sha256": "8b16556c88f11dfc2092ae2f25172922d752a9078ded9b7ee3dd384ae765bf4c",
+        "scenario": "研究候选分页/CSV 导出"
+      },
+      {
+        "file": "rankings-enhanced-formal-1440.png",
+        "viewport": "1440x900",
+        "bytes": 123424,
+        "sha256": "abb92896782f2af54123e462d9e779b28b34d6c0682ff02e18c236192afba4dd",
+        "scenario": "增强榜正式/空榜解释"
+      },
+      {
+        "file": "rankings-enhanced-pending-1440.png",
+        "viewport": "1440x900",
+        "bytes": 126984,
+        "sha256": "c6d7253afaff6ebff40b8a52d888eaba408a307e7c3df4494f37b157763d96e7",
+        "scenario": "增强榜持仓待核"
+      },
+      {
+        "file": "fund-010803-evidence-1440.png",
+        "viewport": "1440x900",
+        "bytes": 202984,
+        "sha256": "da572ac1afeb8ceb821866f9cf4baaf5ff76851120fcf4c44b3bc483d900dc0d",
+        "scenario": "010803 入选解释与风险证据"
+      },
+      {
+        "file": "report-daily-1440.png",
+        "viewport": "1440x900",
+        "bytes": 129598,
+        "sha256": "0cc3b377cc6e040f7d858e5f8436aba0f02ed69069b5cfb861038c8a2a08e498",
+        "scenario": "日报覆盖证据与发布版本"
+      },
+      {
+        "file": "rankings-mobile-390.png",
+        "viewport": "390x844",
+        "bytes": 62550,
+        "sha256": "ffca207835adff56c91d6330ac6bb7d38ce3ab354c3e33546690a4b6bdbbd5af",
+        "scenario": "移动端研究候选与筛选"
+      }
+    ]
+  },
+  "scheduler_heartbeat": {
+    "pid": 1,
+    "slots": [
+      "07:30",
+      "22:50"
+    ],
+    "next_run": "2026-12-17T22:50:00",
+    "last_run_at_local": "2026-12-17T07:35:14",
+    "last_exit": 0,
+    "last_duration_s": 314.4,
+    "last_slot": "2026-12-17T07:30",
+    "last_outcome": "controlled_skip",
+    "last_reason": "coverage_below_publish_threshold",
+    "last_blocked_by": [
+      "due_strict_obligation_below_97"
+    ]
+  },
+  "open_items": [
+    "natural 3-disclosure-day scheduler acceptance not completed (07:30 controlled_skip before repair; r10 manual after controlled rescreen)",
+    "104 stable + 13 enhanced holdings_pending (credit_issuer / credit_top3 / convertible unknown; needs full holdings or contract-level evidence)",
+    "complete portfolio, issuer concentration, ratings, exact duration, historical daily purchase limits, real-time valuation unavailable from current APIs",
+    "em_status_snapshot 30000 hard cap < em_directory 30927",
+    "older-quarter holdings/report evidence not fully re-audited; Q1/Q2 raw_missing=10",
+    "strategy IC confidence interval and DSR>=0.95 not done; ablation RESEARCH_ONLY",
+    "10GB backup --verify timeout and multi-contract cleanup remain",
+    "aborted exploratory dividends run 20261217T141359-dividends-722ec3 left running; will be reaped by next daily ops_health.reap"
+  ]
+}

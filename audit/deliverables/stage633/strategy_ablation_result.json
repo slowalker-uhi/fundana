@@ -1,0 +1,53 @@
+{
+  "generation": 111,
+  "run_id": "20261217T143419-screen-693f33",
+  "batch_id": "daily-2026-12-16-v12.1-c960ec29d",
+  "baseline_run_id": "20261216T174042-screen-ece394",
+  "baseline_incumbents": [
+    "009615",
+    "010803",
+    "019161",
+    "472007"
+  ],
+  "frozen_thresholds_loaded": true,
+  "validation": {
+    "scope": "current_snapshot_only",
+    "ic_ci": null,
+    "dsr": null,
+    "status": "RESEARCH_ONLY",
+    "note": "单截面回放；未做历史滚动样本外、IC 置信区间与 DSR"
+  },
+  "experiment_a": {
+    "fixed_composite_only_fail": 520,
+    "family_count": 390,
+    "composite_60_62": 49,
+    "dynamic_evaluated": 520,
+    "dynamic_except_composite_dimensions_ge_k": 125,
+    "would_still_fail_dynamic": 520,
+    "composite_lt_55": 373,
+    "would_pass_dynamic_samples": []
+  },
+  "experiment_b": {
+    "strict_overlay_only_fail": 42,
+    "would_enter_admission_if_min_4": 21,
+    "strict_value_distribution": {
+      "3": 21,
+      "4": 21
+    },
+    "families": 30,
+    "would_enter_families_if_min_4": 17,
+    "would_pass_downstream_if_min_4": 0,
+    "downstream_blockers_for_min4": {
+      "manager,holdings:holdings_unknown": 4,
+      "holdings:holdings_unknown": 15,
+      "manager,risk,holdings:holdings_unknown": 1,
+      "risk,holdings:holdings_unknown": 1
+    },
+    "downstream_not_reevaluated": false,
+    "note": "L6E 仅 strict_overlay 失败；下游按当前 manager/holdings/risk 真实复核"
+  },
+  "limitations": [
+    "未重放 family/company 展示折叠",
+    "未改变正式阈值，不构成策略晋级依据"
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "schema": "data-dependency-matrix-2026.12.17",
+  "stage": "6.33",
+  "version": "1.8.0",
+  "generated_at": "2026-12-17T15:00:00+08:00",
+  "description": "生产数据产品 → 原始来源/依赖表 → 日期与新鲜度口径 → 门禁/消费方 → 失败处理。仅从已实现链路与生产实测整理，不把缺失数据补造成有。",
+  "products": [
+    {
+      "product": "src_directory / fund",
+      "upstream": ["em_directory"],
+      "tables": ["src_directory", "fund"],
+      "date_semantics": "目录快照；fund.estab_date/type_text 来自档案或目录",
+      "gate_or_contract": "type_group 分类、生命周期；estab_date 缺失（87 只）进入 unknown_lifecycle 告警",
+      "consumers": ["universe", "fuse", "screen", "API /funds"],
+      "failure_behavior": "缺失不补造；unknown_lifecycle 保留并在 stale_publication 告警"
+    },
+    {
+      "product": "src_snapshot_status",
+      "upstream": ["em_status_snapshot"],
+      "tables": ["src_snapshot_status"],
+      "date_semantics": "每行 MM-DD；响应级 showday；1.8.0 起按 business_date 整日替换，避免同日重跑残留旧 raw_sha 覆盖新日期",
+      "gate_or_contract": "check_daily 目标日过滤的 A 侧（unit_nav/nav_date）；date_a==date_b==nav_as_of 才计入可比",
+      "consumers": ["validate.cross", "publish gate validation_formal_target"],
+      "failure_behavior": "缺行/非目标日记 non_target_date 或 undetermined；不当作 pass；写旧 raw 的问题在 9a8b9f0 修复"
+    },
+    {
+      "product": "fund_nav_daily + date_evidence",
+      "upstream": ["em_nav_snapshot", "em_pzd", "em_lsjz_nav", "em_status_snapshot (回退/状态)"],
+      "tables": ["fund_nav_daily", "raw_object", "nav_gap_queue"],
+      "date_semantics": "nav_date 完整日期；date_evidence ∈ provider_dated / change / flat_unproven（NULL=0 为当前 2026-12-16 状态）",
+      "gate_or_contract": "目标日覆盖（due_strict≥97%、full≥88%）、date_evidence、nav_date 校验；不伪造缺失净值",
+      "consumers": ["metrics", "validation.cross", "coverage_policy/evidence", "daily_report", "universe/forward"],
+      "failure_behavior": "缺口进入 nav_gap_queue 有界重试；补不到不补造，覆盖不足则受控跳过并保留上一版 publication"
+    },
+    {
+      "product": "fund_corporate_action (分红/拆分)",
+      "upstream": ["em_lsjz_nav (FHFCZ/FHFCZ10/FHSP)", "em_dividend_announcements (NEWCATEGORY=2)", "em_fund_announcement 正文"],
+      "tables": ["fund_corporate_action", "raw_object"],
+      "date_semantics": "ex_date 完整日期；available_at 公告可得时间；verification_status CONFIRMED 仅在公告正文匹配代码/除息日/金额时写入，否则 VENDOR_DECLARED",
+      "gate_or_contract": "分红收益链优先确认分红，避免与 DERIVED_SERIES 重复计入；公告不匹配不猜测",
+      "consumers": ["metrics.totalreturn", "metrics.nav_series", "daily"],
+      "failure_behavior": "未确认事件保留为 VENDOR_DECLARED；不伪造日期/金额"
+    },
+    {
+      "product": "fund_metric_daily (九周期指标)",
+      "upstream": ["fund_nav_daily", "fund_corporate_action", "market_index_daily (基准)"],
+      "tables": ["fund_metric_daily", "metric_run"],
+      "date_semantics": "as_of=数据最新日（2026-12-16）；公式契约 fundana-risk-2026.12.6",
+      "gate_or_contract": "PIT provenance（daily 快照 8000 只/72000 行，lookahead=0）；365 天覆盖 13/13 正式候选；缺失不渲染为 0",
+      "consumers": ["screen", "board_layers", "fund detail", "daily_report", "risk_gate"],
+      "failure_behavior": "指标缺失/陈旧显式 N/A 或 stale 计数；不改变公式契约偷偷回填"
+    },
+    {
+      "product": "fund_style + risk_gate",
+      "upstream": ["em_jbgk profile/bm", "em_jjfl/jjjl (管理方式/费率)", "em_pzd/em_status (规模/敞口证据)", "em_zqcc/fund_report_evidence (持仓/分类)"],
+      "tables": ["fund_profile", "fund_style", "fund_style_evidence", "fund_report_evidence"],
+      "date_semantics": "档案/报告期/当前快照按各自 as_of 显示；风格判定记录证据来源",
+      "gate_or_contract": "纠正“中国债券总指数→国债”误命中；risk_gate.is_rate_like 不把 bond_index 自动视为利率债；可转债/信用约束按报告期与披露完整性判定",
+      "consumers": ["screen.engine", "board_layers", "risk gate", "API /funds/{code}"],
+      "failure_behavior": "证据不足进 holdings_unknown/pending；不猜测法律类型或利率属性"
+    },
+    {
+      "product": "fund_fee_tier / effective_purchase_fees",
+      "upstream": ["em_jjfl", "em_jbgk"],
+      "tables": ["fund_fee_tier", "screen_run_input (purchase_fee_pct)", "fund_fee_meta"],
+      "date_semantics": "费率快照 observed_at；快照列 purchase_fee_pct 冻结 1 万元档真实申购费",
+      "gate_or_contract": "1.8.0 迁移 0083；按 amount_lo/hi 匹配 1 万元档 rate_pct/discount_pct/fixed_cny；无边界固定费档不推定；缺申购费在筛选引擎标 fee_missing，不默认免费/一折",
+      "consumers": ["screen.engine._attach_cost", "board_layers cost_1y_pct", "API/CSV/详情"],
+      "failure_behavior": "缺失标 null/fee_missing；不伪造 0 成本"
+    },
+    {
+      "product": "src_zqcc_holding / fund_holding_bond / fund_report_evidence",
+      "upstream": ["em_zqcc", "em_zqcc_year", "em_fund_announcements", "em_fund_announcement 正文"],
+      "tables": ["src_zqcc_holding", "fund_holding_bond", "fund_holding_disclosure_version", "fund_report_evidence", "raw_object"],
+      "date_semantics": "报告期（2026Q3 等）；完整披露门槛 98%；报告正文记录公告 ID、发布日、页数",
+      "gate_or_contract": "holdings_repair --from-raw 逐键 SHA 校验与 SQL 报告期过滤；2026Q1/Q2 实跑修复 15,275 键/mismatched 4,250→复跑 0；2026Q3 报告证据 18 行/18 完整；不完整不覆盖已有 complete",
+      "consumers": ["holdings_evidence", "risk_gate", "screen", "board_layers", "API holdings_evidence"],
+      "failure_behavior": "unresolved/quarantine 隔离；不完整维持 holdings_unknown；不伪造发行人/持仓比例"
+    },
+    {
+      "product": "validation_batch / nav_cross_check",
+      "upstream": ["src_snapshot_status", "fund_nav_daily"],
+      "tables": ["validation_batch", "nav_cross_check"],
+      "date_semantics": "business_date=2026-12-17，nav_as_of=2026-12-16；date_a/date_b 完整日期；date_class 包含 same_day/non_target_date/undetermined/date_lag/date_shift/stale",
+      "gate_or_contract": "check_daily 只在显式 nav_as_of 时启用目标日过滤；仅有 date_a==date_b==nav_as_of 计入分母；validation_hard_block 空分母阻断；validation_formal_target 要求 13/13 正式候选目标日通过",
+      "consumers": ["publish.gate", "publication_gate checks_json", "daily_report"],
+      "failure_behavior": "缺目标日可比或正式候选缺目标日校验 → 阻断发布（本轮曾以 validation_formal_target 正确阻断 Gen110，修复后 Gen111 通过）"
+    },
+    {
+      "product": "coverage_policy / coverage_evidence",
+      "upstream": ["fund_nav_daily", "fund", "fund_lifecycle", "run_context_v2", "navcadence"],
+      "tables": ["run_context_v2 (pools_json/coverage_evidence_json)", "run_context_v2.universe_hash"],
+      "date_semantics": "target_nav_date=2026-12-16；due_strict 97% / full 88%；evidence_id 绑定同日期同快照同池",
+      "gate_or_contract": "2026-12-17 Gen111：due_strict 7795/7998=97.4619%（slack 36）、full 7900/8756=90.2238%（slack 194）、due_evidence_mix proven 7795 / legacy 0 / unproven 0 / missing 144；coverage_evidence.latest_status 跟随 rescreen 上下文（修复 domain collect 干扰）",
+      "consumers": ["publish.commit", "/api/v1/coverage/status", "/api/v1/rankings/layers", "daily_report._coverage"],
+      "failure_behavior": "不合格即阻断/保留上一版；不修改分母/阈值凑数；unknown_lifecycle 87 只保留告警"
+    },
+    {
+      "product": "screen_run / screen_decision / screen_run_input / screen_pick + board_layers",
+      "upstream": ["fund_metric_daily", "fund_fee_tier", "fund_style", "fund_holdings/report_evidence", "fund_buyable_daily (current)", "run_context_v2"],
+      "tables": ["screen_run", "screen_run_input", "screen_decision", "screen_pick", "fund_buyable_daily"],
+      "date_semantics": "本轮 batch daily-2026-12-16-v12.1-c960ec29d；screen_run_input 冻结 purchase_fee_pct 等；candidate layers 只读已提交 publication 的 run",
+      "gate_or_contract": "screen-bond-v12.1-2026.12.15；稳健正式 11 / 增强 2；研究候选 115/15；持仓待核 104/13；持仓超限 2/0；接近门槛 592/67；CSV 15 列与排序字段为真实值；分层 funnel 的 holdings_violation 与列表一致",
+      "consumers": ["publish", "/api/v1/rankings/layers", "web 榜单/研究候选/详情", "daily_report"],
+      "failure_behavior": "门禁未过保留上一版 publication；research_only 不改变正式成员"
+    },
+    {
+      "product": "publication / publication_gate / screening_tracker",
+      "upstream": ["screen_run", "run_context_v2", "coverage_evidence", "validation_batch", "signature"],
+      "tables": ["publication", "publication_gate", "screening_tracker", "screening_tracker_event"],
+      "date_semantics": "Gen111 publication_id 3d0892f54a0f422a8072aa64face434f；run 20261217T143419-screen-693f33；context e01bddc6…；nav/metric 2026-12-16；created_at 2026-12-17T14:35:33+08:00",
+      "gate_or_contract": "42 项 gate checks、0 block、5 warn（validation_cross_source/valuation_unavailable/stale_publication/board_drift/dsr_skill）；artifact 174 个一致；rank_score_order 校验通过；tracker entered 1/held 4/returned 8/exited 0",
+      "consumers": ["/api/v1/publications/current", "/api/v1/report/daily", "/api/v1/rankings", "layers API", "forward/cohort"],
+      "failure_behavior": "publish --force 不重发相同签名（signature.should_skip）；签名/预检查异常 fail-closed；历史 publication 不可变"
+    },
+    {
+      "product": "daily_report (formal_publication)",
+      "upstream": ["publication", "fund_nav_daily", "fund_metric_daily", "coverage_evidence", "screen_run"],
+      "tables": ["reports/runs/<run>（不可变）+ latest 单调指针"],
+      "date_semantics": "report_id manual-2026-12-17T14:35:33+08:00#r10；business_date 2026-12-17；formal_publication Gen111；screen_run 20261217T143419-screen-693f33",
+      "gate_or_contract": "日报卡片/API/Markdown 三处一致；八榜计数 stable11/enhanced2/core3/core10 1/long1/watch94/locked12/rookie30；到期证据构成 proven 7795 / legacy 0 / unproven 0 / missing 144；指标 8,478/8,000/7,381/6,960/421",
+      "consumers": ["/api/v1/report/daily", "web /report", "audit capture"],
+      "failure_behavior": "只读取已提交事实；不重算或篡改门禁结论"
+    },
+    {
+      "product": "web/API 研究筛选与注册表",
+      "upstream": ["board_layers API", "decision artifacts", "publication revision", "report/daily", "coverage/status"],
+      "tables": ["reports/runs/<screen_run>/decisions/<code>.json", "screen_run_input"],
+      "date_semantics": "榜单/详情标 nav_as_of/metric_as_of；数据日与指标日分开；不把缺失显示为 0",
+      "gate_or_contract": "20/20 生产验收检查：排序 sharpe/ret_1m/fee 真实、三维筛选与分页、15 列 CSV、390 无横向溢出、0 pageerror；010803 详情显示持仓风险证据与通过/未通过项",
+      "consumers": ["普通/研究/专业用户"],
+      "failure_behavior": "API 错误显示明确错误；分层缓存复用仅同榜同会话，路由进入重新拉取"
+    }
+  ],
+  "global_constraints": [
+    "不补造净值、分红、日期、发行人、评级、费率；缺失值不得默认为 0。",
+    "目标日交叉校验仅 date_a==date_b==nav_as_of 计入有效分母；缺失目标日校验阻断正式发布。",
+    "开发数据库结构变更前必须建立并验证 PROTECTED 恢复点（DB+reports+state+raw）；禁止 --force 制造发布成功。",
+    "历史 publication / screen_decision 不可变；研究策略只在隔离环境，标 RESEARCH_ONLY。",
+    "em_status_snapshot 30000 行硬上限小于目录 30927；快照覆盖不等于全市场完整。"
+  ]
+}
