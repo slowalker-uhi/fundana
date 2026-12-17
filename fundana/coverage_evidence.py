@@ -407,6 +407,7 @@ def _evidence_state(ctx_row: dict[str, Any] | None, *, what: str) -> dict[str, A
         "blocked_by": merged_blocked,
         "full_88": evidence.get("full_88"), "due_97": evidence.get("due_97"),
         "due_strict_97": evidence.get("due_strict_97"),
+        "due_evidence_mix": evidence.get("due_evidence_mix") or {},
         "legacy_90": evidence.get("legacy_90"),
         "basis": (evidence.get("source_snapshot") or {}).get("policy_mode"),
     })
@@ -567,6 +568,7 @@ def latest_status(conn, cfg=None) -> dict[str, Any]:
         "context_id": cand.get("context_id"),
         "full_88": cand.get("full_88"), "due_97": cand.get("due_97"),
         "due_strict_97": cand.get("due_strict_97"),
+        "due_evidence_mix": cand.get("due_evidence_mix") or {},
         "legacy_90": cand.get("legacy_90"),
         "note": cand.get("note"),
         "candidate": cand,

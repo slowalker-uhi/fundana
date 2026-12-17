@@ -977,6 +977,7 @@ def decide(conn, cfg, report: dict[str, Any], business_date: str, *,
         "full_attainment": res.get("full_attainment"),
         "grace_not_due": res.get("grace_not_due"),
         "due_obligation_mix": res.get("due_obligation_mix"),
+        "due_evidence_mix": res.get("due_evidence_mix") or {},
         "by_class": res.get("by_class"),
         "params": res.get("params"),
     })

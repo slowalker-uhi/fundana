@@ -211,7 +211,9 @@ def _coverage(conn, cfg, context_id: str | None = None) -> dict[str, Any] | None
                     "run_id": row["run_id"], "context_id": row["context_id"],
                     "generation": pub["generation"] if pub else None,
                     "full_88": ev.get("full_88"), "due_97": ev.get("due_97"),
-                    "due_strict_97": ev.get("due_strict_97"), "note": ev.get("note"),
+                    "due_strict_97": ev.get("due_strict_97"),
+                    "due_evidence_mix": ev.get("due_evidence_mix") or {},
+                    "note": ev.get("note"),
                 }
         cov = coverage_evidence.latest_status(conn, cfg) or {}
     except Exception:                                         # noqa: BLE001
@@ -225,6 +227,7 @@ def _coverage(conn, cfg, context_id: str | None = None) -> dict[str, Any] | None
         "generation": cov.get("generation"),
         "full_88": cov.get("full_88"), "due_97": cov.get("due_97"),
         "due_strict_97": cov.get("due_strict_97"),
+        "due_evidence_mix": cov.get("due_evidence_mix") or {},
         "note": cov.get("note"),
     }
 
