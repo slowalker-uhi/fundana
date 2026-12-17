@@ -21,7 +21,10 @@ Stage 6.33：净值校验目标日纠错、外部 API 能力矩阵、分红事�
 - 调度与发布：容器调度器改为 07:30/22:50，按交易日跳过节假、受控跳过（覆盖不足/未证实标签）有界重试、失败告警；心跳记录 generation/publication/refresh/screen/publish 阶段；`signature.should_skip` 禁止 force 重发相同内容；签名仅读取本轮公式契约；签名/预检查异常 fail-closed。
 
 ### 验证
-- 本地全量、镜像内回归、CI、生产受控部署与验收：见 `audit/deliverables/stage633/`。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,225 tests OK（skipped=13，287.676s）**；最终候选镜像 `fundana:1.8.0`（image `sha256:3ffd7c79…`，GIT_SHA `db2d670`）内全量 → **2,198 tests OK（skipped=13，285.966s）**；`tests/test_stage633.py` 9 项（目标日/分类/成本/签名/分红/证据口径）、`tests/test_stage626.py` 新增 1 项（collect 运行不遮蔽 rescreen 上下文）。
+- CI：部署提交 `db2d670` 的 run `49995392402` success（backend/browser/frontend-static-verified），artifact `browser-artifacts` 651,245 字节 digest `sha256:88c0658f…`；tag `v1.8.0` 指向 `db2d670`。
+- 生产：Gen111 `3d0892f5…`（稳健 11/研究 115/待核 104/超限 2/接近 592；增强 2/研究 15/待核 13/接近 67）；目标日校验 unit_nav pass 7,897、non_target 570、undetermined 249、0 不一致，13/13 正式候选通过；覆盖到期 97.4619%、全量 90.2238%；2026-12-16 NAV 7,902 行日期证据 NULL=0；2026Q3 报告证据 18/18 完整；Q1/Q2 持仓修复 15,275 键/修复 4,250/复跑 0；分红 4 confirmed；日报 `manual-2026-12-17T14:35:33+08:00#r10`；生产验收 20/20 checks、8 张 1440/390 截图、0 pageerror；总报告见 `audit/deliverables/stage633/`。
+- 未完成：连续 3 个应披露交易日自然调度验收、策略 IC 置信区间下界与 DSR≥0.95、稳健 104/增强 13 只持仓待核证据、无法获得完整组合/发行人集中度/评级/精确久期/历史逐日限购等 API 边界。
 
 ## [1.7.0] - 2026-12-17
 
