@@ -133,6 +133,10 @@ def effective_purchase_fees(conn, amount_cny: float = 10000.0) -> dict[str, dict
         hi = float("inf") if hi is None else float(hi)
         if not (lo <= amt < hi):
             continue
+        if d.get("amount_lo_cny") is None and d.get("amount_hi_cny") is None \
+                and d.get("rate_pct") is None and d.get("discount_pct") is None \
+                and d.get("fixed_cny") is not None:
+            continue
         kind_rank = 0 if d.get("kind") == "purchase" else 1
         rate = None
         basis = None

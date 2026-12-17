@@ -114,7 +114,11 @@ class EffectiveCostStage633Test(unittest.TestCase):
 
     def test_tier_discount_is_used_not_flat_one_tenth(self):
         conn = self._conn()
+        # 无金额边界的固定费档（如“固定1000元”）不能推定适用于 1 万元申购
+        conn.execute("INSERT INTO fund_fee_tier VALUES(?,?,?,?,?,?,?,?,?)",
+                     ("010053", "purchase", 1, None, None, None, None, 1000.0, "固定1000元"))
         fees = holding.effective_purchase_fees(conn)
+        self.assertNotIn("010053", fees)
         self.assertEqual(fees["022842"]["purchase_fee_pct"], 0.4)
         self.assertEqual(fees["003452"]["purchase_fee_pct"], 0.03)
         row = holding.holding_cost(0.63, 0.8, True, 365, purchase_fee_pct=0.4)
