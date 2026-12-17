@@ -72,29 +72,33 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
 
   await p.locator('#rank-layers button[data-layer="pending"]').click();
   await p.waitForSelector('#rank-body .layer-table tbody tr', { timeout: 6000 }).catch(() => {}); await sleep(300);
-  await p.fill('#q', '010803');
+  await p.fill('#q', '016210');
   await p.locator('button:has-text("筛选")').first().click();
-  await p.waitForFunction(() => document.querySelectorAll('#rank-body .layer-table tbody tr').length === 1, null, { timeout: 6000 }).catch(() => {});
+  await p.waitForFunction(() => document.querySelectorAll('#rank-body .layer-table tbody tr').length === 1 &&
+    document.querySelector('#rank-body').innerText.indexOf('016210') >= 0, null, { timeout: 6000 }).catch(() => {});
   await sleep(300);
   const filtered = await p.evaluate(() => ({ rows: document.querySelectorAll('#rank-body .layer-table tbody tr').length,
     text: document.querySelector('#rank-body').innerText.slice(0, 240) }));
-  chk('layer_search_filters_rows', filtered.rows === 1 && /010803/.test(filtered.text), JSON.stringify(filtered).slice(0, 300));
-  await shot(p, 'rankings-stable-pending-search-1440.png', { route: '#/rankings?board=bond_stable&layer=pending&q=010803', viewport: '1440x900', scenario: '分层搜索 010803 生效（1 行）' });
+  chk('layer_search_filters_rows', filtered.rows === 1 && /016210/.test(filtered.text), JSON.stringify(filtered).slice(0, 300));
+  await shot(p, 'rankings-stable-pending-search-1440.png', { route: '#/rankings?board=bond_stable&layer=pending&q=016210', viewport: '1440x900', scenario: '分层搜索 016210 生效（1 行）' });
 
   await go(p, '/rankings?board=bond_enhanced');
   await p.waitForSelector('#rank-layers button[data-layer="pending"]', { timeout: 8000 }).catch(() => {});
   await sleep(700);
   const enh = await p.evaluate(() => ({ bar: Array.from(document.querySelectorAll('#rank-layers button')).map(b => b.innerText.replace(/\s+/g, ' ')),
-    body: document.querySelector('#rank-body').innerText.slice(0, 900) }));
-  chk('enhanced_explainer_truthful', /进入增强准入/.test(enh.body) && /持仓待核/.test(enh.body) && !/418/.test(enh.body) && !/全部至少差 1 项/.test(enh.body),
-      JSON.stringify({ bar: enh.bar, body: enh.body.slice(0, 500) }));
-  await shot(p, 'rankings-enhanced-formal-1440.png', { route: '#/rankings?board=bond_enhanced', viewport: '1440x900', scenario: '增强榜真实筛选漏斗与空榜解释' });
+    rows: document.querySelectorAll('#rank-body tbody tr').length, body: document.querySelector('#rank-body').innerText.slice(0, 900) }));
+  chk('enhanced_formal_or_explainer_truthful',
+      (cE.formal > 0 && enh.rows === cE.formal && /010803/.test(enh.body)) ||
+      (cE.formal === 0 && /进入增强准入/.test(enh.body) && !/418/.test(enh.body) && !/全部至少差 1 项/.test(enh.body)),
+      JSON.stringify({ formal: cE.formal, bar: enh.bar, body: enh.body.slice(0, 450) }));
+  await shot(p, 'rankings-enhanced-formal-1440.png', { route: '#/rankings?board=bond_enhanced', viewport: '1440x900', scenario: '增强榜正式成员与筛选分层' });
 
   await p.locator('#rank-layers button[data-layer="pending"]').click();
   await p.waitForSelector('#rank-body .layer-table tbody tr', { timeout: 6000 }).catch(() => {}); await sleep(300);
   const ep = await p.evaluate(() => ({ rows: document.querySelectorAll('#rank-body .layer-table tbody tr').length,
     text: document.querySelector('#rank-body').innerText.slice(0, 240), hash: location.hash }));
-  chk('enhanced_pending_layer', /010803|006207/.test(ep.text) && /持仓待核/.test(ep.text), JSON.stringify(ep).slice(0, 300));
+  chk('enhanced_pending_layer', ep.rows === cE.holdings_pending && /006207|006208/.test(ep.text) && /持仓待核/.test(ep.text),
+      JSON.stringify(ep).slice(0, 300));
   await shot(p, 'rankings-enhanced-pending-1440.png', { route: '#/rankings?board=bond_enhanced&layer=pending', viewport: '1440x900', scenario: '增强榜持仓待核' });
 
   await go(p, '/fund/010803');

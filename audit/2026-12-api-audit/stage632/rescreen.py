@@ -28,7 +28,7 @@ def main() -> None:
     nav_as_of = str(old.get("nav_as_of") or "")[:10]
     if not nav_as_of:
         raise SystemExit("latest published context missing nav_as_of")
-    type_codes = fundtypes.resolve(cfg)
+    type_codes = fundtypes.resolve(None, cfg)
     run_id = db.start_run(conn, "rescreen", cfg.config_hash, cfg.code_version,
                           notes=f"after repair/report-evidence; base_gen={pub['generation']}")
     ctx = runcontext.build(conn, cfg, run_id, nav_as_of, type_codes,

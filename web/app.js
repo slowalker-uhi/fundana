@@ -1357,6 +1357,8 @@ async function route() {
   if (pathPart !== "watchlist") await loadWatchCodes();
   state.changeFilter = "all";
   state.rankLayer = "formal";
+  state.q = "";
+  state.style = "";
   if (queryPart) {
     const params = new URLSearchParams(queryPart);
     if (params.get("board")) state.board = params.get("board");
