@@ -6082,7 +6082,13 @@ async function renderReport() {
           : "") + "）· ") : "") +
       "普通到期 " + coveragePct(due) + "（" + fmtInt(due.num) + "/" + fmtInt(due.den) + "）· 全量 " +
       coveragePct(full) + "（" + fmtInt(full.num) + "/" + fmtInt(full.den) + "）· 目标净值日 " +
-      esc(String(cov.target_nav_date || "—")) + " · 当前候选净值日 " + esc(String(cov.nav_as_of || "—"))) : "";
+      esc(String(cov.target_nav_date || "—")) + " · 当前候选净值日 " + esc(String(cov.nav_as_of || "—")) +
+      (function () {
+        var m = cov.due_evidence_mix || {};
+        if (!m || !Object.keys(m).length) return "";
+        return "；证据构成：已验证 " + fmtInt(m.proven || 0) + " · 历史兼容 " + fmtInt(m.legacy || 0) +
+          " · 未证 " + fmtInt(m.unproven || 0) + " · 缺行 " + fmtInt(m.missing || 0);
+      })()) : "";
     const recCard = v2 ? stat("缺口补采",
       rec.target_date ? (fmtInt(rec.resolved) + " 只补上 / " + fmtInt(rec.attempted) + " 只尝试") : "本轮未执行",
       rec.target_date ? ("新入队 " + fmtInt(rec.enqueued) + " · 仍未补 " + fmtInt(rec.still_missing) +
