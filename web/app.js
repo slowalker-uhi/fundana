@@ -2757,14 +2757,14 @@ function renderRankLayer(body, d, layer) {
     ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
     ' · 候选分层是研究视图，不改变正式榜成员</div>' +
     '<div class="toolbar" id="layer-filters" style="margin:8px 0;flex-wrap:wrap">' +
-    '<input id="lf-min-return" type="number" step="0.1" placeholder="?1????%" value="' + esc((state.layerFilters || {}).minReturn || "") + '" style="width:130px">' +
-    '<input id="lf-max-mdd" type="number" step="0.1" placeholder="???%" value="' + esc((state.layerFilters || {}).maxMdd || "") + '" style="width:105px">' +
-    '<input id="lf-max-fee" type="number" step="0.01" placeholder="???%" value="' + esc((state.layerFilters || {}).maxFee || "") + '" style="width:105px">' +
-    '<input id="lf-min-scale" type="number" step="0.1" placeholder="????" value="' + esc((state.layerFilters || {}).minScale || "") + '" style="width:105px">' +
-    '<input id="lf-min-tenure" type="number" step="30" placeholder="??????" value="' + esc((state.layerFilters || {}).minTenure || "") + '" style="width:125px">' +
-    '<select id="lf-buyable" aria-label="????"><option value="all">???????</option><option value="buyable">???</option><option value="limited">???</option><option value="suspended">??/????</option></select>' +
-    '<button class="primary" onclick="applyLayerFilters()">????</button>' +
-    '<button class="ghost" onclick="clearLayerFilters()">??</button></div>' +
+    '<input id="lf-min-return" type="number" step="0.1" placeholder="近1年收益≥%" value="' + esc((state.layerFilters || {}).minReturn || "") + '" style="width:130px">' +
+    '<input id="lf-max-mdd" type="number" step="0.1" placeholder="回撤≤%" value="' + esc((state.layerFilters || {}).maxMdd || "") + '" style="width:105px">' +
+    '<input id="lf-max-fee" type="number" step="0.01" placeholder="成本≤%" value="' + esc((state.layerFilters || {}).maxFee || "") + '" style="width:105px">' +
+    '<input id="lf-min-scale" type="number" step="0.1" placeholder="规模≥亿" value="' + esc((state.layerFilters || {}).minScale || "") + '" style="width:105px">' +
+    '<input id="lf-min-tenure" type="number" step="30" placeholder="经理任职≥天" value="' + esc((state.layerFilters || {}).minTenure || "") + '" style="width:125px">' +
+    '<select id="lf-buyable" aria-label="申购状态">' + [["all", "申购状态：全部"], ["buyable", "可申购"], ["limited", "限大额"], ["suspended", "暂停/不可申购"]].map(function (o) { return '<option value="' + o[0] + '"' + ((state.layerFilters || {}).buyable === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>' +
+    '<button class="primary" onclick="applyLayerFilters()">应用筛选</button>' +
+    '<button class="ghost" onclick="clearLayerFilters()">清空</button></div>' +
     '<div class="table-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
     '<th class="num">近1年</th><th class="num">最大回撤</th><th>状态 / 原因</th><th>操作</th></tr></thead><tbody>' +
     tr + '</tbody></table></div></div>';
@@ -3512,6 +3512,21 @@ function decisionBlock(d) {
     (reasons.length ? '<div class="pill-row" style="margin-top:10px">' + reasons.map(function (r) {
       return '<span class="badge warn" title="' + esc(r.code) + '">' + esc(r.label) + "</span>";
     }).join("") + "</div>" : "") +
+    (function () {
+      var out = "";
+      try {
+        var th = JSON.parse(dec.thresholds_json || "{}");
+        var all = th.fixed_or_admission || th || {};
+        var names = Object.keys(all).filter(function (k) { return k !== "dynamic" && all[k] && typeof all[k] === "object"; });
+        if (names.length) {
+          var pass = names.filter(function (k) { return all[k].pass; });
+          var fail = names.filter(function (k) { return !all[k].pass; });
+          out += '<div class="pill-row" style="margin-top:8px">通过 ' + pass.length + "/" + names.length + "</div>";
+          if (fail.length) out += '<p class="small">未通过项：' + fail.map(function (k) { return esc((typeof CHECK_CN !== "undefined" && CHECK_CN[k]) || k); }).join("、") + "</p>";
+        }
+      } catch (e) {}
+      return out;
+    })() +
     '<p class="code-hint">阈值快照与逐项得分在发布产物 decisions/&lt;代码&gt;.json 中；本页只显示结论。</p></div>' +
     holdingsEvidenceCard(d.holdings_evidence);
 }

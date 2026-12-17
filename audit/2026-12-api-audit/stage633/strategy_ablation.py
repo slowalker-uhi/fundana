@@ -62,8 +62,9 @@ def main() -> None:
         if r["style_code"] not in T.STABLE_STYLES or r["layer_reached"] != "L6C":
             continue
         th = json.loads(r["thresholds_json"] or "{}")
-        ch = th.get("fixed_or_admission") or {}
-        fails = [k for k, v in ch.items() if isinstance(v, dict) and not v.get("pass")]
+        ch = th.get("fixed_or_admission") or th
+        fails = [k for k, v in ch.items() if isinstance(v, dict) and k != "dynamic"
+                 and not v.get("pass")]
         if fails != ["composite"]:
             continue
         a["fixed_composite_only_fail"] += 1
@@ -98,9 +99,9 @@ def main() -> None:
     a["family_count"] = len({r["family_id"] or r["fcode"] for r in rows
                              if r["style_code"] in T.STABLE_STYLES
                              and r["layer_reached"] == "L6C"
-                             and [k for k, v in ((json.loads(r["thresholds_json"] or "{}")
-                                                  .get("fixed_or_admission") or {}).items())
-                                  if isinstance(v, dict) and not v.get("pass")] == ["composite"]})
+                             and [k for k, v in (((lambda t: t.get("fixed_or_admission") or t)(
+                                 json.loads(r["thresholds_json"] or "{}"))).items())
+                                  if isinstance(v, dict) and k != "dynamic" and not v.get("pass")] == ["composite"]})
     out["experiment_a"] = dict(a)
     out["experiment_a"]["would_pass_dynamic_samples"] = a_cases[:20]
 
