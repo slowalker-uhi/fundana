@@ -446,13 +446,17 @@ def _md(report: dict[str, Any]) -> str:
         "- 正式榜单：generation %s · 净值日 %s · 指标日 %s · 发布时间 %s" % (
             pub.get("generation"), pub.get("nav_as_of"), pub.get("metric_as_of"),
             pub.get("created_at")),
-        "- 候选覆盖（目标净值日 %s）：严格到期 %s/%s=%s%s；普通到期 %s/%s=%s；全量 %s/%s=%s（%s）" % (
+        "- 候选覆盖（目标净值日 %s）：严格到期 %s/%s=%s%s；普通到期 %s/%s=%s；全量 %s/%s=%s（%s）；到期证据构成 已证 %s · 历史兼容 %s · 未证 %s · 缺行 %s" % (
             cov.get("target_nav_date") or "无",
             strict.get("num"), strict.get("den"), _fmt_pct(strict.get("pct")),
             _strict_gap_text(strict),
             due.get("num"), due.get("den"), _fmt_pct(due.get("pct")),
             full.get("num"), full.get("den"), _fmt_pct(full.get("pct")),
-            cov.get("status")),
+            cov.get("status"),
+            (cov.get("due_evidence_mix") or {}).get("proven"),
+            (cov.get("due_evidence_mix") or {}).get("legacy"),
+            (cov.get("due_evidence_mix") or {}).get("unproven"),
+            (cov.get("due_evidence_mix") or {}).get("missing")),
         "- 正式发布暂停：%s" % (
             "是（%s）" % hold.get("reason") if hold.get("active") else "否"),
     ]

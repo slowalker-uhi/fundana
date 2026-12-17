@@ -3390,6 +3390,31 @@ function drawdownCard() {
   return '<h2>回撤曲线（近 3 年）</h2><div class="card" id="dd-chart"><p class="loading">加载中…</p></div>';
 }
 
+function holdingsEvidenceCard(he) {
+  if (!he || typeof he !== "object") return "";
+  const label = { convertible: "可转债", credit_issuer: "单一信用发行人", credit_top3: "前三大信用发行人",
+    top1: "单一债券", top10: "前十大债券" };
+  const verdict = { verified_pass: "已验证通过", limited_pass: "有限披露通过", unknown: "证据不足",
+    known_violation: "已知超限", not_applicable: "不适用" };
+  const rows = (he.constraints || []).map(function (c) {
+    return "<tr><td>" + esc(label[c.name] || c.name) + "</td><td class='num'>" + fmtNum(c.known_lb, 2) +
+      "</td><td class='num'>" + fmtNum(c.upper_bound, 2) + "</td><td class='num'>" + fmtNum(c.limit, 2) +
+      "</td><td>" + esc(verdict[c.verdict] || c.verdict) + "</td><td class='small'>" + esc(c.reason || "") + "</td></tr>";
+  }).join("");
+  const rep = (he.constraint_evidence || {}).report_evidence || null;
+  return '<div class="card" id="holdings-evidence-card"><h2 style="margin-top:0">持仓风险证据</h2>' +
+    "<p class='sub'>" + esc(he.label || he.state || "") + " · 披露范围 " + esc(he.holdings_scope || "—") +
+    (he.holdings_coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(he.holdings_coverage_pct, 1) + "%") +
+    (he.report_period ? " · 报告期 " + esc(he.report_period) : "") + "</p>" +
+    (rows ? "<div class='table-wrap'><table><thead><tr><th>约束</th><th class='num'>已知下界%</th>" +
+      "<th class='num'>保守上界%</th><th class='num'>限值%</th><th>结论</th><th>依据</th></tr></thead><tbody>" +
+      rows + "</tbody></table></div>" : "") +
+    (rep ? "<p class='small muted'>定期报告证据：" + esc(rep.announcement_id || "") +
+      " · 披露日 " + esc(rep.publish_date || "") + " · 债券合计 " + fmtNum(rep.bond_total_pct, 2) +
+      "% · 非利率类上界 " + fmtNum(rep.non_rate_upper_pct, 2) + "% · 可转债 " +
+      (rep.convertible_disclosed ? fmtNum(rep.convertible_pct, 2) + "%（公告披露）" : "未披露") + "</p>" : "") +
+    "</div>";
+}
 function decisionBlock(d) {
   const L = d.labels || {}, dec = d.decision || {};
   const rd = d.research_decision || null;
@@ -3417,7 +3442,8 @@ function decisionBlock(d) {
     (reasons.length ? '<div class="pill-row" style="margin-top:10px">' + reasons.map(function (r) {
       return '<span class="badge warn" title="' + esc(r.code) + '">' + esc(r.label) + "</span>";
     }).join("") + "</div>" : "") +
-    '<p class="code-hint">阈值快照与逐项得分在发布产物 decisions/&lt;代码&gt;.json 中；本页只显示结论。</p></div>';
+    '<p class="code-hint">阈值快照与逐项得分在发布产物 decisions/&lt;代码&gt;.json 中；本页只显示结论。</p></div>' +
+    holdingsEvidenceCard(d.holdings_evidence);
 }
 
 // 份额级规模在 /funds/<code> 的 decision 里（profile 行只有家族规模与 field_src_json）；

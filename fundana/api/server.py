@@ -2040,6 +2040,14 @@ class Handler(BaseHTTPRequestHandler):
                 reasons = json.loads(decision["reason_codes_json"] or "[]")
             except ValueError:
                 reasons = []
+        holdings_evidence_block = None
+        if decision and decision["risk_json"]:
+            try:
+                _risk_obj = json.loads(decision["risk_json"])
+                if isinstance(_risk_obj, dict):
+                    holdings_evidence_block = _risk_obj.get("holdings_eligibility")
+            except (TypeError, ValueError):
+                holdings_evidence_block = None
         labels = {
             "style": labels_mod.label_style(style["style_code"] if style else None),
             "confidence": labels_mod.label_confidence(style["confidence"] if style else None),
@@ -2093,6 +2101,7 @@ class Handler(BaseHTTPRequestHandler):
                                "factors": factors_mod.latest(conn, fcode),
                                "quality_profile": quality_mod.profile(conn, self.cfg, fcode),
                                "decision": dict(decision) if decision else None,
+                               "holdings_evidence": holdings_evidence_block,
                                "research_decision": (dict(research_decision)
                                                      if research_decision else None),
                                "pick": dict(pick) if pick else None,

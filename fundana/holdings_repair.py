@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any, Iterable
 
 from . import collect as collect_mod
@@ -204,15 +205,20 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
         "dry_run": bool(dry_run), "keys": len(keys), "codes": len(code_set),
         "scanned": 0, "mismatched": 0, "src_replaced": 0,
         "canonical_replaced": 0, "ledger_written": 0, "unresolved": 0,
-        "sha_errors": 0, "errors": 0, "samples": [], "unresolved_samples": [],
-        "error_samples": [],
+        "raw_missing": 0, "sha_errors": 0, "errors": 0, "samples": [],
+        "unresolved_samples": [], "error_samples": [],
     }
     for idx, (code, period) in enumerate(keys):
         out["scanned"] += 1
         cands = []
+        raw_missing = []
         for sha in sorted(shas_by_key.get((code, period), set())):
             try:
                 blocks = _raw_blocks(conn, sha, cache)
+            except KeyError:
+                out["raw_missing"] += 1
+                raw_missing.append(sha)
+                continue
             except Exception as exc:                       # noqa: BLE001
                 if "sha256_mismatch" in str(exc):
                     out["sha_errors"] += 1
@@ -231,6 +237,15 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
             out["unresolved"] += 1
             if len(out["unresolved_samples"]) < 20:
                 out["unresolved_samples"].append([code, period])
+            if raw_missing and not dry_run:
+                conn.execute(
+                    "INSERT INTO fund_holding_quarantine(fcode, report_period, reason,"
+                    " raw_sha256, detected_at, detail_json) VALUES(?,?,?,?,?,?)"
+                    " ON CONFLICT(fcode, report_period) DO UPDATE SET"
+                    " reason=excluded.reason, raw_sha256=excluded.raw_sha256,"
+                    " detected_at=excluded.detected_at, detail_json=excluded.detail_json",
+                    (code, period, "raw_missing", raw_missing[0], now,
+                     json.dumps({"raw_missing": raw_missing}, ensure_ascii=False)))
             continue
         # 版本选择以「当时可获得的最新抓取」为准，行数只在同一时间戳平手时
         # 作为次级键；不能按行数最多挑选而把旧季度/旧版本当成最新披露。

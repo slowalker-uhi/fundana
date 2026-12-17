@@ -30,3 +30,14 @@ CREATE TABLE IF NOT EXISTS fund_report_evidence (
 );
 CREATE INDEX IF NOT EXISTS idx_fund_report_evidence_period
   ON fund_report_evidence(fcode, report_period, publish_date DESC);
+
+-- 无法从原始响应核实的持仓期：不参与正式资格，原因可追溯。
+CREATE TABLE IF NOT EXISTS fund_holding_quarantine (
+  fcode TEXT NOT NULL,
+  report_period TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  raw_sha256 TEXT,
+  detected_at TEXT NOT NULL,
+  detail_json TEXT,
+  PRIMARY KEY(fcode, report_period)
+);

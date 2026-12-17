@@ -239,7 +239,7 @@ sources:
     headers:
       Referer: "https://fundf10.eastmoney.com/"
     ttl_days: 1
-    rate_qps: 2
+    rate_qps: 1
     parser: em_fund_announcements
     note: 基金公告列表（按 fundcode 查询，type=3 定期报告）；返回 JSON Data，含公告 ID/标题/披露日期
   em_fund_announcement:
@@ -248,8 +248,10 @@ sources:
     url: "https://np-cnotice-fund.eastmoney.com/api/content/ann"
     encoding: utf-8
     headers:
-      Referer: "https://fund.eastmoney.com/"
+      Referer: "https://fund.eastmoney.com/gonggao/"
+      Origin: "https://fund.eastmoney.com"
+      Accept: "*/*"
     ttl_days: 3650
-    rate_qps: 1
+    rate_qps: 0.5
     parser: em_fund_announcement
     note: 基金公告正文（art_code + page_index）；返回 JSON data.notice_content/page_size，用于定期报告结构化证据

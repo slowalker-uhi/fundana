@@ -130,6 +130,7 @@ class Fetcher:
             force: bool = False, params: dict[str, Any] | None = None,
             allow_cache: bool = True, timeout: int | None = None,
             variables: dict[str, Any] | None = None,
+            headers: dict[str, str] | None = None,
             raw_origin: str = "original", raw_replaces: str | None = None) -> FetchResult:
         spec = self.cfg.sources[source_id]
         url = self.build_url(source_id, key, variables)
@@ -156,7 +157,10 @@ class Fetcher:
             t0 = time.monotonic()
             try:
                 self.limiter.wait(urlparse(url).netloc, spec.rate_qps)
-                resp = self.session.get(url, headers=spec.headers, params=params, timeout=timeout)
+                req_headers = dict(spec.headers)
+                if headers:
+                    req_headers.update(headers)
+                resp = self.session.get(url, headers=req_headers, params=params, timeout=timeout)
                 duration = int((time.monotonic() - t0) * 1000)
                 last_status = resp.status_code
                 if resp.status_code >= 500:

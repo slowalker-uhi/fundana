@@ -694,6 +694,15 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     grace_pending = [r for r in pool_rows
                      if not r["due"] and r.get("pool_reason") == GRACE_PENDING_REASON]
     strict_attain = _attainment(strict_cov, strict_n, DUE_MIN)
+    due_evidence_mix = {
+        "proven": sum(1 for r in due_rows
+                      if r["nav_on_date"] and r["evidence_kind"] == "proven"),
+        "legacy": sum(1 for r in due_rows
+                      if r["nav_on_date"] and r["evidence_kind"] == "legacy"),
+        "unproven": sum(1 for r in due_rows
+                        if r["nav_on_date"] and r["evidence_kind"] == "unproven"),
+        "missing": sum(1 for r in due_rows if not r["nav_on_date"]),
+    }
     if not strict_attain["pass"]:
         blocked.append(BLOCK_DUE_STRICT)
     # 到期分母的义务构成：宽限期外仍应披露的按真实义务计；宽限/新发现不计入但可见。
@@ -763,6 +772,7 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "due_attainment": due_attain,
         "full_attainment": full_attain,
         "due_obligation_mix": due_obligation_mix,
+        "due_evidence_mix": due_evidence_mix,
         "due_strict": strict_attain,
         "grace_not_due": p["grace_not_due"],
         "calendar": cal,

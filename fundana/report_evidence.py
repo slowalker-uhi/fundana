@@ -130,7 +130,8 @@ def _announcement_items(text: str) -> list[dict[str, Any]]:
 
 def fetch_announcements(fetcher: Fetcher, fcode: str, *, force: bool = False) -> list[dict[str, Any]]:
     res = fetcher.get("em_fund_announcements", key=fcode, force=force,
-                      params={"fundcode": fcode, "pageIndex": 1, "pageSize": 30, "type": 3})
+                      params={"fundcode": fcode, "pageIndex": 1, "pageSize": 30, "type": 3},
+                      headers={"Referer": "https://fundf10.eastmoney.com/jjgg_%s.html" % fcode})
     if not res.business_ok:
         return []
     try:
@@ -167,7 +168,13 @@ def fetch_report(fetcher: Fetcher, fcode: str, report_period: str, *,
             break
         res = fetcher.get("em_fund_announcement", key=art_code, force=force,
                           params={"art_code": art_code, "client_source": "web",
-                                  "page_index": page})
+                                  "page_index": page},
+                          headers={
+                              "Referer": "https://fund.eastmoney.com/gonggao/%s,%s.html"
+                                         % (fcode, art_code),
+                              "Origin": "https://fund.eastmoney.com",
+                              "Accept": "*/*",
+                          })
         if not res.business_ok:
             ok_pages = False
             break
