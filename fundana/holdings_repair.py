@@ -164,14 +164,23 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
         key = (str(code), str(period))
         if key in keys:
             shas_by_key.setdefault(key, set()).add(str(sha))
-    # fetch_log 里同代码的全部 em_zqcc / em_zqcc_year 响应也参与候选，
+    # fetch_log 里同代码、同报告期年份的 em_zqcc / em_zqcc_year 响应也参与候选，
     # 这样「src 只剩旧响应、但库内已有更新 raw」的情况也能纠正。
+    # 只取该年份的年度页与不带年份的近期页，避免把十年历史 raw 全解析一遍。
+    fetch_shas: dict[tuple[str, str], set[str]] = {}
     for key_text, sha in conn.execute(
             "SELECT key, raw_sha256 FROM fetch_log WHERE source_id IN"
             " ('em_zqcc','em_zqcc_year') AND business_ok=1 AND raw_sha256 IS NOT NULL"):
-        code = str(key_text or "").split(":", 1)[0]
-        for k in keys_by_code.get(code, ()):
-            shas_by_key.setdefault(k, set()).add(str(sha))
+        key_s = str(key_text or "")
+        code, sep, year = key_s.partition(":")
+        if code not in code_set:
+            continue
+        bucket = year if sep else "*"
+        fetch_shas.setdefault((code, bucket), set()).add(str(sha))
+    for code, period in keys:
+        ss = shas_by_key.setdefault((code, period), set())
+        ss |= fetch_shas.get((code, "*"), set())
+        ss |= fetch_shas.get((code, str(period)[:4]), set())
     all_shas = sorted({s for ss in shas_by_key.values() for s in ss})
     fetched: dict[str, str] = {}
     for i in range(0, len(all_shas), 400):
