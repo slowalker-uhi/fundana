@@ -1,0 +1,579 @@
+{
+  "stage": "6.32",
+  "version": "1.7.0",
+  "deploy_commit": "39c08e010403ff0e8d402af042e68ad7859045d1",
+  "final_main_commit": "b5071808b25bb98de1f1ddcfe9d2a2edc9413d7c",
+  "tag": {
+    "name": "v1.7.0",
+    "object": "626792f9c547f8015665eb5d690fa27c654c9b4f",
+    "peeled": "39c08e010403ff0e8d402af042e68ad7859045d1",
+    "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.7.0",
+    "release_prerelease": true,
+    "release_published_at": "2026-12-17T03:15:51Z",
+    "final_main_ci": {
+      "run": "49966123525",
+      "conclusion": "success"
+    }
+  },
+  "image": {
+    "tag": "fundana:1.7.0",
+    "id": "sha256:c1911a1a8be9a2556c6093b3e9f8541426904b04bd79f12dacb403dfa1ede485",
+    "built_from_commit": "39c08e010403ff0e8d402af042e68ad7859045d1",
+    "git_sha_label": "39c08e010403ff0e8d402af042e68ad7859045d1"
+  },
+  "health": {
+    "status": "ok",
+    "tables": 100,
+    "code_version": "1.7.0",
+    "containers": [
+      "fundana-api fundana:1.7.0 healthy",
+      "fundana-scheduler fundana:1.7.0 healthy"
+    ]
+  },
+  "recovery_point": {
+    "path": "backups/20261217T100023-pre-1.7.0",
+    "created_at": "2026-12-17T10:35:30+08:00",
+    "elapsed_s": 2107.0,
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "total_bytes": 11052337666,
+    "recovery_point_id": "674c63c917e3575082b4105d1c13dd82",
+    "db": {
+      "schema_version": "0081_publish_hold.sql",
+      "generation": 106,
+      "publication_id": "2b9a08ee27fd4570b9a7a6e5494722b7",
+      "nav_rows": 10492569,
+      "quick_check": "ok"
+    },
+    "consistency": {
+      "publication_during_backup": false,
+      "reports_vs_db": true,
+      "reports_empty": false
+    },
+    "artifacts": {
+      "fundana.db": {
+        "bytes": 10479005696,
+        "sha256": "7e845a313da258c54e3d78c2b03effc8ffd294fe0b7039b950aa080ca1310cf9"
+      },
+      "reports.tar.gz": {
+        "bytes": 104371979,
+        "sha256": "0f021a230dccfbec034584cc580ac99cdcd325e196a4d01c11b526ff5f9098b6"
+      },
+      "config/app.yaml": {
+        "bytes": 13583,
+        "sha256": "ea7de2e02f7365b609400489b6ac2d0aa234491bdb99f318e11e248b4f20045c"
+      },
+      "config/source_registry.yaml": {
+        "bytes": 8292,
+        "sha256": "6695fc6e35dddcec8882c9f3dd271f5e15716faa2e7f968fbfd3e420968e6eb2"
+      },
+      "config/field_policy.yaml": {
+        "bytes": 955,
+        "sha256": "2d22ab3ce85f994527bd8173aa670380ba334f6724dd6ed171b04ab06d576ea7"
+      },
+      "state.tar.gz": {
+        "bytes": 273024996,
+        "sha256": "c45f14bab4946ee1003cc99761bba9b4658a63355833587d330a2ab5567fc68d"
+      },
+      "raw.tar.gz": {
+        "bytes": 195912165,
+        "sha256": "75d07e8c0425077ef8c1c114dab348ac647c28f70b32f099708e626292cbcac5"
+      }
+    }
+  },
+  "migration": {
+    "applied": [
+      "0082_report_evidence.sql"
+    ],
+    "risk": "low",
+    "tables_added": [
+      "fund_report_evidence",
+      "fund_holding_quarantine"
+    ],
+    "note": "applied via docker compose run --rm --no-deps --entrypoint python api -m fundana migrate --apply after verified recovery point; API refused to start before migration by design"
+  },
+  "publication": {
+    "generation": 109,
+    "publication_id": "0f64cdefb7774863adf13ba38dffb938",
+    "run_id": "20261217T110543-screen-d5bbc0",
+    "context_id": "a51d27e6a1b6ad25e25658996b768a44",
+    "daily_run_id": "20261217T110002-daily-652e87",
+    "formula_contract": "fundana-risk-2026.12.6",
+    "nav_as_of": "2026-12-16",
+    "metric_as_of": "2026-12-16",
+    "created_at": "2026-12-17T11:06:43+08:00",
+    "superseded": [
+      "673f749f7db0404492d469180b31e6b8"
+    ],
+    "previous_generations": [
+      {
+        "generation": 106,
+        "publication_id": "2b9a08ee27fd4570b9a7a6e5494722b7",
+        "run_id": "20261217T093410-screen-b11a9d"
+      },
+      {
+        "generation": 107,
+        "publication_id": "f1634d995956427e8e6920f6a736be93",
+        "run_id": "20261217T104608-screen-f1784e"
+      },
+      {
+        "generation": 108,
+        "publication_id": "673f749f7db0404492d469180b31e6b8",
+        "run_id": "20261217T105054-screen-c5215e"
+      }
+    ]
+  },
+  "boards": {
+    "bond_stable": {
+      "counts": {
+        "formal": 11,
+        "qualified": 11,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 3,
+        "research_candidates": 114,
+        "holdings_pending": 103,
+        "holdings_violation": 2,
+        "near_miss": 593
+      },
+      "funnel": {
+        "admission_reached": 2212,
+        "admission_failed": 2035,
+        "admission_passed": 177,
+        "dynamic_failed": 24,
+        "manager_blocked": 34,
+        "holdings_pending": 104,
+        "risk_blocked": 1,
+        "qualified": 14,
+        "formal": 11
+      },
+      "quota_mode": "independent",
+      "cap": 50,
+      "formal": [
+        {
+          "fcode": "019161",
+          "name": "博时悦楚纯债债券C",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "472007",
+          "name": "汇添富利率债",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "008875",
+          "name": "国寿安保尊恒利率债债券A",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "009615",
+          "name": "南方中债0-2年国开行债券指数A",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "018594",
+          "name": "格林泓盈利率债",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "008761",
+          "name": "南方骏元中短期利率债债券A",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "018138",
+          "name": "景顺长城中债0-3年政策性金融债指数C",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "009593",
+          "name": "国泰中债1-3年国开债A",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "006645",
+          "name": "银华安丰中短期政策性金融债债券A",
+          "style_code": "bond_rate"
+        },
+        {
+          "fcode": "011880",
+          "name": "国泰中债1-5年政金债A",
+          "style_code": "bond_index"
+        },
+        {
+          "fcode": "006934",
+          "name": "平安3-5年期政策性金融债债券A",
+          "style_code": "bond_rate"
+        }
+      ]
+    },
+    "bond_enhanced": {
+      "counts": {
+        "formal": 2,
+        "qualified": 2,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 0,
+        "research_candidates": 15,
+        "holdings_pending": 13,
+        "holdings_violation": 0,
+        "near_miss": 65
+      },
+      "funnel": {
+        "admission_reached": 878,
+        "admission_failed": 856,
+        "admission_passed": 22,
+        "dynamic_failed": 0,
+        "manager_blocked": 7,
+        "holdings_pending": 13,
+        "risk_blocked": 0,
+        "qualified": 2,
+        "formal": 2
+      },
+      "quota_mode": "independent",
+      "cap": 50,
+      "formal": [
+        {
+          "fcode": "010803",
+          "name": "天弘庆享债券A",
+          "style_code": "bond_secondary_enhanced",
+          "holdings_state": "holdings_limited",
+          "report_announcement_id": "AN202610271830983978",
+          "non_rate_upper_pct": 10.02
+        },
+        {
+          "fcode": "003167",
+          "name": "前海开源鼎瑞债券A",
+          "style_code": "bond_secondary_enhanced",
+          "holdings_state": "holdings_limited",
+          "report_announcement_id": "AN202610271830982375",
+          "non_rate_upper_pct": 7.23
+        }
+      ]
+    }
+  },
+  "holdings_repair": {
+    "repair_run": "20261217T103825-holdings-repair-6de646",
+    "command": "holdings-repair --from-raw --periods 2026Q3",
+    "stats": {
+      "keys": 7897,
+      "codes": 7897,
+      "scanned": 7897,
+      "mismatched": 3135,
+      "src_replaced": 3135,
+      "canonical_replaced": 3135,
+      "ledger_written": 3135,
+      "unresolved": 0,
+      "raw_missing": 20,
+      "sha_errors": 0,
+      "errors": 0
+    },
+    "idempotent_dry_run": {
+      "run_id": "20261217T105635-holdings-repair-9da149",
+      "keys": 7897,
+      "mismatched": 0,
+      "unresolved": 0,
+      "raw_missing": 20,
+      "sha_errors": 0,
+      "errors": 0
+    },
+    "raw_missing_note": "20 missing raw sha versions were skipped; every key still had a valid alternate raw version, so unresolved=0 and fund_holding_quarantine=0",
+    "quarantine_rows": 0,
+    "ledger_rows": {
+      "2026Q1": 52,
+      "2026Q2": 61,
+      "2026Q3": 3213
+    },
+    "samples": {
+      "000014": {
+        "src_rows_before": 45,
+        "raw_rows": 30,
+        "src_sum_before": 76.9,
+        "raw_sum": 51.48
+      },
+      "010803": {
+        "report_period": "2026Q3",
+        "rows": 5,
+        "sum_pct_nav": 45.41
+      }
+    },
+    "post_fuse": "fuse --business-date 2026-12-17 completed"
+  },
+  "report_evidence": {
+    "table": "fund_report_evidence",
+    "period": "2026Q3",
+    "rows": 15,
+    "codes": 15,
+    "complete": 10,
+    "incomplete": 5,
+    "complete_codes": [
+      "000186",
+      "002632",
+      "003167",
+      "003192",
+      "005138",
+      "005139",
+      "006207",
+      "006208",
+      "006896",
+      "010803"
+    ],
+    "incomplete_codes": [
+      "014712",
+      "020002",
+      "020012",
+      "519188",
+      "519189"
+    ],
+    "highlights": {
+      "010803": {
+        "announcement_id": "AN202610271830983978",
+        "publish_date": "2026-10-27",
+        "complete": true,
+        "bond_total_pct": 94.07,
+        "policy_financial_pct": 62.6,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": true,
+        "non_rate_upper_pct": 10.02,
+        "pages_fetched": 3,
+        "pages_expected": 3
+      },
+      "003167": {
+        "announcement_id": "AN202610271830982375",
+        "publish_date": "2026-10-27",
+        "complete": true,
+        "bond_total_pct": 99.95,
+        "policy_financial_pct": 90.74,
+        "convertible_pct": 4.04,
+        "non_rate_upper_pct": 7.23,
+        "pages_fetched": 4,
+        "pages_expected": 4
+      },
+      "006207": {
+        "announcement_id": "AN202610231830819206",
+        "publish_date": "2026-10-23",
+        "complete": true,
+        "bond_total_pct": 86.52,
+        "policy_financial_pct": 28.88,
+        "convertible_pct": 0.0,
+        "non_rate_upper_pct": 45.29
+      },
+      "020002": {
+        "announcement_id": "AN202610271830985065",
+        "publish_date": "2026-10-27",
+        "complete": false,
+        "bond_total_pct": 96.74,
+        "policy_financial_pct": 11.87,
+        "convertible_pct": 2.02,
+        "non_rate_upper_pct": 80.97
+      }
+    },
+    "runs": [
+      {
+        "run_id": "20261217T103915-report-evidence-abc738",
+        "codes": 15,
+        "ok": 15,
+        "complete": 9,
+        "incomplete": 6
+      },
+      {
+        "run_id": "20261217T104929-report-evidence-72c44c",
+        "codes": 1,
+        "ok": 1,
+        "complete": 1,
+        "incomplete": 0
+      },
+      {
+        "run_id": "20261217T104940-report-evidence-cc11b1",
+        "codes": 5,
+        "ok": 5,
+        "complete": 0,
+        "incomplete": 5
+      }
+    ],
+    "network_note": "em_fund_announcement requires browser UA + Referer/Origin/Accept and 0.5 qps; early retries hit RemoteDisconnected; fixed in bc7abfe and re-run succeeded"
+  },
+  "nav_evidence": {
+    "repair_dry_run": "20261217T104204-nav-evidence-repair-ec8571",
+    "repair_run": "20261217T104207-nav-evidence-repair-ad3107",
+    "date": "2026-12-16",
+    "rows": 7902,
+    "null_date_evidence": 0,
+    "by_source_evidence": {
+      "em_b1": {
+        "change": 6261,
+        "flat_unproven": 10,
+        "provider_dated": 1566
+      },
+      "em_pzd": {
+        "change": 2,
+        "provider_dated": 63
+      }
+    },
+    "note": "counts are final after 11:00 daily; provider_dated total 1629, change 6263, flat_unproven 10"
+  },
+  "coverage": {
+    "context_id": "a51d27e6a1b6ad25e25658996b768a44",
+    "status": "qualified",
+    "target_nav_date": "2026-12-16",
+    "due_strict_97": {
+      "num": 7785,
+      "den": 7998,
+      "pct": 97.3368,
+      "pass": true
+    },
+    "due_97": {
+      "num": 7785,
+      "den": 7939,
+      "pct": 98.0602,
+      "pass": true,
+      "unknown_or_unverified_due": 154
+    },
+    "full_88": {
+      "num": 7900,
+      "den": 8756,
+      "pct": 90.2238,
+      "pass": true
+    },
+    "due_evidence_mix": {
+      "proven": 7785,
+      "legacy": 0,
+      "unproven": 10,
+      "missing": 144
+    }
+  },
+  "daily_report": {
+    "report_id": "20261217T110002-daily-652e87#r8",
+    "run_key": "20261217T110002-daily-652e87",
+    "revision": 8,
+    "kind": "formal_publication",
+    "status_label": "正式榜单已更新",
+    "generated_at": "2026-12-17T11:07:06+08:00",
+    "business_date": "2026-12-17",
+    "daily_run_id": "20261217T110002-daily-652e87",
+    "screen_run_id": "20261217T110543-screen-d5bbc0",
+    "context_id": "a51d27e6a1b6ad25e25658996b768a44",
+    "metric_counts": {
+      "record_count": 8478,
+      "any_period_count": 8000,
+      "one_year_count": 7381,
+      "one_year_as_of_count": 6960,
+      "one_year_stale_count": 421
+    },
+    "markdown_evidence_mix": "已证 7785 · 历史兼容 0 · 未证 10 · 缺行 144",
+    "ui_card_evidence_mix": "证据构成：已验证 7,785 · 历史兼容 0 · 未证 10 · 缺行 144"
+  },
+  "strategy_ablation": {
+    "script": "audit/2026-12-api-audit/stage632/strategy_ablation.py",
+    "result": "audit/2026-12-api-audit/stage632/strategy_ablation_result.json",
+    "generation": 109,
+    "run_id": "20261217T110543-screen-d5bbc0",
+    "experiment_a": {
+      "fixed_composite_only_fail": 407,
+      "would_still_fail_dynamic": 407,
+      "would_pass_dynamic": 0,
+      "composite_60_62": 18,
+      "composite_lt_55": 307
+    },
+    "experiment_b": {
+      "strict_overlay_only_fail": 56,
+      "strict_value": {
+        "3": 28,
+        "4": 26,
+        "2": 2
+      },
+      "would_pass_if_min_4": 26,
+      "would_pass_if_off": 56
+    },
+    "validation": {
+      "scope": "current_snapshot_only",
+      "ic_ci": null,
+      "dsr": null,
+      "status": "RESEARCH_ONLY"
+    },
+    "production_thresholds_changed": false
+  },
+  "tests": {
+    "local_full_suite": {
+      "tests": 2215,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 307.209
+    },
+    "new_tests_file": "tests/test_stage632.py",
+    "new_tests_cases": 6
+  },
+  "ci": {
+    "deploy_run": {
+      "run": "49965092592",
+      "commit": "39c08e010403ff0e8d402af042e68ad7859045d1",
+      "conclusion": "success",
+      "artifact": "browser-artifacts sha256:077fc01903ad0363e1b45b47bb10f1815a677013859076dba2c4434e1a81b54f"
+    },
+    "final_main_run": {
+      "run": "49966123525",
+      "commit": "b5071808b25bb98de1f1ddcfe9d2a2edc9413d7c",
+      "conclusion": "success",
+      "artifact": "browser-artifacts sha256:6f91b22f8edb563da77b03b12a6188a6e314fc4f35fcfc1496ff02dd88d74fb8"
+    }
+  },
+  "ui_acceptance": {
+    "checks": 17,
+    "passed": 17,
+    "failed": 0,
+    "screenshots": 8,
+    "page_errors": 0,
+    "captured_at": "2026-12-17T03:14:17Z",
+    "evidence_dir": "audit/ui/stage632/deployed",
+    "screenshots_list": [
+      {
+        "file": "rankings-stable-formal-1440.png",
+        "viewport": "1440x900",
+        "sha256": "0135e2e78701ac50"
+      },
+      {
+        "file": "rankings-stable-research-1440.png",
+        "viewport": "1440x900",
+        "sha256": "8becaf8b14a15dfb"
+      },
+      {
+        "file": "rankings-stable-pending-search-1440.png",
+        "viewport": "1440x900",
+        "sha256": "abc49c6b8a64378c"
+      },
+      {
+        "file": "rankings-enhanced-formal-1440.png",
+        "viewport": "1440x900",
+        "sha256": "2ef2b0fac47c9838"
+      },
+      {
+        "file": "rankings-enhanced-pending-1440.png",
+        "viewport": "1440x900",
+        "sha256": "2e6265a432f87b90"
+      },
+      {
+        "file": "fund-010803-evidence-1440.png",
+        "viewport": "1440x900",
+        "sha256": "8ec4a7f3481a0e9a"
+      },
+      {
+        "file": "report-daily-1440.png",
+        "viewport": "1440x900",
+        "sha256": "9c117a764fa5e775"
+      },
+      {
+        "file": "rankings-mobile-390.png",
+        "viewport": "390x844",
+        "sha256": "2b1e637fe39738f8"
+      }
+    ]
+  },
+  "open_items": [
+    "13 enhanced holdings_pending (credit_issuer/convertible unknown for incomplete or missing report evidence)",
+    "103 stable holdings_pending (credit_top3 / convertible / credit_issuer unknown; needs full holdings or issuer-level evidence)",
+    "5 report evidence rows incomplete (014712, 020002, 020012, 519188, 519189)",
+    "20 missing raw sha versions (skipped, alternate versions resolved all keys)",
+    "2026Q1/Q2 holdings not fully re-audited (52/61 ledger rows only)",
+    "strategy IC confidence interval and DSR not done; ablation is RESEARCH_ONLY",
+    "backup --verify timeout on 10GB database"
+  ]
+}

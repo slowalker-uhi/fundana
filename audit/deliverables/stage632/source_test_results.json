@@ -1,0 +1,96 @@
+{
+  "stage": "6.32",
+  "version": "1.7.0",
+  "deploy_commit": "39c08e010403ff0e8d402af042e68ad7859045d1",
+  "local": {
+    "full_suite": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2215,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 307.209
+    },
+    "targeted": [
+      {
+        "command": "python -m unittest tests.test_stage632 tests.test_coverage_policy",
+        "tests": 24,
+        "result": "OK",
+        "seconds": 1.324
+      },
+      {
+        "command": "python -m unittest tests.test_release_version tests.test_stage632",
+        "tests": 12,
+        "result": "OK",
+        "seconds": 0.018
+      },
+      {
+        "command": "python -m unittest tests.test_stage632 tests.test_stage631 tests.test_stage630 tests.test_stage618_holdings tests.test_stage622_holdings_constraints tests.test_stage622_holdings_review tests.test_stage623_holdings_math tests.test_stage611_holdings tests.test_coverage_policy",
+        "tests": 77,
+        "result": "OK (earlier run after af5867e, before final coverage-mix propagation)"
+      }
+    ],
+    "new_tests": {
+      "file": "tests/test_stage632.py",
+      "cases": 6,
+      "names": [
+        "test_period_parser",
+        "test_010803_style_bond_allocation",
+        "test_003167_convertible_and_policy_subitem",
+        "test_raw_blocks_rejects_sha_mismatch",
+        "test_decide_copies_due_evidence_mix",
+        "test_daily_report_coverage_exposes_due_evidence_mix"
+      ]
+    }
+  },
+  "ci": {
+    "deploy_commit_run": {
+      "run": "49965092592",
+      "commit": "39c08e010403ff0e8d402af042e68ad7859045d1",
+      "conclusion": "success",
+      "jobs": {
+        "backend · 后端全量测试": "success",
+        "frontend-static-verified · 前端静态资产": "success",
+        "browser · 隔离浏览器端到端（fixture + Playwright）": "success",
+        "image · 候选镜像构建（手动触发，默认关闭）": "skipped",
+        "image-verify · 回灌校验（ID / labels / 架构 / 镜像内回归）": "skipped"
+      },
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 650764,
+        "digest": "sha256:077fc01903ad0363e1b45b47bb10f1815a677013859076dba2c4434e1a81b54f"
+      }
+    },
+    "history": {
+      "49962993191": "c37e2af success",
+      "49962289306": "bc7abfe success",
+      "49960278541": "8572c9d success",
+      "49957836123": "af5867e failure (before CHANGELOG 1.7.0)",
+      "49956495797": "acb26c0 failure (before CHANGELOG 1.7.0)"
+    },
+    "final_main_run": {
+      "run": "49966123525",
+      "commit": "b5071808b25bb98de1f1ddcfe9d2a2edc9413d7c",
+      "conclusion": "success",
+      "jobs": {
+        "backend ? ??????": "success",
+        "frontend-static-verified ? ??????": "success",
+        "browser ? ?????????fixture + Playwright?": "success",
+        "image ? ?????????????????": "skipped",
+        "image-verify ? ?????ID / labels / ?? / ??????": "skipped"
+      },
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 650764,
+        "digest": "sha256:6f91b22f8edb563da77b03b12a6188a6e314fc4f35fcfc1496ff02dd88d74fb8"
+      }
+    }
+  },
+  "production": {
+    "checks": 17,
+    "passed": 17,
+    "failed": 0,
+    "page_errors": 0,
+    "screenshots": 8,
+    "evidence": "audit/ui/stage632/deployed/checks.json"
+  }
+}
