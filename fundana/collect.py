@@ -122,7 +122,12 @@ def collect_status(fetcher: Fetcher, business_date: str) -> dict[str, Any]:
                         _s(r["unit_nav"]), _s(r["nav_date_md"]), r["purchase_status"],
                         r["redemption_status"], _s(r["next_open_date"]), _s(r["min_purchase"]),
                         _s(r["fee_pct"]), _s(r["flag_code"]), res.raw_sha256))
-    fetcher.conn.executemany(
+    # Stage 6.33：状态快照是单次全量响应，必须先整日替换。旧实现只 upsert 本次出现的
+    # code，上一轮残留行保留旧 raw_sha；交叉校验解析所有 raw 时旧响应会覆盖新日期。
+    with fetcher.conn:
+        fetcher.conn.execute("DELETE FROM src_snapshot_status WHERE business_date=?",
+                             (business_date,))
+        fetcher.conn.executemany(
         "INSERT INTO src_snapshot_status(business_date, observed_at, code, name, type_text, unit_nav,"
         " nav_date_md, purchase_status, redemption_status, next_open_date, min_purchase, fee_pct,"
         " flag_code, raw_sha256) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
