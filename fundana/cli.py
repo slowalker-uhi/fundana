@@ -522,11 +522,17 @@ def cmd_holdings_repair(args: argparse.Namespace) -> int:
         periods = [p.strip() for p in (getattr(args, "periods", "") or "").split(",") if p.strip()]
         out = holdings_repair.repair_from_raw(
             conn, codes or None, periods=periods or None,
-            dry_run=bool(args.dry_run), limit=args.limit)
+            dry_run=bool(args.dry_run), limit=args.limit,
+            offset=int(getattr(args, "offset", 0) or 0),
+            as_of=getattr(args, "as_of", None))
         out["mode"] = "from_raw"
         out["periods"] = periods
         print(json.dumps(out, ensure_ascii=False, indent=2))
-        db.finish_run(conn, run_id, "success" if out.get("errors", 0) == 0 else "partial")
+        summary = {k: out.get(k) for k in (
+            "keys", "codes", "scanned", "mismatched", "src_replaced",
+            "canonical_replaced", "ledger_written", "unresolved", "sha_errors", "errors")}
+        db.finish_run(conn, run_id, "success" if out.get("errors", 0) == 0 else "partial",
+                      notes=json.dumps(summary, ensure_ascii=False)[:900])
         print(f"run_id={run_id}")
         return 0 if out.get("errors", 0) == 0 else 1
     if not codes:
@@ -539,6 +545,69 @@ def cmd_holdings_repair(args: argparse.Namespace) -> int:
     db.finish_run(conn, run_id, "success" if ok else "partial")
     print(f"run_id={run_id}")
     return 0 if ok else 1
+
+
+def cmd_report_evidence(args: argparse.Namespace) -> int:
+    """采集定期报告正文并解析 5.4 债券品种分类（默认增强榜持仓待核）。"""
+    from . import report_evidence
+    cfg = load_config()
+    conn = db.connect(cfg)
+    guards.ensure_schema(conn)
+    if _guard_write(conn, "report-evidence", dry_run=bool(args.dry_run)) is None:
+        return 4
+    run_id = db.start_run(conn, "report-evidence", cfg.config_hash, cfg.code_version,
+                          notes=f"periods={args.periods} dry_run={bool(args.dry_run)}")
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        pub = conn.execute("SELECT run_id FROM publication WHERE status='committed'"
+                           " ORDER BY generation DESC LIMIT 1").fetchone()
+        if not pub:
+            print("没有已提交 publication，无法选择待核候选")
+            return 2
+        q = ("SELECT DISTINCT d.fcode FROM screen_decision d WHERE d.run_id=?"
+             " AND d.layer_reached='L8H'")
+        params = [pub[0]]
+        if args.board == "bond_enhanced":
+            from .screen import thresholds as T
+            q += " AND d.style_code IN (%s)" % ",".join("?" * len(T.ENHANCED_STYLES))
+            params += list(T.ENHANCED_STYLES)
+        elif args.board == "bond_stable":
+            from .screen import thresholds as T
+            q += " AND d.style_code IN (%s)" % ",".join("?" * len(T.STABLE_STYLES))
+            params += list(T.STABLE_STYLES)
+        q += " ORDER BY d.fcode"
+        codes = [r[0] for r in conn.execute(q, params)]
+    periods = [p.strip() for p in (args.periods or "2026Q3").split(",") if p.strip()]
+    if args.dry_run:
+        print(json.dumps({"dry_run": True, "codes": len(codes), "periods": periods,
+                          "sample": codes[:10]}, ensure_ascii=False, indent=2))
+        db.finish_run(conn, run_id, "success")
+        return 0
+    out = report_evidence.collect_for_codes(
+        cfg, conn, codes, periods, as_of=args.as_of, force=bool(args.force), run_id=run_id)
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    db.finish_run(conn, run_id, "success" if out.get("errors", 0) == 0 else "partial",
+                  notes=json.dumps({k: out.get(k) for k in (
+                      "codes", "attempted", "ok", "complete", "not_found",
+                      "incomplete", "errors")}, ensure_ascii=False)[:900])
+    print(f"run_id={run_id}")
+    return 0 if out.get("errors", 0) == 0 else 1
+
+
+def cmd_nav_evidence_repair(args: argparse.Namespace) -> int:
+    from . import nav_evidence
+    cfg = load_config()
+    conn = db.connect(cfg)
+    guards.ensure_schema(conn)
+    if _guard_write(conn, "nav-evidence-repair", dry_run=bool(args.dry_run)) is None:
+        return 4
+    run_id = db.start_run(conn, "nav-evidence-repair", cfg.config_hash, cfg.code_version,
+                          notes=f"date={args.date} dry_run={bool(args.dry_run)}")
+    out = nav_evidence.repair_provider_dated(conn, args.date, dry_run=bool(args.dry_run))
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    db.finish_run(conn, run_id, "success" if out.get("errors", 0) == 0 else "partial")
+    print(f"run_id={run_id}")
+    return 0
 
 
 def cmd_metrics(args: argparse.Namespace) -> int:
@@ -2574,7 +2643,22 @@ def build_parser() -> argparse.ArgumentParser:
     hr.add_argument("--from-raw", action="store_true",
                     help="不重新请求：用已验证 raw_object 重建 src/canonical/台账")
     hr.add_argument("--periods", default="", help="--from-raw 时只处理这些报告期（逗号分隔）")
+    hr.add_argument("--offset", type=int, default=0, help="--from-raw 分批起点")
+    hr.add_argument("--as-of", default=None, help="--from-raw 时只使用该日期前已抓取的版本")
     hr.set_defaults(func=cmd_holdings_repair)
+    re = sub.add_parser("report-evidence", help="采集定期报告并解析债券品种分类证据")
+    re.add_argument("--codes", default=None, help="逗号分隔基金代码")
+    re.add_argument("--board", default=None, choices=("bond_stable", "bond_enhanced"),
+                    help="省略 codes 时按最新 publication 的 L8H 待核基金筛选")
+    re.add_argument("--periods", default="2026Q3", help="报告期，逗号分隔")
+    re.add_argument("--as-of", default=None, help="只使用该日期前披露的报告")
+    re.add_argument("--force", action="store_true", help="忽略缓存重新抓取")
+    re.add_argument("--dry-run", action="store_true")
+    re.set_defaults(func=cmd_report_evidence)
+    ne = sub.add_parser("nav-evidence-repair", help="逐条核验 em_pzd 原始响应后修复日期证据")
+    ne.add_argument("--date", required=True)
+    ne.add_argument("--dry-run", action="store_true")
+    ne.set_defaults(func=cmd_nav_evidence_repair)
 
     fz = sub.add_parser("fuse", help="L2 融合：身份/份额/画像/费率/持有期/可购/风格/覆盖")
     fz.add_argument("--business-date", default=None)

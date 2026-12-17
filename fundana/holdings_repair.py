@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 from typing import Any, Iterable
 
 from . import collect as collect_mod
@@ -109,23 +110,25 @@ def _raw_blocks(conn, sha: str, cache: dict) -> dict[str, list[dict[str, Any]]]:
     if sha in cache:
         return cache[sha]
     out: dict[str, list[dict[str, Any]]] = {}
-    try:
-        text = _decode_raw(db_mod.get_raw(conn, sha))
-        parsed = parsers.parse_zqcc(text)
-        for block in parsed.get("blocks") or []:
-            period = str(block.get("period") or "")
-            rows = block.get("rows") or []
-            if period and rows and len(rows) >= len(out.get(period) or []):
-                out[period] = rows
-    except Exception:                                      # noqa: BLE001
-        out = {}
+    raw = db_mod.get_raw(conn, sha)
+    # 真实重算 SHA256：raw_object 的内容寻址身份不能只信数据库列。
+    if hashlib.sha256(raw).hexdigest() != sha:
+        raise ValueError("raw_sha256_mismatch:%s" % sha[:12])
+    text = _decode_raw(raw)
+    parsed = parsers.parse_zqcc(text)
+    for block in parsed.get("blocks") or []:
+        period = str(block.get("period") or "")
+        rows = block.get("rows") or []
+        if period and rows and len(rows) >= len(out.get(period) or []):
+            out[period] = rows
     cache[sha] = out
     return out
 
 
 def repair_from_raw(conn, codes: list[str] | None = None, *,
                     periods: list[str] | None = None, dry_run: bool = False,
-                    limit: int | None = None) -> dict[str, Any]:
+                    limit: int | None = None, offset: int = 0,
+                    as_of: str | None = None) -> dict[str, Any]:
     """用已验证的原始持仓响应重建 src / canonical / 披露台账。
 
     背景：历史采集只做 UPSERT，供应商删行后旧季度行会残留在当期；修复不
@@ -134,19 +137,24 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
     同一函数也用于验证：dry_run 只扫描不写库。
     """
     now = db_mod.now_iso()
+    period_sql = ""
+    period_params: list[Any] = []
+    if periods:
+        wanted_p = {str(p) for p in periods}
+        period_sql = " WHERE report_period IN (%s)" % ",".join("?" * len(wanted_p))
+        period_params = sorted(wanted_p)
     src_keys = {(str(r[0]), str(r[1])) for r in conn.execute(
-        "SELECT DISTINCT code, report_period FROM src_zqcc_holding")}
+        "SELECT DISTINCT code, report_period FROM src_zqcc_holding" + period_sql, period_params)}
     can_keys = {(str(r[0]), str(r[1])) for r in conn.execute(
-        "SELECT DISTINCT fcode, report_period FROM fund_holding_bond")}
+        "SELECT DISTINCT fcode, report_period FROM fund_holding_bond" + period_sql, period_params)}
     keys = sorted(src_keys | can_keys)
     if codes:
         wanted = {str(c) for c in codes}
         keys = [k for k in keys if k[0] in wanted]
-    if periods:
-        wanted_p = {str(p) for p in periods}
-        keys = [k for k in keys if k[1] in wanted_p]
     if limit is not None:
-        keys = keys[:int(limit)]
+        off = max(0, int(offset or 0))
+        keys = keys[off:off + int(limit)]
+    key_set = set(keys)
     code_set = {k[0] for k in keys}
     keys_by_code: dict[str, list[tuple[str, str]]] = {}
     for k in keys:
@@ -154,15 +162,17 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
     shas_by_key: dict[tuple[str, str], set[str]] = {}
     for code, period, sha in conn.execute(
             "SELECT code, report_period, raw_sha256 FROM src_zqcc_holding"
-            " WHERE raw_sha256 IS NOT NULL"):
+            " WHERE raw_sha256 IS NOT NULL" + (" AND report_period IN (%s)" % ",".join("?" * len(periods)) if periods else ""),
+            period_params if periods else ()):
         key = (str(code), str(period))
-        if key in keys:
+        if key in key_set:
             shas_by_key.setdefault(key, set()).add(str(sha))
     for code, period, sha in conn.execute(
             "SELECT fcode, report_period, raw_sha256 FROM fund_holding_bond"
-            " WHERE raw_sha256 IS NOT NULL"):
+            " WHERE raw_sha256 IS NOT NULL" + (" AND report_period IN (%s)" % ",".join("?" * len(periods)) if periods else ""),
+            period_params if periods else ()):
         key = (str(code), str(period))
-        if key in keys:
+        if key in key_set:
             shas_by_key.setdefault(key, set()).add(str(sha))
     # fetch_log 里同代码、同报告期年份的 em_zqcc / em_zqcc_year 响应也参与候选，
     # 这样「src 只剩旧响应、但库内已有更新 raw」的情况也能纠正。
@@ -194,22 +204,37 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
         "dry_run": bool(dry_run), "keys": len(keys), "codes": len(code_set),
         "scanned": 0, "mismatched": 0, "src_replaced": 0,
         "canonical_replaced": 0, "ledger_written": 0, "unresolved": 0,
-        "errors": 0, "samples": [], "unresolved_samples": [],
+        "sha_errors": 0, "errors": 0, "samples": [], "unresolved_samples": [],
+        "error_samples": [],
     }
     for idx, (code, period) in enumerate(keys):
         out["scanned"] += 1
         cands = []
         for sha in sorted(shas_by_key.get((code, period), set())):
-            blocks = _raw_blocks(conn, sha, cache)
+            try:
+                blocks = _raw_blocks(conn, sha, cache)
+            except Exception as exc:                       # noqa: BLE001
+                if "sha256_mismatch" in str(exc):
+                    out["sha_errors"] += 1
+                else:
+                    out["errors"] += 1
+                if len(out["error_samples"]) < 20:
+                    out["error_samples"].append([code, period, sha[:16], str(exc)[:120]])
+                continue
             rows = blocks.get(period) or []
             if rows:
-                cands.append((len(rows), fetched.get(sha, ""), sha, rows))
+                fetched_at = fetched.get(sha, "")
+                if as_of and fetched_at and fetched_at[:10] > str(as_of)[:10]:
+                    continue
+                cands.append((fetched_at, len(rows), sha, rows))
         if not cands:
             out["unresolved"] += 1
             if len(out["unresolved_samples"]) < 20:
                 out["unresolved_samples"].append([code, period])
             continue
-        _, fetched_at, chosen_sha, raw_rows = max(cands, key=lambda x: (x[0], x[1], x[2]))
+        # 版本选择以「当时可获得的最新抓取」为准，行数只在同一时间戳平手时
+        # 作为次级键；不能按行数最多挑选而把旧季度/旧版本当成最新披露。
+        fetched_at, _, chosen_sha, raw_rows = max(cands, key=lambda x: (x[0], x[1], x[2]))
         chosen = [(str(r.get("bond_code") or ""), str(r.get("bond_name") or ""),
                    None if r.get("pct_nav") is None else round(float(r["pct_nav"]), 6),
                    None if r.get("market_value_wan") is None else round(float(r["market_value_wan"]), 6))
@@ -248,31 +273,40 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
         if dry_run:
             continue
         observed = fetched_at or now
-        if src_bad:
-            conn.execute("DELETE FROM src_zqcc_holding WHERE code=? AND report_period=?",
-                         (code, period))
-            conn.executemany(
-                "INSERT INTO src_zqcc_holding(code, report_period, observed_at, bond_code,"
-                " bond_name, pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
-                [(code, period, observed, r[0], r[1], r[2], r[3], chosen_sha) for r in chosen])
-            out["src_replaced"] += 1
-        if src_bad or can_bad:
-            conn.execute("DELETE FROM fund_holding_bond WHERE fcode=? AND report_period=?",
-                         (code, period))
-            conn.executemany(
-                "INSERT INTO fund_holding_bond(fcode, report_period, bond_code, bond_name,"
-                " pct_nav, market_value_wan, bond_class, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
-                [(code, period, r[0], r[1], r[2], r[3], classify_bond_name(r[1], r[0]),
-                  chosen_sha) for r in chosen])
-            out["canonical_replaced"] += 1
+        conn.execute("SAVEPOINT repair_key")
         try:
+            if src_bad:
+                conn.execute("DELETE FROM src_zqcc_holding WHERE code=? AND report_period=?",
+                             (code, period))
+                conn.executemany(
+                    "INSERT INTO src_zqcc_holding(code, report_period, observed_at, bond_code,"
+                    " bond_name, pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
+                    [(code, period, observed, r[0], r[1], r[2], r[3], chosen_sha) for r in chosen])
+            if src_bad or can_bad:
+                conn.execute("DELETE FROM fund_holding_bond WHERE fcode=? AND report_period=?",
+                             (code, period))
+                conn.executemany(
+                    "INSERT INTO fund_holding_bond(fcode, report_period, bond_code, bond_name,"
+                    " pct_nav, market_value_wan, bond_class, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
+                    [(code, period, r[0], r[1], r[2], r[3], classify_bond_name(r[1], r[0]),
+                      chosen_sha) for r in chosen])
             rec = hscope.record_period(
                 conn, code, period, observed_at=observed, raw_sha256=chosen_sha,
                 now=now, source="em_zqcc", revision_reason="cross_quarter_repair")
-            if rec.get("written"):
-                out["ledger_written"] += 1
-        except Exception:                                  # noqa: BLE001
+            conn.execute("RELEASE SAVEPOINT repair_key")
+        except Exception as exc:                           # noqa: BLE001
+            conn.execute("ROLLBACK TO SAVEPOINT repair_key")
+            conn.execute("RELEASE SAVEPOINT repair_key")
             out["errors"] += 1
+            if len(out["error_samples"]) < 20:
+                out["error_samples"].append([code, period, "write", str(exc)[:120]])
+            continue
+        if src_bad:
+            out["src_replaced"] += 1
+        if src_bad or can_bad:
+            out["canonical_replaced"] += 1
+        if rec.get("written"):
+            out["ledger_written"] += 1
         if (idx + 1) % 50 == 0:
             conn.commit()
     if not dry_run:

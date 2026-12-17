@@ -231,3 +231,25 @@ sources:
     rate_qps: 1
     parser: chinabond_index
     note: 中债-新综合财富（总值）指数；公开 JSON 接口，POST form，无 token；作为债券总回报基准
+  em_fund_announcements:
+    domain: disclosure
+    method: GET
+    url: "https://api.fund.eastmoney.com/f10/JJGG"
+    encoding: utf-8
+    headers:
+      Referer: "https://fundf10.eastmoney.com/"
+    ttl_days: 1
+    rate_qps: 2
+    parser: em_fund_announcements
+    note: 基金公告列表（按 fundcode 查询，type=3 定期报告）；返回 JSON Data，含公告 ID/标题/披露日期
+  em_fund_announcement:
+    domain: disclosure
+    method: GET
+    url: "https://np-cnotice-fund.eastmoney.com/api/content/ann"
+    encoding: utf-8
+    headers:
+      Referer: "https://fund.eastmoney.com/"
+    ttl_days: 3650
+    rate_qps: 1
+    parser: em_fund_announcement
+    note: 基金公告正文（art_code + page_index）；返回 JSON data.notice_content/page_size，用于定期报告结构化证据

@@ -358,12 +358,25 @@ def collect_pzd_one(fetcher: Fetcher, code: str, business_date: str, *,
                 revision_no += 1
         payload.append((code, row["nav_date"], row["unit_nav"], row["acc_nav"], row["growth_pct"],
                         "em_pzd", res.raw_sha256, revision_no))
-    conn.executemany(
-        "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
-        " raw_sha256, revision_no) VALUES(?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(fcode, nav_date) DO UPDATE SET unit_nav=excluded.unit_nav, acc_nav=excluded.acc_nav,"
-        " growth_pct=excluded.growth_pct, nav_source=excluded.nav_source, raw_sha256=excluded.raw_sha256,"
-        " revision_no=excluded.revision_no", payload)
+    nav_cols = {r[1] for r in conn.execute("PRAGMA table_info(fund_nav_daily)")}
+    if "date_evidence" in nav_cols:
+        conn.executemany(
+            "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
+            " raw_sha256, revision_no, date_evidence) VALUES(?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(fcode, nav_date) DO UPDATE SET unit_nav=excluded.unit_nav,"
+            " acc_nav=excluded.acc_nav, growth_pct=excluded.growth_pct,"
+            " nav_source=excluded.nav_source, raw_sha256=excluded.raw_sha256,"
+            " revision_no=excluded.revision_no,"
+            " date_evidence=COALESCE(fund_nav_daily.date_evidence, excluded.date_evidence)",
+            [p + ("provider_dated",) for p in payload])
+    else:
+        conn.executemany(
+            "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
+            " raw_sha256, revision_no) VALUES(?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(fcode, nav_date) DO UPDATE SET unit_nav=excluded.unit_nav,"
+            " acc_nav=excluded.acc_nav, growth_pct=excluded.growth_pct,"
+            " nav_source=excluded.nav_source, raw_sha256=excluded.raw_sha256,"
+            " revision_no=excluded.revision_no", payload)
     if revisions:
         conn.executemany(
             "INSERT OR IGNORE INTO fund_nav_revision(fcode, nav_date, detected_at, old_unit, new_unit,"

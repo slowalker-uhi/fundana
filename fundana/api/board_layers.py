@@ -70,9 +70,11 @@ def board_layers(conn, board: str, contract: str) -> dict:
     out = {"board": board, "board_label": labels_mod.label_board(board),
            "generation": None, "run_id": None, "nav_as_of": None, "metric_as_of": None,
            "counts": {"formal": 0, "qualified": 0, "qualified_hidden": 0, "dedupe_excluded": 0,
-                      "holdings_pending": 0, "holdings_violation": 0, "near_miss": 0},
+                      "holdings_pending": 0, "holdings_violation": 0, "near_miss": 0,
+                      "research_candidates": 0},
            "formal": [], "qualified": [], "qualified_hidden": [], "dedupe_excluded": [],
            "holdings_pending": [], "holdings_violation": [], "near_miss": [],
+           "research_candidates": [], "funnel": {},
            "cap": T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
            "quota_mode": T.FORMAL_BOARD_QUOTA_MODE}
     pub = conn.execute(
@@ -127,6 +129,36 @@ def board_layers(conn, board: str, contract: str) -> dict:
     for r in rows:
         r.update(_ret_fields(r.get("metric_json")))
         r["style_label"] = labels_mod.label_style(r.get("style_code"))
+    # 筛选漏斗（仅本榜风格，从进入业绩准入层开始；L1–L5.5 明细仍由各风格
+    # 基础筛选负责）。数字直接来自本轮 screen_decision，不从页面推测。
+    layers = {}
+    for lr in rows:
+        layers[lr.get("layer_reached")] = layers.get(lr.get("layer_reached"), 0) + 1
+    if board == T.BOARD_ENHANCED:
+        admission_failed = layers.get("L6E", 0)
+        manager_blocked = layers.get("L8", 0)
+        holdings_pending_n = layers.get("L8H", 0)
+        risk_blocked_n = layers.get("L8R", 0)
+        qualified_n = layers.get("L9", 0)
+    else:
+        admission_failed = layers.get("L6C", 0)
+        manager_blocked = layers.get("L8", 0)
+        holdings_pending_n = layers.get("L8H", 0)
+        risk_blocked_n = layers.get("L8R", 0)
+        qualified_n = layers.get("L9", 0)
+    admission_passed = (manager_blocked + holdings_pending_n + risk_blocked_n + qualified_n
+                        + layers.get("L7", 0))
+    out["funnel"] = {
+        "admission_reached": admission_failed + admission_passed,
+        "admission_failed": admission_failed,
+        "admission_passed": admission_passed,
+        "dynamic_failed": layers.get("L7", 0),
+        "manager_blocked": manager_blocked,
+        "holdings_pending": holdings_pending_n,
+        "risk_blocked": risk_blocked_n,
+        "qualified": qualified_n,
+        "formal": len(picks),
+    }
     by_code = {r["fcode"]: r for r in rows}
     passed = [r for r in rows if int(r.get("passed") or 0) == 1]
 
@@ -137,6 +169,7 @@ def board_layers(conn, board: str, contract: str) -> dict:
         formal_rows.append({"fcode": code, "name": p.get("name") or r.get("name"),
                             "rank": p.get("rank"), "formal_score": p.get("formal_score"),
                             "style_code": r.get("style_code"), "style_label": r.get("style_label"),
+                            "family_id": r.get("family_id"), "company_name": r.get("company_name"),
                             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
                             "mdd_1y": r.get("mdd_1y"), "state": "formal"})
     out["formal"] = formal_rows
@@ -191,7 +224,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
     hidden_rows, dedupe_rows = [], []
     for r in fam_dedup_rows:
         item = {"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
-                "style_label": r.get("style_label"), "ret_1y_pct": r.get("ret_1y_pct"),
+                "style_label": r.get("style_label"), "family_id": r.get("family_id"),
+                "company_name": r.get("company_name"),
+                "ret_1y_pct": r.get("ret_1y_pct"),
                 "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
                 "reason_code": "family_rep_lost",
                 "reason_text": "同家族另一份额已入榜（同家族仅展示一只）",
@@ -199,7 +234,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
         dedupe_rows.append(item)
     for r in comp_dedup_rows:
         dedupe_rows.append({"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
-                            "style_label": r.get("style_label"), "ret_1y_pct": r.get("ret_1y_pct"),
+                            "style_label": r.get("style_label"), "family_id": r.get("family_id"),
+                            "company_name": r.get("company_name"),
+                            "ret_1y_pct": r.get("ret_1y_pct"),
                             "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
                             "reason_code": "company_cap",
                             "reason_text": "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
@@ -209,6 +246,7 @@ def board_layers(conn, board: str, contract: str) -> dict:
             continue
         hidden_rows.append({"fcode": r["fcode"], "name": r.get("name"),
                             "style_code": r.get("style_code"), "style_label": r.get("style_label"),
+                            "family_id": r.get("family_id"), "company_name": r.get("company_name"),
                             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
                             "mdd_1y": r.get("mdd_1y"), "reason_code": "board_cap",
                             "reason_text": (
@@ -237,6 +275,7 @@ def board_layers(conn, board: str, contract: str) -> dict:
         base = {
             "fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
             "style_label": r.get("style_label"),
+            "family_id": r.get("family_id"), "company_name": r.get("company_name"),
             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
             "mdd_1y": r.get("mdd_1y"),
             "scope": hel.get("holdings_scope") or summ.get("holdings_scope"),
@@ -298,16 +337,28 @@ def board_layers(conn, board: str, contract: str) -> dict:
             continue
         near_rows.append({"fcode": r["fcode"], "name": r.get("name"),
                           "style_code": r.get("style_code"), "style_label": r.get("style_label"),
+                          "family_id": r.get("family_id"), "company_name": r.get("company_name"),
                           "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
                           "mdd_1y": r.get("mdd_1y"), "layer_reached": layer,
                           **item, "state": "near_miss"})
     near_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["near_miss"] = near_rows
 
+    # 研究候选：正式/合格/持仓待核合并（只读研究用途，绝不改变正式成员）。
+    research = []
+    seen = set()
+    for item in list(out["qualified"]) + list(pending_rows):
+        if item["fcode"] in seen:
+            continue
+        seen.add(item["fcode"])
+        research.append({**item, "research_only": True})
+    out["research_candidates"] = research
+
     out["counts"] = {"formal": len(formal_rows), "qualified": len(out["qualified"]),
                      "qualified_hidden": len(hidden_rows),
                      "dedupe_excluded": len(dedupe_rows),
                      "holdings_pending": len(pending_rows),
                      "holdings_violation": len(violation_rows),
-                     "near_miss": len(near_rows)}
+                     "near_miss": len(near_rows),
+                     "research_candidates": len(research)}
     return out

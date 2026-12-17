@@ -733,9 +733,21 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
     rows = _period_rows(conn, fcode, ev["report_period"])
     cache: dict = {}
     classes = ev.get("classes") or {}
+    # 定期报告 5.4 债券品种分类（若已采集且完整）只用于同一报告期。
+    # 它能把“未披露部分全算未知”收紧为公告披露的实际/上界，不改变任何阈值。
+    try:
+        from .report_evidence import get_evidence as _get_report_evidence
+        report_ev = _get_report_evidence(conn, fcode, ev["report_period"])
+    except Exception:                                      # noqa: BLE001
+        report_ev = None
+    if report_ev is not None:
+        pdate = str(report_ev.get("publish_date") or "")[:10]
+        if not report_ev.get("complete") or (pdate and pdate > str(as_of)[:10]):
+            report_ev = None
     sum_pct = ev.get("sum_pct")
     ident_unknown = float(ev.get("identity_unknown_pct") or 0.0)
     full = ev.get("scope") == SCOPE_FULL
+    scope = ev.get("scope")
     pcts = sorted((float(r.get("pct") or 0.0) for r in rows), reverse=True)
     top1_bond = pcts[0] if pcts else 0.0
     top10_bond = sum(pcts[:10]) if pcts else 0.0
@@ -764,8 +776,11 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
     #   * top10：最多还有 (10 - k) 个名额，每个 ≤ 末位权重，且总量不超过未观测质量
     #     → ub = lb + min(未观测质量, (10-k) × 末位权重)。
     # 完整披露（scope=full）不套这条（不是排序表语义），保留保守上界。
-    ranked = bool(pcts)   # 披露表本身就是按权重排序的前 N 名（季报前五/半年报前十）
-    last_pct = pcts[-1] if pcts else 0.0
+    # 前五大/前十大排名语义：partial_deep 可能包含专项转债明细，不能把全部
+    # 行数当成已披露前十大；只把权重前 5 行视为排序表，其余已知行只作下界。
+    ranked = bool(pcts)
+    ranked_n = 5 if scope == SCOPE_PARTIAL_DEEP else len(pcts)
+    last_pct = pcts[ranked_n - 1] if ranked and ranked_n <= len(pcts) else 0.0
     n_disclosed = len(pcts)
 
     def _bond_bound(mode, lb):
@@ -776,7 +791,7 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
             return round(min(max_mass, lb + unknown), 4)
         if mode == "bond_top1":
             return round(min(max_mass, lb), 4)
-        extra_slots = max(0, 10 - n_disclosed) * last_pct
+        extra_slots = max(0, 10 - ranked_n) * last_pct
         return round(min(max_mass, lb + min(unknown, extra_slots)), 4)
 
     out = []
@@ -790,7 +805,21 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
                           "reason": "not_applicable_for_style"})
             out.append(entry)
             continue
-        if mode == "class":
+        report_bound = None
+        if name == "convertible" and report_ev and report_ev.get("convertible_disclosed"):
+            lb = float(report_ev.get("convertible_pct") or 0.0)
+            report_bound = lb
+            entry["class_basis"] = "report_allocation"
+            entry["evidence_source"] = "fund_report_evidence"
+        elif (name in ("credit_issuer", "credit_top3") and report_ev
+              and report_ev.get("non_rate_upper_pct") is not None):
+            if mode == "issuer":
+                lb = issuer["top1"]
+            else:
+                lb = issuer["top3"]
+            report_bound = float(report_ev.get("non_rate_upper_pct") or 0.0)
+            entry["evidence_source"] = "fund_report_evidence"
+        elif mode == "class":
             cls = classes.get(name) or {}
             lb = float(cls.get("pct") or 0.0)
             entry["class_basis"] = cls.get("basis")
@@ -802,9 +831,16 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
             lb = top1_bond
         else:
             lb = top10_bond
-        ub = _bond_bound(mode, lb) if mode in ("bond_top1", "bond_top10") else _bound(lb)
+        if report_bound is not None:
+            ub = max(lb, report_bound)
+        else:
+            ub = _bond_bound(mode, lb) if mode in ("bond_top1", "bond_top10") else _bound(lb)
         entry["known_lb"] = round(lb, 4)
         entry["upper_bound"] = ub
+        if report_bound is not None:
+            entry["report_upper_bound"] = round(report_bound, 4)
+            entry["report_announcement_id"] = report_ev.get("announcement_id")
+            entry["report_publish_date"] = report_ev.get("publish_date")
         if lb > limit + 1e-9:
             entry["verdict"] = VERDICT_VIOLATION
             entry["reason"] = "known_lower_bound_exceeds_limit"
@@ -813,9 +849,11 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
             entry["reason"] = "unbounded_unknown_mass"
         elif ub <= limit + 1e-9:
             exact = (full and ident_unknown <= 1e-9 and unobserved is not None
-                     and unobserved <= 1e-9)
+                     and unobserved <= 1e-9 and report_bound is None)
             entry["verdict"] = VERDICT_PASS if exact else VERDICT_LIMITED
-            entry["reason"] = None if exact else "limited_disclosure_bound_satisfied"
+            entry["reason"] = None if exact else (
+                "report_allocation_bound_satisfied" if report_bound is not None
+                else "limited_disclosure_bound_satisfied")
         else:
             entry["verdict"] = VERDICT_UNKNOWN
             entry["reason"] = "unknown_mass_may_exceed_limit"
@@ -843,6 +881,13 @@ def evaluate_constraints(conn, fcode: str, as_of: str, *, kind=None,
             "constraints": out, "state": state,
             "version": ev.get("version"), "version_state": ev.get("version_state"),
             "available_at": ev.get("available_at"),
+            "report_evidence": ({"announcement_id": report_ev.get("announcement_id"),
+                                 "publish_date": report_ev.get("publish_date"),
+                                 "bond_total_pct": report_ev.get("bond_total_pct"),
+                                 "non_rate_upper_pct": report_ev.get("non_rate_upper_pct"),
+                                 "convertible_pct": report_ev.get("convertible_pct"),
+                                 "convertible_disclosed": bool(report_ev.get("convertible_disclosed"))}
+                                if report_ev else None),
             "detail": ev}
 
 
@@ -926,7 +971,7 @@ def eligibility(conn, fcode: str, as_of: str, *, kind=None, bond_alloc_pct=None,
         "constraint_evidence": {k: ce.get(k) for k in
                                 ("unobserved_pct", "identity_unknown_pct", "issuer",
                                  "top1_bond_pct", "top10_bond_pct", "bond_alloc_pct",
-                                 "sum_pct", "scope")},
+                                 "sum_pct", "scope", "report_evidence")},
     }
 
 
