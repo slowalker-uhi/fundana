@@ -1,0 +1,87 @@
+[
+  {
+    "check": "health_1_7_0",
+    "pass": true,
+    "detail": "1.7.0"
+  },
+  {
+    "check": "layers_consistent",
+    "pass": true,
+    "detail": "{\"stable\":{\"formal\":11,\"qualified\":11,\"qualified_hidden\":0,\"dedupe_excluded\":3,\"holdings_pending\":103,\"holdings_violation\":2,\"near_miss\":593,\"research_candidates\":114},\"enhanced\":{\"formal\":2,\"qualified\":2,\"qualified_hidden\":0,\"dedupe_excluded\":0,\"holdings_pending\":13,\"holdings_violation\":0,\"near_miss\":65,\"research_candidates\":15},\"gen\":109}"
+  },
+  {
+    "check": "funnel_present",
+    "pass": true,
+    "detail": "{\"stable\":{\"admission_reached\":2212,\"admission_failed\":2035,\"admission_passed\":177,\"dynamic_failed\":24,\"manager_blocked\":34,\"holdings_pending\":104,\"risk_blocked\":1,\"qualified\":14,\"formal\":11},\"enhanced\":{\"admission_reached\":878,\"admission_failed\":856,\"admission_passed\":22,\"dynamic_failed\":0,\"manager_blocked\":7,\"holdings_pending\":13,\"risk_blocked\":0,\"qualified\":2,\"formal\":2}}"
+  },
+  {
+    "check": "research_candidates_present",
+    "pass": true,
+    "detail": "{\"stable\":114,\"enhanced\":15}"
+  },
+  {
+    "check": "report_evidence_010803",
+    "pass": true,
+    "detail": "{\"unobserved_pct\":48.66,\"identity_unknown_pct\":0,\"issuer\":{\"top1\":0,\"top3\":0,\"known_mass\":0,\"issuers\":0},\"top1_bond_pct\":12.26,\"top10_bond_pct\":45.41,\"bond_alloc_pct\":94.07,\"sum_pct\":45.41,\"scope\":\"top5\",\"report_evidence\":{\"announcement_id\":\"AN202610271830983978\",\"publish_date\":\"2026-10-27\",\"bond_total_pct\":94.07,\"non_rate_upper_pct\":10.02,\"convertible_pct\":0,\"convertible_disclosed\":true}}"
+  },
+  {
+    "check": "report_evidence_003167",
+    "pass": true,
+    "detail": "{\"unobserved_pct\":36.82,\"identity_unknown_pct\":0,\"issuer\":{\"top1\":0,\"top3\":0,\"known_mass\":0,\"issuers\":0},\"top1_bond_pct\":19.68,\"top10_bond_pct\":61.86,\"bond_alloc_pct\":99.95,\"sum_pct\":63.13,\"scope\":\"partial_deep\",\"report_evidence\":{\"announcement_id\":\"AN202610271830982375\",\"publish_date\":\"2026-10-27\",\"bond_total_pct\":99.95,\"non_rate_upper_pct\":7.23,\"convertible_pct\":4.04,\"convertible_disclosed\":true}}"
+  },
+  {
+    "check": "stable_research_layer_button",
+    "pass": true,
+    "detail": "[\"正式入选 11\",\"全部合格候选 11\",\"研究候选 114\",\"持仓待核 103\",\"持仓超限 2\",\"接近门槛 593\"]"
+  },
+  {
+    "check": "stable_formal_table_first",
+    "pass": true,
+    "detail": "{\"rows\":11,\"rowTop\":440.203125,\"changesTop\":1003.46875}"
+  },
+  {
+    "check": "stable_research_layer",
+    "pass": true,
+    "detail": "{\"rows\":50,\"meta\":\"共 114 条 · 第 1–50 条 · 第 109 版 · 数据日 2026-12-16 · 指标日 2026-12-16\",\"text\":\"研究候选（非正式推荐） 114 只 · 第 1–50 条 · 第 109 版 · 数据日 2026-12-16 · 候选分层是研究视图，不改变正式榜成员\\n基金\\t风格\\t近1年\\t最大回撤\\t状态 / 原因\\t操作\\n博时悦楚纯债债券C\\n019161\\n\\t利率债\\t+3.92%\\t0.43%\\t正式入选 #1\\t对比 ☆\\n汇添富利率债\\n472007\\n\\t利率债\\t+2.97%\\t0.14%\\t正式入选 #2\\t对比 ★\\n国寿安保\",\"hash\":\"#/rankings?board=bond_stable&sort=rank&order=asc&layer=research\"}"
+  },
+  {
+    "check": "layer_search_filters_rows",
+    "pass": true,
+    "detail": "{\"rows\":1,\"text\":\"持仓待核 1 只 · 第 1–1 条 · 第 109 版 · 数据日 2026-12-16 · 候选分层是研究视图，不改变正式榜成员\\n基金\\t风格\\t近1年\\t最大回撤\\t状态 / 原因\\t操作\\n摩根瑞享纯债债券A\\n016210\\n\\t纯债（综合）\\t+5.35%\\t0.56%\\t持仓待核\\n持仓证据不足，待核：可转债敞口、信用债发行人集中度、信用债前三发行人集中度\\n披露范围 top5 · 有效覆盖 21.4% · 2026Q3\\n\\t对比 ☆\"}"
+  },
+  {
+    "check": "enhanced_formal_or_explainer_truthful",
+    "pass": true,
+    "detail": "{\"formal\":2,\"bar\":[\"正式入选 2\",\"全部合格候选 2\",\"研究候选 15\",\"持仓待核 13\",\"接近门槛 65\"],\"body\":\"#\\t比\\t\\t基金\\t风格\\t近3月收益i\\t近1年收益i\\t1年最大回撤i\\t风险\\t1年持有成本i\\t可申购\\n1\\t\\t☆\\t010803 天弘庆享债券A\\t二级债基（增强）\\t+1.10%\\t+3.46%\\t0.35%\\t通过\\t0.46%\\t可申购\\n2\\t\\t☆\\t003167 前海开源鼎瑞债券A\\t二级债基（增强）\\t+0.50%\\t+2.90%\\t0.59%\\t通过\\t0.48%\\t可申购\\n\\n当前视图显示 11 / 共 41 列（核心 10 列＋操作列；其余列用「列」下拉展开，不删除任何列）；收益口径：区间收益（区间累计，未年化；Sharpe/Sortino/Calmar 与回撤不受影响）；点表头可排序；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；3/5 年覆盖 <90% 以灰色显示，表示该窗口不完整；份额规模是当前份额，不是家族汇总；“不可比”指摊余成本定开、零风险净值、稀疏或过期净值，这类曲线不参与分位排序；“风险”来自独立风险门，拦截表示已退出正式榜，关注/未知只提示、不改变收益分。\"}"
+  },
+  {
+    "check": "enhanced_pending_layer",
+    "pass": true,
+    "detail": "{\"rows\":13,\"text\":\"持仓待核 13 只 · 第 1–13 条 · 第 109 版 · 数据日 2026-12-16 · 候选分层是研究视图，不改变正式榜成员\\n基金\\t风格\\t近1年\\t最大回撤\\t状态 / 原因\\t操作\\n新华增怡债券A\\n519162\\n\\t二级债基（增强）\\t+6.13%\\t6.67%\\t持仓待核\\n持仓证据不足，待核：可转债敞口、信用债发行人集中度\\n披露范围 top10 · 有效覆盖 16.0% · 2026Q3\\n\\t对比 ☆\\n泰康裕泰债券A\\n006207\\n\\t二级债基（增强）\\t+5.69%\\t1.58%\",\"hash\":\"#/rankin"
+  },
+  {
+    "check": "fund_010803_evidence_card",
+    "pass": true,
+    "detail": "Fund-ANA\n债券型基金研究台\n基金榜单\n我的自选\n基金对比\n研究与系统\n▾\n债券型-混合二级 · 天弘基金\n天弘庆享债券A\n010803\n天弘庆享债券型发起式证券投资基金\n二级债基（增强）\n结构化证据确认\n可申购\n增强债榜 #1\n☆\n1.0123\n最新净值 2026-12-16 · -0.12%\n+3.46%\n近一年累计（未年化）\n0.35%\n近一年最大回撤\n2026-12-16\n当前指标日（指标 ≤ 该日）\n成立日 2020-12-30 · 净值 2020-12-30→2026-12-16 · 费率 0.40 % · 限大额\n当前指标截至\n2026-12-16\n指标日 ≤ 该日；与最新净值日分开显示\n持有条件\n限大额 · 起购 10.00 元 · 申购费 0.06%\n申购状态 / 起购金额 / 申购费，以最新申赎快照为准\n当前风险状态\n有限披露，适用约束证据满足（convertib"
+  },
+  {
+    "check": "report_page_visible",
+    "pass": true,
+    "detail": "Fund-ANA\n债券型基金研究台\n基金榜单\n我的自选\n基金对比\n研究与系统\n▾\n发布报告\n\ngeneration 109 · 0f64cdefb7774863adf13ba38dffb938\n\n每日业务更新报告（2026-12-17）\n下载当日报告 md\n\n更新状态：正式榜单已更新 · 报告类型：正式榜单已更新 · 修订 r8 · 生成于 2026-12-17T11:07:06\n\n最新可靠净值日\n2026-12-16\n7,902 只（"
+  },
+  {
+    "check": "report_due_evidence_mix_visible",
+    "pass": true,
+    "detail": "{\"mix\":{\"legacy\":0,\"missing\":144,\"proven\":7785,\"unproven\":10},\"snippet\":\"证据构成：已验证 7,785 · 历史兼容 0 · 未证 10 · 缺行 144\",\"md_snippet\":\"证据构成 已证 7785 · 历史兼容 0 · 未证 10 · 缺行 144\"}"
+  },
+  {
+    "check": "mobile_no_overflow",
+    "pass": true,
+    "detail": "{\"overflow\":false,\"bar\":\"候选分层\\n正式入选 11\\n全部合格候选 11\\n研究候选 114\\n持仓待核 103\\n持仓超限 2\\n接近门槛 593\\n研究候选只读展示，不改变正式榜成员\"}"
+  },
+  {
+    "check": "no_page_errors",
+    "pass": true,
+    "detail": "[]"
+  }
+]

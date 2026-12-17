@@ -5,8 +5,8 @@
 > 本系统**不预测收益、不构成投资建议**。所有榜单都带证据等级与数据可信度，未通过前瞻验证的策略只标为研究/观察。
 
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-2,112%20passed-brightgreen)](#测试与验证)
-[![schema](https://img.shields.io/badge/schema-0081-blue)](#架构与目录)
+[![tests](https://img.shields.io/badge/tests-2,215%20passed-brightgreen)](#测试与验证)
+[![schema](https://img.shields.io/badge/schema-0082-blue)](#架构与目录)
 [![image](https://img.shields.io/badge/image-fundana%3A1.7.0-informational)](#维护升级与恢复)
 
 ---
@@ -61,8 +61,8 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 - 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
   影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
-**当前生产（2026-12-17 09:40 +08:00，fundana:1.6.0，镜像 sha256:a5dbbbd6…，GIT_SHA 96e566a）**：
-正式榜单为 generation **106**（`2b9a08ee…`，nav/metric 2026-12-16，冻结公式 `fundana-risk-2026.12.6`；稳健榜正式 **11** 只、持仓待核 102、持仓超限 2、接近门槛 594；增强榜正式 0 只、持仓待核 15、接近门槛 64；双榜独立展示上限各 50）。12-16 严格到期覆盖 **7,785/7,998=97.3368%**、全量 **7,900/8,756=90.2238%**，已通过全部门禁；09:12 daily 目标日补采 53 只日频债券 ETF 并发布 Gen105，09:35 修复 9 只新增风险候选的持仓后重跑发布 Gen106。持仓跨季度污染已修复：146 只风险候选、186 个报告期键重建，010803 2026Q3 从 9 行 65.63% 恢复为原始披露 5 行 45.41%，增强榜因此如实为 0 只；详情/分层页已分离持仓待核与持仓超限，榜单主表移到变化中心之前，切榜 URL 与分层 CSV 导出已修复。恢复点 `backups/20261217T083733-pre-1.6.0`（valid/protected/含 raw）；CI 见 `audit/deliverables/stage631/`。PENDING：增强榜持仓证据扩展（需合同/完整持仓来源）、其余基金全量历史持仓巡检、公告级分红事件、11-17 其余缺口、新契约 forward cohort、策略 IC/DSR。
+**当前生产（2026-12-17 11:20 +08:00，fundana:1.7.0，镜像 sha256:c1911a1a…，GIT_SHA 39c08e0）**：
+正式榜单为 generation **109**（`0f64cdef…`，nav/metric 2026-12-16，冻结公式 `fundana-risk-2026.12.6`；稳健榜正式 **11** 只、研究候选 114、持仓待核 103、持仓超限 2、接近门槛 593；增强榜正式 **2** 只（010803、003167）、研究候选 15、持仓待核 13、接近门槛 65；双榜独立展示上限各 50）。12-16 严格到期覆盖 **7,785/7,998=97.3368%**、全量 **7,900/8,756=90.2238%**，到期证据构成已证 7,785 / 历史兼容 0 / 未证 10 / 缺行 144，已通过全部门禁；11:00 daily 正常门禁发布 Gen109，日报 `20261217T110002-daily-652e87#r8`。2026Q3 全量持仓修复扫描 7,897 键、修复 3,135 键、unresolved=0、复跑 mismatched=0（010803 2026Q3 保持原始披露 5 行 45.41%）；定期报告债券分类证据 15 只增强候选/010803 中 10 只完整（含 010803 债券合计 94.07、政策性金融债 62.60、可转债 0、非利率上界 10.02；003167 非利率上界 7.23），5 只解析不完整显式标 `complete=0`；2026-12-16 净值 7,902 行日期证据 NULL=0。榜单新增「研究候选」分层、搜索/去重/排序/分页与真实筛选漏斗，详情新增持仓风险证据卡，日报展示证据构成。恢复点 `backups/20261217T100023-pre-1.7.0`（valid/protected/含 raw）；CI 见 `audit/deliverables/stage632/`。PENDING：稳健待核 103 只的完整持仓/合同级来源、剩余历史报告期巡检、公告级分红事件、11-17 其余缺口、新契约 forward cohort、策略 IC/DSR（研究实验仅 RESEARCH_ONLY）。
 
 ## 4. 快速开始
 
@@ -181,7 +181,7 @@ fundana/
 ├── guards.py                      迁移与重大写入的技术前置守卫（F-80）
 ├── runcontext.py                  运行上下文（不可变，绑定证据）
 ├── api/server.py                  HTTP API + 静态前端
-├── migrations/                    81 个有序迁移（schema 0081）
+├── migrations/                    82 个有序迁移（schema 0082）
 └── web/                           原生 JS 前端（无构建步骤）
 deploy/docker/                     Dockerfile / entrypoint / scheduler / healthcheck
 audit/deliverables/stageNNN/ 每轮一个交付文件夹：五份固定报告 + 截图 ZIP + README 索引

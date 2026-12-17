@@ -19,8 +19,10 @@ Stage 6.32：全量持仓污染治理、定期报告债券分类证据、持仓�
 - 研究实验：`audit/2026-12-api-audit/stage632/strategy_ablation.py` 提供当前截面消融（A 稳健综合分重复约束、B 增强严格七项边际价值），明确标记 RESEARCH_ONLY；未改正式阈值。
 
 ### 验证
-- 本地：`tests/test_stage632.py` 4 项、相关持仓/分层测试通过；全量测试与 CI 结果待生产验证后回填。
-- 生产验收：待部署后回填（`audit/ui/stage632/deployed/`）。
+- 本地全量：`python -m unittest discover -s tests -t .` → **2,215 tests OK（skipped=13，307.2s）**；`tests/test_stage632.py` 6 项（报告分类解析、raw SHA 校验、`decide` 证据构成透传、日报覆盖证据读取）与相关覆盖/持仓测试通过。
+- CI：`49965092592`（部署提交 `39c08e0`）backend / frontend-static-verified / browser 全部 success；artifact `browser-artifacts` sha256 `077fc019…`。
+- 生产（`fundana:1.7.0`，image `sha256:c1911a1a…`，迁移 0082）：2026Q3 全量持仓修复 `20261217T103825-holdings-repair-6de646` 扫描 7,897 键、修复 3,135 键、unresolved=0、sha_errors=0；复跑 dry-run `mismatched=0`（20 个缺失 raw sha 版本被跳过，所有键均有可用版本，quarantine 0）。定期报告证据 15 只增强 L8H 候选/010803：10 只 `complete=1`（含 010803 债券合计 94.07、政策性金融债 62.60、可转债 0、非利率上界 10.02；003167 非利率上界 7.23），5 只解析不完整显式 `complete=0`。净值日期证据修复后 2026-12-16 共 7,902 行、`date_evidence` NULL=0（provider_dated 1,629 / change 6,263 / flat_unproven 10）。11:00 daily 正常门禁发布 **Gen109** `0f64cdef…`（`20261217T110543-screen-d5bbc0`），稳健正式 11 / 研究候选 114，增强正式 2（010803、003167）/ 持仓待核 13；日报 `20261217T110002-daily-652e87#r8` 显示证据构成（已证 7,785 / 历史兼容 0 / 未证 10 / 缺行 144）。
+- 生产页面验收：`audit/ui/stage632/deployed/` 17/17 checks、8 张 1440/390 截图、0 pageerror。
 
 ## [1.6.0] - 2026-12-17
 

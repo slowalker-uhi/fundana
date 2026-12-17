@@ -110,13 +110,13 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
   await go(p, '/report');
   await sleep(500);
   const rtext = await p.locator('body').innerText();
-  const rmd = await api(p, '/api/v1/report/daily?format=md');
-  const rmdText = typeof rmd === 'string' ? rmd : JSON.stringify(rmd);
+  const rmdResp = await p.request.get(BASE + '/api/v1/report/daily?format=md');
+  const rmdText = await rmdResp.text();
   const mix = ((facts.report || {}).facts || {}).coverage ? facts.report.facts.coverage.due_evidence_mix : null;
   chk('report_page_visible', /日报|数据.*报告|正式榜单/.test(rtext) && /generation\s*109/.test(rtext), rtext.slice(0, 220));
   chk('report_due_evidence_mix_visible', !!mix && mix.proven > 0 &&
       /证据构成/.test(rtext) && /已验证\s*7,785/.test(rtext) && /缺行\s*144/.test(rtext) &&
-      new RegExp('已验证\\s*' + mix.proven).test(rmdText) && new RegExp('缺行\\s*' + mix.missing).test(rmdText),
+      new RegExp('已证\\s*' + mix.proven).test(rmdText) && new RegExp('缺行\\s*' + mix.missing).test(rmdText),
       JSON.stringify({ mix, snippet: (rtext.match(/证据构成[^\n]{0,90}/) || [''])[0],
         md_snippet: (rmdText.match(/证据构成[^\n]{0,90}/) || [''])[0] }));
   await shot(p, 'report-daily-1440.png', { route: '#/report', viewport: '1440x900', scenario: '日报与覆盖证据' });

@@ -1,0 +1,76 @@
+{
+  "screenshots": [
+    {
+      "file": "rankings-stable-formal-1440.png",
+      "bytes": 156701,
+      "sha256": "0135e2e78701ac5071ab331613bcc368675828ed74fd4b996ae240926bd99d2f",
+      "captured_at": "2026-12-17T03:14:17.535Z",
+      "route": "#/rankings?board=bond_stable",
+      "viewport": "1440x900",
+      "scenario": "稳健榜：正式榜与筛选分层"
+    },
+    {
+      "file": "rankings-stable-research-1440.png",
+      "bytes": 124701,
+      "sha256": "8becaf8b14a15dfbd91e4dae070d40f67692f1e92b13359224169d024dba9051",
+      "captured_at": "2026-12-17T03:14:18.753Z",
+      "route": "#/rankings?board=bond_stable&layer=research",
+      "viewport": "1440x900",
+      "scenario": "稳健榜研究候选（含合格与持仓待核）"
+    },
+    {
+      "file": "rankings-stable-pending-search-1440.png",
+      "bytes": 80515,
+      "sha256": "abc49c6b8a64378cc71d71e2f0c76b6c801ae79dc2af515e60ec769eeb622a93",
+      "captured_at": "2026-12-17T03:14:19.850Z",
+      "route": "#/rankings?board=bond_stable&layer=pending&q=016210",
+      "viewport": "1440x900",
+      "scenario": "分层搜索 016210 生效（1 行）"
+    },
+    {
+      "file": "rankings-enhanced-formal-1440.png",
+      "bytes": 118419,
+      "sha256": "2ef2b0fac47c9838482a948d798797c0426e9f266bdaf446cbe206857c6a3efc",
+      "captured_at": "2026-12-17T03:14:21.331Z",
+      "route": "#/rankings?board=bond_enhanced",
+      "viewport": "1440x900",
+      "scenario": "增强榜正式成员与筛选分层"
+    },
+    {
+      "file": "rankings-enhanced-pending-1440.png",
+      "bytes": 137690,
+      "sha256": "2e6265a432f87b9064607988c27b3568808645cbe828e032b8983b6e793193cd",
+      "captured_at": "2026-12-17T03:14:21.965Z",
+      "route": "#/rankings?board=bond_enhanced&layer=pending",
+      "viewport": "1440x900",
+      "scenario": "增强榜持仓待核"
+    },
+    {
+      "file": "fund-010803-evidence-1440.png",
+      "bytes": 203186,
+      "sha256": "8ec4a7f3481a0e9a2c9a66bb110e73b4bfe20a83460fd283f439566a44bc1f53",
+      "captured_at": "2026-12-17T03:14:23.288Z",
+      "route": "#/fund/010803",
+      "viewport": "1440x900",
+      "scenario": "010803 持仓风险证据与定期报告分类证据"
+    },
+    {
+      "file": "report-daily-1440.png",
+      "bytes": 129674,
+      "sha256": "9c117a764fa5e7753dca3957e9e68b86f1676306ef032910d1bc18c3f6b79792",
+      "captured_at": "2026-12-17T03:14:24.591Z",
+      "route": "#/report",
+      "viewport": "1440x900",
+      "scenario": "日报与覆盖证据"
+    },
+    {
+      "file": "rankings-mobile-390.png",
+      "bytes": 62695,
+      "sha256": "2b1e637fe39738f87ee8b8447d127f8942351479335b99cec7d47a05adb40151",
+      "captured_at": "2026-12-17T03:14:25.889Z",
+      "route": "#/rankings?board=bond_stable&layer=research",
+      "viewport": "390x844",
+      "scenario": "移动端 390 研究候选分层"
+    }
+  ]
+}

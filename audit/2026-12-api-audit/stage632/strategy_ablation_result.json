@@ -1,0 +1,81 @@
+{
+  "generation": 109,
+  "run_id": "20261217T110543-screen-d5bbc0",
+  "baseline": {
+    "generation": 109,
+    "run_id": "20261217T110543-screen-d5bbc0",
+    "by_style": {
+      "stable": {
+        "bond_credit": 437,
+        "bond_index": 747,
+        "bond_pure": 3265,
+        "bond_rate": 365,
+        "bond_short": 1042
+      },
+      "enhanced": {
+        "bond_convertible": 608,
+        "bond_primary_enhanced": 568,
+        "bond_secondary_enhanced": 1702
+      }
+    },
+    "by_layer": {
+      "stable": {
+        "L1": 1004,
+        "L2": 1143,
+        "L3": 176,
+        "L4": 0,
+        "L5": 1311,
+        "L5.5": 10,
+        "L6C": 2035,
+        "L6E": 0,
+        "L7": 24,
+        "L8": 34,
+        "L8H": 104,
+        "L8R": 1,
+        "L9": 14
+      },
+      "enhanced": {
+        "L1": 807,
+        "L2": 202,
+        "L3": 261,
+        "L4": 0,
+        "L5": 686,
+        "L5.5": 44,
+        "L6C": 0,
+        "L6E": 856,
+        "L7": 0,
+        "L8": 7,
+        "L8H": 13,
+        "L8R": 0,
+        "L9": 2
+      }
+    }
+  },
+  "experiment_a": {
+    "fixed_composite_only_fail": 407,
+    "would_still_fail_dynamic": 407,
+    "would_pass_dynamic": 0,
+    "composite_60_62": 18,
+    "composite_lt_55": 307,
+    "note": "仅当前截面；未重新运行风险门与发布"
+  },
+  "experiment_b": {
+    "strict_overlay_only_fail": 56,
+    "strict_value": {
+      "3": 28,
+      "4": 26,
+      "2": 2
+    },
+    "would_pass_if_min_4": 26,
+    "would_pass_if_off": 56,
+    "downstream_not_reevaluated": true,
+    "note": "仅按外层检查判断；未把结果视为正式资格"
+  },
+  "validation": {
+    "scope": "current_snapshot_only",
+    "ic_ci": null,
+    "dsr": null,
+    "status": "RESEARCH_ONLY",
+    "note": "历史滚动样本外、IC 置信区间与 DSR 尚未完成"
+  }
+}
