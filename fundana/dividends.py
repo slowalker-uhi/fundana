@@ -215,7 +215,7 @@ def collect_for_codes(cfg, conn, codes: list[str], *, run_id: str | None = None,
                 out["failures"]["parse_failed"] = out["failures"].get("parse_failed", 0) + 1
                 continue
             rows = [r for r in fetched_rows if parse_amounts(r) is not None]
-            notes = dividend_notices(fetcher, code) if (verify_notice and rows) else []
+            notices = dividend_notices(fetcher, code) if (verify_notice and rows) else []
             out["ok"] += 1
             seen_ex = set()
             for row in rows:
