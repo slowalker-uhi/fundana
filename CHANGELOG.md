@@ -6,6 +6,23 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.6.0] - 2026-12-17
+
+Stage 6.31：持仓跨季度污染修复、债券分类纠正、目标日 ETF 补采、Gen105/106 正式发布（12.6 + 独立名额）与榜单真实性/布局修正。
+
+### Added / Fixed
+- 持仓跨季度污染：`collect_zqcc_one`/`collect_zqcc_year` 改为整期替换；`fuse.style` 重写 canonical 前先删除该期旧行；新增 `holdings-repair --from-raw`（校验 raw SHA256，按报告期重建 `src_zqcc_holding` / `fund_holding_bond` / 披露版本台账），不重新请求、不猜测数据。修复 146 只风险候选、186 个报告期键：80 个 src 期被整期替换、186 个 canonical 期重写、185 条 `cross_quarter_repair` 版本；010803 2026Q3 从 9 行 65.63% 恢复为原始披露 5 行 45.41%。
+- 债券分类：`classify_bond_name` 先认名称（国开/农发/国债、二级资本债/永续债、转债），代码前缀仅用于六位交易所代码；修复 110209（11国开09）被误判可转债、132380049 等九位银行间代码被误判可转债；014257/015771 由 `bond_convertible` 纠正为 `bond_pure`。
+- 目标日缺口补采：`plan_gaps` 支持 `prefer_etf`，目标日优先 53 只日频债券 ETF；`gap_recovery_batch` 40→80、`round_cap` 100→120。09:12 daily 补采 53 只 ETF 净值，12-16 严格到期覆盖 7,785/7,998=97.3368%、全量 7,900/8,756=90.2238%，正式发布 Gen105（随后 Gen106 为修复 9 只新增风险候选的持仓重跑）。
+- 榜单分层：`board_layers` 从已发布版本 `publication_gate` 读取冻结的配额模式（Gen104 coupled 不再冒充独立 50 只）；`holdings_violation` 与 `holdings_pending` 分离（017509、002807 等已知超限不再显示为待核）；前端新增「持仓超限」分层、切榜 URL 同步、候选分层 CSV 导出、榜单主表上移到变化中心之前；增强榜 0 只时如实显示 0 与 15 只持仓待核/64 只接近门槛。
+- 正式发布 Gen105（`a81f7024…`）→ Gen106（`2b9a08ee…`）：冻结 `fundana-risk-2026.12.6`、nav/metric 2026-12-16、双榜独立名额（各 50）；稳健榜正式 **11** 只、合格未展示 0、持仓待核 102、持仓超限 2、接近门槛 594；增强榜正式 0 只（010803 修复后证据不足，15 只持仓待核、64 只接近门槛）。
+
+### 验证
+- CI `49945012106`/`49943763163` 失败原因仅为 CHANGELOG 顶版本仍为 1.5.0（`test_changelog_top_version_matches`）；补齐本节后重新推送验证。
+- 本地：`tests/test_stage631.py` 3 项通过；相关持仓测试 55 项通过。
+- 生产验收：`audit/ui/stage631/deployed/` 19/19 checks、8 张截图、0 pageerror；覆盖 Gen106/12.6/独立名额、稳健 11 只、增强 0 只、持仓超限分层、主表首屏、切榜 URL、移动端无溢出。
+- 恢复点：`backups/20261217T083733-pre-1.6.0`（valid/protected/含 raw，10,750,992,665 字节，recovery_point `2182752883f34ae6d2799f60ffa16182`）。
+
 ## [1.5.0] - 2026-12-17
 
 Stage 6.30：榜单候选分层与双榜独立名额、持仓待核与接近门槛可见、收益尖峰脏行修复、自然日更恢复。

@@ -1,0 +1,20 @@
+{
+  "stage": "6.31",
+  "version": "1.6.0",
+  "deploy_commit": "96e566a40e2ff58b996350e52d29206fa6037361",
+  "local": {
+    "targeted": {"command": "python -m unittest tests.test_release_version tests.test_stage631 tests.test_stage630 tests.test_stage618_holdings tests.test_stage622_holdings_constraints tests.test_stage622_holdings_review tests.test_stage623_holdings_math tests.test_stage611_holdings",
+                 "tests": 61, "result": "OK"},
+    "new_tests": {"file": "tests/test_stage631.py", "cases": 3,
+                  "names": ["test_classify_bond_name_prefers_name_over_code_prefix",
+                            "test_parse_zqcc_blocks_keep_period_rows_separate",
+                            "test_repair_from_raw_replaces_contaminated_period_and_ledger"]}
+  },
+  "ci": {
+    "history": {"49945012106": "failure: test_changelog_top_version_matches (1.5.0 != 1.6.0)",
+                "49943763163": "failure: test_changelog_top_version_matches"},
+    "fixed_commit": "pending after CHANGELOG 1.6.0 push"
+  },
+  "production": {"checks": 19, "passed": 19, "failed": 0, "page_errors": 0, "screenshots": 8,
+                  "evidence": "audit/ui/stage631/deployed/checks.json"}
+}
