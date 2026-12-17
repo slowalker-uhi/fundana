@@ -18,8 +18,12 @@ from typing import Any, Iterable
 from . import collect as collect_mod
 from .fuse.style import classify_bond_name
 from .fetch.http import Fetcher
+from .fetch import parsers
+from . import db as db_mod
+from . import holdings_evidence as hscope
 
-__all__ = ["contaminated_codes", "rewrite_canonical", "repair_codes"]
+__all__ = ["contaminated_codes", "rewrite_canonical", "repair_codes",
+           "repair_from_raw"]
 
 
 def contaminated_codes(conn, *, period: str = "2026Q3", limit: int | None = None) -> list[str]:
@@ -89,4 +93,179 @@ def repair_codes(cfg, conn, codes: list[str], *, year: int, fetcher: Fetcher | N
     finally:
         if own and getattr(fetcher, "session", None) is not None:
             fetcher.session.close()
+    return out
+
+
+def _decode_raw(raw: bytes) -> str:
+    for enc in ("utf-8-sig", "utf-8", "gb18030"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
+def _raw_blocks(conn, sha: str, cache: dict) -> dict[str, list[dict[str, Any]]]:
+    if sha in cache:
+        return cache[sha]
+    out: dict[str, list[dict[str, Any]]] = {}
+    try:
+        text = _decode_raw(db_mod.get_raw(conn, sha))
+        parsed = parsers.parse_zqcc(text)
+        for block in parsed.get("blocks") or []:
+            period = str(block.get("period") or "")
+            rows = block.get("rows") or []
+            if period and rows and len(rows) >= len(out.get(period) or []):
+                out[period] = rows
+    except Exception:                                      # noqa: BLE001
+        out = {}
+    cache[sha] = out
+    return out
+
+
+def repair_from_raw(conn, codes: list[str] | None = None, *,
+                    periods: list[str] | None = None, dry_run: bool = False,
+                    limit: int | None = None) -> dict[str, Any]:
+    """用已验证的原始持仓响应重建 src / canonical / 披露台账。
+
+    背景：历史采集只做 UPSERT，供应商删行后旧季度行会残留在当期；修复不
+    重新请求、不猜测数据，只读取 raw_object（SHA256 可核对）中该报告期的
+    分块，按「行数最多、其次抓取时间最新」选版本，整期替换并追加披露版本。
+    同一函数也用于验证：dry_run 只扫描不写库。
+    """
+    now = db_mod.now_iso()
+    src_keys = {(str(r[0]), str(r[1])) for r in conn.execute(
+        "SELECT DISTINCT code, report_period FROM src_zqcc_holding")}
+    can_keys = {(str(r[0]), str(r[1])) for r in conn.execute(
+        "SELECT DISTINCT fcode, report_period FROM fund_holding_bond")}
+    keys = sorted(src_keys | can_keys)
+    if codes:
+        wanted = {str(c) for c in codes}
+        keys = [k for k in keys if k[0] in wanted]
+    if periods:
+        wanted_p = {str(p) for p in periods}
+        keys = [k for k in keys if k[1] in wanted_p]
+    if limit is not None:
+        keys = keys[:int(limit)]
+    code_set = {k[0] for k in keys}
+    keys_by_code: dict[str, list[tuple[str, str]]] = {}
+    for k in keys:
+        keys_by_code.setdefault(k[0], []).append(k)
+    shas_by_key: dict[tuple[str, str], set[str]] = {}
+    for code, period, sha in conn.execute(
+            "SELECT code, report_period, raw_sha256 FROM src_zqcc_holding"
+            " WHERE raw_sha256 IS NOT NULL"):
+        key = (str(code), str(period))
+        if key in keys:
+            shas_by_key.setdefault(key, set()).add(str(sha))
+    for code, period, sha in conn.execute(
+            "SELECT fcode, report_period, raw_sha256 FROM fund_holding_bond"
+            " WHERE raw_sha256 IS NOT NULL"):
+        key = (str(code), str(period))
+        if key in keys:
+            shas_by_key.setdefault(key, set()).add(str(sha))
+    # fetch_log 里同代码的全部 em_zqcc / em_zqcc_year 响应也参与候选，
+    # 这样「src 只剩旧响应、但库内已有更新 raw」的情况也能纠正。
+    for key_text, sha in conn.execute(
+            "SELECT key, raw_sha256 FROM fetch_log WHERE source_id IN"
+            " ('em_zqcc','em_zqcc_year') AND business_ok=1 AND raw_sha256 IS NOT NULL"):
+        code = str(key_text or "").split(":", 1)[0]
+        for k in keys_by_code.get(code, ()):
+            shas_by_key.setdefault(k, set()).add(str(sha))
+    all_shas = sorted({s for ss in shas_by_key.values() for s in ss})
+    fetched: dict[str, str] = {}
+    for i in range(0, len(all_shas), 400):
+        chunk = all_shas[i:i + 400]
+        for sha, ts in conn.execute(
+                "SELECT sha256, fetched_at FROM raw_object WHERE sha256 IN (%s)"
+                % ",".join("?" * len(chunk)), tuple(chunk)):
+            fetched[str(sha)] = str(ts or "")
+    cache: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    out: dict[str, Any] = {
+        "dry_run": bool(dry_run), "keys": len(keys), "codes": len(code_set),
+        "scanned": 0, "mismatched": 0, "src_replaced": 0,
+        "canonical_replaced": 0, "ledger_written": 0, "unresolved": 0,
+        "errors": 0, "samples": [], "unresolved_samples": [],
+    }
+    for idx, (code, period) in enumerate(keys):
+        out["scanned"] += 1
+        cands = []
+        for sha in sorted(shas_by_key.get((code, period), set())):
+            blocks = _raw_blocks(conn, sha, cache)
+            rows = blocks.get(period) or []
+            if rows:
+                cands.append((len(rows), fetched.get(sha, ""), sha, rows))
+        if not cands:
+            out["unresolved"] += 1
+            if len(out["unresolved_samples"]) < 20:
+                out["unresolved_samples"].append([code, period])
+            continue
+        _, fetched_at, chosen_sha, raw_rows = max(cands, key=lambda x: (x[0], x[1], x[2]))
+        chosen = [(str(r.get("bond_code") or ""), str(r.get("bond_name") or ""),
+                   None if r.get("pct_nav") is None else round(float(r["pct_nav"]), 6),
+                   None if r.get("market_value_wan") is None else round(float(r["market_value_wan"]), 6))
+                  for r in raw_rows]
+        chosen = [r for r in chosen if r[0]]
+        cur_src = [(str(r[0] or ""), str(r[1] or ""),
+                    None if r[2] is None else round(float(r[2]), 6),
+                    None if r[3] is None else round(float(r[3]), 6))
+                   for r in conn.execute(
+                       "SELECT bond_code, bond_name, pct_nav, market_value_wan"
+                       " FROM src_zqcc_holding WHERE code=? AND report_period=?", (code, period))]
+        cur_sha = {str(r[0]) for r in conn.execute(
+            "SELECT DISTINCT raw_sha256 FROM src_zqcc_holding"
+            " WHERE code=? AND report_period=?", (code, period))}
+        src_bad = (sorted(cur_src) != sorted(chosen)) or (cur_sha != {chosen_sha})
+        cur_can = [(str(r[0] or ""), str(r[1] or ""),
+                    None if r[2] is None else round(float(r[2]), 6),
+                    None if r[3] is None else round(float(r[3]), 6),
+                    str(r[4] or ""))
+                   for r in conn.execute(
+                       "SELECT bond_code, bond_name, pct_nav, market_value_wan, bond_class"
+                       " FROM fund_holding_bond WHERE fcode=? AND report_period=?", (code, period))]
+        expected_can = [(r[0], r[1], r[2], r[3], classify_bond_name(r[1], r[0])) for r in chosen]
+        can_bad = sorted(cur_can) != sorted(expected_can)
+        if not (src_bad or can_bad):
+            continue
+        out["mismatched"] += 1
+        if len(out["samples"]) < 30:
+            out["samples"].append({
+                "fcode": code, "period": period, "src_rows": len(cur_src),
+                "raw_rows": len(chosen), "src_sum": round(sum(r[2] or 0 for r in cur_src), 4),
+                "raw_sum": round(sum(r[2] or 0 for r in chosen), 4),
+                "canonical_rows": len(cur_can), "src_changed": src_bad,
+                "canonical_changed": can_bad, "raw_sha256": chosen_sha[:16],
+            })
+        if dry_run:
+            continue
+        observed = fetched_at or now
+        if src_bad:
+            conn.execute("DELETE FROM src_zqcc_holding WHERE code=? AND report_period=?",
+                         (code, period))
+            conn.executemany(
+                "INSERT INTO src_zqcc_holding(code, report_period, observed_at, bond_code,"
+                " bond_name, pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
+                [(code, period, observed, r[0], r[1], r[2], r[3], chosen_sha) for r in chosen])
+            out["src_replaced"] += 1
+        if src_bad or can_bad:
+            conn.execute("DELETE FROM fund_holding_bond WHERE fcode=? AND report_period=?",
+                         (code, period))
+            conn.executemany(
+                "INSERT INTO fund_holding_bond(fcode, report_period, bond_code, bond_name,"
+                " pct_nav, market_value_wan, bond_class, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
+                [(code, period, r[0], r[1], r[2], r[3], classify_bond_name(r[1], r[0]),
+                  chosen_sha) for r in chosen])
+            out["canonical_replaced"] += 1
+        try:
+            rec = hscope.record_period(
+                conn, code, period, observed_at=observed, raw_sha256=chosen_sha,
+                now=now, source="em_zqcc", revision_reason="cross_quarter_repair")
+            if rec.get("written"):
+                out["ledger_written"] += 1
+        except Exception:                                  # noqa: BLE001
+            out["errors"] += 1
+        if (idx + 1) % 50 == 0:
+            conn.commit()
+    if not dry_run:
+        conn.commit()
     return out

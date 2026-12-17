@@ -2386,11 +2386,10 @@ async function renderRankings() {
       '</select>' +
     '</div>' +
     '<div id="rank-layers"></div>' +
-    '<div class="rank-status">' +
+    '<div id="rank-status-row" class="rank-status">' +
       '<span class="muted small" id="rank-meta"></span>' +
       '<span class="muted small" id="cmp-bar"></span>' +
     '</div>' +
-    '<div id="rank-changes" class="card change-center"><p class="loading">正在整理本期榜单变化…</p></div>' +
     '<details class="rank-filters"' + (narrow ? "" : " open") + '>' +
       '<summary>筛选与排序（关键词 / 风格 / 排序 / 去重 / 导出）</summary>' +
       /* UI-PC-01：两行工具栏合成一行。第一行原本只放 q/风格/排序，第二行放去重与
@@ -2422,7 +2421,8 @@ async function renderRankings() {
     '<div class="toolbar" style="margin-top:12px">' +
       '<button class="ghost" onclick="pageRank(-1)">上一页</button>' +
       '<button class="ghost" onclick="pageRank(1)">下一页</button>' +
-    '</div>';
+    '</div>' +
+    '<div id="rank-changes" class="card change-center"><p class="loading">正在整理本期榜单变化…</p></div>';
   renderCompareBar();
   await loadRankings();
   await loadRankingChanges();
@@ -2503,7 +2503,7 @@ async function loadRankingChanges() {
     }).join("");
     const showChanges = filter !== "hidden";
     const showHidden = filter === "all" || filter === "hidden";
-    const openChanges = (filter !== "all" && filter !== "hidden") ? " open" : (isNarrowViewport() ? "" : " open");
+    const openChanges = (filter !== "all" && filter !== "hidden") ? " open" : "";
     const changeTitle = filter === "all" ? "查看本期变化明细（" + allRows.length + " 只）" :
       (filter === "formal" ? "本期正式入选（" + rows.length + " 只）" :
         (filter === "returned" ? "重新入榜（" + rows.length + " 只）" :
@@ -2557,12 +2557,18 @@ function layerHint(k) {
   return ({ formal: "正式榜单成员（严格通过全部门）",
     qualified: "通过全部门且已去重/公司上限后未受展示名额截断的全部候选（含正式入选）",
     pending: "已通过评价与风险门，仅因持仓证据不足无法证明风险约束满足（不占正式榜位）",
+    violation: "已证实超过持仓风险约束的基金（不进入正式榜）",
     near: "距当前门槛恰好差一项的基金（研究观察，未入选）" })[k] || "";
 }
 function layerNote(k, d) {
-  if (k === "formal") return d && d.quota_mode === "independent" ? "双榜独立展示上限：每榜最多 " + fmtInt(d.cap) + " 只" : "";
-  if (k === "qualified") return "含正式入选；其余为合格未展示，未进入正式榜";
+  if (k === "formal") return d && d.quota_mode === "independent"
+    ? "双榜独立展示上限：每榜最多 " + fmtInt(d.cap) + " 只"
+    : "当前发布仍为旧版双榜比例配额；独立名额将在下一次发布生效";
+  if (k === "qualified") return d && d.quota_mode === "independent"
+    ? "含正式入选；其余为合格未展示，未进入正式榜"
+    : "含正式入选；其余受当前发布版本的双榜比例配额限制未展示";
   if (k === "pending") return "不占正式榜位、不代表推荐；仅展示证据不足项目";
+  if (k === "violation") return "已证实超过持仓风险约束，不进入正式榜";
   if (k === "near") return "未通过全部门槛，仅作研究观察";
   return "";
 }
@@ -2581,7 +2587,9 @@ async function loadRankLayerBar() {
   const c = d.counts || {};
   const cur = state.rankLayer || "formal";
   const defs = [["formal", "正式入选", c.formal], ["qualified", "全部合格候选", c.qualified],
-    ["pending", "持仓待核", c.holdings_pending], ["near", "接近门槛", c.near_miss]];
+    ["pending", "持仓待核", c.holdings_pending]];
+  if ((c.holdings_violation || 0) > 0) defs.push(["violation", "持仓超限", c.holdings_violation]);
+  defs.push(["near", "接近门槛", c.near_miss]);
   box.innerHTML = '<div class="toolbar layer-bar" style="gap:6px;flex-wrap:wrap;margin:8px 0">' +
     '<span class="small muted">候选分层</span>' +
     defs.map(function (x) {
@@ -2606,9 +2614,11 @@ function setRankLayer(k) {
   loadRankings();
 }
 function renderRankLayer(body, d, layer) {
-  const maps = { qualified: d.qualified || [], pending: d.holdings_pending || [], near: d.near_miss || [] };
+  const maps = { qualified: d.qualified || [], pending: d.holdings_pending || [],
+    violation: d.holdings_violation || [], near: d.near_miss || [] };
   const rows = maps[layer] || [];
-  const titleMap = { qualified: "全部合格候选", pending: "持仓待核", near: "接近门槛" };
+  const titleMap = { qualified: "全部合格候选", pending: "持仓待核",
+    violation: "持仓超限", near: "接近门槛" };
   const cmpBtn = function (code) {
     var on = (state.compareCodes || []).indexOf(code) >= 0;
     return '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="event.stopPropagation();toggleCompare(\'' +
@@ -2621,10 +2631,11 @@ function renderRankLayer(body, d, layer) {
         ? '<span class="badge good">正式入选 #' + esc(r.rank == null ? "—" : r.rank) + '</span>'
         : '<span class="badge warn">合格未展示</span>';
     } else {
-      stateTxt = '<span class="badge warn">' + esc(layer === "pending" ? "持仓待核" : "接近门槛") + '</span>';
+      stateTxt = '<span class="badge ' + (layer === "violation" ? "bad" : "warn") + '">' +
+        esc(layer === "pending" ? "持仓待核" : (layer === "violation" ? "持仓超限" : "接近门槛")) + '</span>';
     }
     const extra = r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '';
-    const fextra = layer === "pending" && r.scope
+    const fextra = (layer === "pending" || layer === "violation") && r.scope
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
         (r.report_period ? " · " + esc(r.report_period) : "") + '</div>' : '';
@@ -2659,6 +2670,7 @@ async function loadRankings() {
       const metaEl = document.getElementById("rank-meta");
       if (metaEl) {
         const cnt = ({ qualified: (layers.qualified || []).length, pending: (layers.holdings_pending || []).length,
+          violation: (layers.holdings_violation || []).length,
           near: (layers.near_miss || []).length })[state.rankLayer] || 0;
         metaEl.textContent = "共 " + fmtInt(cnt) + " 条 · 第 " +
           (layers.generation == null ? "—" : layers.generation) + " 版 · 数据日 " + (layers.nav_as_of || "—") +
@@ -2777,6 +2789,12 @@ function setBoard(board) {
   state.board = board;
   state.offset = 0;
   state.rankLayer = "formal";
+  try {
+    var q = new URLSearchParams((location.hash.split("?")[1] || ""));
+    q.set("board", board);
+    q.delete("layer");
+    history.replaceState(null, "", "#/rankings?" + q.toString());
+  } catch (e) { /* 忽略 */ }
   loadSortPrefs();          /* 每个榜记住自己的排序 */
   renderRankings();
 }
@@ -4210,8 +4228,31 @@ function counterfactualCard(d) {
   return head + table + "</div>";
 }
 
+function csvEsc(v) {
+  return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+}
 function exportRankingsCsv(full) {
   if (state.board === "bond_enhanced_watch") return;
+  if (state.rankLayer && state.rankLayer !== "formal" && state.__layers) {
+    const maps = { qualified: state.__layers.qualified || [],
+      pending: state.__layers.holdings_pending || [],
+      violation: state.__layers.holdings_violation || [],
+      near: state.__layers.near_miss || [] };
+    const rows = maps[state.rankLayer] || [];
+    const head = ["代码", "名称", "风格", "近1年收益%", "最大回撤%", "状态", "原因", "披露范围", "覆盖率%", "报告期"];
+    const lines = [head.map(csvEsc).join(",")].concat(rows.map(function (r) {
+      return [r.fcode, r.name, r.style_label, r.ret_1y_pct, r.mdd_1y,
+        r.state || state.rankLayer, r.reason_text || "", r.scope || "",
+        r.coverage_pct == null ? "" : r.coverage_pct, r.report_period || ""].map(csvEsc).join(",");
+    }));
+    const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "fundana-" + state.board + "-" + state.rankLayer + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return;
+  }
   var sq = sortQuery();
   var params = new URLSearchParams({ board: state.board, fmt: "csv", sort: sq.sort, order: sq.order });
   params.set("view", full ? "full" : "core");

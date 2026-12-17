@@ -477,7 +477,8 @@ def collect_zqcc_one(fetcher: Fetcher, code: str) -> dict[str, Any]:
         fetcher.mark_business_failure(res, "parse_failed", str(exc))
         return {"ok": False, "status": "parse_failed", "code": code, "rows": 0}
     blocks = parsed.get("blocks") or []
-    rows = _write_zqcc_blocks(fetcher.conn, code, blocks, _now(), res.raw_sha256)
+    rows = _write_zqcc_blocks(fetcher.conn, code, blocks, _now(), res.raw_sha256,
+                              replace=True)
     if rows:
         fetcher.conn.commit()
     return {"ok": True, "status": "ok", "code": code, "rows": rows,
@@ -485,7 +486,7 @@ def collect_zqcc_one(fetcher: Fetcher, code: str) -> dict[str, Any]:
 
 
 def collect_zqcc_year(fetcher: Fetcher, code: str, year: int, *,
-                       force: bool = False, replace: bool = False) -> dict[str, Any]:
+                       force: bool = False, replace: bool = True) -> dict[str, Any]:
     """采集某一年的四个季度债券持仓。
 
     东财 type=zqcc&year=YYYY 一次返回该年 Q1–Q4；缓存键带年份，

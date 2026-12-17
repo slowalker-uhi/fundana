@@ -41,17 +41,26 @@ CONV_NAME_KEYS = ("转债", "可转换")
 
 
 def classify_bond_name(bond_name: str | None, bond_code: str | None) -> str:
-    """按名称关键词优先、代码前缀兜底，把单只债券归入 convertible|rate|credit|other。"""
+    """按名称关键词优先、代码前缀兜底，把单只债券归入 convertible|rate|credit|other。
+
+    代码前缀只用于**六位交易所代码**；银行间九位代码（如 132380049）和带
+    后缀的行情代码先归一化。名称里的国开/农发/国债等利率债证据优先于代码
+    前缀（110209 是 11国开09，不是 110 开头的转债）；二级资本债/永续债
+    优先于普通信用词，避免被误当成利率债。
+    """
     name = bond_name or ""
-    code = (bond_code or "").strip()
+    code = (bond_code or "").strip().upper()
+    code6 = re.sub(r"\.(SZ|SH|BJ)$", "", code)
     if any(k in name for k in ("转债", "可转换", "可交换")):
         return "convertible"
-    if code[:3] in CONVERTIBLE_CODE_PREFIXES:
-        return "convertible"
+    if any(k in name for k in ("二级资本债", "二级资本", "二级", "永续债", "资本债")):
+        return "credit"
     if any(k in name for k in RATE_NAME_KEYS):
         return "rate"
     if any(k in name for k in CREDIT_NAME_KEYS):
         return "credit"
+    if re.fullmatch(r"\d{6}", code6) and code6[:3] in CONVERTIBLE_CODE_PREFIXES:
+        return "convertible"
     return "other"
 
 
@@ -309,12 +318,17 @@ def run_style(conn, business_date: str, holdings_min_coverage: float = 0.80) -> 
                            "raw_sha256": r["raw_sha256"],
                            "bond_class": classify_bond_name(r["bond_name"], r["bond_code"])}
                           for r in rows]
+        # 每期都以 src 的全量行重写 canonical，先清掉该期旧行：旧实现只 UPSERT，
+        # 供应商删行/修正后残留的旧季度行会留在 Q3，导致持仓证据和集中度失真。
+        conn.execute("DELETE FROM fund_holding_bond WHERE fcode=? AND report_period=?",
+                     (code, period))
         conn.executemany(
             "INSERT INTO fund_holding_bond(fcode, report_period, bond_code, bond_name, pct_nav,"
             " market_value_wan, bond_class, raw_sha256) VALUES(?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(fcode, report_period, bond_code) DO UPDATE SET bond_name=excluded.bond_name,"
-            " pct_nav=excluded.pct_nav, market_value_wan=excluded.market_value_wan,"
-            " bond_class=excluded.bond_class",
+            " ON CONFLICT(fcode, report_period, bond_code) DO UPDATE SET"
+            " bond_name=excluded.bond_name, pct_nav=excluded.pct_nav,"
+            " market_value_wan=excluded.market_value_wan,"
+            " bond_class=excluded.bond_class, raw_sha256=excluded.raw_sha256",
             [(code, period, h["bond_code"], h["bond_name"], h["pct_nav"],
               h["market_value_wan"], h["bond_class"], h["raw_sha256"])
              for h in holdings[code]])

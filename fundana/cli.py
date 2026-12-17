@@ -516,8 +516,19 @@ def cmd_holdings_repair(args: argparse.Namespace) -> int:
     if _guard_write(conn, "holdings-repair", dry_run=bool(args.dry_run)) is None:
         return 4
     run_id = db.start_run(conn, "holdings-repair", cfg.config_hash, cfg.code_version,
-                          notes=f"year={args.year} dry_run={bool(args.dry_run)}")
+                          notes=f"year={args.year} dry_run={bool(args.dry_run)} from_raw={bool(getattr(args, 'from_raw', False))}")
     codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if getattr(args, "from_raw", False):
+        periods = [p.strip() for p in (getattr(args, "periods", "") or "").split(",") if p.strip()]
+        out = holdings_repair.repair_from_raw(
+            conn, codes or None, periods=periods or None,
+            dry_run=bool(args.dry_run), limit=args.limit)
+        out["mode"] = "from_raw"
+        out["periods"] = periods
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        db.finish_run(conn, run_id, "success" if out.get("errors", 0) == 0 else "partial")
+        print(f"run_id={run_id}")
+        return 0 if out.get("errors", 0) == 0 else 1
     if not codes:
         codes = holdings_repair.contaminated_codes(conn, period=args.period, limit=args.limit)
     out = holdings_repair.repair_codes(cfg, conn, codes, year=args.year,
@@ -2560,6 +2571,9 @@ def build_parser() -> argparse.ArgumentParser:
     hr.add_argument("--limit", type=int, default=None)
     hr.add_argument("--dry-run", action="store_true", help="只列基金，不发请求")
     hr.add_argument("--no-canonical", action="store_true", help="只修 src，不重写 fund_holding_bond")
+    hr.add_argument("--from-raw", action="store_true",
+                    help="不重新请求：用已验证 raw_object 重建 src/canonical/台账")
+    hr.add_argument("--periods", default="", help="--from-raw 时只处理这些报告期（逗号分隔）")
     hr.set_defaults(func=cmd_holdings_repair)
 
     fz = sub.add_parser("fuse", help="L2 融合：身份/份额/画像/费率/持有期/可购/风格/覆盖")

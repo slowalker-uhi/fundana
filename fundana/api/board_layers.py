@@ -70,9 +70,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
     out = {"board": board, "board_label": labels_mod.label_board(board),
            "generation": None, "run_id": None, "nav_as_of": None, "metric_as_of": None,
            "counts": {"formal": 0, "qualified": 0, "qualified_hidden": 0, "dedupe_excluded": 0,
-                      "holdings_pending": 0, "near_miss": 0},
+                      "holdings_pending": 0, "holdings_violation": 0, "near_miss": 0},
            "formal": [], "qualified": [], "qualified_hidden": [], "dedupe_excluded": [],
-           "holdings_pending": [], "near_miss": [],
+           "holdings_pending": [], "holdings_violation": [], "near_miss": [],
            "cap": T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
            "quota_mode": T.FORMAL_BOARD_QUOTA_MODE}
     pub = conn.execute(
@@ -83,8 +83,30 @@ def board_layers(conn, board: str, contract: str) -> dict:
         out["empty_reason"] = "no_publication"
         return out
     run_id = pub["run_id"]
+    # 展示配额口径必须取「已发布版本冻结的策略」，不能用今天代码里的政策回填
+    # 旧 publication：Gen104 是 coupled 比例配额，页面却显示独立 50 会造成误导。
+    quota_mode = T.FORMAL_BOARD_QUOTA_MODE
+    try:
+        grow = conn.execute(
+            "SELECT checks_json FROM publication_gate WHERE publication_id=?",
+            (pub["publication_id"],)).fetchone()
+        checks = _j(grow["checks_json"] if grow else None, [])
+        if isinstance(checks, list):
+            for chk in checks:
+                if isinstance(chk, dict) and chk.get("code") == "board_ratio":
+                    ev = chk.get("evidence") or {}
+                    if isinstance(ev, dict):
+                        quota_mode = ("independent" if ev.get("mode") == "independent"
+                                      else "coupled")
+                    break
+    except Exception:                                      # noqa: BLE001
+        pass
+    cap = (T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX)
+           if quota_mode == "independent" else None)
     out.update({"generation": pub["generation"], "run_id": run_id,
-                "nav_as_of": pub["nav_as_of"], "metric_as_of": pub["metric_as_of"]})
+                "nav_as_of": pub["nav_as_of"], "metric_as_of": pub["metric_as_of"],
+                "publication_id": pub["publication_id"],
+                "quota_mode": quota_mode, "cap": cap})
     picks = {}
     for r in conn.execute(
             "SELECT p.fcode, p.rank, p.formal_score, f.name FROM screen_pick p"
@@ -189,32 +211,30 @@ def board_layers(conn, board: str, contract: str) -> dict:
                             "style_code": r.get("style_code"), "style_label": r.get("style_label"),
                             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
                             "mdd_1y": r.get("mdd_1y"), "reason_code": "board_cap",
-                            "reason_text": "通过全部门与折叠，受本榜展示名额限制未展示（上限 %d 只）"
-                            % T.FORMAL_BOARD_TARGETS.get(board, T.FORMAL_TARGET_MAX),
+                            "reason_text": (
+                                "通过全部门与折叠，受本榜展示名额限制未展示（上限 %d 只）"
+                                % cap if quota_mode == "independent" else
+                                "通过全部门与折叠，受当前发布版本的双榜比例配额限制未展示"
+                                "（下一版起改为双榜独立名额）"),
                             "state": "qualified_hidden"})
     hidden_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["qualified_hidden"] = hidden_rows
     out["dedupe_excluded"] = dedupe_rows
     out["qualified"] = list(formal_rows) + hidden_rows
 
-    # ── 持仓待核（L8H，持仓证据 unknown）── 直接采用决策当时登记的 risk_json 证据 ──
-    pending_rows = []
+    # ── 持仓待核（L8H，持仓证据 unknown）／持仓超限（已证伪）──
+    pending_rows, violation_rows = [], []
     for r in rows:
-        if r.get("layer_reached") != "L8H":
+        if r.get("layer_reached") not in ("L8H", "L8R"):
             continue
         risk = _j(r.get("risk_json"), {})
         if not isinstance(risk, dict):
             risk = {}
         hel = risk.get("holdings_eligibility") if isinstance(risk.get("holdings_eligibility"), dict) else {}
         summ = risk.get("summary") if isinstance(risk.get("summary"), dict) else {}
-        unk = hel.get("unknown_constraints") or summ.get("holdings_unknown_constraints") or []
-        if not unk:
-            unk = [str(x).split(":", 1)[1] for x in _j(r.get("reason_codes_json"), [])
-                   if str(x).startswith("holdings_unknown:")]
-        if not unk:
-            continue
-        unk_txt = "、".join(_CONSTRAINT_CN.get(x, x) for x in unk)
-        pending_rows.append({
+        viol = hel.get("violated_constraints") or summ.get("holdings_violated_constraints") or []
+        state = str(hel.get("state") or summ.get("holdings_constraint_state") or "")
+        base = {
             "fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
             "style_label": r.get("style_label"),
             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
@@ -224,11 +244,32 @@ def board_layers(conn, board: str, contract: str) -> dict:
                              if hel.get("holdings_coverage_pct") is not None
                              else summ.get("holdings_coverage_pct")),
             "report_period": hel.get("report_period"),
+        }
+        if viol or state == "holdings_violation":
+            names = "、".join(_CONSTRAINT_CN.get(x, x) for x in (viol or []))
+            violation_rows.append({
+                **base, "violated_constraints": list(viol or []),
+                "reason_code": "holdings_violation",
+                "reason_text": ("持仓风险已知超限：" + names) if names else
+                               str(hel.get("label") or "持仓风险已知超限"),
+                "state": "holdings_violation"})
+            continue
+        unk = hel.get("unknown_constraints") or summ.get("holdings_unknown_constraints") or []
+        if not unk:
+            unk = [str(x).split(":", 1)[1] for x in _j(r.get("reason_codes_json"), [])
+                   if str(x).startswith("holdings_unknown:")]
+        if not unk:
+            continue
+        unk_txt = "、".join(_CONSTRAINT_CN.get(x, x) for x in unk)
+        pending_rows.append({
+            **base,
             "unknown_constraints": unk, "reason_code": "holdings_unknown",
             "reason_text": "持仓证据不足，待核：" + unk_txt,
             "state": "holdings_pending"})
     pending_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
+    violation_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["holdings_pending"] = pending_rows
+    out["holdings_violation"] = violation_rows
 
     # ── 接近门槛（恰好差一项） ────────────────────────────────
     near_rows = []
@@ -266,5 +307,7 @@ def board_layers(conn, board: str, contract: str) -> dict:
     out["counts"] = {"formal": len(formal_rows), "qualified": len(out["qualified"]),
                      "qualified_hidden": len(hidden_rows),
                      "dedupe_excluded": len(dedupe_rows),
-                     "holdings_pending": len(pending_rows), "near_miss": len(near_rows)}
+                     "holdings_pending": len(pending_rows),
+                     "holdings_violation": len(violation_rows),
+                     "near_miss": len(near_rows)}
     return out

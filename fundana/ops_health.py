@@ -385,7 +385,8 @@ def plan_gaps(conn, limit: int = 200, *, now: datetime | None = None,
               shares: dict[str, float] | None = None,
               include_never: bool = True,
               gap_date: str | None = None, exclude_gap_date: str | None = None,
-              attempts_below: int | None = None) -> dict[str, Any]:
+              attempts_below: int | None = None,
+              prefer_etf: bool = False) -> dict[str, Any]:
     """按"分类配额 + 等待加权"挑本轮要回补的缺口，返回可审计的分配明细。
 
     AUTO-GAP-01：gap_date 把配额限定在某一目标日（目标日缺口优先、不许被历史
@@ -432,11 +433,26 @@ def plan_gaps(conn, limit: int = 200, *, now: datetime | None = None,
     share = dict(GAP_SHARES_DEFAULT)
     if shares:
         share.update({k: float(v) for k, v in shares.items()})
+    etf_codes: set[str] = set()
+    if prefer_etf:
+        try:
+            etf_codes = {str(r[0]) for r in conn.execute(
+                "SELECT fcode FROM fund WHERE name LIKE '%ETF%'")}
+        except Exception:                                  # noqa: BLE001
+            etf_codes = set()
+
+    def _sort_key(r: dict[str, Any]) -> tuple:
+        # 目标日补采：场内债券 ETF 批量披露、命中率最高，优先于 unknown/历史；
+        # 同优先级内仍按等待加权/尝试次数排序，避免代码字典序饿死后半段。
+        return (0 if str(r.get("fcode") or "") in etf_codes else 1,
+                0 if str(r.get("schedule_class") or "") == "daily" else 1,
+                _gap_rank_key(r, now))
+
     buckets: dict[str, list[dict[str, Any]]] = {}
     for r in eligible:
         buckets.setdefault(str(r.get("reason") or "unknown"), []).append(r)
     for lst in buckets.values():
-        lst.sort(key=lambda r: _gap_rank_key(r, now))
+        lst.sort(key=_sort_key)
     quota = {k: int(round(limit * float(share.get(k, 0.0)))) for k in buckets}
     picked: list[dict[str, Any]] = []
     used: dict[str, int] = {k: 0 for k in buckets}
@@ -454,7 +470,7 @@ def plan_gaps(conn, limit: int = 200, *, now: datetime | None = None,
     if len(picked) < limit:
         rest = [r for bucket in buckets.values() for r in bucket
                 if (str(r["fcode"]), str(r["gap_date"])) not in taken]
-        rest.sort(key=lambda r: _gap_rank_key(r, now))
+        rest.sort(key=_sort_key)
         for r in rest[:limit - len(picked)]:
             picked.append(r)
             taken.add((str(r["fcode"]), str(r["gap_date"])))
@@ -655,7 +671,8 @@ def consume_gaps(conn, fetch_one, *, limit: int = 200, max_attempts: int = 5,
                  include_never: bool = True,
                  gap_date: str | None = None,
                  exclude_gap_date: str | None = None,
-                 attempts_below: int | None = None) -> dict[str, Any]:
+                 attempts_below: int | None = None,
+                 prefer_etf: bool = False) -> dict[str, Any]:
     """按队列顺序重试缺口：fetch_one(fcode) 由调用方注入（通常是 pzd 单只抓取）。
 
     判定以库内事实为准：抓取成功但该日仍无 unit_nav，就不算解决，继续留在
@@ -665,7 +682,7 @@ def consume_gaps(conn, fetch_one, *, limit: int = 200, max_attempts: int = 5,
     now = now or datetime.now(db.CN)
     plan = plan_gaps(conn, limit, now=now, shares=shares, include_never=include_never,
                      gap_date=gap_date, exclude_gap_date=exclude_gap_date,
-                     attempts_below=attempts_below)
+                     attempts_below=attempts_below, prefer_etf=prefer_etf)
     rows = [r for r in plan["picked"] if int(r["attempts"] or 0) < max_attempts]
     stats = {"attempted": 0, "resolved": 0, "still_missing": 0, "fetch_failed": 0,
              "gave_up": 0, "by_reason": {},

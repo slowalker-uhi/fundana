@@ -1220,7 +1220,7 @@ def _gap_recovery_round(cfg, conn, fetcher, *, business_date: str, target_date: 
                 limit=batch, max_attempts=tries,
                 shares={"missing_on_as_of": 1.0},
                 include_never=False, gap_date=target_date,
-                attempts_below=target_tries)
+                attempts_below=target_tries, prefer_etf=True)
             rec["target"] = target
             rec["attempted"] += int(target.get("attempted") or 0)
             rec["resolved"] += int(target.get("resolved") or 0)

@@ -306,7 +306,7 @@ def rows_hash(rows) -> str:
 
 def record_period(conn, fcode: str, report_period: str, *, observed_at=None,
                   raw_sha256=None, bond_alloc_pct=None, now=None,
-                  source="em_zqcc") -> dict:
+                  source="em_zqcc", revision_reason=None) -> dict:
     """F-110：把 src 侧某一期真实持仓行记成一条披露证据。
 
     只读 src_zqcc_holding（采集刚落盘的行），按行数与占净比分类范围，
@@ -334,7 +334,7 @@ def record_period(conn, fcode: str, report_period: str, *, observed_at=None,
         conn, fcode, report_period, scope=scope, n_holdings=n, sum_pct=sum_pct,
         bond_alloc_pct=bond_alloc_pct, observed_at=observed_at or _src_observed_at(
             conn, fcode, report_period), raw_sha256=sha, basis=basis, now=now,
-        content_hash=digest, source=source)
+        content_hash=digest, source=source, revision_reason=revision_reason)
     out["scope"] = scope
     out["basis"] = basis
     out["n_holdings"] = n
