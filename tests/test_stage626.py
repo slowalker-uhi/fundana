@@ -167,6 +167,21 @@ class LatestStatusScopeTest(unittest.TestCase):
         self.assertEqual(st["formal"]["nav_as_of"], "2026-12-14")
         self.assertEqual(st["generation"], 103)
 
+    def test_domain_collect_run_does_not_mask_rescreen_context(self):
+        conn = self._conn()
+        conn.execute("INSERT INTO run VALUES('R4','success','2026-12-15T16:34:00',"
+                     "'2026-12-15T16:35:00','after repair','rescreen')")
+        conn.execute("INSERT INTO run VALUES('R5','success','2026-12-15T16:40:00',"
+                     "'2026-12-15T16:40:01','domain=status types=bond','daily')")
+        conn.execute("INSERT INTO run_context_v2 VALUES('C4','R4','S4','2026-12-15',"
+                     "'2026-12-14','2026-12-14',NULL,'2026-12-14','2026-12-14',"
+                     "'2026-12-15T16:34:10','linked')")
+        conn.commit()
+        st = latest_status(conn)
+        self.assertEqual(st["run_id"], "R4")
+        self.assertEqual(st["context_id"], "C4")
+        conn.close()
+
     def test_daily_run_without_context_says_so(self):
         conn = self._conn()
         conn.execute("INSERT INTO run VALUES('R1','running','2026-12-15T07:30:00',"

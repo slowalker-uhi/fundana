@@ -428,7 +428,9 @@ def _candidate_context(conn) -> dict[str, Any] | None:
     try:
         run_row = conn.execute(
             "SELECT run_id, status, started_at, finished_at, notes, mode"
-            " FROM run WHERE mode='daily' ORDER BY started_at DESC, run_id DESC LIMIT 1"
+            " FROM run WHERE mode IN ('daily','rescreen')"
+            " AND COALESCE(notes,'') NOT LIKE 'domain=%'"
+            " ORDER BY started_at DESC, run_id DESC LIMIT 1"
         ).fetchone()
     except Exception:                                          # noqa: BLE001
         run_row = None
