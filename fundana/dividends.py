@@ -44,11 +44,11 @@ def parse_amounts(row: dict[str, Any]) -> float | None:
 
 
 def _norm_text(text: str) -> str:
-    return re.sub(r"\s+", "", text or "")
+    return re.sub(r"[\s\u3000]+", "", text or "")
 
 
 def _notice_has(normalized: str, fcode: str, ex_date: str, per_share: float) -> bool:
-    if fcode not in normalized:
+    if fcode not in normalized or "分红" not in normalized or "除息日" not in normalized:
         return False
     y, m, d = ex_date.split("-")
     date_forms = [
@@ -58,13 +58,11 @@ def _notice_has(normalized: str, fcode: str, ex_date: str, per_share: float) -> 
     if not any(x in normalized for x in date_forms):
         return False
     per10 = per_share * 10.0
-    amounts = re.findall(r"每10份(?:基金份额)?(?:派现金|分红)[^0-9]{0,6}([0-9]+(?:\.[0-9]+)?)元",
-                         normalized)
-    if not amounts:
-        return False
-    for a in amounts:
+    # 公告既有“每10份派现金0.0690元”表格，也有“分红方案（元/10份基金份额）0.069”
+    # 的排版；核验要求除息日/代码/分红字样存在，且正文金额与 lsjz 每10份金额一致。
+    for s in re.findall(r"(?<![0-9.])([0-9]+(?:\.[0-9]+)?)(?![0-9])", normalized):
         try:
-            if abs(float(a) - per10) <= 0.00051:
+            if abs(float(s) - per10) <= 0.00051:
                 return True
         except ValueError:
             continue
@@ -176,7 +174,7 @@ def upsert_dividend(conn, fcode: str, ex_date: str, cash_per_unit: float, *,
 
 
 def collect_for_codes(cfg, conn, codes: list[str], *, run_id: str | None = None,
-                      verify_notice: bool = True) -> dict[str, Any]:
+                      verify_notice: bool = True, max_pages: int = 3) -> dict[str, Any]:
     """采集给定基金代码的分红事件；返回逐只摘要。"""
     fetcher = Fetcher(cfg, conn, run_id or "dividends")
     observed = db.now_iso()
@@ -187,29 +185,47 @@ def collect_for_codes(cfg, conn, codes: list[str], *, run_id: str | None = None,
     try:
         for code in codes:
             try:
-                res = fetcher.get("em_lsjz_nav", key=code,
-                                  params={"fundCode": code, "pageIndex": 1, "pageSize": 30},
-                                  allow_cache=False)
-                if not res.business_ok:
-                    out["failed"] += 1
-                    out["failures"][res.status or "fetch_failed"] = \
-                        out["failures"].get(res.status or "fetch_failed", 0) + 1
+                fetched_rows = []
+                pages_fetched = 0
+                last_sha = None
+                for page in range(1, max(1, int(max_pages)) + 1):
+                    res = fetcher.get("em_lsjz_nav", key=code,
+                                      params={"fundCode": code, "pageIndex": page,
+                                              "pageSize": 20},
+                                      allow_cache=False)
+                    if not res.business_ok:
+                        if page == 1:
+                            out["failed"] += 1
+                            out["failures"][res.status or "fetch_failed"] = \
+                                out["failures"].get(res.status or "fetch_failed", 0) + 1
+                        break
+                    parsed = parsers.parse_lsjz_rows(res.text)
+                    rows_p = parsed["rows"]
+                    if not rows_p:
+                        break
+                    pages_fetched += 1
+                    last_sha = res.raw_sha256
+                    fetched_rows.extend(rows_p)
+                    if len(rows_p) < 20:
+                        break
+                if pages_fetched == 0:
                     continue
-                parsed = parsers.parse_lsjz_rows(res.text)
-            except Exception as exc:                              # noqa: BLE001
+            except Exception:                                 # noqa: BLE001
                 out["failed"] += 1
                 out["failures"]["parse_failed"] = out["failures"].get("parse_failed", 0) + 1
                 continue
-            rows = [r for r in parsed["rows"] if parse_amounts(r) is not None]
-            notices = dividend_notices(fetcher, code) if (verify_notice and rows) else []
+            rows = [r for r in fetched_rows if parse_amounts(r) is not None]
+            notes = dividend_notices(fetcher, code) if (verify_notice and rows) else []
             out["ok"] += 1
+            seen_ex = set()
             for row in rows:
                 ex_date = row["nav_date"]
                 per = parse_amounts(row)
-                if per is None or not ex_date:
+                if per is None or not ex_date or ex_date in seen_ex:
                     continue
+                seen_ex.add(ex_date)
                 status = "VENDOR_DECLARED"
-                raw_sha = res.raw_sha256
+                raw_sha = last_sha
                 note = "lsjz FHFCZ/FHFCZ10; %s" % (row.get("dividend_text") or "")
                 announced = None
                 if verify_notice and notices:

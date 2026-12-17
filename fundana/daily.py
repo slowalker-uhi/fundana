@@ -829,7 +829,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                     " AND layer_reached='L8H' ORDER BY fcode LIMIT ?",
                     (_prev_pub[0], _left))]
         if _div_codes:
-            _dv = _dividends.collect_for_codes(cfg, conn, _div_codes, run_id=run_id)
+            _dv = _dividends.collect_for_codes(cfg, conn, _div_codes, run_id=run_id,
+                                               max_pages=1)
             stages.append({"stage": "dividends", "ok": _dv.get("failed", 0) == 0,
                            "codes": _dv.get("codes"), "events": _dv.get("events"),
                            "confirmed": _dv.get("confirmed"), "failed": _dv.get("failed")})

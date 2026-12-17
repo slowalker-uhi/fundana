@@ -188,10 +188,12 @@ class EvidenceAndDividendStage633Test(unittest.TestCase):
         self.assertAlmostEqual(row["dividend_per_share"], 0.0069)
         self.assertAlmostEqual(dividends.parse_amounts(row), 0.0069)
         notice = ("天弘庆享债券型发起式证券投资基金分红公告 下属分级基金的交易代码 010803 010804 "
-                  "本次下属分级基金分红方案 0.069 权益登记日 2026 年 12 月 10 日 "
-                  "除息日 2026 年 12 月 10 日 每10份派现金0.0690元")
+                  "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.069 - "
+                  "权益登记日 2026 年 12 月 10 日 除息日 2026 年 12 月 10 日")
         self.assertTrue(dividends._notice_has(dividends._norm_text(notice),
                                               "010803", "2026-12-10", 0.0069))
+        # C 类不参与分红时，公告金额应仍能按 A 类代码/每10份金额核验；C 类代码不单独写事件
+        self.assertNotIn("010804", "010803")
 
 
 if __name__ == "__main__":

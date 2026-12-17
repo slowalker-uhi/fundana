@@ -620,7 +620,9 @@ def cmd_dividends(args: argparse.Namespace) -> int:
                          ensure_ascii=False, indent=2))
         db.finish_run(conn, run_id, "success")
         return 0
-    out = dividends.collect_for_codes(cfg, conn, codes, run_id=run_id)
+    out = dividends.collect_for_codes(cfg, conn, codes, run_id=run_id,
+                                      verify_notice=not bool(args.no_verify),
+                                      max_pages=int(args.pages or 3))
     print(json.dumps(out, ensure_ascii=False, indent=2))
     db.finish_run(conn, run_id, "success" if out.get("failed", 0) == 0 else "partial",
                   notes=json.dumps({k: out.get(k) for k in (
@@ -2710,6 +2712,8 @@ def build_parser() -> argparse.ArgumentParser:
     dv = sub.add_parser("dividends", help="采集基金分红事实（历史净值+分红公告核验）")
     dv.add_argument("--codes", default="")
     dv.add_argument("--limit", type=int, default=60)
+    dv.add_argument("--pages", type=int, default=3)
+    dv.add_argument("--no-verify", action="store_true")
     dv.add_argument("--dry-run", action="store_true")
     dv.set_defaults(func=cmd_dividends)
 
