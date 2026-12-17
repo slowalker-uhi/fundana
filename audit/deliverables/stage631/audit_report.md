@@ -4,6 +4,7 @@
 - 部署提交：`96e566a`（`a0af735..96e566a`：`a6ffa4e` 功能 → `96e566a` 修复候选 raw 年份范围）
 - 恢复点：`backups/20261217T083733-pre-1.6.0`（valid/protected/含 raw，10,750,992,665 字节，recovery_point `2182752883f34ae6d2799f60ffa16182`）
 - 当前正式发布：**Gen106** `2b9a08ee27fd4570b9a7a6e5494722b7`（`20261217T093410-screen-b11a9d`，nav/metric 2026-12-16，`fundana-risk-2026.12.6`）
+- CI：`49952403466`（0af7c76）backend/browser/frontend-static success，image 两 job 默认跳过；前序 `49945012106`/`49943763163` 因 CHANGELOG 顶版本未同步失败（历史保留）
 - 生产验收：19/19 checks、8 张截图、0 pageerror（`audit/ui/stage631/deployed/`）
 
 ## 1. 本轮直接修复

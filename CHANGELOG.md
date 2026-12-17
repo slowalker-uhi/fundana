@@ -18,8 +18,8 @@ Stage 6.31：持仓跨季度污染修复、债券分类纠正、目标日 ETF �
 - 正式发布 Gen105（`a81f7024…`）→ Gen106（`2b9a08ee…`）：冻结 `fundana-risk-2026.12.6`、nav/metric 2026-12-16、双榜独立名额（各 50）；稳健榜正式 **11** 只、合格未展示 0、持仓待核 102、持仓超限 2、接近门槛 594；增强榜正式 0 只（010803 修复后证据不足，15 只持仓待核、64 只接近门槛）。
 
 ### 验证
-- CI `49945012106`/`49943763163` 失败原因仅为 CHANGELOG 顶版本仍为 1.5.0（`test_changelog_top_version_matches`）；补齐本节后重新推送验证。
-- 本地：`tests/test_stage631.py` 3 项通过；相关持仓测试 55 项通过。
+- CI `49945012106`/`49943763163` 失败原因仅为 CHANGELOG 顶版本仍为 1.5.0（`test_changelog_top_version_matches`）；补齐本节后 CI `49952403466`（0af7c76）backend/browser/frontend-static success，image 两 job 默认手动跳过；artifact browser-artifacts sha256 `8e7e97f6…`。
+- 本地：全量 2209 tests OK（skipped 13，293.7s）；`tests/test_stage631.py` 3 项通过；相关持仓测试 55 项通过。
 - 生产验收：`audit/ui/stage631/deployed/` 19/19 checks、8 张截图、0 pageerror；覆盖 Gen106/12.6/独立名额、稳健 11 只、增强 0 只、持仓超限分层、主表首屏、切榜 URL、移动端无溢出。
 - 恢复点：`backups/20261217T083733-pre-1.6.0`（valid/protected/含 raw，10,750,992,665 字节，recovery_point `2182752883f34ae6d2799f60ffa16182`）。
 

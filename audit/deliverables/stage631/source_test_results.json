@@ -3,6 +3,8 @@
   "version": "1.6.0",
   "deploy_commit": "96e566a40e2ff58b996350e52d29206fa6037361",
   "local": {
+    "full_suite": {"command": "python -m unittest discover -s tests -t .",
+                   "tests": 2209, "skipped": 13, "result": "OK", "seconds": 293.715},
     "targeted": {"command": "python -m unittest tests.test_release_version tests.test_stage631 tests.test_stage630 tests.test_stage618_holdings tests.test_stage622_holdings_constraints tests.test_stage622_holdings_review tests.test_stage623_holdings_math tests.test_stage611_holdings",
                  "tests": 61, "result": "OK"},
     "new_tests": {"file": "tests/test_stage631.py", "cases": 3,
@@ -13,7 +15,10 @@
   "ci": {
     "history": {"49945012106": "failure: test_changelog_top_version_matches (1.5.0 != 1.6.0)",
                 "49943763163": "failure: test_changelog_top_version_matches"},
-    "fixed_commit": "pending after CHANGELOG 1.6.0 push"
+    "fixed_commit": {"commit": "0af7c7686658e41aa4dfdbfa1ec98c8af3b07122", "run": "49952403466",
+                     "conclusion": "success",
+                     "jobs": ["backend", "browser", "frontend-static-verified", "image(skipped)", "image-verify(skipped)"],
+                     "artifact": "browser-artifacts sha256:8e7e97f691ecc56464fd06134d889c1b02f6479c136477c281b3fdd24f983333"}
   },
   "production": {"checks": 19, "passed": 19, "failed": 0, "page_errors": 0, "screenshots": 8,
                   "evidence": "audit/ui/stage631/deployed/checks.json"}
