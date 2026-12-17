@@ -6,6 +6,22 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.7.0] - 2026-12-17
+
+Stage 6.32：全量持仓污染治理、定期报告债券分类证据、持仓风险上界修正、净值日期证据与双榜研究体验升级。
+
+### Added / Fixed
+- 持仓修复：`holdings_repair.repair_from_raw` 真实重算 raw SHA256、按抓取时间选择当时有效版本（不再按行数最多）、SQL 报告期过滤、`offset/as_of` 分批、逐键 SAVEPOINT 原子事务、raw 缺失隔离到 `fund_holding_quarantine` 并记录原因；`--from-raw` 支持全量 2026Q3 巡检。
+- 新增 `fund_report_evidence` 表与 `report_evidence` 模块：抓取定期报告公告列表/正文（原始响应落 raw_object），解析 5.4 按债券品种分类的债券投资组合，保存公告 ID、披露日期、原始 SHA、政策性金融债子项、可转债披露（明确区分“—/0”与缺失）、非利率类上界；解析不完整显式标 `complete=0`。
+- 持仓风险证据：同一报告期报告分类可收紧可转债与信用发行人上界（不改阈值）；`partial_deep` 不再把全部行数当作完整前十大排序；`report_evidence` 随持仓资格输出；已知超限仍优先于未知。
+- `collect_pzd_one` 新采集净值写入 `provider_dated`（保留已有更强证据）；新增 `nav-evidence-repair` 逐条核对原始响应后修复历史 NULL 日期证据；覆盖证据新增到期证据构成（已证/历史兼容/未证/缺行），日报显式列示。
+- 榜单/前端：候选分层新增「研究候选」；API 返回筛选漏斗与 `research_candidates`；分层视图支持搜索、风格、同家族去重、排序、分页；CSV 最大回撤按百分比输出；增强榜空榜解释改为真实筛选漏斗（准入/未通过/经理门/持仓待核/正式），移除旧 7 项硬编码与 418 误计数；详情新增「持仓风险证据」卡片（下界/上界/限值/结论/报告证据）。
+- 研究实验：`audit/2026-12-api-audit/stage632/strategy_ablation.py` 提供当前截面消融（A 稳健综合分重复约束、B 增强严格七项边际价值），明确标记 RESEARCH_ONLY；未改正式阈值。
+
+### 验证
+- 本地：`tests/test_stage632.py` 4 项、相关持仓/分层测试通过；全量测试与 CI 结果待生产验证后回填。
+- 生产验收：待部署后回填（`audit/ui/stage632/deployed/`）。
+
 ## [1.6.0] - 2026-12-17
 
 Stage 6.31：持仓跨季度污染修复、债券分类纠正、目标日 ETF 补采、Gen105/106 正式发布（12.6 + 独立名额）与榜单真实性/布局修正。

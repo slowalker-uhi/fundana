@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from fundana import db, runcontext
+from fundana import db, fundtypes, runcontext
 from fundana.config import load_config
 from fundana.daily import batch_id_for
 from fundana.screen import engine as screen_engine
@@ -24,11 +24,11 @@ def main() -> None:
     if pub is None:
         raise SystemExit("no committed publication")
     old = runcontext.load_by_run(conn, pub["run_id"]) or {}
-    business_date = str(old.get("business_date") or "")[:10]
+    business_date = db.today_cn()
     nav_as_of = str(old.get("nav_as_of") or "")[:10]
-    if not business_date or not nav_as_of:
-        raise SystemExit("latest published context missing dates")
-    type_codes = cfg.get("universe", "types", default=["bond"])
+    if not nav_as_of:
+        raise SystemExit("latest published context missing nav_as_of")
+    type_codes = fundtypes.resolve(cfg)
     run_id = db.start_run(conn, "rescreen", cfg.config_hash, cfg.code_version,
                           notes=f"after repair/report-evidence; base_gen={pub['generation']}")
     ctx = runcontext.build(conn, cfg, run_id, nav_as_of, type_codes,
