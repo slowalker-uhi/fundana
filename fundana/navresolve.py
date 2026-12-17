@@ -104,3 +104,64 @@ def confirm(conn: sqlite3.Connection, fetcher: Any, nav_date: str, *,
     stats["ok"] = not stats["errors"] or stats["resolved"] > 0
     stats["unresolved"] = stats["candidates"] - stats["resolved"]
     return stats
+
+
+def confirm_from_lsjz(conn: sqlite3.Connection, fetcher: Any, nav_date: str, *,
+                      codes: Iterable[str] | None = None,
+                      max_codes: int = DEFAULT_MAX_CODES, dry_run: bool = False) -> dict[str, Any]:
+    """用东财历史净值接口逐只复核未证实日期（含累计净值/涨跌幅/分红字段）。
+
+    只有 FSRQ == nav_date 且 DWJZ/LJJZ 与库内值一致才升级 provider_dated。
+    每个请求的原始响应由 Fetcher 写入 raw_object，可回查。
+    """
+    todo = list(codes) if codes is not None else unresolved_codes(conn, nav_date,
+                                                                  limit=max_codes)
+    stats = {"nav_date": nav_date, "source": "em_lsjz_nav", "candidates": len(todo),
+             "requests": 0, "resolved": 0, "date_mismatch": 0, "value_mismatch": 0,
+             "not_returned": 0, "errors": [], "dry_run": bool(dry_run)}
+    if not todo or not _has_evidence_col(conn):
+        stats["ok"] = True
+        stats["unresolved"] = stats["candidates"]
+        return stats
+    for code in todo[:max_codes]:
+        try:
+            res = fetcher.get("em_lsjz_nav", key=code,
+                              params={"fundCode": code, "pageIndex": 1, "pageSize": 20},
+                              allow_cache=False)
+            stats["requests"] += 1
+            if not res.business_ok:
+                stats["errors"].append({"code": code, "error": str(res.status)})
+                continue
+            parsed = parsers.parse_lsjz_rows(res.text)
+        except Exception as exc:                                  # noqa: BLE001
+            stats["errors"].append({"code": code, "error": str(exc)[:160]})
+            continue
+        obs = next((r for r in parsed["rows"] if r["nav_date"] == str(nav_date)),
+                   None)
+        if obs is None:
+            stats["not_returned"] += 1
+            continue
+        cur = conn.execute(
+            "SELECT unit_nav, acc_nav FROM fund_nav_daily WHERE fcode=? AND nav_date=?",
+            (code, nav_date)).fetchone()
+        if cur is None or cur[0] is None or obs.get("unit_nav") is None:
+            stats["value_mismatch"] += 1
+            continue
+        unit_ok = abs(float(cur[0]) - float(obs["unit_nav"])) <= TOL
+        acc_ok = (cur[1] is None or obs.get("acc_nav") is None
+                  or abs(float(cur[1]) - float(obs["acc_nav"])) <= TOL)
+        if not (unit_ok and acc_ok):
+            stats["value_mismatch"] += 1
+            continue
+        if not dry_run:
+            conn.execute(
+                "UPDATE fund_nav_daily SET date_evidence=?"
+                " WHERE fcode=? AND nav_date=?"
+                " AND date_evidence IN ('flat_unproven','unproven_no_reference')",
+                (PROVEN, code, nav_date))
+        stats["resolved"] += 1
+    if not dry_run:
+        conn.commit()
+    stats["ok"] = not stats["errors"] or stats["resolved"] > 0
+    stats["unresolved"] = stats["candidates"] - stats["resolved"]
+    return stats

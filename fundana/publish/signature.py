@@ -113,16 +113,28 @@ def input_digests(conn, *, nav_as_of, business_date, screen_run) -> dict:
             # covered（覆盖数）不进签名：覆盖率变化不是发布内容。
             out["universe"] = {"hash": row[0], "size": row[1]}
     if nav_as_of:
-        sha, n = _sha_rows(
-            conn.execute(
-                "SELECT fcode, period_days, formula_contract, total_return_pct, annual_dec,"
-                " vol_dec, mdd_dec, sharpe, sortino, calmar_dec, end_date"
-                " FROM fund_metric WHERE period_days=365 AND end_date <= ? ORDER BY fcode",
-                (nav_as_of,)),
-            lambda r: "%s:%s:%s:%s:%s:%s:%s:%s:%s:%s:%s;" % (
-                r[0], r[1], r[2], _f(r[3]), _f(r[4]), _f(r[5]), _f(r[6]),
-                _f(r[7]), _f(r[8]), _f(r[9]), r[10]))
-        out["metric"] = {"rows": n, "sha256": sha}
+        # Stage 6.33：签名只读取本轮 screen_run 绑定的公式契约，不能把其他历史
+        # 契约的同 fcode/period 行混进来制造假变化。
+        metric_contract = None
+        if screen_run:
+            _r = conn.execute(
+                "SELECT formula_contract FROM screen_run WHERE run_id=?",
+                (screen_run,)).fetchone()
+            metric_contract = _r[0] if _r else None
+        if metric_contract:
+            sha, n = _sha_rows(
+                conn.execute(
+                    "SELECT fcode, period_days, formula_contract, total_return_pct, annual_dec,"
+                    " vol_dec, mdd_dec, sharpe, sortino, calmar_dec, end_date"
+                    " FROM fund_metric WHERE period_days=365 AND formula_contract=?"
+                    " AND end_date <= ? ORDER BY fcode",
+                    (metric_contract, nav_as_of)),
+                lambda r: "%s:%s:%s:%s:%s:%s:%s:%s:%s:%s:%s;" % (
+                    r[0], r[1], r[2], _f(r[3]), _f(r[4]), _f(r[5]), _f(r[6]),
+                    _f(r[7]), _f(r[8]), _f(r[9]), r[10]))
+            out["metric"] = {"contract": metric_contract, "rows": n, "sha256": sha}
+        else:
+            out["metric"] = {"contract": None, "rows": 0, "sha256": None}
     if screen_run:
         row = conn.execute(
             "SELECT batch_id, screen_contract, formula_contract FROM screen_run WHERE run_id=?",
@@ -250,14 +262,16 @@ def save(cfg, *, generation, signature: dict, run_id: str | None = None) -> str:
 
 
 def should_skip(cfg, signature: dict, *, force: bool = False) -> tuple[bool, dict]:
-    """返回 (skip, info)。force 只跳过"无实质变化"的幂等判定，不放行任何硬门禁。"""
+    """返回 (skip, info)。Stage 6.33：force 也不能重发完全相同的内容。
+
+    历史问题：daily --force 只跳过幂等判断，会把同一 nav_as_of、同一榜单、
+    同一指标/阈值内容再次发布成新 generation。--force 只可用于重跑数据处理，
+    不得制造新 publication；若实质签名相同，必须 controlled_skip。
+    """
     prev = load(cfg)
     info = {"previous_generation": (prev or {}).get("generation"),
             "previous_signature": (prev or {}).get("signature"),
             "signature": signature["signature"], "changed": [], "detail": {}}
-    if force:
-        info["reason"] = "force"
-        return False, info
     if not prev:
         info["reason"] = "no_previous_signature"
         return False, info
@@ -265,5 +279,6 @@ def should_skip(cfg, signature: dict, *, force: bool = False) -> tuple[bool, dic
         info["reason"] = "no_material_change"
         return True, info
     d = diff(prev, signature)
-    info.update({"changed": d["changed"], "detail": d["detail"], "reason": "material_change"})
+    info.update({"changed": d["changed"], "detail": d["detail"],
+                 "reason": "material_change" + (":force_requested" if force else "")})
     return False, info

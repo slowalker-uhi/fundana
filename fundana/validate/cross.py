@@ -490,6 +490,7 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
     ensure_batch(conn, bid, kind="daily", business_date=business_date, run_id=run_id,
                  nav_as_of=nav_as_of)
     now = db.now_iso()
+    target = (str(nav_as_of)[:10] if nav_as_of else None)
     clause, tparams = fundtypes.where(cfg=cfg, column="f.type_group")
     rows = conn.execute(
         "SELECT s.code, s.unit_nav AS a_nav, s.nav_date_md, s.raw_sha256,"
@@ -518,9 +519,17 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
     conn.execute("DELETE FROM _cross_snap")
     conn.executemany("INSERT OR REPLACE INTO _cross_snap(fcode, nav_date) VALUES(?,?)",
                      [(c, d.isoformat()) for c, d in snap_dates.items() if d])
-    exact_nav = {r["fcode"]: r["unit_nav"] for r in conn.execute(
-        "SELECT s.fcode, n.unit_nav FROM _cross_snap s"
-        " JOIN fund_nav_daily n ON n.fcode=s.fcode AND n.nav_date=s.nav_date")}
+    # Stage 6.33：只有比较目标净值日（nav_as_of）才算有效主校验。
+    # 同一快照中旧日期的数值不能拿来给目标日/发布日背书。
+    if target:
+        exact_nav = {r["fcode"]: r["unit_nav"] for r in conn.execute(
+            "SELECT s.fcode, n.unit_nav FROM _cross_snap s"
+            " JOIN fund_nav_daily n ON n.fcode=s.fcode AND n.nav_date=s.nav_date"
+            " WHERE s.nav_date=?", (target,))}
+    else:
+        exact_nav = {r["fcode"]: r["unit_nav"] for r in conn.execute(
+            "SELECT s.fcode, n.unit_nav FROM _cross_snap s"
+            " JOIN fund_nav_daily n ON n.fcode=s.fcode AND n.nav_date=s.nav_date")}
     latest = {r["fcode"]: r["nav_date"] for r in conn.execute(
         "SELECT fcode, MAX(nav_date) AS nav_date FROM fund_nav_daily"
         " WHERE fcode IN (SELECT fcode FROM _cross_snap) GROUP BY fcode")}
@@ -574,9 +583,16 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
                            and "货币" not in (r["type_text"] or ""))
         if non_trading:
             note["snapshot_date_not_trading"] = True
-        # 非交易日且没有任何"数值命中另一交易日"的线索 → 只能记日期字段不可用；
-        # 但数值精确命中另一交易日是更强的错位证据，走下面的 date_shift 分支。
-        if a_nav is not None and non_trading and not (alt_hits.get(code) or []):
+        # 阶段 6.33：快照日期不是本轮目标净值日 → 独立分类，绝不进入同日数值分母。
+        if sd is None:
+            status, basis = "undetermined", "no_snapshot_date"
+            date_class = "undetermined"
+        elif target and date_a != target:
+            status, basis = "non_target_date", "snapshot_not_target_date"
+            date_class = "non_target_date"
+            note["target_nav_date"] = target
+            note["reason"] = "snapshot_date_differs_from_target"
+        elif a_nav is not None and non_trading and not (alt_hits.get(code) or []):
             status, basis = "undetermined", "non_trading_snapshot_date"
             date_class = "undetermined"
             note["reason"] = "snapshot_date_not_trading"
@@ -591,6 +607,7 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
                                          tol.get("nav_strict"))
             basis = "same_day"
             date_class = "same_day"
+            note["target_nav_date"] = target
             alt = alt_hits.get(code) or []
             if status == "pass":
                 same_day += 1
@@ -624,8 +641,7 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
                 note["value_matches_nav_date"] = latest_d
                 note["latest_nav"] = latest_v
         elif sd is None:
-            status, basis = "undetermined", "no_snapshot_date"
-            date_class = "undetermined"
+            pass
         else:
             alt = alt_hits.get(code) or []
             if alt:
@@ -707,8 +723,11 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
     by_class: dict[str, int] = {}
     for r in nav_rows:
         by_class[r["date_class"]] = by_class.get(r["date_class"], 0) + 1
-    res = {"business_date": business_date, "batch_id": bid, "written": written, "rows": written,
-           "funds": len(rows), "pass": sum(1 for r in out if r["status"] == "pass"),
+    res = {"business_date": business_date, "target_nav_date": target,
+           "batch_id": bid, "written": written, "rows": written, "funds": len(rows),
+           "target_comparable": sum(1 for r in nav_rows if r["status"] == "pass"),
+           "non_target_date": sum(1 for r in nav_rows if r["status"] == "non_target_date"),
+           "pass": sum(1 for r in out if r["status"] == "pass"),
            "mismatch": sum(1 for r in out if r["status"] == "mismatch"),
            "soft": soft,
            "soft_lag": sum(1 for r in out if r["status"] == "soft_lag"),
@@ -731,6 +750,9 @@ def check_daily(conn, business_date: str, cfg=None, run_id: str | None = None,
            "date_class": by_class}
     finish_batch(conn, bid, written,
                  detail={"funds": len(rows), "date_class": by_class,
+                         "target_nav_date": target,
+                         "target_comparable": sum(1 for r in nav_rows if r["status"] == "pass"),
+                         "non_target_date": sum(1 for r in nav_rows if r["status"] == "non_target_date"),
                          "stale_snapshot_date": stale_snapshot_date,
                          "ambiguous_equal_dates": ambiguous})
     return res
@@ -987,7 +1009,8 @@ def period_summary(conn) -> dict[str, Any]:
 # 三档后：soft 也在同一交易日、同一字段上真的比过数值，所以进分母，但单独计数。
 COMPARABLE_STATUSES = frozenset({"pass", "soft", "mismatch"})
 # 日期维度的问题：不进 mismatch 分母，但必须单独披露，不能靠分母稀释掉。
-DATE_BUCKETS = ("date_shift", "stale", "undetermined", "soft_lag", "date_lag")
+DATE_BUCKETS = ("date_shift", "stale", "undetermined", "soft_lag", "date_lag",
+                "non_target_date")
 
 
 def _latest_batch_id(conn, business_date: str, kind: str = "daily") -> str | None:
@@ -1038,12 +1061,24 @@ def summarize(conn, business_date: str | None = None,
     batches = conn.execute(
         "SELECT COUNT(*) FROM validation_batch WHERE business_date=? AND kind='daily'",
         (business_date,)).fetchone()[0] if _has_table(conn, "validation_batch") else 0
+    batch_target = None
+    if batch_id and _has_table(conn, "validation_batch"):
+        _bt = conn.execute("SELECT nav_as_of FROM validation_batch WHERE batch_id=?",
+                           (batch_id,)).fetchone()
+        if _bt:
+            batch_target = _bt[0]
+    target_clause = ""
+    target_params: list = []
+    if batch_target:
+        target_clause = (" AND (field='nav_date' OR (date_a=? AND date_b=?))")
+        target_params = [batch_target, batch_target]
     rows = conn.execute(
         "SELECT field, status, source_a, source_b, pair_kind, basis, date_class,"
         " COUNT(*) AS n FROM nav_cross_check"
         " WHERE business_date=? AND field != 'return_1y'"
-        " AND ((? IS NULL AND batch_id IS NULL) OR batch_id=?)"
-        " GROUP BY 1,2,3,4,5,6,7", (business_date, batch_id, batch_id)).fetchall()
+        " AND ((? IS NULL AND batch_id IS NULL) OR batch_id=?)" + target_clause +
+        " GROUP BY 1,2,3,4,5,6,7",
+        (business_date, batch_id, batch_id, *target_params)).fetchall()
     total = 0
     legacy_rows = 0
     by_status: dict[str, int] = {}
@@ -1108,7 +1143,8 @@ def summarize(conn, business_date: str | None = None,
     nav_total = sum((by_field.get("unit_nav") or {}).values())
     date_issue = sum(by_class.get(c, 0) for c in
                      ("date_shift_confirmed", "date_shift_suspected", "stale", "undetermined"))
-    return {"business_date": business_date, "batch_id": batch_id, "total": total,
+    return {"business_date": business_date, "batch_id": batch_id,
+            "target_nav_date": batch_target, "total": total,
             "by_status": by_status, "by_field": by_field, "by_date_class": by_class,
             "by_pair_kind": by_pair_kind, "legacy_rows": legacy_rows, "batches": batches,
             "mismatch_ratio": (mismatch / comparable) if comparable else None,

@@ -245,7 +245,8 @@ def upsert_evidence(conn, ev: dict[str, Any]) -> None:
         " convertible_disclosed=excluded.convertible_disclosed, interbank_cd_pct=excluded.interbank_cd_pct,"
         " other_pct=excluded.other_pct, non_rate_upper_pct=excluded.non_rate_upper_pct,"
         " parsed_at=excluded.parsed_at, parser_version=excluded.parser_version,"
-        " detail_json=excluded.detail_json",
+        " detail_json=excluded.detail_json"
+        " WHERE excluded.complete=1 OR fund_report_evidence.complete=0",
         (ev["fcode"], ev["report_period"], ev["announcement_id"], ev.get("title"),
          ev.get("publish_date"), "em_fund_announcement", ev.get("raw_sha256"),
          ev.get("page_count"), 1 if ev.get("complete") else 0, ev.get("bond_total_pct"),

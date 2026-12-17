@@ -423,6 +423,50 @@ def _add(flags: list[dict[str, Any]], code: str, label: str, value: float | None
     flags.append(_flag(code, label, status, value, threshold, detail))
 
 
+_RATE_BENCH_POS = ("国债", "国开", "政策性金融", "政金债", "利率债", "地方政府债")
+_RATE_BENCH_NEG = ("信用", "企业债", "公司债", "城投", "中票", "短融", "可转债",
+                   "可交换", "同业存单", "综合", "全指", "总指数")
+
+
+def _strip_broad_index_names(text: str) -> str:
+    out = text or ""
+    for token in ("中国债券", "中债综合", "中债-综合", "中证综合", "综合债券", "综合债"):
+        out = out.replace(token, "宽基债券")
+    return out
+
+
+def is_rate_like(conn, fcode: str, style: str | None, name: str | None = None,
+                 holdings: dict[str, Any] | None = None) -> bool:
+    """实际风险口径是否利率类；bond_index 不能自动等于利率债。"""
+    style = style or ""
+    if style == "bond_rate":
+        return True
+    if style not in RATE_LIKE_STYLES:
+        return False
+    nm = name or ""
+    bench = ""
+    try:
+        row = conn.execute(
+            "SELECT f.name, COALESCE(p.benchmark_text,'') AS benchmark_text"
+            " FROM fund f LEFT JOIN fund_profile p ON p.fcode=f.fcode WHERE f.fcode=?",
+            (fcode,)).fetchone()
+        if row:
+            nm = nm or (row[0] or "")
+            bench = row[1] or ""
+    except Exception:                                        # noqa: BLE001
+        pass
+    text = _strip_broad_index_names(nm + " " + bench)
+    if any(k in text for k in _RATE_BENCH_NEG):
+        return False
+    if any(k in text for k in _RATE_BENCH_POS):
+        return True
+    if holdings and holdings.get("available"):
+        return (float(holdings.get("rate_pct") or 0) >= 85
+                and float(holdings.get("credit_pct") or 0) <= 10
+                and float(holdings.get("convertible_pct") or 0) <= 5)
+    return False
+
+
 def _style_asof(conn, fcode: str, as_of: str) -> str | None:
     if not _has_table(conn, "fund_style_history"):
         return None
@@ -455,10 +499,12 @@ def assess(conn, fcode: str, style: str | None = None, as_of: str | None = None,
     alloc = _alloc(conn, fcode, as_of)
     flags: list[dict[str, Any]] = []
 
-    rate_like = style in RATE_LIKE_STYLES
+    _base_rate = style in RATE_LIKE_STYLES
+    rate_like = is_rate_like(conn, fcode, style, name=name, holdings=holdings)
     if holdings.get("available"):
-        rate_like = rate_like or (float(holdings.get("rate_pct") or 0) >= 85
-                                  and float(holdings.get("credit_pct") or 0) <= 10)
+        if style not in RATE_LIKE_STYLES:
+            rate_like = rate_like or (float(holdings.get("rate_pct") or 0) >= 85
+                                      and float(holdings.get("credit_pct") or 0) <= 10)
     else:
         reason = holdings.get("reason")
         stale_note = ("持仓报告期 %s 已超过 %d 天" % (holdings.get("report_period"),

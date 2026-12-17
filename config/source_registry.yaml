@@ -120,6 +120,17 @@ sources:
     rate_qps: 3
     parser: tx_nav
     note: 腾讯批量净值（codes=逗号分隔的 jj<code> 列表，一次最多约 40 只）；供未证实日期复核用；upstream=unknown independence=unverified
+  em_lsjz_nav:
+    domain: nav
+    method: GET
+    url: "https://api.fund.eastmoney.com/f10/lsjz"
+    encoding: utf-8
+    headers:
+      Referer: "https://fundf10.eastmoney.com/"
+    ttl_days: 0.25
+    rate_qps: 1
+    parser: em_lsjz
+    note: 历史净值完整字段（日期/单位/累计/增长率/申赎状态/每份与每10份分红 FHFCZ/FHFCZ10/FHSP）；与 em_lsjz 同接口，用于日期证据复核和分红事实
   em_lsjz:
     domain: validation
     method: GET

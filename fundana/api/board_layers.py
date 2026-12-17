@@ -50,14 +50,31 @@ def _j(raw, default):
         return default
 
 
-def _ret_fields(metric_json):
+def _ret_fields(metric_json, pcts_json=None):
     m = _j(metric_json, {})
     m365 = m.get("365") or {}
+    m30 = m.get("30") or {}
+    m90 = m.get("90") or {}
+    m180 = m.get("180") or {}
+    m7 = m.get("7") or {}
     return {
         "ret_1y_pct": m365.get("total_return_pct"),
         "annual_1y": m365.get("annual_dec"),
+        "annual_1y_pct": (None if m365.get("annual_dec") is None
+                          else round(float(m365["annual_dec"]) * 100.0, 4)),
         "mdd_1y": m365.get("mdd_dec"),
+        "ret_1w_pct": m7.get("total_return_pct"),
+        "ret_1m_pct": m30.get("total_return_pct"),
+        "ret_3m_pct": m90.get("total_return_pct"),
+        "ret_6m_pct": m180.get("total_return_pct"),
+        "sharpe_1y": (m365.get("raw_sharpe") if m365.get("raw_sharpe") is not None
+                      else m365.get("sharpe")),
+        "sortino_1y": (m365.get("raw_sortino") if m365.get("raw_sortino") is not None
+                       else m365.get("sortino")),
+        "calmar_1y": (m365.get("raw_calmar") if m365.get("raw_calmar") is not None
+                      else m365.get("calmar_dec")),
         "metric_end_date": m365.get("end_date"),
+        "metric_state": "publication_snapshot",
     }
 
 
@@ -120,15 +137,87 @@ def board_layers(conn, board: str, contract: str) -> dict:
     rows = [dict(r) for r in conn.execute(
         "SELECT d.fcode, d.layer_reached, d.passed, d.reason_codes_json, d.style_code,"
         " d.risk_json, d.thresholds_json, d.scores_json, i.metric_json, i.family_id,"
-        " i.company_name, f.name"
+        " i.company_name, f.name, i.purchase_status, i.buyable_state,"
+        " i.asset_scale_billion, i.share_scale_billion, i.recurring_fee_pct,"
+        " i.purchase_fee_pct, i.max_sub_fee_pct, i.has_discount, i.redemption_1y_pct,"
+        " i.manager_tenure_min_days, i.scale_source, i.pcts_json,"
+        " (SELECT p.rank FROM screen_pick p WHERE p.run_id=d.run_id AND p.fcode=d.fcode"
+        "   AND p.board IN ('bond_stable','bond_enhanced') LIMIT 1) AS pick_rank"
         " FROM screen_decision d"
         " JOIN screen_run_input i ON i.run_id=d.run_id AND i.fcode=d.fcode"
         " JOIN fund f ON f.fcode=d.fcode"
         " WHERE d.run_id=? AND d.style_code IN (" + marks + ") ORDER BY d.fcode",
         (run_id, *sorted(styles)))]
     for r in rows:
-        r.update(_ret_fields(r.get("metric_json")))
+        r.update(_ret_fields(r.get("metric_json"), r.get("pcts_json")))
+        sc = _j(r.get("scores_json"), {})
+        r["composite"] = sc.get("composite")
+        r["rank_score"] = sc.get("rank_score")
+        if r.get("pick_rank") is not None:
+            r["rank"] = r.get("pick_rank")
+        elif r.get("formal_score") is None:
+            r["formal_score"] = sc.get("formal_score")
+        rec = r.get("recurring_fee_pct")
+        if rec is not None:
+            if r.get("purchase_fee_pct") is not None:
+                sub = float(r["purchase_fee_pct"])
+            elif r.get("max_sub_fee_pct") is not None:
+                sub = float(r["max_sub_fee_pct"])
+            else:
+                sub = None
+            r["cost_1y_pct"] = None if sub is None else round(float(rec) + sub, 4)
+        else:
+            r["cost_1y_pct"] = None
         r["style_label"] = labels_mod.label_style(r.get("style_code"))
+        r["buyable_label"] = ("限大额" if "限" in str(r.get("purchase_status") or "")
+                              else ("暂停申购" if ("暂停" in str(r.get("purchase_status") or "")
+                                                   or r.get("buyable_state") == "confirmed_no")
+                                    else ("可申购" if r.get("buyable_state") == "confirmed_yes"
+                                          else "待确认")))
+        r["constraint_evidence"] = {}
+        try:
+            risk = _j(r.get("risk_json"), {})
+            hel = risk.get("holdings_eligibility") or {}
+            r.update({
+                "risk_status": (risk.get("summary") or {}).get("status"),
+                "holdings_state": hel.get("state"),
+                "unknown_constraints": hel.get("unknown_constraints") or [],
+                "violated_constraints": hel.get("violated_constraints") or [],
+                "limited_constraints": hel.get("limited_constraints") or [],
+                "holdings_label": hel.get("label"),
+            })
+            r["constraint_evidence"] = {
+                "report_period": hel.get("report_period"),
+                "scope": hel.get("holdings_scope"),
+                "coverage_pct": hel.get("holdings_coverage_pct"),
+                "evidence_quality": hel.get("holdings_evidence_quality"),
+                "report_evidence": (((hel.get("constraint_evidence") or {})
+                                     .get("report_evidence")) or None),
+            }
+        except Exception:                                    # noqa: BLE001
+            r["risk_status"] = None
+        try:
+            th = _j(r.get("thresholds_json"), {})
+            r["failed_checks"] = [k for k, v in (th.get("fixed_or_admission") or {}).items()
+                                  if isinstance(v, dict) and not v.get("pass")]
+        except Exception:                                    # noqa: BLE001
+            r["failed_checks"] = []
+        r["reason_codes"] = _j(r.get("reason_codes_json"), [])
+    _item_keys = ("fcode", "name", "style_code", "style_label", "family_id", "company_name",
+                  "ret_1y_pct", "annual_1y", "annual_1y_pct", "mdd_1y", "ret_1w_pct",
+                  "ret_1m_pct", "ret_3m_pct", "ret_6m_pct", "sharpe_1y", "sortino_1y",
+                  "calmar_1y", "cost_1y_pct", "asset_scale_billion", "share_scale_billion",
+                  "manager_tenure_min_days", "purchase_status", "buyable_state",
+                  "buyable_label", "composite", "formal_score", "rank_score",
+                  "risk_status", "holdings_state", "constraint_evidence", "reason_codes",
+                  "failed_checks", "report_period", "scope", "coverage_pct")
+    def _row_base(r):
+        return {k: r.get(k) for k in _item_keys}
+    for r in rows:
+        r['report_period'] = (r.get("constraint_evidence") or {}).get("report_period")
+        r['scope'] = (r.get("constraint_evidence") or {}).get("scope") or r.get("holdings_scope")
+        r['coverage_pct'] = ((r.get("constraint_evidence") or {}).get("coverage_pct")
+                             or r.get("holdings_coverage_pct"))
     # 筛选漏斗（仅本榜风格，从进入业绩准入层开始；L1–L5.5 明细仍由各风格
     # 基础筛选负责）。数字直接来自本轮 screen_decision，不从页面推测。
     layers = {}
@@ -159,18 +248,25 @@ def board_layers(conn, board: str, contract: str) -> dict:
         "qualified": qualified_n,
         "formal": len(picks),
     }
+    # 漏斗严格按实际判定状态拆分：L8H 中已证伪超限的不能算作"持仓待核"。
     by_code = {r["fcode"]: r for r in rows}
     passed = [r for r in rows if int(r.get("passed") or 0) == 1]
+    out["funnel"]["holdings_pending"] = sum(1 for r in rows if r.get("layer_reached") == "L8H"
+                                            and r.get("holdings_state") == "holdings_unknown")
+    out["funnel"]["holdings_violation"] = sum(1 for r in rows if r.get("holdings_state") == "holdings_violation")
+    out["funnel"]["qualified"] = len(passed)
 
     # ── 正式入选 ───────────────────────────────────────────
     formal_rows = []
     for code, p in sorted(picks.items(), key=lambda kv: (kv[1]["rank"] or 9999)):
         r = by_code.get(code) or {"fcode": code}
-        formal_rows.append({"fcode": code, "name": p.get("name") or r.get("name"),
+        formal_rows.append({**_row_base(r), "fcode": code,
+                            "name": p.get("name") or r.get("name"),
                             "rank": p.get("rank"), "formal_score": p.get("formal_score"),
                             "style_code": r.get("style_code"), "style_label": r.get("style_label"),
                             "family_id": r.get("family_id"), "company_name": r.get("company_name"),
                             "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
+                            "annual_1y_pct": r.get("annual_1y_pct"),
                             "mdd_1y": r.get("mdd_1y"), "state": "formal"})
     out["formal"] = formal_rows
 
@@ -223,32 +319,21 @@ def board_layers(conn, board: str, contract: str) -> dict:
     picked_set = set(picks)
     hidden_rows, dedupe_rows = [], []
     for r in fam_dedup_rows:
-        item = {"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
-                "style_label": r.get("style_label"), "family_id": r.get("family_id"),
-                "company_name": r.get("company_name"),
-                "ret_1y_pct": r.get("ret_1y_pct"),
-                "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
+        item = {**_row_base(r),
                 "reason_code": "family_rep_lost",
                 "reason_text": "同家族另一份额已入榜（同家族仅展示一只）",
                 "state": "dedupe_excluded"}
         dedupe_rows.append(item)
     for r in comp_dedup_rows:
-        dedupe_rows.append({"fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
-                            "style_label": r.get("style_label"), "family_id": r.get("family_id"),
-                            "company_name": r.get("company_name"),
-                            "ret_1y_pct": r.get("ret_1y_pct"),
-                            "annual_1y": r.get("annual_1y"), "mdd_1y": r.get("mdd_1y"),
+        dedupe_rows.append({**_row_base(r),
                             "reason_code": "company_cap",
                             "reason_text": "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
                             "state": "dedupe_excluded"})
     for r in comp_kept:
         if r["fcode"] in picked_set:
             continue
-        hidden_rows.append({"fcode": r["fcode"], "name": r.get("name"),
-                            "style_code": r.get("style_code"), "style_label": r.get("style_label"),
-                            "family_id": r.get("family_id"), "company_name": r.get("company_name"),
-                            "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
-                            "mdd_1y": r.get("mdd_1y"), "reason_code": "board_cap",
+        hidden_rows.append({**_row_base(r),
+                            "reason_code": "board_cap",
                             "reason_text": (
                                 "通过全部门与折叠，受本榜展示名额限制未展示（上限 %d 只）"
                                 % cap if quota_mode == "independent" else
@@ -272,12 +357,7 @@ def board_layers(conn, board: str, contract: str) -> dict:
         summ = risk.get("summary") if isinstance(risk.get("summary"), dict) else {}
         viol = hel.get("violated_constraints") or summ.get("holdings_violated_constraints") or []
         state = str(hel.get("state") or summ.get("holdings_constraint_state") or "")
-        base = {
-            "fcode": r["fcode"], "name": r.get("name"), "style_code": r.get("style_code"),
-            "style_label": r.get("style_label"),
-            "family_id": r.get("family_id"), "company_name": r.get("company_name"),
-            "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
-            "mdd_1y": r.get("mdd_1y"),
+        base = {**_row_base(r),
             "scope": hel.get("holdings_scope") or summ.get("holdings_scope"),
             "coverage_pct": (hel.get("holdings_coverage_pct")
                              if hel.get("holdings_coverage_pct") is not None
@@ -335,12 +415,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
                     item = {"reason_code": code, "reason_text": _STABLE_REASON_CN[code]}
         if item is None:
             continue
-        near_rows.append({"fcode": r["fcode"], "name": r.get("name"),
-                          "style_code": r.get("style_code"), "style_label": r.get("style_label"),
-                          "family_id": r.get("family_id"), "company_name": r.get("company_name"),
-                          "ret_1y_pct": r.get("ret_1y_pct"), "annual_1y": r.get("annual_1y"),
-                          "mdd_1y": r.get("mdd_1y"), "layer_reached": layer,
-                          **item, "state": "near_miss"})
+        near_rows.append({**_row_base(r),
+                          "reason_code": item["reason_code"], "reason_text": item["reason_text"],
+                          "layer_reached": layer, "state": "near_miss"})
     near_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["near_miss"] = near_rows
 

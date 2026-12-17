@@ -594,6 +594,41 @@ def cmd_report_evidence(args: argparse.Namespace) -> int:
     return 0 if out.get("errors", 0) == 0 else 1
 
 
+def cmd_dividends(args: argparse.Namespace) -> int:
+    """采集基金分红事实（历史净值 + 分红公告核验）并写入公司行为表。"""
+    from . import dividends
+    cfg = load_config()
+    conn = db.connect(cfg)
+    guards.ensure_schema(conn)
+    if _guard_write(conn, "dividends", dry_run=bool(args.dry_run)) is None:
+        return 4
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        pub = conn.execute("SELECT run_id FROM publication WHERE status='committed'"
+                           " ORDER BY generation DESC LIMIT 1").fetchone()
+        if pub:
+            codes = [r[0] for r in conn.execute(
+                "SELECT fcode FROM screen_pick WHERE run_id=? AND board IN ('bond_stable','bond_enhanced')"
+                " ORDER BY fcode", (pub[0],))]
+        codes += [r[0] for r in conn.execute(
+            "SELECT fcode FROM fund_watchlist ORDER BY fcode LIMIT ?", (args.limit,))]
+        codes = list(dict.fromkeys(codes))[:args.limit]
+    run_id = db.start_run(conn, "dividends", cfg.config_hash, cfg.code_version,
+                          notes=f"codes={len(codes)} dry_run={bool(args.dry_run)}")
+    if args.dry_run:
+        print(json.dumps({"dry_run": True, "codes": codes[:20], "count": len(codes)},
+                         ensure_ascii=False, indent=2))
+        db.finish_run(conn, run_id, "success")
+        return 0
+    out = dividends.collect_for_codes(cfg, conn, codes, run_id=run_id)
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    db.finish_run(conn, run_id, "success" if out.get("failed", 0) == 0 else "partial",
+                  notes=json.dumps({k: out.get(k) for k in (
+                      "codes", "ok", "failed", "events", "confirmed")}, ensure_ascii=False))
+    print(f"run_id={run_id}")
+    return 0 if out.get("failed", 0) == 0 else 1
+
+
 def cmd_nav_evidence_repair(args: argparse.Namespace) -> int:
     from . import nav_evidence
     cfg = load_config()
@@ -604,6 +639,19 @@ def cmd_nav_evidence_repair(args: argparse.Namespace) -> int:
     run_id = db.start_run(conn, "nav-evidence-repair", cfg.config_hash, cfg.code_version,
                           notes=f"date={args.date} dry_run={bool(args.dry_run)}")
     out = nav_evidence.repair_provider_dated(conn, args.date, dry_run=bool(args.dry_run))
+    # Stage 6.33：raw 核验之外，对仍为 flat_unproven/unproven_no_reference 的行
+    # 逐只请求东财历史净值接口核验（日期 + 单位净值 + 累计净值全部一致才升级）。
+    from . import navresolve
+    from .fetch.http import Fetcher
+    left = navresolve.unresolved_codes(conn, args.date, limit=500)
+    if left:
+        fetcher = Fetcher(cfg, conn, run_id)
+        try:
+            out["lsjz"] = navresolve.confirm_from_lsjz(
+                conn, fetcher, args.date, codes=left, dry_run=bool(args.dry_run))
+        finally:
+            if getattr(fetcher, "session", None) is not None:
+                fetcher.session.close()
     print(json.dumps(out, ensure_ascii=False, indent=2))
     db.finish_run(conn, run_id, "success" if out.get("errors", 0) == 0 else "partial")
     print(f"run_id={run_id}")
@@ -2659,6 +2707,11 @@ def build_parser() -> argparse.ArgumentParser:
     ne.add_argument("--date", required=True)
     ne.add_argument("--dry-run", action="store_true")
     ne.set_defaults(func=cmd_nav_evidence_repair)
+    dv = sub.add_parser("dividends", help="采集基金分红事实（历史净值+分红公告核验）")
+    dv.add_argument("--codes", default="")
+    dv.add_argument("--limit", type=int, default=60)
+    dv.add_argument("--dry-run", action="store_true")
+    dv.set_defaults(func=cmd_dividends)
 
     fz = sub.add_parser("fuse", help="L2 融合：身份/份额/画像/费率/持有期/可购/风格/覆盖")
     fz.add_argument("--business-date", default=None)

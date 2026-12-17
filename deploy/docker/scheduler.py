@@ -40,6 +40,9 @@ from pathlib import Path
 
 DEFAULT_AT = "07:30,22:50"
 POLL_SECONDS = 30
+MAX_ATTEMPTS = max(1, int(os.environ.get("FUNDANA_SCHEDULER_MAX_ATTEMPTS", "3")))
+RETRY_DELAY_S = max(0, int(os.environ.get("FUNDANA_SCHEDULER_RETRY_DELAY_S", "600")))
+RETRY_ON_SKIP_REASONS = {"coverage_below_publish_threshold", "unverified_snapshot_label"}
 ROOT = Path(os.environ.get("FUNDANA_ROOT", "/app"))
 HEARTBEAT = Path(os.environ.get("FUNDANA_HEARTBEAT", str(ROOT / "var" / "state" / "scheduler-heartbeat.json")))
 CATCHUP_HOURS = float(os.environ.get("FUNDANA_CATCHUP_HOURS", "12"))
@@ -107,11 +110,24 @@ def target_on(day: date, at: dtime) -> datetime:
     return datetime.combine(day, at)
 
 
+def _trading_day(day: date) -> bool:
+    try:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from fundana import cn_calendar
+        return cn_calendar.is_trading_day(day)
+    except Exception:                             # noqa: BLE001
+        return day.weekday() < 5
+
+
 def next_target(now: datetime, slots: list[dtime]) -> datetime:
     candidates = []
     for at in slots:
         today = target_on(now.date(), at)
-        candidates.append(today if today > now else target_on(now.date() + timedelta(days=1), at))
+        target = today if today > now else target_on(now.date() + timedelta(days=1), at)
+        while not _trading_day(target.date()):
+            target += timedelta(days=1)
+        candidates.append(target)
     return min(candidates)
 
 
@@ -155,7 +171,10 @@ def beat_payload(prev: dict, *, slots: list[str], next_run: str,
     # F-96：一轮 daily 的分层结论必须跨轮保留，否则 30 秒后的轮询会把
     # "受控跳过"覆盖成缺省值，healthcheck 又回去只看 last_exit。
     for key in ("last_duration_s", "last_slot", "last_outcome", "last_status",
-                "last_reason", "last_blocked_by", "last_outcome_label"):
+                "last_reason", "last_blocked_by", "last_outcome_label",
+                "last_generation", "last_publication_id", "last_publish_stage",
+                "last_screen_run_id", "last_daily_run_id", "last_refresh_ok",
+                "last_screen_ok", "last_attempts", "last_retry_stopped"):
         if prev.get(key) is not None:
             payload[key] = prev[key]
     payload.update(extra or {})
@@ -347,6 +366,64 @@ def parse_daily_output(text: str | None) -> dict:
     return {}
 
 
+def payload_meta(payload: dict) -> dict:
+    stages = payload.get("stages") or []
+    stage_names = {}
+    for st in stages:
+        if isinstance(st, dict) and st.get("stage"):
+            stage_names[str(st.get("stage"))] = bool(st.get("ok"))
+    refresh_ok = any(stage_names.get(k) for k in ("snapshot", "run_context"))
+    screen_ok = bool(stage_names.get("screen"))
+    publish_ok = bool(payload.get("generation")) and str(payload.get("status")) in ("ok", "success")
+    return {
+        "last_generation": payload.get("generation"),
+        "last_publication_id": payload.get("publication_id"),
+        "last_publish_stage": ("published" if publish_ok else
+                               "skipped" if str(payload.get("status")) in ("skipped", "controlled_skip")
+                               else "failed" if str(payload.get("status")) == "failed" else None),
+        "last_screen_run_id": payload.get("screen_run_id"),
+        "last_daily_run_id": payload.get("daily_run_id"),
+        "last_refresh_ok": refresh_ok,
+        "last_screen_ok": screen_ok,
+    }
+
+
+def should_retry(code: int, payload: dict) -> bool:
+    if code != 0 or str(payload.get("status")) == "failed":
+        return str(payload.get("stage") or "") != "publish"
+    if str(payload.get("status")) in ("skipped", "controlled_skip"):
+        return str(payload.get("reason") or "") in RETRY_ON_SKIP_REASONS
+    return False
+
+
+def run_daily_with_retries() -> tuple[int, float, dict, int]:
+    total = 0.0
+    payload: dict = {}
+    code = 0
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        code, elapsed, payload = run_daily()
+        total += elapsed
+        payload = dict(payload or {})
+        payload["attempts"] = attempt
+        if not should_retry(code, payload):
+            out = classify_outcome(payload.get("status"), payload.get("reason"),
+                                   payload.get("blocked_by"))
+            payload["outcome"] = out.get("outcome")
+            payload["blocked_by"] = out.get("blocked_by")
+            return code, total, payload, attempt
+        if attempt < MAX_ATTEMPTS and RETRY_DELAY_S:
+            log("本轮 %s/%s（%s），%ds 后重试 %d/%d"
+                % (payload.get("status"), payload.get("reason"),
+                   payload.get("stage"), RETRY_DELAY_S, attempt + 1, MAX_ATTEMPTS))
+            time.sleep(RETRY_DELAY_S)
+    out = classify_outcome(payload.get("status"), payload.get("reason"),
+                           payload.get("blocked_by"))
+    payload["outcome"] = out.get("outcome")
+    payload["blocked_by"] = out.get("blocked_by")
+    payload["retry_stopped"] = "max_attempts"
+    return code, total, payload, MAX_ATTEMPTS
+
+
 def run_daily() -> tuple[int, float, dict]:
     argv = daily_argv()
     log("daily start: %s" % " ".join(argv))
@@ -375,11 +452,9 @@ def run_daily() -> tuple[int, float, dict]:
 
 
 def due_slot(now: datetime, slots: list[dtime], last_run_at: float | None) -> datetime | None:
-    """返回"该跑但还没跑"的最近一个窗口；没有就返回 None。
-
-    逐窗口判断而不是整天判断：07:30 跑成功后 21:30 必须还能触发，否则双窗口白设。
-    补跑窗口（CATCHUP_HOURS）防止关机一上午后还去补一个已经没有意义的早窗口。
-    """
+    """返回"该跑但还没跑"的最近一个窗口；非交易日不触发。"""
+    if not _trading_day(now.date()):
+        return None
     due: list[datetime] = []
     for at in slots:
         todays = target_on(now.date(), at)
@@ -539,20 +614,27 @@ def main(argv: list[str] | None = None) -> int:
         due = due_slot(now, slots, last_run_at)
         if due is not None:
             log("触发 %s 窗口（现在 %s）" % (due.strftime("%H:%M"), now.strftime("%H:%M")))
-            code, elapsed, payload = run_with_beat(run_daily, lambda: beat(light=True))
+            code, elapsed, payload, attempts = run_with_beat(
+                run_daily_with_retries, lambda: beat(light=True))
             last_run_at, last_exit = time.time(), code
             run_outcome = classify_outcome(payload.get("status"), payload.get("reason"),
                                           payload.get("blocked_by"))
-            log("本轮结论：%s（status=%s reason=%s）"
-                % (run_outcome.get("outcome"), payload.get("status"),
-                   run_outcome.get("reason")))
+            meta = payload_meta(payload)
+            meta["last_attempts"] = attempts
+            if payload.get("retry_stopped"):
+                meta["last_retry_stopped"] = payload.get("retry_stopped")
+            log("本轮结论：%s（status=%s reason=%s stage=%s attempts=%s fresh=%s screen=%s pub=%s）"
+                % (run_outcome.get("outcome"), payload.get("status"), payload.get("reason"),
+                   payload.get("stage"), attempts, meta.get("last_refresh_ok"),
+                   meta.get("last_screen_ok"), meta.get("last_publish_stage")))
             # 日更成功后立刻打一份卷外备份：这是"数据刚变过"的时刻，也是
             # 唯一能保证备份内容与发布点一致的时刻（F-09）。
             if code == 0 and BACKUP_DIR:
                 bcode, _ = run_with_beat(lambda: run_backup("daily"), lambda: beat(light=True))
                 last_backup_at, last_backup_exit = (time.time() if bcode == 0 else last_backup_at), bcode
             beat(last_duration_s=round(elapsed, 1),
-                 last_slot=due.isoformat(timespec="minutes"))
+                 last_slot=due.isoformat(timespec="minutes"),
+                 **meta)
             continue
 
         # §七.5：备份不能只挂在 daily 成功之后——日更连续失败（数据源坏、门禁拦）

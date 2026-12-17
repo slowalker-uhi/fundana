@@ -130,6 +130,10 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
         share_scale_map = share_scale_asof_map(conn, as_of,
                                                lag_days=T.SCALE_DISCLOSURE_LAG_DAYS)
     metric_flags = comparability.load_latest(conn, as_of)
+    try:
+        purchase_fee_map = holding_mod.effective_purchase_fees(conn)
+    except Exception:                                        # noqa: BLE001
+        purchase_fee_map = {}
     out: list[Candidate] = []
     for r in rows:
         cand = Candidate(dict(r))
@@ -193,7 +197,7 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
         cand["tenure_source"] = ("tenure_asof"
                                  if has_tenure_table and cand.get("manager_tenure_min_days") is not None
                                  else "missing")
-        _attach_cost(cand)
+        _attach_cost(cand, conn, purchase_fee_map)
         flags = metric_flags.get(cand["fcode"], [])
         cand["metric_flags"] = flags
         cand["metric_comparable"] = not flags
@@ -201,14 +205,38 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
     return out
 
 
-def _attach_cost(cand: Candidate) -> None:
-    """挂上持有期总成本（ADR-059）：cost_1y_pct 为主口径，cost_3y_pct 仅展示。
-
-    缺经常性费率或申购费时整条成本为 None，交由 L4 fee_missing 处理（不静默按 0）。
-    """
+def _attach_cost(cand: Candidate, conn=None, fees_map: dict | None = None) -> None:
+    """挂上持有期总成本（ADR-059）：优先使用真实申购费阶梯，缺事实不默认免费/一折。"""
+    fee = cand.get("purchase_fee_pct")
+    if fee is None and conn is not None:
+        try:
+            info = (fees_map if fees_map is not None
+                    else holding_mod.effective_purchase_fees(conn)).get(str(cand.get("fcode")))
+            if info is not None:
+                fee = info["purchase_fee_pct"]
+                cand["purchase_fee_basis"] = info.get("basis")
+        except Exception:                                    # noqa: BLE001
+            fee = None
+    if fee is None and conn is not None:
+        # 没有阶梯事实：明确 0 才是免费；否则用挂牌价原价，不再假定一折。
+        sub = cand.get("max_sub_fee_pct")
+        if sub is not None and float(sub) == 0.0:
+            fee = 0.0
+        elif sub is not None:
+            fee = float(sub)
+            cand["purchase_fee_basis"] = "list_fee_no_discount_evidence"
+    cand["effective_purchase_fee_pct"] = fee
+    cand["purchase_fee_pct"] = fee
+    if conn is not None and fee is None and cand.get("max_sub_fee_pct") is None:
+        # 生产筛选：没有真实阶梯/挂牌申购费 → 无法区分免费与未知，成本不可计算。
+        cand["cost"] = {}
+        cand["cost_1y_pct"] = None
+        cand["cost_3y_pct"] = None
+        return
     prof = holding_mod.cost_profile(cand.get("recurring_fee_pct"),
                                     cand.get("max_sub_fee_pct"),
-                                    cand.get("has_discount"))
+                                    cand.get("has_discount"),
+                                    purchase_fee_pct=fee)
     cand["cost"] = prof
     cand["cost_1y_pct"] = (prof.get(T.COST_HORIZON_DAYS) or {}).get("total_pct")
     cand["cost_3y_pct"] = (prof.get(1095) or {}).get("total_pct")
@@ -690,14 +718,21 @@ def manager_gate(cand: Candidate, min_days: int = T.MANAGER_CAREER_MIN_DAYS,
     return blocked, reasons
 
 
-def _holdings_limits(style: str) -> dict[str, float]:
+def _holdings_limits(style: str, *, conn=None, code: str | None = None,
+                     name: str | None = None) -> dict[str, float]:
     """持仓证据里"未知身份可能翻转哪个硬门"的阈值，与 risk_gate.assess 同口径。
 
-    利率/指数类只查集中度，credit/convertible 不参与判定 —— 身份未知不可能翻转
-    结论，因此用 inf 关掉最坏情况推断，而不是把利率基金一律判成证据不足。
+    利率/指数类只查集中度，credit/convertible 不参与判定；但 bond_index 不能自动
+    等于利率债——有 conn/code 时按实际名称/基准判断 risk_gate.is_rate_like。
     """
     inf = float("inf")
-    if style in risk_gate.RATE_LIKE_STYLES:
+    rate_like = style in risk_gate.RATE_LIKE_STYLES
+    if conn is not None and code:
+        try:
+            rate_like = risk_gate.is_rate_like(conn, code, style, name=name)
+        except Exception:                                    # noqa: BLE001
+            pass
+    if rate_like:
         return {"convertible_block": inf, "credit_issuer_block": inf,
                 "credit_top3_block": inf,
                 "top1_block": risk_gate.RATE_TOP1_BLOCK,
@@ -724,7 +759,8 @@ def _holdings_gate(conn, code: str, style: str, as_of: str, risk: dict) -> tuple
     淘汰（正式榜 L8H）还是只标注（观察榜）。
     """
     elig = holdings_evidence.eligibility(
-        conn, code, as_of, kind=risk_gate.bond_kind, limits=_holdings_limits(style))
+        conn, code, as_of, kind=risk_gate.bond_kind,
+        limits=_holdings_limits(style, conn=conn, code=code))
     risk["holdings_eligibility"] = elig
     risk["summary"].update({
         "holdings_scope": elig["holdings_scope"],

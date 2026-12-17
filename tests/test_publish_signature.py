@@ -255,12 +255,13 @@ class SignatureTest(unittest.TestCase):
         self.assertEqual(info["reason"], "no_material_change")
         self.assertEqual(info["previous_generation"], 99)
 
-    def test_force_never_skips(self):
+    def test_force_cannot_republish_identical_content(self):
+        # Stage 6.33：--force 不得重发完全相同实质内容；相同签名必须 controlled_skip。
         s = self._compute()
         sig_mod.save(self.cfg, generation=99, signature=s)
         skip, info = sig_mod.should_skip(self.cfg, s, force=True)
-        self.assertFalse(skip)
-        self.assertEqual(info["reason"], "force")
+        self.assertTrue(skip)
+        self.assertEqual(info["reason"], "no_material_change")
 
     def test_material_change_reports_detail(self):
         sig_mod.save(self.cfg, generation=99, signature=self._compute())

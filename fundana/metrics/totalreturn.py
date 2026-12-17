@@ -216,7 +216,18 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
     out: dict[str, tuple[float, float]] = {}
     _nav_cache: dict[str, list[tuple[str, float, float]]] = {}
     for day, items in raw.items():
-        div = sum(d for t, d, _s, _st in items if t == "dividend" and d)
+        # 优先采用供应商/公告确认的分红；同日的 DERIVED_SERIES 只是反推结果，
+        # 有独立确认时不得再相加，否则一笔分红会被重复计入收益。
+        confirmed = [(t, d, s, st) for t, d, s, st in items
+                     if t == "dividend" and d and st != "DERIVED_SERIES"]
+        if confirmed:
+            div = sum(d for _t, d, _s, _st in confirmed)
+            derived_div = False
+        else:
+            div = sum(d for t, d, _s, _st in items if t == "dividend" and d)
+            derived_div = div > 0 and all(
+                st == "DERIVED_SERIES"
+                for t, d, _s, st in items if t == "dividend" and d)
         split = 1.0
         derived_split = False
         for t, _d, s, st in items:
@@ -224,11 +235,6 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
                 split *= s
                 if st == "DERIVED_SERIES":
                     derived_split = True
-        # 只有明确标成派生（DERIVED_SERIES）的分红才需要恒等式复核；0066 之前的库/极简
-        # 测试桩没有状态列，此时按"来源未知"处理，保持既有行为而不是一律否定。
-        derived_div = div > 0 and all(
-            st == "DERIVED_SERIES"
-            for t, d, _s, st in items if t == "dividend" and d)
         # D-149：份额级缩放审计 —— 累计净值是单位净值的 k 倍（k = 10 / 100 / 1000）时，
         # 任何一天 Δacc − Δnav = (k−1)·Δnav，下跌就会派生出一笔"分红"。median 判据只看
         # 基金整体，若同一基金中途换了报价基准（前段 k=1、后段 k=100），median 落在中间值

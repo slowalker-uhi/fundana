@@ -57,8 +57,9 @@ class TestSlots(SchedulerBase):
                          datetime(2026, 11, 6, 7, 30))
         self.assertEqual(self.mod.next_target(datetime(2026, 11, 6, 7, 31), slots),
                          datetime(2026, 11, 6, 21, 30))
+        # Friday 21:31 -> next trading day Monday 07:30 (weekend skipped)
         self.assertEqual(self.mod.next_target(datetime(2026, 11, 6, 21, 31), slots),
-                         datetime(2026, 11, 7, 7, 30))
+                         datetime(2026, 11, 9, 7, 30))
 
     def test_due_slot_per_window(self):
         slots = self.mod.parse_slots("07:30,21:30")
@@ -79,11 +80,12 @@ class TestSlots(SchedulerBase):
         late = datetime(2026, 11, 6, 23, 59)
         self.assertEqual(self.mod.due_slot(late, slots, None),
                          datetime(2026, 11, 6, 21, 30))
-        # 第二天 12:00 时早窗口还在 12h 补跑窗口内（07:30+12h=19:30）
-        self.assertEqual(self.mod.due_slot(datetime(2026, 11, 7, 12, 0), slots, None),
-                         datetime(2026, 11, 7, 7, 30))
-        # 20:00 时早窗口已过期、晚窗口还没到，没有可补的
-        self.assertIsNone(self.mod.due_slot(datetime(2026, 11, 7, 20, 0), slots, None))
+        # Weekend has no trading slot
+        self.assertIsNone(self.mod.due_slot(datetime(2026, 11, 7, 12, 0), slots, None))
+        # Next trading day Monday 12:00 is within catchup window
+        self.assertEqual(self.mod.due_slot(datetime(2026, 11, 9, 12, 0), slots, None),
+                         datetime(2026, 11, 9, 7, 30))
+        self.assertIsNone(self.mod.due_slot(datetime(2026, 11, 9, 20, 0), slots, None))
 
 
 class TestBeatPayload(SchedulerBase):

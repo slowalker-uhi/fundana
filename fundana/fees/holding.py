@@ -72,19 +72,21 @@ def redemption_rate(tiers: Any, horizon_days: int) -> float | None:
 def holding_cost(recurring_pct: float | None, max_sub_fee_pct: float | None,
                  has_discount: bool | None, horizon_days: int,
                  discount_factor: float = DISCOUNT_FACTOR,
-                 redemption_pct: float | None = None) -> dict[str, Any] | None:
+                 redemption_pct: float | None = None,
+                 purchase_fee_pct: float | None = None) -> dict[str, Any] | None:
     """单档持有期成本。
 
-    total_pct 保持旧口径（经常性 + 申购费摊薄），不把赎回费混进质量分；赎回费只出现在
-    redemption_pct / redemption_amortized_pct / total_with_redemption_pct 三个展示字段里。
-    redemption_pct 为 None（默认值）表示该档费率未知（缺阶梯表或档位不连续），不用 0 冒充免费；
-    调用方必须显式传入有证据的费率，例如 fund_fee_meta.redemption_1y_pct（§12.3）。
+    purchase_fee_pct 是已从真实费率阶梯取到的有效申购费率（%）；给出时直接使用，
+    不再根据 has_discount 统一按 1 折估算。未给出时保留旧调用兼容口径。
     """
     if recurring_pct is None or horizon_days <= 0:
         return None
-    sub = max_sub_fee_pct or 0.0
-    discounted = bool(has_discount)
-    purchase = sub * discount_factor if discounted else sub
+    if purchase_fee_pct is not None:
+        purchase = float(purchase_fee_pct)
+    else:
+        sub = float(max_sub_fee_pct or 0.0)
+        purchase = sub * discount_factor if has_discount else sub
+    discounted = bool(has_discount) if purchase_fee_pct is None else None
     years = horizon_days / 365.0
     amortized = purchase / years
     total = float(recurring_pct) + amortized
@@ -102,16 +104,66 @@ def holding_cost(recurring_pct: float | None, max_sub_fee_pct: float | None,
     }
 
 
-def cost_sql(fcode_expr: str, alias: str = "fp", horizon_days: int = 365,
-             discount_alias: str = "fm") -> str:
-    """同口径的 SQL 表达式（列表/排序/导出用）。
+def effective_purchase_fees(conn, amount_cny: float = 10000.0) -> dict[str, dict[str, Any]]:
+    """按真实费率阶梯计算每只基金在指定申购金额下的有效申购费率（%）。
 
-    与 holding_cost() 逐项等价：经常性 + 申购费有效值 × 365/h。
-    `alias` 提供 recurring_fee_pct / max_sub_fee_pct；`discount_alias` 提供
-    has_discount。默认沿用 fund_profile fp + fund_fee_meta fm；榜单 API 传
-    `alias="i", discount_alias="i"` 以读取 screen_run_input 的发布时快照。
+    优先 purchase，其次 subscription；有 discount_pct 用折后费率，无折扣字段
+    用 rate_pct 原价（绝不默认一折）；fixed_cny 按 fixed/amount 折算。
     """
+    out: dict[str, dict[str, Any]] = {}
+    try:
+        rows = conn.execute(
+            "SELECT fcode, kind, tier_no, amount_lo_cny, amount_hi_cny, rate_pct,"
+            " discount_pct, fixed_cny, raw_label FROM fund_fee_tier"
+            " WHERE kind IN ('purchase','subscription') ORDER BY fcode,"
+            " CASE kind WHEN 'purchase' THEN 0 ELSE 1 END, tier_no").fetchall()
+    except Exception:                                        # noqa: BLE001
+        return out
+    best: dict[str, tuple[int, float, dict[str, Any]]] = {}
+    amt = float(amount_cny)
+    for r in rows:
+        d = dict(r) if hasattr(r, "keys") else {
+            k: r[i] for i, k in enumerate(("fcode", "kind", "tier_no", "amount_lo_cny",
+                                           "amount_hi_cny", "rate_pct", "discount_pct",
+                                           "fixed_cny", "raw_label"))}
+        fcode = str(d.get("fcode") or "")
+        lo = d.get("amount_lo_cny")
+        hi = d.get("amount_hi_cny")
+        lo = 0.0 if lo is None else float(lo)
+        hi = float("inf") if hi is None else float(hi)
+        if not (lo <= amt < hi):
+            continue
+        kind_rank = 0 if d.get("kind") == "purchase" else 1
+        rate = None
+        basis = None
+        if d.get("discount_pct") is not None:
+            rate, basis = float(d["discount_pct"]), "tier_discount_pct"
+        elif d.get("rate_pct") is not None:
+            rate, basis = float(d["rate_pct"]), "tier_rate_pct"
+        elif d.get("fixed_cny") is not None and amt > 0:
+            rate, basis = float(d["fixed_cny"]) / amt * 100.0, "tier_fixed_cny"
+        if rate is None:
+            continue
+        cur = best.get(fcode)
+        if cur is None or (kind_rank, lo) < (cur[0], cur[1]):
+            best[fcode] = (kind_rank, lo, {
+                "purchase_fee_pct": round(rate, 6), "basis": basis,
+                "tier_no": d.get("tier_no"), "amount_cny": amt,
+                "raw_label": d.get("raw_label"),
+            })
+    for fcode, (_kr, _lo, val) in best.items():
+        out[fcode] = val
+    return out
+
+
+def cost_sql(fcode_expr: str, alias: str = "fp", horizon_days: int = 365,
+             discount_alias: str = "fm", use_purchase_col: bool = False) -> str:
+    """同口径 SQL 表达式；use_purchase_col=True 时读取快照列 purchase_fee_pct。"""
     factor = 365.0 / float(horizon_days)
+    if use_purchase_col:
+        return ("ROUND(%s.recurring_fee_pct + COALESCE(%s.purchase_fee_pct,"
+                " %s.max_sub_fee_pct * (CASE WHEN %s.has_discount THEN %.2f ELSE 1.0 END)) * %.6f, 4)"
+                % (alias, alias, alias, discount_alias, DISCOUNT_FACTOR, factor))
     return ("ROUND(%s.recurring_fee_pct + COALESCE(%s.max_sub_fee_pct, 0)"
             " * (CASE WHEN %s.has_discount THEN %.2f ELSE 1.0 END) * %.6f, 4)"
             % (alias, alias, discount_alias, DISCOUNT_FACTOR, factor))
@@ -120,17 +172,14 @@ def cost_sql(fcode_expr: str, alias: str = "fp", horizon_days: int = 365,
 def cost_profile(recurring_pct: float | None, max_sub_fee_pct: float | None,
                  has_discount: bool | None,
                  horizons: tuple[int, ...] = DEFAULT_HORIZONS,
-                 redemption_tiers: Any = None) -> dict[int, dict[str, Any]]:
-    """多档持有期成本，键为天数。
-
-    redemption_tiers 为 fund_fee_tier(kind='redemption') 的行序列；缺省 None 表示没有
-    阶梯表，此时短持有期赎回费按未知处理（不假装免费）。
-    """
+                 redemption_tiers: Any = None,
+                 purchase_fee_pct: float | None = None) -> dict[int, dict[str, Any]]:
+    """????????purchase_fee_pct ?????????????"""
     out: dict[int, dict[str, Any]] = {}
     for h in horizons:
         red = redemption_rate(redemption_tiers, h) if redemption_tiers is not None else None
         row = holding_cost(recurring_pct, max_sub_fee_pct, has_discount, h,
-                          redemption_pct=red)
+                           redemption_pct=red, purchase_fee_pct=purchase_fee_pct)
         if row is not None:
             out[int(h)] = row
     return out

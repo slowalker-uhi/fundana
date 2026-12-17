@@ -27,11 +27,11 @@ class TestScheduler(unittest.TestCase):
                          "2026-11-09T07:30:00")
 
     def test_dual_window_schedule(self):
-        # 默认双窗口：07:31 应排到当天 21:30（晚间窗口），21:31 才排到下周一 07:30。
-        self.assertEqual(scheduler.parse_slots(), [(7, 30), (21, 30)])
+        # 默认双窗口：07:31 应排到当天 22:50（晚间窗口），22:51 才排到下周一 07:30。
+        self.assertEqual(scheduler.parse_slots(), [(7, 30), (22, 50)])
         self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 7, 31)).isoformat(),
-                         "2026-11-06T21:30:00")
-        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 21, 31)).isoformat(),
+                         "2026-11-06T22:50:00")
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 22, 51)).isoformat(),
                          "2026-11-09T07:30:00")
         # 周五 21:31 之后要等到下周一，周末不跑。
         self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 7, 9, 0)).isoformat(),
@@ -50,7 +50,7 @@ class TestScheduler(unittest.TestCase):
                          "2026-10-08T07:30:00")
         # 双窗口下节前 09-30 的 21:30 仍然要跑（当天是交易日）。
         self.assertEqual(scheduler.next_run_at(datetime(2026, 9, 30, 8, 0)).isoformat(),
-                         "2026-09-30T21:30:00")
+                         "2026-09-30T22:50:00")
         self.assertFalse(scheduler.needs_catchup(self.conn, datetime(2026, 10, 1, 9, 0)))
 
     def test_needs_catchup_only_after_time_and_without_success(self):
@@ -62,9 +62,9 @@ class TestScheduler(unittest.TestCase):
     def test_evening_window_still_fires_after_morning_success(self):
         self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','success','2026-11-06T07:30:01+08:00')")
         # 早上成功过，晚间窗口到点后仍然要补跑一次（这才是双窗口的意义）
-        self.assertTrue(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 21, 31)))
-        self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','success','2026-11-06T21:30:04+08:00')")
-        self.assertFalse(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 21, 31)))
+        self.assertTrue(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 22, 51)))
+        self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','success','2026-11-06T22:50:04+08:00')")
+        self.assertFalse(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 22, 51)))
         # 晚间跑过之后，第二天早上又要重来
         self.assertTrue(scheduler.needs_catchup(self.conn, datetime(2026, 11, 9, 7, 31)))
 

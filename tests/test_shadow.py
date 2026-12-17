@@ -27,8 +27,8 @@ class TestShadow(unittest.TestCase):
             ("000001", "测试转债A", "bond", "ok"))
         self.conn.execute("INSERT INTO fund_style(fcode, style_code, confidence) VALUES(?,?,?)",
                           ("000001", "bond_convertible", "text_heuristic"))
-        self.conn.execute("INSERT INTO fund_profile(fcode, recurring_fee_pct, asset_scale_billion)"
-                          " VALUES(?,?,?)", ("000001", 0.40, 5.0))
+        self.conn.execute("INSERT INTO fund_profile(fcode, recurring_fee_pct, max_sub_fee_pct, asset_scale_billion)"
+                          " VALUES(?,?,?,?)", ("000001", 0.40, 0.0, 5.0))
         self.conn.execute(
             "INSERT INTO fund_metric(fcode, period_days, formula_contract, annual_dec, sharpe,"
             " calmar_dec, mdd_dec, positive_ratio_pct) VALUES(?,?,?,?,?,?,?,?)",

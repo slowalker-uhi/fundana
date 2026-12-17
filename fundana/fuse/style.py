@@ -71,11 +71,23 @@ BENCHMARK_CREDIT_KEYS = ("信用债", "企业债", "公司债", "城投", "中�
 BENCHMARK_RATE_KEYS = ("国债", "国开", "政策性金融", "政金债", "利率债", "地方政府债")
 
 
+_BENCHMARK_BROAD = ("中国债券", "中债综合", "中债-综合", "中证综合", "综合债券", "综合债")
+
+
+def _strip_broad_index_names(text: str) -> str:
+    """把“中国债券/中债综合”等宽基名称替换掉，防止“中国债券”误命中“国债”。"""
+    out = text
+    for token in _BENCHMARK_BROAD:
+        out = out.replace(token, "宽基债券")
+    return out
+
+
 def classify_benchmark(benchmark_text: str | None) -> str | None:
     """按业绩比较基准的权重/关键词判断合同风格，只返回 short/convertible/credit/rate。"""
-    text = benchmark_text or ""
-    if not text:
+    raw = benchmark_text or ""
+    if not raw:
         return None
+    text = _strip_broad_index_names(raw)
     weights: dict[str, float] = {}
     for part in re.split(r"[+＋]", text):
         part = part.strip()
@@ -124,6 +136,14 @@ def classify(name: str, type_text: str | None, holdings: list[dict[str, Any]],
     bench_style = classify_benchmark(benchmark_text)
     evidence: dict[str, Any] = {
         "type_text": type_text,
+        "legal_type": type_text,
+        "management_type": ("passive" if (type_text.startswith("指数型")
+                                          or any(k in name for k in INDEX_NAME_KEYS)) else "active"),
+        "exposure_evidence": {
+            "rate_pct": round(rate_pct, 4), "credit_pct": round(credit_pct, 4),
+            "convertible_pct": round(conv_pct, 4), "total_pct": round(total_pct, 4),
+            "basis": "holdings_observed",
+        },
         "name_convertible": any(k in name for k in CONV_NAME_KEYS),
         "benchmark_text": benchmark_text,
         "benchmark_style": bench_style,

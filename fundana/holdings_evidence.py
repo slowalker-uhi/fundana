@@ -81,8 +81,8 @@ LEGACY_SCOPE_MAP = {
     "suspect_sum": SCOPE_SUSPECT,
 }
 
-COMPLETE_RATIO = 0.85      # 合计/债券占净比 ≥ 85% 视为完整披露
-SUSPECT_SUM = 110.0        # 合计 > 110% 视为跨期混写/重复
+COMPLETE_RATIO = 0.98      # Stage 6.33：≥98% 才视为完整，85% 会把明显缺口的持仓误标 full
+SUSPECT_SUM = 110.0        # 仅当合计既 >110 又明显超过债券占净比(>1.5x)才判可疑（杠杆债基可>100）
 DEFAULT_MAX_AGE_DAYS = 270
 DEFAULT_LOOKBACK = 4       # 最近 4 个报告期（一年）
 
@@ -166,14 +166,15 @@ def classify_scope(n_holdings: int, sum_pct, bond_alloc_pct=None):
     """
     if not n_holdings or sum_pct is None:
         return SCOPE_UNKNOWN, "no_rows"
-    if sum_pct > SUSPECT_SUM:
+    if sum_pct > SUSPECT_SUM and (not bond_alloc_pct or bond_alloc_pct <= 0
+                                  or sum_pct / float(bond_alloc_pct) > 1.5):
         return SCOPE_SUSPECT, "sum=%.2f>110" % sum_pct
     if bond_alloc_pct and bond_alloc_pct > 0:
         ratio = sum_pct / bond_alloc_pct
         if ratio >= COMPLETE_RATIO:
             return SCOPE_FULL, "sum/alloc=%.3f" % ratio
         return _depth_from_rows(n_holdings), "sum/alloc=%.3f,rows=%d" % (ratio, n_holdings)
-    if n_holdings > 5 and sum_pct >= 90.0:
+    if n_holdings > 5 and sum_pct >= 98.0:
         return SCOPE_FULL, "rows=%d,sum=%.2f" % (n_holdings, sum_pct)
     return SCOPE_UNKNOWN, "no_alloc,rows=%d" % n_holdings
 

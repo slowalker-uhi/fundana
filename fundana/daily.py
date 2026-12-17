@@ -438,7 +438,19 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         return {"status": "failed", "stage": "directory", "run_id": run_id,
                 "detail": dir_res, "stages": stages}
     st_res = collect.collect_status(fetcher, business_date)
-    stages.append({"stage": "status", "ok": st_res.get("ok"), "rows": st_res.get("rows")})
+    dir_count = None
+    try:
+        _dr = conn.execute("SELECT COUNT(*) FROM src_directory WHERE business_date=?",
+                           (business_date,)).fetchone()
+        dir_count = int(_dr[0]) if _dr else None
+    except Exception:                                        # noqa: BLE001
+        pass
+    st_truncated = bool(st_res.get("rows", 0) >= 30000
+                        and dir_count and dir_count > int(st_res.get("rows", 0)))
+    stages.append({"stage": "status", "ok": st_res.get("ok"), "rows": st_res.get("rows"),
+                   "declared_total": st_res.get("declared_total"),
+                   "directory_total": dir_count, "api_cap_30000": st_truncated,
+                   "showday": st_res.get("showday")})
     if not st_res.get("ok"):
         db.finish_run(conn, run_id, "failed", notes="status_failed")
         return {"status": "failed", "stage": "status", "run_id": run_id,
@@ -488,6 +500,20 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                 say("未证实净值复核：候选 %d / 命中 %d / 日期不符 %d / 数值不符 %d"
                     % (rv["candidates"], rv["resolved"], rv["date_mismatch"],
                        rv["value_mismatch"]))
+            # Stage 6.33：腾讯自报日期仍无法命中的（如当天未在腾讯更新），
+            # 再用东财历史净值逐只核验；命中才升级 Date_Evidence，绝不猜测。
+            left = navresolve.unresolved_codes(conn, nav_date,
+                                                limit=int(cfg.get("collect", "resolve_unproven_max",
+                                                                  default=3000)))
+            if left:
+                lv = navresolve.confirm_from_lsjz(
+                    conn, fetcher, nav_date, codes=left,
+                    max_codes=int(cfg.get("collect", "resolve_lsjz_max", default=80)))
+                stages.append({"stage": "nav_resolve_lsjz", "ok": lv.get("ok"), "detail": lv})
+                if lv.get("candidates"):
+                    say("东财历史净值复核：候选 %d / 命中 %d / 数值不符 %d / 错误 %d"
+                        % (lv["candidates"], lv["resolved"], lv["value_mismatch"],
+                           len(lv.get("errors") or [])))
         except Exception as exc:                                  # noqa: BLE001
             stages.append({"stage": "nav_resolve", "ok": False, "error": str(exc)[:200]})
 
@@ -760,7 +786,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     # 抽样失败只降级（degraded），不阻断日更；门禁会据此记 warn/block。
     try:
         sample_n = int((cfg.get("validation", default={}) or {}).get(
-            "daily_cross_sample", 12))
+            "cross_sample_n",
+            (cfg.get("validation", default={}) or {}).get("daily_cross_sample", 12)))
     except Exception:                                        # noqa: BLE001
         sample_n = 12
     pool = ctx.get("included") or []
@@ -781,6 +808,37 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         except Exception as exc:                             # noqa: BLE001
             stages.append({"stage": "cross_sample", "ok": False, "error": str(exc)[:200]})
             say(f"跨源抽样失败（不阻断，门禁会记录）：{exc}")
+
+    # Stage 6.33：日更前对上一批正式/待核候选采集分红事实（历史净值+公告核验），
+    # 使指标经济收益链优先使用已确认现金分红，而不是只靠累计净值差推断。
+    try:
+        from . import dividends as _dividends
+        _prev_pub = conn.execute(
+            "SELECT run_id FROM publication WHERE status='committed'"
+            " ORDER BY generation DESC LIMIT 1").fetchone()
+        _div_codes: list[str] = []
+        if _prev_pub:
+            _div_codes = [r[0] for r in conn.execute(
+                "SELECT DISTINCT fcode FROM screen_pick WHERE run_id=? AND board IN"
+                " ('bond_stable','bond_enhanced') ORDER BY fcode", (_prev_pub[0],))]
+            _left = max(0, int(cfg.get("collect", "dividends_max_codes", default=60))
+                        - len(_div_codes))
+            if _left:
+                _div_codes += [r[0] for r in conn.execute(
+                    "SELECT DISTINCT fcode FROM screen_decision WHERE run_id=?"
+                    " AND layer_reached='L8H' ORDER BY fcode LIMIT ?",
+                    (_prev_pub[0], _left))]
+        if _div_codes:
+            _dv = _dividends.collect_for_codes(cfg, conn, _div_codes, run_id=run_id)
+            stages.append({"stage": "dividends", "ok": _dv.get("failed", 0) == 0,
+                           "codes": _dv.get("codes"), "events": _dv.get("events"),
+                           "confirmed": _dv.get("confirmed"), "failed": _dv.get("failed")})
+            if _dv.get("events"):
+                say("分红事实：%d 只 / %d 条（公告确认 %d）"
+                    % (_dv.get("codes"), _dv.get("events"), _dv.get("confirmed")))
+    except Exception as exc:                                  # noqa: BLE001
+        stages.append({"stage": "dividends", "ok": False, "error": str(exc)[:200]})
+        say("分红事实采集失败（不阻断）：%s" % exc)
 
     beat()
     # 指标只算本轮冻结池内的基金：与 screen 的候选母体、覆盖率分母完全同一份名单。
@@ -990,9 +1048,15 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                     "quota_mode": screen_thresholds.FORMAL_BOARD_QUOTA_MODE,
                     "board_targets": screen_thresholds.FORMAL_BOARD_TARGETS})
         skip_material, sig_info = publish.signature.should_skip(cfg, sig, force=force)
-    except Exception as exc:                                 # noqa: BLE001 - 判定失败不阻断发布
-        skip_material, sig_info, sig = False, {"reason": "signature_error",
-                                               "error": str(exc)[:200]}, None
+    except Exception as exc:                                 # noqa: BLE001 - 签名失败必须阻断发布
+        detail = {"stage": "publish_signature", "ok": False,
+                  "reason": "signature_error", "error": str(exc)[:200]}
+        stages.append(detail)
+        db.finish_run(conn, run_id, "failed", notes="publish_signature_error")
+        say("发布签名计算失败，拒绝发布：%s" % exc)
+        return {"status": "failed", "stage": "publish", "run_id": run_id,
+                "detail": "publish_signature_error: %s" % str(exc)[:160],
+                "stages": stages}
     if skip_material:
         detail = {"stage": "publish_skip", "ok": True,
                   "reason": sig_info.get("reason"),
@@ -1015,8 +1079,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     # 门禁（gate）判的是"能不能发"，这里判的是"要发的这份是不是这一轮算出来的"。
     try:
         guard_pre = publish.guard.precheck(conn, cfg, screen_run, as_of=as_of)
-    except Exception as exc:                                 # noqa: BLE001
-        guard_pre = {"ok": True, "problems": [], "warnings": ["precheck_error: %s" % exc]}
+    except Exception as exc:                                 # noqa: BLE001 - 自检异常必须阻断
+        guard_pre = {"ok": False, "problems": ["precheck_error: %s" % exc], "warnings": []}
     if not guard_pre["ok"]:
         empty = guard_pre.get("empty") or {}
         notes = "publish_guard_precheck"

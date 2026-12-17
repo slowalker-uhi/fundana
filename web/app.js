@@ -39,6 +39,7 @@ const state = {
   rankAllCols: rankColsPref(),
   rankGroup: rankColsPref() ? "all" : "core",
   sortSpec: [{ key: "rank", order: "asc" }],
+  layerFilters: {},
 };
 
 /* ── 工具 ───────────────────────────────────────────── */
@@ -2618,17 +2619,55 @@ function setRankLayer(k) {
   } catch (e) { /* 忽略 */ }
   loadRankings();
 }
+function layerSortValue(r, key) {
+  if (key === "rank") return r.rank == null ? null : r.rank;
+  if (key === "name") return r.name || r.fcode || "";
+  if (key === "formal_score") return r.formal_score;
+  if (key === "composite") return r.composite;
+  if (key === "rank_score") return r.rank_score;
+  if (key === "annual_1y") return r.annual_1y_pct;
+  if (key === "ret_1y" || key === "return_1y") return r.ret_1y_pct;
+  if (key === "ret_1w") return r.ret_1w_pct;
+  if (key === "ret_1m") return r.ret_1m_pct;
+  if (key === "ret_3m") return r.ret_3m_pct;
+  if (key === "ret_6m") return r.ret_6m_pct;
+  if (key === "sharpe") return r.sharpe_1y;
+  if (key === "sortino") return r.sortino_1y;
+  if (key === "calmar") return r.calmar_1y;
+  if (key === "mdd") return r.mdd_1y;
+  if (key === "fee") return r.cost_1y_pct;
+  if (key === "scale") return r.asset_scale_billion != null ? r.asset_scale_billion : r.share_scale_billion;
+  if (key === "manager") return r.manager_tenure_min_days;
+  return null;
+}
 function layerViewRows(layer, d) {
   const maps = { qualified: d.qualified || [], research: d.research_candidates || [],
     pending: d.holdings_pending || [], violation: d.holdings_violation || [],
     near: d.near_miss || [] };
   let rows = (maps[layer] || []).slice();
+  const lf = state.layerFilters || {};
   const q = String(state.q || "").trim().toLowerCase();
   if (q) rows = rows.filter(function (r) {
     return String(r.fcode || "").toLowerCase().indexOf(q) >= 0 ||
       String(r.name || "").toLowerCase().indexOf(q) >= 0;
   });
   if (state.style) rows = rows.filter(function (r) { return r.style_code === state.style; });
+  if (lf.minReturn != null && lf.minReturn !== "") rows = rows.filter(function (r) {
+    return r.ret_1y_pct != null && Number(r.ret_1y_pct) >= Number(lf.minReturn); });
+  if (lf.maxMdd != null && lf.maxMdd !== "") rows = rows.filter(function (r) {
+    return r.mdd_1y != null && Number(r.mdd_1y) * 100 <= Number(lf.maxMdd); });
+  if (lf.maxFee != null && lf.maxFee !== "") rows = rows.filter(function (r) {
+    return r.cost_1y_pct != null && Number(r.cost_1y_pct) <= Number(lf.maxFee); });
+  if (lf.minScale != null && lf.minScale !== "") rows = rows.filter(function (r) {
+    return r.asset_scale_billion != null && Number(r.asset_scale_billion) >= Number(lf.minScale); });
+  if (lf.minTenure != null && lf.minTenure !== "") rows = rows.filter(function (r) {
+    return r.manager_tenure_min_days != null && Number(r.manager_tenure_min_days) >= Number(lf.minTenure); });
+  if (lf.buyable && lf.buyable !== "all") rows = rows.filter(function (r) {
+    if (lf.buyable === "buyable") return r.buyable_state === "confirmed_yes" && !/限/.test(String(r.purchase_status || ""));
+    if (lf.buyable === "limited") return /限/.test(String(r.purchase_status || ""));
+    if (lf.buyable === "suspended") return r.buyable_state === "confirmed_no" || /暂停/.test(String(r.purchase_status || ""));
+    return true;
+  });
   if (state.dedupe) {
     const seen = {};
     rows = rows.filter(function (r) {
@@ -2640,21 +2679,39 @@ function layerViewRows(layer, d) {
   const spec = (state.sortSpec && state.sortSpec.length) ? state.sortSpec
     : [{ key: state.sort || "rank", order: state.order || "asc" }];
   const first = spec[0] || {};
-  if (first.key && first.key !== "rank") {
+  if (first.key) {
     const key = first.key, dir = first.order === "desc" ? -1 : 1;
     rows.sort(function (a, b) {
-      let av, bv;
-      if (key === "mdd" || key === "mdd_1y") { av = a.mdd_1y; bv = b.mdd_1y; }
-      else if (key === "ret_1y" || key === "return_1y" || key === "annual_1y") { av = a.ret_1y_pct; bv = b.ret_1y_pct; }
-      else if (key === "name") { av = a.name || ""; bv = b.name || ""; }
-      else { av = a.ret_1y_pct; bv = b.ret_1y_pct; }
-      if (av == null && bv == null) return 0;
+      let av = layerSortValue(a, key), bv = layerSortValue(b, key);
+      if (av == null && bv == null) return String(a.fcode).localeCompare(String(b.fcode));
       if (av == null) return 1; if (bv == null) return -1;
-      if (typeof av === "string") return av.localeCompare(bv) * dir;
-      return (av - bv) * dir;
+      if (typeof av === "string") return av.localeCompare(bv, "zh") * dir;
+      return (Number(av) - Number(bv)) * dir;
     });
   }
   return rows;
+}
+function applyLayerFilters() {
+  state.layerFilters = {
+    minReturn: (document.getElementById("lf-min-return") || {}).value || "",
+    maxMdd: (document.getElementById("lf-max-mdd") || {}).value || "",
+    maxFee: (document.getElementById("lf-max-fee") || {}).value || "",
+    minScale: (document.getElementById("lf-min-scale") || {}).value || "",
+    minTenure: (document.getElementById("lf-min-tenure") || {}).value || "",
+    buyable: (document.getElementById("lf-buyable") || {}).value || "all",
+  };
+  state.q = (document.getElementById("q") || {}).value || state.q || "";
+  state.style = (document.getElementById("style") || {}).value || state.style || "";
+  state.offset = 0;
+  loadRankings();
+}
+function clearLayerFilters() {
+  state.layerFilters = {};
+  ["lf-min-return", "lf-max-mdd", "lf-max-fee", "lf-min-scale", "lf-min-tenure"].forEach(function (id) {
+    var el = document.getElementById(id); if (el) el.value = "";
+  });
+  var b = document.getElementById("lf-buyable"); if (b) b.value = "all";
+  state.offset = 0; loadRankings();
 }
 function renderRankLayer(body, d, layer) {
   const allRows = layerViewRows(layer, d);
@@ -2679,7 +2736,9 @@ function renderRankLayer(body, d, layer) {
       stateTxt = '<span class="badge ' + (layer === "violation" ? "bad" : "warn") + '">' +
         esc(layer === "pending" ? "持仓待核" : (layer === "violation" ? "持仓超限" : "接近门槛")) + '</span>';
     }
-    const extra = r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '';
+    const extra = (r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '') +
+      '<div class="small muted">' + esc(r.buyable_label || '') +
+      (r.cost_1y_pct == null ? '' : ' ? ?? ' + fmtNum(r.cost_1y_pct, 2) + '%') + '</div>';
     const fextra = (layer === "pending" || layer === "violation" || layer === "research") && r.scope
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
@@ -2697,6 +2756,15 @@ function renderRankLayer(body, d, layer) {
     (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
     ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
     ' · 候选分层是研究视图，不改变正式榜成员</div>' +
+    '<div class="toolbar" id="layer-filters" style="margin:8px 0;flex-wrap:wrap">' +
+    '<input id="lf-min-return" type="number" step="0.1" placeholder="?1????%" value="' + esc((state.layerFilters || {}).minReturn || "") + '" style="width:130px">' +
+    '<input id="lf-max-mdd" type="number" step="0.1" placeholder="???%" value="' + esc((state.layerFilters || {}).maxMdd || "") + '" style="width:105px">' +
+    '<input id="lf-max-fee" type="number" step="0.01" placeholder="???%" value="' + esc((state.layerFilters || {}).maxFee || "") + '" style="width:105px">' +
+    '<input id="lf-min-scale" type="number" step="0.1" placeholder="????" value="' + esc((state.layerFilters || {}).minScale || "") + '" style="width:105px">' +
+    '<input id="lf-min-tenure" type="number" step="30" placeholder="??????" value="' + esc((state.layerFilters || {}).minTenure || "") + '" style="width:125px">' +
+    '<select id="lf-buyable" aria-label="????"><option value="all">???????</option><option value="buyable">???</option><option value="limited">???</option><option value="suspended">??/????</option></select>' +
+    '<button class="primary" onclick="applyLayerFilters()">????</button>' +
+    '<button class="ghost" onclick="clearLayerFilters()">??</button></div>' +
     '<div class="table-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
     '<th class="num">近1年</th><th class="num">最大回撤</th><th>状态 / 原因</th><th>操作</th></tr></thead><tbody>' +
     tr + '</tbody></table></div></div>';
@@ -4309,7 +4377,7 @@ function exportRankingsCsv(full) {
         ? "" : (Number(r.mdd_1y) * 100).toFixed(4);
       return [r.fcode, r.name, r.style_label, r.ret_1y_pct, mddPct,
         r.state || state.rankLayer, r.reason_text || "", r.scope || "",
-        r.coverage_pct == null ? "" : r.coverage_pct, r.report_period || ""].map(csvEsc).join(",");
+        r.coverage_pct == null ? "" : r.coverage_pct, r.report_period || "", r.buyable_label || "", r.cost_1y_pct == null ? "" : r.cost_1y_pct, r.sharpe_1y == null ? "" : r.sharpe_1y, r.asset_scale_billion == null ? "" : r.asset_scale_billion, r.manager_tenure_min_days == null ? "" : r.manager_tenure_min_days].map(csvEsc).join(",");
     }));
     const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

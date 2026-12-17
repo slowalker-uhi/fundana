@@ -271,11 +271,12 @@ def _evidence_block(conn, day: str | None) -> dict[str, Any]:
     counts = {r[0]: int(r[1]) for r in conn.execute(
         "SELECT COALESCE(date_evidence,'legacy'), COUNT(*) FROM fund_nav_daily"
         " WHERE nav_date=? GROUP BY 1", (day,))}
-    proven = counts.get("change", 0) + counts.get("prev_pair", 0)
+    proven = counts.get("change", 0) + counts.get("prev_pair", 0) + counts.get("provider_dated", 0)
     unproven = counts.get("flat_unproven", 0) + counts.get("unproven_no_reference", 0)
     total = proven + unproven
     return {"available": True, "date": day, "by_evidence": counts, "proven": proven,
             "unproven": unproven, "legacy": counts.get("legacy", 0),
+            "provider_dated": counts.get("provider_dated", 0),
             "unproven_ratio": round(unproven / total, 4) if total else None}
 
 

@@ -63,6 +63,12 @@ def record_inputs(conn, run_id: str, as_of: str, cands: list[dict],
     pcts = pcts or {}
     pcts_all = pcts_all or {}
     now = db.now_iso()
+    has_purchase_col = False
+    try:
+        has_purchase_col = any(r[1] == "purchase_fee_pct"
+                               for r in conn.execute("PRAGMA table_info(screen_run_input)"))
+    except Exception:                                     # noqa: BLE001
+        has_purchase_col = False
     rows = []
     for cand in cands:
         code = cand["fcode"]
@@ -74,15 +80,15 @@ def record_inputs(conn, run_id: str, as_of: str, cands: list[dict],
             pool, pool_pcts = "l1_pass", pcts_all[code]
         else:
             pool, pool_pcts = None, None
-        rows.append((
+        vals = [
             run_id, code, as_of, d.get("layer_reached"), int(bool(d.get("passed"))),
             _json(d.get("reasons") or []), d.get("style_code"),
             "fund_style_current", cand.get("identity_status"), cand.get("estab_date"),
             cand.get("company_name"), cand.get("family_id"),
             _clean(cand.get("asset_scale_billion")), _clean(cand.get("share_scale_billion")),
             cand.get("scale_source"), _clean(cand.get("recurring_fee_pct")),
-            _clean(cand.get("max_sub_fee_pct")), _clean(cand.get("max_red_fee_pct")),
-            _clean(cand.get("redemption_1y_pct")),
+            _clean(cand.get("purchase_fee_pct")), _clean(cand.get("max_sub_fee_pct")),
+            _clean(cand.get("max_red_fee_pct")), _clean(cand.get("redemption_1y_pct")),
             int(bool(cand.get("has_discount"))), "profile_current",
             _clean(cand.get("manager_tenure_min_days")), cand.get("tenure_source"),
             cand.get("effective_days"), cand.get("lockup_type"), cand.get("buyable_state"),
@@ -91,19 +97,25 @@ def record_inputs(conn, run_id: str, as_of: str, cands: list[dict],
             _metric_json(cand.get("metrics") or {}), pool, _json(pool_pcts),
             _json(scores), _json(scores.get("coverage")),
             _json(cand.get("metric_flags") or []), now,
-        ))
+        ]
+        if not has_purchase_col:
+            vals.pop(16)
+        rows.append(tuple(vals))
     if not rows:
         return 0
+    purchase_sql = ", purchase_fee_pct" if has_purchase_col else ""
+    purchase_up = ", purchase_fee_pct=excluded.purchase_fee_pct" if has_purchase_col else ""
+    ncols = 40 if has_purchase_col else 39
     conn.executemany(
         "INSERT INTO screen_run_input(run_id, fcode, as_of, layer_reached, passed,"
         " reason_codes_json, style_code, style_source, identity_status, estab_date,"
         " company_name, family_id, asset_scale_billion, share_scale_billion, scale_source,"
-        " recurring_fee_pct, max_sub_fee_pct, max_red_fee_pct, redemption_1y_pct,"
+        " recurring_fee_pct" + purchase_sql + ", max_sub_fee_pct, max_red_fee_pct, redemption_1y_pct,"
         " has_discount, fee_source,"
         " manager_tenure_min_days, tenure_source, effective_days, lockup_type, buyable_state,"
         " purchase_status, nav_points, nav_first_date, nav_last_date, freshness_days,"
         " gap_max_days, metric_json, percentile_pool, pcts_json, scores_json, coverage_json,"
-        " metric_flags_json, created_at) VALUES(" + ",".join("?" * 39) + ")"
+        " metric_flags_json, created_at) VALUES(" + ",".join("?" * ncols) + ")"
         " ON CONFLICT(run_id, fcode) DO UPDATE SET as_of=excluded.as_of,"
         " layer_reached=excluded.layer_reached, passed=excluded.passed,"
         " reason_codes_json=excluded.reason_codes_json, style_code=excluded.style_code,"
@@ -111,7 +123,8 @@ def record_inputs(conn, run_id: str, as_of: str, cands: list[dict],
         " estab_date=excluded.estab_date, company_name=excluded.company_name,"
         " family_id=excluded.family_id, asset_scale_billion=excluded.asset_scale_billion,"
         " share_scale_billion=excluded.share_scale_billion, scale_source=excluded.scale_source,"
-        " recurring_fee_pct=excluded.recurring_fee_pct, max_sub_fee_pct=excluded.max_sub_fee_pct,"
+        " recurring_fee_pct=excluded.recurring_fee_pct" + purchase_up + ","
+        " max_sub_fee_pct=excluded.max_sub_fee_pct,"
         " max_red_fee_pct=excluded.max_red_fee_pct,"
         " redemption_1y_pct=excluded.redemption_1y_pct, has_discount=excluded.has_discount,"
         " fee_source=excluded.fee_source, manager_tenure_min_days=excluded.manager_tenure_min_days,"
@@ -139,6 +152,7 @@ def _candidate(row: dict) -> dict:
         "family_id": row["family_id"], "asset_scale_billion": row["asset_scale_billion"],
         "share_scale_billion": row["share_scale_billion"],
         "recurring_fee_pct": row["recurring_fee_pct"],
+        "purchase_fee_pct": (row["purchase_fee_pct"] if "purchase_fee_pct" in row.keys() else None),
         "max_sub_fee_pct": row["max_sub_fee_pct"],
         "max_red_fee_pct": row["max_red_fee_pct"],
         "has_discount": bool(row["has_discount"]),

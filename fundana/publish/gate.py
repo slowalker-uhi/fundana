@@ -689,10 +689,18 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
     cross_ratio = cross.get("ratio")
     if summary.get("total", 0) == 0:
         checks.append(_check("validation_hard_block", "block",
-                             "block" if require_cross else "warn",
+                             "block",
                              "本轮批次 %s 无校验记录（nav_as_of=%s）"
                              % (batch_id or "?", run_nav_as_of),
                              {"degraded": True, "batch_id": batch_id}))
+    elif int(summary.get("comparable") or 0) == 0:
+        checks.append(_check("validation_hard_block", "block", "block",
+                             "本轮批次 %s 没有目标净值日 %s 的同日可比记录（非目标日 %s 条不计入）"
+                             % (batch_id, run_nav_as_of,
+                                (summary.get("by_status") or {}).get("non_target_date", 0)),
+                             {"batch_id": batch_id, "target_nav_date": run_nav_as_of,
+                              "comparable": 0, "by_status": summary.get("by_status"),
+                              "by_date_class": summary.get("by_date_class")}))
     elif ratio is not None and ratio > mismatch_max:
         checks.append(_check("validation_hard_block", "block", "block",
                              "同日可比行不一致比例 %.2f%% > %.2f%%（分母 %s 行，"
@@ -719,6 +727,25 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
                               "by_date_class": summary.get("by_date_class"),
                               "legacy_rows": summary.get("legacy_rows"),
                               "date_buckets": summary.get("date_buckets")}))
+    # 5a-2（Stage 6.33）：所有正式候选必须有目标净值日的逐只通过记录。
+    if batch_id and not batch_problems and run_nav_as_of:
+        formal_codes = [r[0] for r in conn.execute(
+            "SELECT fcode FROM screen_pick WHERE run_id=? AND board IN (?,?)",
+            (run_id,) + FORMAL_BOARDS).fetchall()]
+        verified = {r[0] for r in conn.execute(
+            "SELECT fcode FROM nav_cross_check WHERE batch_id=? AND field='unit_nav'"
+            " AND status IN ('pass','soft') AND date_a=? AND date_b=?",
+            (batch_id, run_nav_as_of, run_nav_as_of)).fetchall()}
+        missing_verify = [c for c in formal_codes if c not in verified]
+        checks.append(_check("validation_formal_target", "block",
+                             "block" if missing_verify else "pass",
+                             ("正式候选 %d/%d 缺少目标日 %s 交叉校验：%s"
+                              % (len(missing_verify), len(formal_codes), run_nav_as_of,
+                                 ",".join(missing_verify[:8]))) if missing_verify else
+                             "正式候选 %d/%d 已逐只完成目标日 %s 交叉校验"
+                             % (len(formal_codes), len(formal_codes), run_nav_as_of),
+                             {"formal": len(formal_codes), "verified": len(formal_codes) - len(missing_verify),
+                              "missing": missing_verify, "target_nav_date": run_nav_as_of}))
     # 5a-0 三档容差的中间带：soft = 在旧容差内、但不够严（见 validate/cross.py 顶部）。
     # 它既不冒充 pass，也不冒充 mismatch，所以单独一条 check：超预算只 warn，
     # 不 block——中间带本来就是四舍五入差异，阻断它等于把噪声升级成发布事故。

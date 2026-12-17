@@ -12,11 +12,12 @@ from ..fees import holding as holding_mod
 # P1：榜单必须读发布时快照 screen_run_input，而不是当前的 fund_profile /
 # fund_fee_meta / fund_holding_policy / fund_share_class。发布后规模、费率、
 # 锁定期与家族关系都会漂移；再 JOIN 当前表会把历史榜单改写成今天的口径。
-COST_1Y_SQL = holding_mod.cost_sql("p.fcode", alias="i", discount_alias="i")
+COST_1Y_SQL = holding_mod.cost_sql("p.fcode", alias="i", discount_alias="i",
+                                   use_purchase_col=True)
 COST_3Y_SQL = holding_mod.cost_sql("p.fcode", alias="i", discount_alias="i",
-                                   horizon_days=1095)
+                                   horizon_days=1095, use_purchase_col=True)
 COST_5Y_SQL = holding_mod.cost_sql("p.fcode", alias="i", discount_alias="i",
-                                   horizon_days=1825)
+                                   horizon_days=1825, use_purchase_col=True)
 
 FAMILY_DEDUPE_CLAUSE = (
     "(i.family_id IS NULL OR p.rank = (SELECT MIN(p2.rank)"
@@ -60,6 +61,7 @@ ROW_SQL = (
     " json_extract(d.scores_json, '$.long_score') AS long_score,"
     " json_extract(d.scores_json, '$.coverage.coverage_ratio_5y') AS coverage_ratio_5y,"
     " i.family_id, d.layer_reached, d.risk_json, i.asset_scale_billion, i.recurring_fee_pct,"
+    " i.purchase_fee_pct, i.has_discount, i.max_sub_fee_pct,"
     " " + COST_1Y_SQL + " AS cost_1y_pct, " + COST_3Y_SQL + " AS cost_3y_pct,"
     " " + COST_5Y_SQL + " AS cost_5y_pct,"
     " COALESCE(i.redemption_1y_pct, fm.redemption_1y_pct) AS redemption_1y_pct,"

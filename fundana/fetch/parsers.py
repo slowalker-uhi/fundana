@@ -120,6 +120,50 @@ STATUS_COLUMNS = ["code", "name", "type_text", "unit_nav", "nav_date_md", "purch
                   "flag_code", "fee_pct"]
 
 
+def parse_lsjz_rows(text: str) -> dict[str, Any]:
+    """解析东财 F10 历史净值完整响应（保留分红、申赎状态字段）。
+
+    返回 rows + declared_total；解析不到任何日期/单位净值时抛 ParseError。
+    缺失值与明确的空字符串分别保留，不把缺失当 0。
+    """
+    doc = json.loads(text)
+    if doc.get("ErrCode") not in (0, "0", None):
+        raise ParseError("lsjz 业务错误: %r %r" % (doc.get("ErrCode"), doc.get("ErrMsg")))
+    data = doc.get("Data")
+    items = data if isinstance(data, list) else ((data or {}).get("LSJZList") or [])
+    rows = []
+    for it in items:
+        day = str(it.get("FSRQ") or "")[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            continue
+        def _f(v):
+            s = str(v).strip() if v is not None else ""
+            if s in ("", "--", "-", "null", "None"):
+                return None
+            try:
+                return float(s.replace(",", ""))
+            except ValueError:
+                return None
+        rows.append({
+            "nav_date": day,
+            "unit_nav": _f(it.get("DWJZ")),
+            "acc_nav": _f(it.get("LJJZ")),
+            "growth_pct": _f(it.get("JZZZL")),
+            "purchase_status": str(it.get("SGZT") or "").strip() or None,
+            "redemption_status": str(it.get("SHZT") or "").strip() or None,
+            "dividend_per_share": _f(it.get("FHFCZ")),
+            "dividend_per_10": _f(it.get("FHFCZ10")),
+            "dividend_text": str(it.get("FHSP") or "").strip() or None,
+        })
+    if not rows:
+        raise ParseError("lsjz 无有效净值行")
+    total = doc.get("TotalCount")
+    return {"rows": rows,
+            "declared_total": int(total) if str(total).isdigit() else None,
+            "page_size": doc.get("PageSize"), "page_index": doc.get("PageIndex"),
+            "err_msg": doc.get("ErrMsg")}
+
+
 def parse_status(text: str) -> dict[str, Any]:
     lit = extract_var(text, "reData")
     if lit is None:

@@ -1,0 +1,407 @@
+{
+  "checked_at": "2026-12-17T13:34:42+0800",
+  "sources": [
+    {
+      "source": "em_directory",
+      "url": "https://fund.eastmoney.com/js/fundcode_search.js",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 3524871,
+      "seconds": 0.87,
+      "parse_ok": true,
+      "rows": 30927,
+      "sample_keys": [
+        "code",
+        "name",
+        "pinyin_abbr",
+        "pinyin_full",
+        "type_text"
+      ],
+      "date_field_note": ""
+    },
+    {
+      "source": "em_status_snapshot",
+      "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=8&page=1,50000&js=reData&sort=fcode,asc",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 4474470,
+      "seconds": 5.69,
+      "parse_ok": true,
+      "keys": [
+        "declared_total",
+        "pages",
+        "rows",
+        "showday"
+      ],
+      "rows": 30000,
+      "sample_keys": [
+        "code",
+        "col10",
+        "col9",
+        "fee_pct",
+        "flag_code",
+        "min_purchase",
+        "name",
+        "nav_date_md",
+        "next_open_date",
+        "purchase_status",
+        "redemption_status",
+        "type_text",
+        "unit_nav"
+      ],
+      "declared_total": 30000,
+      "pages": "1",
+      "showday": [
+        "2026-12-16",
+        "2026-12-15"
+      ],
+      "truncated": false,
+      "date_field_note": "每行 nav_date_md 仅 MM-DD；showday 为响应级日期"
+    },
+    {
+      "source": "em_nav_snapshot",
+      "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 4851497,
+      "seconds": 2.41,
+      "parse_ok": true,
+      "keys": [
+        "chars_len",
+        "declared_total",
+        "rows",
+        "showday"
+      ],
+      "rows": 26048,
+      "sample_keys": [
+        "acc_nav",
+        "change_value",
+        "code",
+        "fee_max_pct",
+        "fee_now_pct",
+        "fee_orig_pct",
+        "flag_a",
+        "flag_b",
+        "flag_c",
+        "flag_d",
+        "flag_e",
+        "growth_pct",
+        "min_purchase",
+        "name",
+        "next_open_date",
+        "pinyin",
+        "prev_acc_nav",
+        "prev_unit_nav",
+        "purchase_status",
+        "redemption_status",
+        "unit_nav"
+      ],
+      "declared_total": 26048,
+      "showday": [
+        "2026-12-16",
+        "2026-12-15"
+      ],
+      "truncated": false,
+      "date_field_note": "showday[0] 为当前净值日，rows 含 unit/acc/prev"
+    },
+    {
+      "source": "em_pzd",
+      "url": "https://fund.eastmoney.com/pingzhongdata/010803.js",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 227896,
+      "seconds": 0.57,
+      "parse_ok": true,
+      "keys": [
+        "acc",
+        "asset_alloc_json",
+        "holder_json",
+        "manager_json",
+        "minsg",
+        "name",
+        "nav",
+        "performance_json",
+        "rate_pct",
+        "scale_json",
+        "source_rate_pct",
+        "syl_1n_pct"
+      ],
+      "date_field_note": "Data_netWorthTrend.x 毫秒时间戳逐行日期，含 unitMoney"
+    },
+    {
+      "source": "em_lsjz_nav",
+      "url": "https://api.fund.eastmoney.com/f10/lsjz",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 4625,
+      "seconds": 0.62,
+      "parse_ok": true,
+      "keys": [
+        "declared_total",
+        "err_msg",
+        "page_index",
+        "page_size",
+        "rows"
+      ],
+      "rows": 20,
+      "sample_keys": [
+        "acc_nav",
+        "dividend_per_10",
+        "dividend_per_share",
+        "dividend_text",
+        "growth_pct",
+        "nav_date",
+        "purchase_status",
+        "redemption_status",
+        "unit_nav"
+      ],
+      "declared_total": 1405,
+      "truncated": true,
+      "date_field_note": "FSRQ 完整日期；FHFCZ 每份分红 / FHFCZ10 每10份 / FHSP 分红文字 / SGZT/SHZT 状态"
+    },
+    {
+      "source": "em_jbgk",
+      "url": "https://fundf10.eastmoney.com/jbgk_010803.html",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 56190,
+      "seconds": 0.58,
+      "parse_ok": true,
+      "keys": [
+        "asset_scale",
+        "asset_scale_text",
+        "benchmark_text",
+        "company_name",
+        "custodian",
+        "estab_date",
+        "full_name",
+        "max_red_fee_pct",
+        "max_sub_fee_pct",
+        "mgr_fee_pct",
+        "raw_pairs",
+        "sales_fee_pct",
+        "share_scale_text",
+        "tracking_text",
+        "trust_fee_pct",
+        "type_text"
+      ],
+      "date_field_note": ""
+    },
+    {
+      "source": "em_jjfl",
+      "url": "https://fundf10.eastmoney.com/jjfl_010803.html",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 46441,
+      "seconds": 0.55,
+      "parse_ok": true,
+      "keys": [
+        "operating",
+        "purchase",
+        "redemption",
+        "subscription",
+        "tables"
+      ],
+      "date_field_note": ""
+    },
+    {
+      "source": "em_jjjl",
+      "url": "https://fundf10.eastmoney.com/jjjl_010803.html",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 69301,
+      "seconds": 0.54,
+      "parse_ok": true,
+      "keys": [
+        "count",
+        "rows"
+      ],
+      "rows": 11,
+      "sample_keys": [
+        "days",
+        "end_date",
+        "mgr_id",
+        "mgr_name",
+        "return_pct",
+        "start_date"
+      ],
+      "date_field_note": ""
+    },
+    {
+      "source": "em_gmbd",
+      "url": "https://fundf10.eastmoney.com/FundArchivesDatas.aspx",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 15690,
+      "seconds": 0.61,
+      "parse_ok": true,
+      "keys": [
+        "count",
+        "rows"
+      ],
+      "rows": 25,
+      "sample_keys": [
+        "asset_scale_billion",
+        "report_period",
+        "share_scale_billion"
+      ],
+      "date_field_note": ""
+    },
+    {
+      "source": "em_zqcc",
+      "url": "https://fundf10.eastmoney.com/FundArchivesDatas.aspx",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 3759,
+      "seconds": 0.58,
+      "parse_ok": true,
+      "keys": [
+        "blocks",
+        "content_len",
+        "n_blocks",
+        "period",
+        "rows",
+        "years"
+      ],
+      "rows": 5,
+      "sample_keys": [
+        "bond_code",
+        "bond_name",
+        "market_value_wan",
+        "pct_nav"
+      ],
+      "date_field_note": "报告期末债券持仓（前 N 名），不等于完整组合"
+    },
+    {
+      "source": "em_zqcc_year",
+      "url": "https://fundf10.eastmoney.com/FundArchivesDatas.aspx",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 3759,
+      "seconds": 0.54,
+      "parse_ok": true,
+      "keys": [
+        "blocks",
+        "content_len"
+      ],
+      "date_field_note": ""
+    },
+    {
+      "source": "em_fund_announcements",
+      "url": "https://api.fund.eastmoney.com/f10/JJGG",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 8010,
+      "seconds": 0.58,
+      "body_head": "{\"Data\":[{\"FUNDCODE\":\"010803\",\"TITLE\":\"天弘庆享债券型发起式证券投资基金2026年第3季度报告\",\"ShortTitle\":\"天弘庆享A\",\"NEWCATEGORY\":\"3\",\"PUBLISHDATE\":\"2026-10-27T00:00:00\",\"PUBLISHDATEDesc\"",
+      "rows": 30,
+      "sample_keys": [
+        "ATTACHTYPE",
+        "FUNDCODE",
+        "ID",
+        "NEWCATEGORY",
+        "PUBLISHDATE",
+        "PUBLISHDATEDesc",
+        "ShortTitle",
+        "TITLE"
+      ],
+      "sample": {
+        "ID": "AN202610271830983978",
+        "TITLE": "天弘庆享债券型发起式证券投资基金2026年第3季度报告",
+        "PUBLISHDATEDesc": "2026-10-27"
+      }
+    },
+    {
+      "source": "em_dividend_announcements",
+      "url": "https://api.fund.eastmoney.com/f10/JJGG",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 4732,
+      "seconds": 0.57,
+      "body_head": "{\"Data\":[{\"FUNDCODE\":\"010803\",\"TITLE\":\"天弘庆享债券型发起式证券投资基金分红公告\",\"ShortTitle\":\"天弘庆享A\",\"NEWCATEGORY\":\"2\",\"PUBLISHDATE\":\"2026-12-10T00:00:00\",\"PUBLISHDATEDesc\":\"2026-",
+      "rows": 18,
+      "sample": [
+        {
+          "ID": "AN202612101832544447",
+          "TITLE": "天弘庆享债券型发起式证券投资基金分红公告",
+          "PUBLISHDATEDesc": "2026-12-10"
+        },
+        {
+          "ID": "AN202609241829829796",
+          "TITLE": "天弘庆享债券型发起式证券投资基金分红公告",
+          "PUBLISHDATEDesc": "2026-09-24"
+        },
+        {
+          "ID": "AN202606121823484495",
+          "TITLE": "天弘庆享债券型发起式证券投资基金分红公告",
+          "PUBLISHDATEDesc": "2026-06-12"
+        }
+      ]
+    },
+    {
+      "source": "em_fund_announcement",
+      "url": "https://np-cnotice-fund.eastmoney.com/api/content/ann",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 10127,
+      "seconds": 0.71,
+      "body_head": "{\"data\":{\"art_code\":\"AN202610271830983978\",\"attach_list\":[{\"attach_size\":668,\"attach_type\":\"0\",\"attach_url\":\"https://pdf.dfcfw.com/pdf/H2_AN202610271830983978_1"
+    },
+    {
+      "source": "dj_nav",
+      "url": "https://danjuanfunds.com/djapi/fund/nav/history/010803",
+      "independence": "different_vendor_unverified",
+      "note": "",
+      "http_status": 200,
+      "bytes": 1583,
+      "seconds": 0.64,
+      "body_head": "{\"data\":{\"items\":[{\"date\":\"2026-12-16\",\"nav\":\"1.0123\",\"percentage\":\"-0.12\",\"value\":\"1.0123\"},{\"date\":\"2026-12-15\",\"nav\":\"1.0135\",\"percentage\":\"0.09\",\"value\":\"1."
+    },
+    {
+      "source": "tx_nav",
+      "url": "https://qt.gtimg.cn/",
+      "independence": "different_vendor_unverified",
+      "note": "",
+      "http_status": 200,
+      "bytes": 80,
+      "seconds": 0.59,
+      "body_head": "v_jj010803=\"010803~�������A~0.0000~0.0000~~1.0123~1.1690~-0.1184~2026-12-16~\";\n"
+    },
+    {
+      "source": "em_index_kline",
+      "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get",
+      "independence": "eastmoney",
+      "note": "",
+      "http_status": 200,
+      "bytes": 115501,
+      "seconds": 0.72,
+      "parse_ok": true,
+      "keys": [
+        "count",
+        "name",
+        "rows"
+      ],
+      "rows": 5786,
+      "sample_keys": [
+        "close",
+        "pct_chg",
+        "trade_date"
+      ],
+      "date_field_note": ""
+    }
+  ]
+}

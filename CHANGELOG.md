@@ -6,6 +6,23 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.0] - 2026-12-17
+
+Stage 6.33：净值校验目标日纠错、外部 API 能力矩阵、分红事实与日期证据、基金分类/真实成本修复、研究筛选与自动调度可靠性。
+
+### Added / Fixed
+- 净值交叉校验：状态快照强制实时获取（禁缓存）；`check_daily` 仅把 `date_a == date_b == nav_as_of` 计入可比/通过，非目标日独立 `non_target_date`；门禁缺少目标日可比或正式候选未逐只完成目标日校验时阻断；统一 `validation.cross_sample_n`。
+- API 能力矩阵：新增 `audit/2026-12-api-audit/stage633/api_audit.py` 实测全部关键公开接口；记录30000条接口上限与字段/分页/来源独立性；缺申购费不再默认免费。
+- 日期证据与分红：`em_lsjz_nav` 解析 FSRQ/DWJZ/LJJZ/JZZZL/SGZT/SHZT/FHFCZ/FHFCZ10/FHSP；`navresolve.confirm_from_lsjz` 与 `nav-evidence-repair` 逐只核验升级 `provider_dated`；`universe._evidence_block` 计入 `provider_dated`。新增 `dividends` 采集（历史净值 + 分红公告核验）写 `fund_corporate_action`；收益链优先确认分红，避免与派生分红重复计入。
+- 基金分类：清理“中国债券总指数”误命中“国债”的字符串匹配；`risk_gate.is_rate_like` 不再把全部指数基金自动当利率债；风格证据记录法律类型/管理方式/实际敞口。
+- 持仓证据：完整披露门槛 85%→98%；不再仅凭持仓合计>110% 判污染（需同时显著超债券占净比）；报告证据不完整抓取不覆盖既有完整记录。
+- 真实成本：新增迁移 `0083_purchase_fee_snapshot.sql`；`effective_purchase_fees` 按真实金额匹配 `fund_fee_tier` 的 `discount_pct/rate_pct/fixed_cny`；取消统一一折假设；筛选快照与榜单 SQL 使用有效申购费。
+- 研究体验：候选分层 API 返回 1周/1月/3月/6月/1年收益、真实 Sharpe/Sortino/Calmar、成本、规模、任职天数、申购状态与风险报告期；前端修复排序字段（不再回退 ret_1y），新增分层多维筛选（收益/回撤/成本/规模/任职/申购状态）与 CSV 字段；详情展示通过项/未通过项。
+- 调度与发布：容器调度器改为 07:30/22:50，按交易日跳过节假、受控跳过（覆盖不足/未证实标签）有界重试、失败告警；心跳记录 generation/publication/refresh/screen/publish 阶段；`signature.should_skip` 禁止 force 重发相同内容；签名仅读取本轮公式契约；签名/预检查异常 fail-closed。
+
+### 验证
+- 本地全量、镜像内回归、CI、生产受控部署与验收：见 `audit/deliverables/stage633/`。
+
 ## [1.7.0] - 2026-12-17
 
 Stage 6.32：全量持仓污染治理、定期报告债券分类证据、持仓风险上界修正、净值日期证据与双榜研究体验升级。

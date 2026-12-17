@@ -20,7 +20,7 @@ from . import cn_calendar, config, db, notify
 CN = db.CN
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # 盘前窗口用昨日净值发布，晚间窗口补当日净值；两个时刻都由 --at 覆盖。
-DEFAULT_SLOTS = "07:30,21:30"
+DEFAULT_SLOTS = "07:30,22:50"
 
 
 def _state_dir(cfg) -> Path:
@@ -168,7 +168,7 @@ def needs_catchup(conn, now: datetime, at: str = DEFAULT_SLOTS) -> bool:
 
 def daily_command(force: bool = False) -> list[str]:
     """调度器不直接 import daily.run，避免长驻进程把旧代码/旧配置带过夜。"""
-    cmd = [sys.executable, "-m", "fundana", "daily", "--quiet"]
+    cmd = [sys.executable, "-m", "fundana", "daily", "--quiet", "--source", "auto"]
     if force:
         cmd.append("--force")
     return cmd
@@ -264,19 +264,24 @@ def _run_with_retries(cfg, *, force: bool = False, sleep=time.sleep) -> dict:
     for attempt in range(1, attempts + 1):
         out = _run_daily_subprocess(force=force, cfg=cfg)
         out["attempts"] = attempt
-        if out.get("status") != "failed":
+        retry_skip = (out.get("status") in ("skipped", "controlled_skip")
+                      and out.get("reason") in ("coverage_below_publish_threshold",
+                                                "unverified_snapshot_label"))
+        if out.get("status") != "failed" and not retry_skip:
             _log_result(out)
             return out
         if out.get("stage") == "publish":
             out["retry_stopped"] = "publish_stage"
             _log_result(out)
             break
-        _log_result(out)
+        if out.get("status") == "failed":
+            _log_result(out)
         if attempt < attempts and delay:
             print("[scheduler] %ds 后重试（第 %d/%d 次）"
                   % (delay, attempt + 1, attempts), flush=True)
             sleep(delay)
-    _alert_failure(cfg, out)
+    if out.get("status") == "failed":
+        _alert_failure(cfg, out)
     return out
 
 

@@ -105,7 +105,9 @@ def collect_directory(fetcher: Fetcher, business_date: str) -> dict[str, Any]:
 
 # ── E3 全市场申赎状态 ───────────────────────────────────────
 def collect_status(fetcher: Fetcher, business_date: str) -> dict[str, Any]:
-    res = fetcher.get("em_status_snapshot", key="-")
+    # Stage 6.33：状态快照禁止复用旧缓存。旧响应里的净值日期属于上一交易日，
+    # 会被同日交叉校验误当成"目标日一致"。必须真实联网并记录抓取时间。
+    res = fetcher.get("em_status_snapshot", key="-", allow_cache=False)
     if not res.business_ok:
         return {"ok": False, "status": res.status, "rows": 0}
     try:
@@ -134,8 +136,10 @@ def collect_status(fetcher: Fetcher, business_date: str) -> dict[str, Any]:
         " fee_pct=excluded.fee_pct, flag_code=excluded.flag_code,"
         " observed_at=excluded.observed_at, raw_sha256=excluded.raw_sha256", payload)
     fetcher.conn.commit()
+    declared = parsed.get("declared_total")
     return {"ok": True, "status": "ok", "rows": len(payload),
-            "declared_total": parsed["declared_total"], "showday": parsed["showday"],
+            "declared_total": declared, "showday": parsed["showday"],
+            "truncated": bool(declared and declared > len(payload)),
             "raw_sha256": res.raw_sha256, "from_cache": res.from_cache}
 
 
