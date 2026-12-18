@@ -17,7 +17,7 @@ Stage 6.33.1：备份有界保留，防止备份目录无限累积。
 - 新增回归测试：调度备份 argv 有界、默认 `prune_old()` 只保留最新一份。
 
 ### 验证
-- `tests.test_batch_e`、`tests.test_stage618_backup_layout`、`tests.test_stage612`、`tests.test_docker_scheduler` 共 124 项通过；`tests.test_release_version` 版本一致性通过。
+- `tests.test_release_version`、`tests.test_batch_e`、`tests.test_stage618_backup_layout`、`tests.test_stage612`、`tests.test_docker_scheduler` 共 130 项通过（skipped=1）；1.8.1 已部署，`/api/v1/healthz` 返回 `code_version=1.8.1`，调度器 `backup-retention` dry-run 显示只保留最新 1 份。
 
 ## [1.8.0] - 2026-12-17
 
