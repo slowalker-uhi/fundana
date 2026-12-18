@@ -123,6 +123,8 @@ services:
       FUNDANA_DAILY_AT: "${FUNDANA_DAILY_AT:-07:30,22:50}"
       FUNDANA_CATCHUP_HOURS: "${FUNDANA_CATCHUP_HOURS:-12}"
       FUNDANA_BACKUP_DIR: /backup
+      FUNDANA_BACKUP_KEEP_DAILY: "${FUNDANA_BACKUP_KEEP_DAILY:-1}"
+      FUNDANA_BACKUP_KEEP_WEEKLY: "${FUNDANA_BACKUP_KEEP_WEEKLY:-0}"
       FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.32}
       FUNDANA_IMAGE_ID: ${FUNDANA_IMAGE_ID:-unknown}
     entrypoint: ["python", "-u", "deploy/docker/scheduler.py"]

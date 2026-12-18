@@ -2839,17 +2839,17 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--apply", action="store_true", help="确认后写入 publication_assessment")
     ap.set_defaults(func=cmd_assess_publications)
 
-    br = sub.add_parser("backup-retention", help="F-80：备份保留计划（3 日常 + 2 周，保护包不删）")
+    br = sub.add_parser("backup-retention", help="F-80：备份保留计划（默认 1 日常 + 0 周，保护包不删）")
     br.add_argument("--out", default=None, help="备份根目录")
-    br.add_argument("--keep-daily", type=int, default=3)
-    br.add_argument("--keep-weekly", type=int, default=2)
+    br.add_argument("--keep-daily", type=int, default=1)
+    br.add_argument("--keep-weekly", type=int, default=0)
     br.add_argument("--apply", action="store_true", help="按计划执行删除（默认 dry-run）")
     br.set_defaults(func=cmd_backup_retention)
 
     bk = sub.add_parser("backup", help="卷外一致性备份 / 校验 / 恢复（F-09）")
     bk.add_argument("--out", default=None, help="备份根目录（宿主路径，默认取 FUNDANA_BACKUP_DIR）")
-    bk.add_argument("--keep-daily", type=int, default=7)
-    bk.add_argument("--keep-weekly", type=int, default=4)
+    bk.add_argument("--keep-daily", type=int, default=1)
+    bk.add_argument("--keep-weekly", type=int, default=0)
     bk.add_argument("--include-raw", action="store_true", help="连 raw 缓存一起备份")
     bk.add_argument("--no-reports", action="store_true", help="跳过 reports 产物")
     bk.add_argument("--no-state", action="store_true",

@@ -43,8 +43,10 @@ STALE_INFLIGHT_S = 6 * 3600
 # label 前缀命中即自动加保护：迁移前、里程碑必须留在保留策略之外。
 PRE_PROTECT_PREFIXES = ("pre-", "milestone")
 CONFIG_FILES = ("app.yaml", "source_registry.yaml", "field_policy.yaml")
-KEEP_DAILY = 7
-KEEP_WEEKLY = 4
+# 2026-12-18：日常备份只保留最新一份，避免 8 天累积 29 份 / 269GB。
+# 迁移前/里程碑的 pre-/milestone 备份仍由 PROTECTED 标记单独保留，不受此限制。
+KEEP_DAILY = 1
+KEEP_WEEKLY = 0
 
 
 # ── 小工具 ──────────────────────────────────────────────────────────────

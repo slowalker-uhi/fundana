@@ -6,6 +6,19 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.1] - 2026-12-18
+
+Stage 6.33.1：备份有界保留，防止备份目录无限累积。
+
+### Fixed
+- 日常备份默认保留策略由 `keep_daily=7 + keep_weekly=4` 收紧为 **只保留最新 1 份**（`keep_daily=1, keep_weekly=0`）；`fundana backup` 与 `fundana backup-retention` 默认值同步。
+- 容器调度器 `run_backup` 显式传入 `--keep-daily 1 --keep-weekly 0`，并支持 `FUNDANA_BACKUP_KEEP_DAILY` / `FUNDANA_BACKUP_KEEP_WEEKLY` 覆盖；`compose.yaml` 写入默认值 1/0。
+- 迁移前/里程碑的 `pre-*` / `milestone-*` 备份仍自动标 `PROTECTED` 并独立保留，不受日常保留策略删除。
+- 新增回归测试：调度备份 argv 有界、默认 `prune_old()` 只保留最新一份。
+
+### 验证
+- `tests.test_batch_e`、`tests.test_stage618_backup_layout`、`tests.test_stage612`、`tests.test_docker_scheduler` 共 124 项通过；`tests.test_release_version` 版本一致性通过。
+
 ## [1.8.0] - 2026-12-17
 
 Stage 6.33：净值校验目标日纠错、外部 API 能力矩阵、分红事实与日期证据、基金分类/真实成本修复、研究筛选与自动调度可靠性。

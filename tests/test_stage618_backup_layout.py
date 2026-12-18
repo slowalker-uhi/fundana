@@ -53,6 +53,16 @@ class IterBackupsTest(unittest.TestCase):
 
 
 class NestedRetentionTest(unittest.TestCase):
+    def test_default_retention_keeps_only_latest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i in range(1, 4):
+                _make(root, "2026121%dT090000-daily" % i)
+            removed = backup.prune_old(root)
+            left = sorted(p.name for p in root.iterdir() if p.is_dir())
+            self.assertEqual(left, ["20261213T090000-daily"])
+            self.assertEqual(len(removed), 2)
+
     def test_nested_protected_backup_survives_prune(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

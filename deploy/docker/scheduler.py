@@ -188,6 +188,10 @@ DB_PATH = Path(os.environ.get("FUNDANA_DB", str(ROOT / "var" / "db" / "fundana.d
 BACKUP_DIR = os.environ.get("FUNDANA_BACKUP_DIR", "").strip()
 BACKUP_TIMEOUT = int(os.environ.get("FUNDANA_BACKUP_TIMEOUT", "3600"))
 BACKUP_MIN_INTERVAL = float(os.environ.get("FUNDANA_BACKUP_MIN_INTERVAL_HOURS", "20")) * 3600
+# 2026-12-18：日常备份有界保留，默认只留最新 1 份（0 周备份），可用环境变量覆盖。
+# 迁移前/里程碑的 pre-/milestone 备份仍由 PROTECTED 标记独立保护。
+BACKUP_KEEP_DAILY = int(os.environ.get("FUNDANA_BACKUP_KEEP_DAILY", "1"))
+BACKUP_KEEP_WEEKLY = int(os.environ.get("FUNDANA_BACKUP_KEEP_WEEKLY", "0"))
 # 超过 30 小时没有新备份就算异常：日更两次/天，正常不会拖这么久。
 BACKUP_STALE_SECONDS = float(os.environ.get("FUNDANA_BACKUP_STALE_HOURS", "30")) * 3600
 # §七.5：首次启动的宽限。真规模备份要 20 分钟以上，不能因为"刚起来还没备完"
@@ -210,7 +214,9 @@ def run_backup(label: str = "daily") -> tuple[int, float]:
     if not BACKUP_DIR:
         return -1, 0.0
     started = time.time()
-    argv = [sys.executable, "-m", "fundana", "backup", "--out", BACKUP_DIR, "--label", label]
+    argv = [sys.executable, "-m", "fundana", "backup", "--out", BACKUP_DIR, "--label", label,
+            "--keep-daily", str(BACKUP_KEEP_DAILY),
+            "--keep-weekly", str(BACKUP_KEEP_WEEKLY)]
     # §五：日常备份默认连 raw 一起打（证据级）。raw 只是缓存、体积大，所以给了
     # FUNDANA_BACKUP_INCLUDE_RAW=0 的逃生口；状态包（freeze/state）由 backup 默认带上。
     if str(os.environ.get("FUNDANA_BACKUP_INCLUDE_RAW", "1")).strip().lower() not in ("0", "false", "no"):

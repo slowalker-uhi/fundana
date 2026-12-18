@@ -648,6 +648,20 @@ class SchedulerBackupTest(unittest.TestCase):
         self.assertEqual(argv[argv.index("--source") + 1], "auto")
         self.assertIn("daily", argv)
 
+    def test_backup_argv_is_bounded_to_one_snapshot(self):
+        """日常调度备份默认只保留 1 份，不能无限累积。"""
+        from types import SimpleNamespace
+        from unittest import mock
+        self.mod.BACKUP_DIR = str(Path(self.tmp.name) / "bk")
+        with mock.patch.object(self.mod.subprocess, "run") as run:
+            run.return_value = SimpleNamespace(returncode=0, stdout="", stderr="")
+            code, _ = self.mod.run_backup("daily")
+        self.assertEqual(code, 0)
+        argv = run.call_args[0][0]
+        self.assertEqual(argv[argv.index("--keep-daily") + 1], "1")
+        self.assertEqual(argv[argv.index("--keep-weekly") + 1], "0")
+        self.assertIn("--include-raw", argv)
+
     def test_unconfigured_backup_is_skipped_not_faked(self):
         self.mod.BACKUP_DIR = ""
         code, elapsed = self.mod.run_backup("daily")
