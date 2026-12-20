@@ -6,6 +6,21 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.4] - 2026-12-20
+
+Stage 6.36：收紧报价缺口口径、区分推断分红证据、修复筛选重放费用语义、冻结榜单输入字段并分离当前申购状态，策略成熟度按当前契约统计。
+
+### Fixed
+- **报价缺口口径**：`fees.model.quote` 接受 `max_gap_days/coverage_grace_days`，API 传入生产 `risk.max_gap_days`；`008146`、`021569` 等超过 14 天缺口的窗口不再出“已确认”基础收益。
+- **推断分红证据**：窗口含 `distribution_inferred_rows` 或累计模型降级时 `nav_return_evidence=partial`，与详情「部分口径」一致；不再标 `confirmed`。
+- **筛选重放费用**：`screen.pit._candidate` 在快照无申购档且无挂牌价时保持 `cost_1y_pct=None`；有挂牌价按挂牌原价，修复 `010053` 重放误算 0.90% 的 L4 差异。
+- **发布冻结输入**：`publish/builder.py` 的榜单 CSV 改用 `screen_run_input` 的规模/份额/费率/经理任期/申购状态/家族；`api/rankings.py` 不再从当前 `fund_manager_tenure` 读取任期；`api/server.py` 保留冻结 `buyable_state/purchase_status`，当前状态另列 `current_buyable_*`。
+- **PIT 补全披露**：`metrics/pit.py` 记录 `filled_periods`、`daily_total_rows`、`daily_undefined_rows`，门禁 `pit_provenance` 明示最新表补全行数；不改变现有指标可用性判定。
+- **策略证据范围**：`strategy_evidence.snapshot(formula_contract=...)` 的成熟队列/观测只统计当前契约，另列 `all_matured_*`；Gen114 当前契约成熟队列 0，等级回到 `LEVEL_1_RESEARCH`。
+
+### 验证
+- 新增 `tests/test_stage636.py` 7 项：报价缺口上限、推断分红部分口径、重放缺档未知/挂牌原价、冻结与当前可购分离、当前契约成熟度、PIT 补全明细；定向回归 273 项通过（skipped=1）。
+
 ## [1.8.3] - 2026-12-20
 
 Stage 6.35：统一费用情景的收益/成本口径，补齐自选成本、覆盖分母文案、窄屏证据入口与备份失败退避。

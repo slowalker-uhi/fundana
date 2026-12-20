@@ -1099,10 +1099,16 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
         pit_ev = dict(pit_meta, latest_nav_date=latest_nav, formula_contract=run.get("formula_contract"))
         if pit_meta.get("source") in (metric_pit.SOURCE_SNAPSHOT, metric_pit.SOURCE_DAILY):
             status_pit = "warn" if pit_meta.get("lookahead_rows") else "pass"
+            fill_note = ""
+            if pit_meta.get("filled_rows"):
+                fill_note = ("；最新表补全 %d 行（原日表 undefined %d 行，按 period 补齐）"
+                             % (pit_meta.get("filled_rows") or 0,
+                                pit_meta.get("daily_undefined_rows") or 0))
             checks.append(_check("pit_provenance", "block", status_pit,
-                                 "指标来自 %s 快照（as_of=%s，%d 只/%d 行）%s"
+                                 "指标来自 %s 快照（as_of=%s，%d 只/%d 行）%s%s"
                                  % (pit_meta["source"], pit_meta.get("as_of"),
                                     pit_meta.get("codes") or 0, pit_meta.get("rows") or 0,
+                                    fill_note,
                                     "；另有 %d 行 end_date>as_of 已剔除" % pit_meta["lookahead_rows"]
                                     if pit_meta.get("lookahead_rows") else ""), pit_ev))
         elif pit_meta.get("source") == metric_pit.SOURCE_RECOMPUTED:

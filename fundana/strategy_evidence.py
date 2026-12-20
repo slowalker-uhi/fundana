@@ -98,14 +98,25 @@ DISCLAIMER = ("本榜单为研究/观察性质，用于缩小人工研究范围�
               "不承诺未来收益。")
 
 
-def _matured(conn) -> int:
+def _matured(conn, formula_contract: str | None = None) -> int:
     """成熟**观测行**数（每只基金×每个持有期一行），不是 cohort 数。
 
     F-111 附带修正：旧字段把行数写成 `matured_cohorts`，验收线
     `min_matured_cohorts=2` 因此永远对不上真实队列数——一个 cohort 里 200 只基金
     成熟就等于 200"个 cohort"，语义被放大 200 倍。行数与队列数必须分别给。
+    给定 formula_contract 时只统计该契约的 cohort；旧库没有 forward_cohort 表时
+    回退到全库计数，避免把缺表误报成 0。
     """
     try:
+        if formula_contract:
+            try:
+                return int(conn.execute(
+                    "SELECT COUNT(*) AS n FROM forward_observation o"
+                    " JOIN forward_cohort c ON c.cohort_id=o.cohort_id"
+                    " WHERE o.status='matured' AND c.formula_contract=?",
+                    (formula_contract,)).fetchone()["n"])
+            except Exception:                             # noqa: BLE001 - 旧库无 cohort 表
+                pass
         return int(conn.execute(
             "SELECT COUNT(*) AS n FROM forward_observation WHERE status='matured'"
         ).fetchone()["n"])
@@ -113,9 +124,18 @@ def _matured(conn) -> int:
         return 0
 
 
-def _matured_cohorts(conn) -> int:
+def _matured_cohorts(conn, formula_contract: str | None = None) -> int:
     """真正成熟的 cohort 个数（distinct cohort_id），验收线用的就是这个。"""
     try:
+        if formula_contract:
+            try:
+                return int(conn.execute(
+                    "SELECT COUNT(DISTINCT o.cohort_id) AS n FROM forward_observation o"
+                    " JOIN forward_cohort c ON c.cohort_id=o.cohort_id"
+                    " WHERE o.status='matured' AND c.formula_contract=?",
+                    (formula_contract,)).fetchone()["n"])
+            except Exception:                             # noqa: BLE001 - 旧库无 cohort 表
+                pass
         return int(conn.execute(
             "SELECT COUNT(DISTINCT cohort_id) AS n FROM forward_observation"
             " WHERE status='matured'").fetchone()["n"])
@@ -130,7 +150,7 @@ def _total_obs(conn) -> int:
         return 0
 
 
-def evidence_level(conn) -> str:
+def evidence_level(conn, formula_contract: str | None = None) -> str:
     """按"有没有足够成熟前瞻队列"给等级；不因为工程通过就升到 VALIDATED。
 
     F-111：等级门限必须与验收线同源。旧实现只要存在 1 个成熟队列就给 LEVEL_2，
@@ -138,7 +158,7 @@ def evidence_level(conn) -> str:
     给出两个结论。现在统一用验收线：不足 2 个成熟队列仍是 LEVEL_1（只有研究期统计）。
     """
     need = int(ACCEPTANCE["min_matured_cohorts"])
-    if _matured_cohorts(conn) < need:
+    if _matured_cohorts(conn, formula_contract) < need:
         return LEVEL_1
     return LEVEL_2
 
@@ -146,9 +166,11 @@ def evidence_level(conn) -> str:
 def snapshot(conn, *, formula_contract: str | None = None,
              screen_contract: str | None = None) -> dict[str, Any]:
     """当前策略的证据快照（只读）。research_only 由证据等级决定，不可配置。"""
-    level = evidence_level(conn)
-    matured = _matured(conn)
-    matured_cohorts = _matured_cohorts(conn)
+    level = evidence_level(conn, formula_contract)
+    matured = _matured(conn, formula_contract)
+    matured_cohorts = _matured_cohorts(conn, formula_contract)
+    all_matured_cohorts = _matured_cohorts(conn)
+    all_matured_observations = _matured(conn)
     total = _total_obs(conn)
     research_only = level != LEVEL_3
     return {
@@ -160,11 +182,15 @@ def snapshot(conn, *, formula_contract: str | None = None,
         "acceptance": dict(ACCEPTANCE),
         "research": {**RESEARCH, "matured_cohorts": matured_cohorts,
                      "matured_observations": matured,
+                     "all_matured_cohorts": all_matured_cohorts,
+                     "all_matured_observations": all_matured_observations,
+                     "matured_scope": ("formula_contract" if formula_contract else "all"),
                      "total_observations": total,
                      "note": ("matured_cohorts 是 distinct cohort_id 的个数"
                               "（验收线 min_matured_cohorts 用它）；"
                               "matured_observations 是成熟观测行数（基金×持有期），"
-                              "两者不可互换")},
+                              "两者不可互换；有 formula_contract 时只统计该契约，"
+                              "all_matured_* 单独列全库历史")},
         "computed": {
             "rank_ic_fwd180_mean": COHORT_REBUILD["rank_ic_fwd180_mean"],
             "rank_ic_fwd180_ci95": COHORT_REBUILD["rank_ic_fwd180_ci95"],

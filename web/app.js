@@ -1890,9 +1890,14 @@ function buyableInner(r) {
     title: "榜单接口未返回申赎状态；以基金详情页的当日申赎快照为准",
   };
   var cls = st === "confirmed_yes" ? "good" : (st === "confirmed_no" ? "bad" : "warn");
+  var title = (r.buyable_source === "frozen_input" ? "筛选快照日 " : "申赎快照日 ") +
+    (r.buyable_as_of || "—") + "；筛选状态 " + (r.buyable_label || labelOf("buyable", st, st));
+  if (r.current_buyable_label && r.current_buyable_label !== r.buyable_label) {
+    title += "；当前 " + r.current_buyable_label + "（" + (r.current_buyable_as_of || "—") + "）";
+  }
   return {
     html: '<span class="badge ' + cls + '">' + esc(r.buyable_label || labelOf("buyable", st, st)) + "</span>",
-    title: "申赎快照日 " + (r.buyable_as_of || "—") + "；状态 " + st,
+    title: title,
   };
 }
 
@@ -4169,8 +4174,8 @@ async function calcCost(code) {
     var basisMap = { unit_nav_total_return: '单位净值环比 + 事件复权',
       daily_growth_pct: '供应商日增长率链式复利（旧口径）', accum_proxy: '累计净值代理',
       price_return_proxy: '价格收益代理' };
-    var evidenceMap = { confirmed: '已确认', proxy: '代理口径', invalid: '不可用',
-      legacy_schema: '旧库兼容' };
+    var evidenceMap = { confirmed: '已确认', partial: '部分口径（含推断分红）',
+      proxy: '代理口径', invalid: '不可用', legacy_schema: '旧库兼容' };
     var baseTxt = d.nav_return_pct == null ? '—' : fmtPctPoint(d.nav_return_pct, 4);
     var baseHint = '持有 ' + fmtInt(d.nav_return_window_days == null ? d.holding_days : d.nav_return_window_days) +
       ' 天 · 截至 ' + esc(d.nav_return_end_date || '—') +

@@ -1169,7 +1169,7 @@ class Handler(BaseHTTPRequestHandler):
             "fee": rankings_mod.COST_1Y_SQL,
             "cost_1y": rankings_mod.COST_1Y_SQL, "cost_3y": rankings_mod.COST_3Y_SQL,
             "cost_5y": rankings_mod.COST_5Y_SQL,
-            "redemption_1y": "COALESCE(i.redemption_1y_pct, fm.redemption_1y_pct)",
+            "redemption_1y": "i.redemption_1y_pct",
             "ret_1w": "w1.total_return_pct", "ret_1m": "w2.total_return_pct",
             "ret_3m": "w3.total_return_pct", "ret_6m": "w4.total_return_pct",
             "ret_1y": "m.total_return_pct",
@@ -1381,10 +1381,11 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def _attach_buyable(conn, rows) -> None:
-        """给榜单行补 buyable_state / buyable_label / buyable_as_of（只读）。
+        """给榜单行补当前申赎状态，同时保留筛选快照里的冻结状态。
 
-        取 fund_buyable_daily 的最新 business_date；某个代码当天没有记录时
-        保留 None，前端显示「未提供」，不猜「可申购」。
+        冻结状态（screen_run_input.buyable_state/purchase_status）代表当时决策依据；
+        当前状态另放 current_buyable_*，供用户看最新可投性，不得反向覆盖历史字段。
+        旧行没有冻结状态时才沿用旧行为回退到最新快照并标 buyable_source。
         """
         import sqlite3                      # 本模块只在运行时读库，模块级不引 sqlite3
         if not rows:
@@ -1401,16 +1402,33 @@ class Handler(BaseHTTPRequestHandler):
             return
         marks = ",".join("?" for _ in codes)
         try:
-            state = {r["fcode"]: r["buyable_state"] for r in conn.execute(
-                "SELECT fcode, buyable_state FROM fund_buyable_daily"
+            state = {r["fcode"]: dict(r) for r in conn.execute(
+                "SELECT fcode, buyable_state, purchase_status FROM fund_buyable_daily"
                 " WHERE business_date=? AND fcode IN (%s)" % marks, [latest] + codes)}
         except sqlite3.Error:
             return
         for r in rows:
-            st = state.get(r.get("fcode"))
-            r["buyable_state"] = st
-            r["buyable_label"] = labels_mod.label_buyable(st) if st else "未提供"
-            r["buyable_as_of"] = latest if st else None
+            live = state.get(r.get("fcode")) or {}
+            st = live.get("buyable_state")
+            r["current_buyable_state"] = st
+            r["current_buyable_label"] = labels_mod.label_buyable(st) if st else "未提供"
+            r["current_buyable_as_of"] = latest if st else None
+            if r.get("buyable_state"):
+                # 冻结状态优先；限大额来自 purchase_status，不能只按 confirmed_yes 显示可申购。
+                ps = str(r.get("purchase_status") or "")
+                if "限" in ps:
+                    r["buyable_label"] = "限大额"
+                elif "暂停" in ps or r.get("buyable_state") == "confirmed_no":
+                    r["buyable_label"] = "暂停申购"
+                else:
+                    r["buyable_label"] = labels_mod.label_buyable(r.get("buyable_state"))
+                r["buyable_source"] = "frozen_input"
+                r["buyable_as_of"] = r.get("input_as_of")
+            else:
+                r["buyable_state"] = st
+                r["buyable_label"] = labels_mod.label_buyable(st) if st else "未提供"
+                r["buyable_as_of"] = latest if st else None
+                r["buyable_source"] = "current_fallback" if st else "unavailable"
 
     # ── 长期跟踪榜 ─────────────────────────────────────────
     def _tracker(self, qs) -> None:
@@ -1653,7 +1671,9 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, False, error={"code": "not_found", "message": fcode})
             return
         q = fee_model.quote(conn, fcode, amount, days, user_max_drawdown=max_dd,
-                            formula_contract=self._contract())
+                            formula_contract=self._contract(),
+                            max_gap_days=int(self.cfg.get("risk", "max_gap_days", default=14) or 0) or None,
+                            coverage_grace_days=int(self.cfg.get("risk", "coverage_grace_days", default=7)))
         schedule = {
             "meta": dict(conn.execute("SELECT * FROM fund_fee_meta WHERE fcode=?", (fcode,)).fetchone())
             if conn.execute("SELECT 1 FROM fund_fee_meta WHERE fcode=?", (fcode,)).fetchone() else None,

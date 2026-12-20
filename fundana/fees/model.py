@@ -163,7 +163,9 @@ def _legacy_trailing_return_pct(conn, fcode: str, days: int) -> tuple[float | No
     return (wealth - 1.0) * 100.0, n, end.isoformat()
 
 
-def _trailing_return_pct(conn, fcode: str, days: int, formula_contract: str | None = None
+def _trailing_return_pct(conn, fcode: str, days: int, formula_contract: str | None = None,
+                         *, max_gap_days: int | None = None,
+                         coverage_grace_days: int = 7
                          ) -> tuple[float | None, int, dict[str, Any]]:
     """按请求持有期计算报价基础收益，与详情/对比共用经济收益合同。
 
@@ -210,7 +212,9 @@ def _trailing_return_pct(conn, fcode: str, days: int, formula_contract: str | No
             events = totalreturn.load_events(conn, fcode, series[0].nav_date, latest)
         except Exception as exc:                              # noqa: BLE001
             event_error = "%s: %s" % (type(exc).__name__, str(exc)[:120])
-        win = window_mod.build_window(series, int(days), latest, 7, None)
+        win = window_mod.build_window(
+            series, int(days), latest, int(coverage_grace_days),
+            int(max_gap_days) if max_gap_days else None)
         precision = (not formula_contract
                      or formula_contract in contract_mod.PRECISION_RETURN_CONTRACTS)
         returns, basis, _proxy = window_mod.resolve_returns(
@@ -240,9 +244,13 @@ def _trailing_return_pct(conn, fcode: str, days: int, formula_contract: str | No
     valid = bool(returns) and not fatal and not event_error and not int(
         getattr(win, "unconfirmed_steps", 0) or 0)
     end_date = (getattr(win, "return_dates", None) or [None])[-1] if valid else None
+    # 只要窗口里存在未公告分红推断或模型降级，就不能标 confirmed；与详情卡
+    # 的「部分口径」一致，前端/API 分开显示，不让推断值冒充公告级确认。
+    partial = bool(inferred or getattr(win, "distribution_model_rejected", False))
     meta = {
-        "basis": basis, "evidence": ("confirmed" if valid and not proxy_basis
-                                     else "proxy" if valid else "invalid"),
+        "basis": basis, "evidence": ("invalid" if not valid
+                                     else "proxy" if proxy_basis
+                                     else "partial" if partial else "confirmed"),
         "end_date": end_date, "legacy_schema": False, "reasons": reasons,
         "events_applied": int(getattr(win, "events_applied", 0) or 0),
         "unconfirmed_steps": int(getattr(win, "unconfirmed_steps", 0) or 0),
@@ -258,7 +266,9 @@ def _trailing_return_pct(conn, fcode: str, days: int, formula_contract: str | No
 
 def quote(conn, fcode: str, amount_cny: float, holding_days: int,
           *, user_max_drawdown: float | None = None,
-          formula_contract: str | None = None) -> Quote:
+          formula_contract: str | None = None,
+          max_gap_days: int | None = None,
+          coverage_grace_days: int = 7) -> Quote:
     q = Quote(fcode=fcode, amount_cny=float(amount_cny), holding_days=int(holding_days))
     q.assumptions = list(ASSUMPTIONS)
     sql = ("SELECT total_return_pct, mdd_dec FROM fund_metric"
@@ -269,7 +279,8 @@ def quote(conn, fcode: str, amount_cny: float, holding_days: int,
         params.append(formula_contract)
     metric = conn.execute(sql + " ORDER BY computed_at DESC LIMIT 1", params).fetchone()
     period_return, period_obs, ret_meta = _trailing_return_pct(
-        conn, fcode, holding_days, formula_contract)
+        conn, fcode, holding_days, formula_contract,
+        max_gap_days=max_gap_days, coverage_grace_days=coverage_grace_days)
     q.nav_return_basis = ret_meta.get("basis")
     q.nav_return_evidence = ret_meta.get("evidence")
     q.nav_return_end_date = ret_meta.get("end_date")

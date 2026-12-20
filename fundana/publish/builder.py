@@ -30,7 +30,7 @@ CSV_COLUMNS = ["fcode", "name", "company_name", "style_code", "style_label", "gr
                "effective_years_5y", "coverage_ratio_5y", "is_full_5y",
                "long_core_eligible", "long_formal_eligible",
                "asset_scale_billion", "share_scale_billion", "estab_date",
-               "buyable_state", "effective_days", "rank",
+               "buyable_state", "purchase_status", "effective_days", "rank",
                "net_annual_1y_pct", "mrar_3y_pct", "mrar_peer_pct", "mrar_n_obs",
                "alpha_annual_pct", "alpha_t", "alpha_r2", "alpha_reliable",
                "cvar5_pct", "worst180_pct", "max_underwater_obs", "ongoing_drawdown",
@@ -72,23 +72,16 @@ def collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]]
 def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]]:
     rows = conn.execute(
         "SELECT p.board, p.rank, p.fcode, p.formal_score, p.rank_score, p.confidence, f.name,"
-        " f.company_name, f.estab_date,"
+        " i.company_name, f.estab_date,"
         " d.style_code, d.scores_json, d.thresholds_json, d.reason_codes_json, d.risk_json, d.passed,"
-        " d.layer_reached, pr.asset_scale_billion, pr.recurring_fee_pct,"
-        " pr.max_sub_fee_pct, i.purchase_fee_pct, pr.field_src_json, fm.has_discount, h.effective_days,"
-        " (SELECT MIN(t.days) FROM fund_manager_tenure t"
-        "  WHERE t.fcode=p.fcode AND t.is_current=1) AS manager_tenure_min_days,"
-        " b.buyable_state, sc.family_id"
+        " d.layer_reached, i.asset_scale_billion, i.share_scale_billion,"
+        " i.recurring_fee_pct, i.max_sub_fee_pct, i.purchase_fee_pct, i.has_discount,"
+        " i.effective_days, i.manager_tenure_min_days, i.buyable_state,"
+        " i.purchase_status, i.family_id"
         " FROM screen_pick p"
         " JOIN screen_decision d ON d.run_id=p.run_id AND d.fcode=p.fcode"
         " JOIN fund f ON f.fcode=p.fcode"
         " LEFT JOIN screen_run_input i ON i.run_id=p.run_id AND i.fcode=p.fcode"
-        " LEFT JOIN fund_profile pr ON pr.fcode=p.fcode"
-        " LEFT JOIN fund_fee_meta fm ON fm.fcode=p.fcode"
-        " LEFT JOIN fund_holding_policy h ON h.fcode=p.fcode"
-        " LEFT JOIN fund_share_class sc ON sc.fcode=p.fcode"
-        " LEFT JOIN fund_buyable_daily b ON b.fcode=p.fcode AND b.business_date=("
-        "   SELECT MAX(business_date) FROM fund_buyable_daily)"
         " WHERE p.run_id=? ORDER BY p.board, p.rank", (run_id,)).fetchall()
     metrics = {}
     for m in conn.execute("SELECT fcode, period_days, annual_dec, sharpe, sortino, calmar_dec,"
@@ -134,7 +127,8 @@ def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]
                              + (risk_summary.get("watch_flags") or [])
                              + (risk_summary.get("unknown_flags") or []))
         annual = _pct(m1.get("annual_dec"))
-        share_scale = _share_scale(r["field_src_json"])
+        share_scale = (None if r["share_scale_billion"] is None
+                       else float(r["share_scale_billion"]))
         cost_1y = _cost(r, 365)
         recurring = r["recurring_fee_pct"]
         amortized = (None if cost_1y is None or recurring is None
@@ -195,7 +189,8 @@ def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]
             "share_scale_billion": share_scale,
             "manager_tenure_min_days": r["manager_tenure_min_days"],
             "estab_date": r["estab_date"],
-            "buyable_state": r["buyable_state"], "effective_days": r["effective_days"],
+            "buyable_state": r["buyable_state"], "purchase_status": r["purchase_status"],
+            "effective_days": r["effective_days"],
             "net_annual_1y_pct": net_annual,
             "mrar_3y_pct": q_mrar.get("value_pct"), "mrar_peer_pct": q_mrar.get("peer_pct"),
             "mrar_n_obs": q_mrar.get("n_obs"),

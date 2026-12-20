@@ -170,6 +170,20 @@ def _candidate(row: dict) -> dict:
     m365 = metrics.get(365) or {}
     cand["metric_end_date"] = (str(m365.get("end_date"))[:10]
                                if m365.get("end_date") else None)
+    # 快照里 purchase_fee_pct 缺失表示当时没有可用申购档：有挂牌价时按挂牌价原价
+    # （与生产 _attach_cost 一致），连挂牌价也没有时成本必须是未知，不能走
+    # holding_cost 的 legacy 缺省把 0 当申购费。010053 的 L4 fee_missing 由此可重放。
+    snap_fee = row["purchase_fee_pct"] if "purchase_fee_pct" in row.keys() else None
+    if snap_fee is None:
+        sub = row["max_sub_fee_pct"] if "max_sub_fee_pct" in row.keys() else None
+        if sub is None:
+            cand["purchase_fee_pct"] = None
+            cand["cost"] = {}
+            cand["cost_1y_pct"] = None
+            cand["cost_3y_pct"] = None
+            cand["effective_purchase_fee_pct"] = None
+            return cand
+        cand["purchase_fee_pct"] = float(sub)
     from .engine import _attach_cost
     _attach_cost(cand)
     return cand

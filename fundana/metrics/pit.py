@@ -84,7 +84,7 @@ def _fill_from_latest(conn, as_of: str, formula_contract: str,
 
     只补已经在快照里的基金，不把整只缺席的基金搬进来 —— 那等于用最新一期冒充快照。
     """
-    out = {"filled_rows": 0, "filled_codes": 0, "filled_fields": 0}
+    out = {"filled_rows": 0, "filled_codes": 0, "filled_fields": 0, "filled_periods": {}}
     if not metrics:
         return out
     latest, _rows, _codes = _latest_index(conn, as_of, formula_contract)
@@ -111,6 +111,8 @@ def _fill_from_latest(conn, as_of: str, formula_contract: str,
             if period not in periods:
                 periods[period] = dict(ref)
                 out["filled_rows"] += 1
+                out["filled_periods"][str(period)] = \
+                    out["filled_periods"].get(str(period), 0) + 1
                 codes.add(code)
     out["filled_codes"] = len(codes)
     return out
@@ -166,6 +168,17 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
             d = dict(r)
             metrics.setdefault(d.pop("fcode"), {})[d.pop("period_days")] = d
         meta["daily_rows"] = len(rows)
+        try:
+            _u = conn.execute(
+                "SELECT COUNT(*) AS total,"
+                " SUM(CASE WHEN COALESCE(undefined,0)<>0 THEN 1 ELSE 0 END) AS undefined"
+                " FROM " + DAILY_TABLE + " WHERE as_of=? AND formula_contract=?",
+                (as_of, formula_contract)).fetchone()
+            meta["daily_total_rows"] = int(_u[0] or 0)
+            meta["daily_undefined_rows"] = int(_u[1] or 0)
+        except Exception:                                  # noqa: BLE001 - 旧库
+            meta["daily_total_rows"] = len(rows)
+            meta["daily_undefined_rows"] = 0
     if metrics:
         meta["source"] = SOURCE_SNAPSHOT if meta["snapshot_rows"] else SOURCE_DAILY
         meta.update(_fill_from_latest(conn, as_of, formula_contract, metrics))
