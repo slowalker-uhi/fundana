@@ -690,6 +690,14 @@ class SchedulerBackupTest(unittest.TestCase):
                                  started_at=time.time() - 3 * 3600)
         self.assertEqual(self.mod.check_health(), 1)
 
+    def test_backup_ready_retries_after_delay(self):
+        self.mod.BACKUP_DIR = str(Path(self.tmp.name) / "bk")
+        now = time.time()
+        self.assertTrue(self.mod.backup_ready(now - 25 * 3600, 0, now=now))
+        self.assertFalse(self.mod.backup_ready(now - 25 * 3600, now - 10, now=now))
+        self.assertTrue(self.mod.backup_ready(now - 25 * 3600, now - 601, now=now))
+        self.assertFalse(self.mod.backup_ready(now - 3600, 0, now=now))
+
     def test_backup_due_is_independent_of_daily_result(self):
         self.mod.BACKUP_DIR = str(Path(self.tmp.name) / "bk")
         self.assertTrue(self.mod.backup_due(None))
@@ -771,6 +779,18 @@ class BackupConsistencyBoundaryTest(unittest.TestCase):
         r = backup_mod.restore(path, self.tmp / "restored")
         self.assertFalse(r["ok"])
         self.assertEqual(r["stage"], "verify")
+
+    def test_create_prune_replaces_previous_daily_snapshot(self):
+        from datetime import datetime, timezone
+        day1 = datetime(2026, 12, 18, 3, 0, tzinfo=timezone.utc)
+        day2 = datetime(2026, 12, 19, 3, 0, tzinfo=timezone.utc)
+        m1 = backup_mod.create(self.cfg, self.out, now=day1, prune=True,
+                               keep_daily=1, keep_weekly=0)
+        m2 = backup_mod.create(self.cfg, self.out, now=day2, prune=True,
+                               keep_daily=1, keep_weekly=0)
+        left = sorted(p.name for p in self.out.iterdir() if p.is_dir())
+        self.assertEqual(left, [Path(m2["paths"]["out"]).name])
+        self.assertIn(Path(m1["paths"]["out"]).name, m2.get("pruned") or [])
 
     def test_invalid_backup_is_never_pruned(self):
         orig = backup_mod._copy_db

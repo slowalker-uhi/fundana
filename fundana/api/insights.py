@@ -29,16 +29,27 @@ PEER_METRICS = (
 )
 
 
-def _cost_profile(profile, redemption_tiers=None) -> dict | None:
+def _cost_profile(profile, redemption_tiers=None, purchase_fee_pct=None) -> dict | None:
     """持有期总成本（ADR-059）：30/90/180/365/1095/1825 六档，口径同 fees.holding。
 
+    purchase_fee_pct 必须来自与筛选引擎相同的真实费率档（1 万元档）或明确的挂牌价；
+    两者都没有时返回 None，不能用统一一折或 0 冒充可计算成本。
     redemption_tiers 来自 fund_fee_tier(kind='redemption')；缺表时短持有期赎回费记未知，
     不用 0 冒充免费，也不把赎回费混进质量分口径的 total_pct。
     """
     if not profile:
         return None
-    prof = cost_profile(profile["recurring_fee_pct"], profile["max_sub_fee_pct"],
-                        profile["has_discount"], redemption_tiers=redemption_tiers)
+    rec = profile["recurring_fee_pct"] if "recurring_fee_pct" in profile.keys() else None
+    if rec is None:
+        return None
+    sub = profile["max_sub_fee_pct"] if "max_sub_fee_pct" in profile.keys() else None
+    disc = profile["has_discount"] if "has_discount" in profile.keys() else None
+    if purchase_fee_pct is None:
+        if sub is None:
+            return None
+        purchase_fee_pct = 0.0 if float(sub) == 0.0 else float(sub)
+    prof = cost_profile(rec, sub, disc, redemption_tiers=redemption_tiers,
+                        purchase_fee_pct=purchase_fee_pct)
     return {str(k): v for k, v in prof.items()} or None
 
 
@@ -573,6 +584,11 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
     items = []
     days = max(30, min(int(days or COMPARE_DAYS), 1825))
     codes = codes[:MAX_COMPARE]
+    try:
+        from ..fees.holding import effective_purchase_fees
+        fee_map = effective_purchase_fees(conn)
+    except Exception:                                         # noqa: BLE001
+        fee_map = {}
     ends = []
     for code in codes:
         row = conn.execute("SELECT MAX(nav_date) AS d FROM fund_nav_daily"
@@ -730,7 +746,9 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
             "confidence_label": label_confidence(style["confidence"] if style else None),
             "scale_billion": profile["asset_scale_billion"] if profile else None,
             "recurring_fee_pct": profile["recurring_fee_pct"] if profile else None,
-            "cost": _cost_profile(profile, red_tiers),
+            "purchase_fee_pct": (fee_map.get(code) or {}).get("purchase_fee_pct"),
+            "cost": _cost_profile(profile, red_tiers,
+                                  (fee_map.get(code) or {}).get("purchase_fee_pct")),
             "benchmark_text": profile["benchmark_text"] if profile else None,
             "formal": bool(picks),
             "formal_boards": formal_boards,

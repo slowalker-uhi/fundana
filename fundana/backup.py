@@ -499,11 +499,20 @@ def _create_impl(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: in
         manifest["protected"] = True
 
     if prune:
-        manifest["pruned"] = prune_old(out_root, keep_daily=keep_daily,
-                                       keep_weekly=keep_weekly, keep=name)
-    # F-102：manifest 原子落地，然后才撤在途标记。反过来的话，崩溃会留下
-    # "无 manifest 但有产物"的目录，只能靠 sweep 事后补标。
-    _atomic_json(target / MANIFEST, manifest)
+        # 2026-12-20：先落 manifest 再轮换。旧顺序在 manifest 写入前调用 prune_old，
+        # 新包对 is_valid() 还不可见，保留名额仍被旧包占着 → 日常备份越积越多。
+        # 新包先成为可验证恢复点，再让它参与保留名额；轮换结果回写 manifest。
+        manifest["pruned"] = []
+        _atomic_json(target / MANIFEST, manifest)
+        removed = prune_old(out_root, keep_daily=keep_daily,
+                            keep_weekly=keep_weekly, keep=name)
+        if removed:
+            manifest["pruned"] = removed
+            _atomic_json(target / MANIFEST, manifest)
+    else:
+        # F-102：manifest 原子落地，然后才撤在途标记。反过来的话，崩溃会留下
+        # "无 manifest 但有产物"的目录，只能靠 sweep 事后补标。
+        _atomic_json(target / MANIFEST, manifest)
     flight.phase("complete", artifacts, manifest.get("total_bytes"))
     flight.complete()
     return manifest
@@ -846,20 +855,24 @@ def iter_backups(out_root) -> list[Path]:
 
 
 def prune_old(out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KEEP_WEEKLY,
-              keep: str | None = None) -> list[str]:
+              keep: str | None = None, keep_failed: int = 1) -> list[str]:
     """保留最近 keep_daily 份 + 每周最后一份（共 keep_weekly 周）；返回删除清单。
 
     同一天打多份（部署前 + 迁移前）只算一份"当日"，其余按日次保留。
     带 PROTECTED 标记的目录永不删除，也不占用 kept 名额。
+    失败包（manifest.valid=false / FAILED）不占正常名额，最多保留最新 keep_failed 份作现场；
+    更早的失败包会被清理，避免反复失败无限占满磁盘。
     """
     out_root = Path(out_root)
     all_dirs = iter_backups(out_root)
-    # 失败现场永不自动删除：它可能是唯一能解释"为什么这一份不能用"的证据。
-    entries = sorted([p for p in all_dirs if is_valid(p)],
+    protected = sorted([p for p in all_dirs if is_protected(p)],
+                       key=lambda p: p.name, reverse=True)
+    others = [p for p in all_dirs if not is_protected(p)]
+    entries = sorted([p for p in others if is_valid(p)],
+                     key=lambda p: p.name, reverse=True)
+    invalid = sorted([p for p in others if not is_valid(p)],
                      key=lambda p: p.name, reverse=True)
     keep_names: set[str] = set()
-    protected = [p for p in entries if is_protected(p)]
-    entries = [p for p in entries if not is_protected(p)]
     for p in protected:
         keep_names.add(p.name)
     if keep:
@@ -878,8 +891,10 @@ def prune_old(out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KEEP
         seen_weeks.add(week)
         if len(seen_weeks) <= keep_weekly:
             keep_names.add(p.name)
+    for p in invalid[:max(0, keep_failed)]:
+        keep_names.add(p.name)
     removed = []
-    for p in entries:
+    for p in entries + invalid:
         if p.name in keep_names:
             continue
         wrapper = p.parent if p.parent != out_root else None

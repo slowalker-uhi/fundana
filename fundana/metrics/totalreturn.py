@@ -221,7 +221,19 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
         confirmed = [(t, d, s, st) for t, d, s, st in items
                      if t == "dividend" and d and st != "DERIVED_SERIES"]
         if confirmed:
-            div = sum(d for _t, d, _s, _st in confirmed)
+            # 同一笔分红可能同时由 em_dividend（lsjz）与 em_pzd（累计净值核对）写入，
+            # 两个来源 event_id 不同、金额相同；直接 sum 会把同一笔钱计两次（009615/
+            # 003167 实测一年收益被抬高 2.75pp）。按金额去重：同一除息日金额相同只算
+            # 一笔，不同金额（同日多次分配）仍相加。
+            amounts: list[float] = []
+            for _t, d, _s, _st in confirmed:
+                if any(abs(d - a) <= max(1e-6, abs(a) * 1e-4) for a in amounts):
+                    if meta is not None:
+                        meta["deduped_dividend_sources"] = \
+                            meta.get("deduped_dividend_sources", 0) + 1
+                    continue
+                amounts.append(d)
+            div = sum(amounts)
             derived_div = False
         else:
             div = sum(d for t, d, _s, _st in items if t == "dividend" and d)

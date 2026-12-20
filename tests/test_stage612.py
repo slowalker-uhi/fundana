@@ -418,6 +418,23 @@ class GuardsTest(_DbBase):
         self.assertIn("d5", plan["keep"])
         self.assertIn("d0", plan["prune"])
 
+    def test_invalid_backup_does_not_displace_valid_or_accumulate(self):
+        base = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
+        items = [
+            {"path": "old_valid", "created_at": base.isoformat(),
+             "protected": False, "valid": True, "generation": 100},
+            {"path": "new_failed", "created_at": (base + timedelta(days=1)).isoformat(),
+             "protected": False, "valid": False, "generation": 101},
+            {"path": "older_failed", "created_at": (base - timedelta(days=1)).isoformat(),
+             "protected": False, "valid": False, "generation": 99},
+        ]
+        plan = guards.retention_plan(items, keep_daily=1, keep_weekly=0,
+                                     now=base + timedelta(days=2))
+        self.assertIn("old_valid", plan["keep"])
+        self.assertIn("new_failed", plan["keep"])
+        self.assertIn("older_failed", plan["prune"])
+        self.assertEqual(plan["counts"]["failed_kept"], 1)
+
 class ManifestFactsTest(unittest.TestCase):
     """生产包的真实形态：manifest 里没有 raw/protected 字段，事实分散在
     artifacts 清单和 PROTECTED 标记文件里，而且 --out 父目录会多一层时间戳。

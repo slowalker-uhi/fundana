@@ -10,7 +10,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from .holding import DEFAULT_HORIZONS, holding_cost
+from .holding import DEFAULT_HORIZONS, effective_purchase_fees, holding_cost
 
 
 def _purchase_effective(max_sub: float | None, has_discount: bool | None) -> float:
@@ -64,6 +64,10 @@ def _compare(conn, fcode: str, horizons: tuple[int, ...]) -> dict[str, Any]:
         return {"fcode": fcode, "family_id": None, "class_letter": cur["class_letter"],
                 "members": [], "recommended": None, "recommended_by_horizon": {},
                 "break_even_years": None, "note": "该基金没有 family_id，无法比较兄弟份额"}
+    try:
+        fee_map = effective_purchase_fees(conn)
+    except Exception:                                         # noqa: BLE001
+        fee_map = {}
     rows = conn.execute(
         "SELECT s.fcode, s.class_letter, p.recurring_fee_pct, p.max_sub_fee_pct,"
         " fm.has_discount, fm.redemption_1y_pct, fm.redemption_3y_pct,"
@@ -74,14 +78,29 @@ def _compare(conn, fcode: str, horizons: tuple[int, ...]) -> dict[str, Any]:
         " WHERE s.family_id=? ORDER BY s.class_letter, s.fcode", (family,)).fetchall()
     members: list[dict[str, Any]] = []
     for r in rows:
+        fee = (fee_map.get(str(r["fcode"])) or {}).get("purchase_fee_pct")
+        sub = r["max_sub_fee_pct"]
+        if fee is None:
+            if sub is None:
+                # 既没有真实申购费档，也没有挂牌申购费 → 成本不可计算，不按 0 冒充。
+                fee = None
+                cost_unknown = True
+            else:
+                fee = 0.0 if float(sub) == 0.0 else float(sub)
+                cost_unknown = False
+        else:
+            cost_unknown = False
         costs: dict[str, dict[str, Any] | None] = {}
         for h in horizons:
-            costs[str(h)] = holding_cost(r["recurring_fee_pct"], r["max_sub_fee_pct"],
-                                         r["has_discount"], h)
+            costs[str(h)] = (None if cost_unknown else
+                             holding_cost(r["recurring_fee_pct"], sub,
+                                          r["has_discount"], h,
+                                          purchase_fee_pct=fee))
         members.append({
             "fcode": r["fcode"], "class_letter": r["class_letter"],
             "recurring_fee_pct": r["recurring_fee_pct"],
             "max_sub_fee_pct": r["max_sub_fee_pct"],
+            "purchase_fee_pct": fee,
             "has_discount": bool(r["has_discount"]),
             "share_scale_billion": r["share_scale"],
             "redemption_1y_pct": r["redemption_1y_pct"],

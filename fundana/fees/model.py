@@ -75,6 +75,12 @@ def _in_days(t: Tier, days: int) -> bool:
 
 def pick_purchase(tiers: Sequence[Tier], amount_cny: float) -> Tier | None:
     for t in tiers:
+        # 2026-12-20：没有金额边界、也没有比例费率的“固定 N 元”档无法证明适用于
+        # 默认 1 万元申购（如 010053 的固定 1000 元档）；不把它当 1 万元档。
+        if (t.amount_lo_cny is None and t.amount_hi_cny is None
+                and t.rate_pct is None and t.discount_pct is None
+                and t.fixed_cny is not None):
+            continue
         if _in_amount(t, amount_cny):
             return t
     return None

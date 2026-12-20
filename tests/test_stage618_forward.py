@@ -167,10 +167,12 @@ class FingerprintTest(_Base):
         h1 = self._obs()["input_hash"]
         self.assertTrue(h1 and len(h1) == 64)
         # 公司行为变化 → 输入变化（即使净值一行没动）
+        # 事件日期放在本轮观察窗口之外（target 之后），只验证指纹覆盖事件版本、
+        # 不改变已算出的窗口收益；固定日期会随系统日期跨过 target 而失效。
         self.conn.execute(
             "INSERT INTO fund_corporate_action(event_id, fcode, event_type, ex_date,"
             " cash_per_unit, source, observed_at) VALUES(?,?,?,?,?,?,?)",
-            ("ev1", "000001", "dividend", "2026-11-20", 0.05, "test", db.now_iso()))
+            ("ev1", "000001", "dividend", self.today.isoformat(), 0.05, "test", db.now_iso()))
         self.conn.commit()
         out = self._evaluate()
         h2 = self._obs()["input_hash"]

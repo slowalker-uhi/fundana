@@ -188,6 +188,7 @@ DB_PATH = Path(os.environ.get("FUNDANA_DB", str(ROOT / "var" / "db" / "fundana.d
 BACKUP_DIR = os.environ.get("FUNDANA_BACKUP_DIR", "").strip()
 BACKUP_TIMEOUT = int(os.environ.get("FUNDANA_BACKUP_TIMEOUT", "3600"))
 BACKUP_MIN_INTERVAL = float(os.environ.get("FUNDANA_BACKUP_MIN_INTERVAL_HOURS", "20")) * 3600
+BACKUP_RETRY_DELAY_S = max(0, int(os.environ.get("FUNDANA_BACKUP_RETRY_DELAY_S", "600")))
 # 2026-12-18：日常备份有界保留，默认只留最新 1 份（0 周备份），可用环境变量覆盖。
 # 迁移前/里程碑的 pre-/milestone 备份仍由 PROTECTED 标记独立保护。
 BACKUP_KEEP_DAILY = int(os.environ.get("FUNDANA_BACKUP_KEEP_DAILY", "1"))
@@ -207,6 +208,15 @@ def backup_due(last_backup_at: float | None) -> bool:
     if last_backup_at is None:
         return True
     return (time.time() - float(last_backup_at)) > BACKUP_MIN_INTERVAL
+
+
+def backup_ready(last_backup_at: float | None, last_try_at: float,
+                 now: float | None = None) -> bool:
+    """备份是否该尝试：到期且距上次失败尝试已过退避时间（成功会更新 last_backup_at）。"""
+    if not backup_due(last_backup_at):
+        return False
+    stamp = time.time() if now is None else float(now)
+    return last_try_at <= 0 or (stamp - float(last_try_at)) >= BACKUP_RETRY_DELAY_S
 
 
 def run_backup(label: str = "daily") -> tuple[int, float]:
@@ -573,6 +583,10 @@ def main(argv: list[str] | None = None) -> int:
     last_exit = beat.get("last_exit")
     last_backup_at = beat.get("last_backup_at") if isinstance(beat.get("last_backup_at"), (int, float)) else None
     last_backup_exit = beat.get("last_backup_exit")
+    last_backup_try = 0.0
+
+    def _backup_ready() -> bool:
+        return backup_ready(last_backup_at, last_backup_try)
     # F-96：重启后心跳里可能只有旧字段（生产 1.0.24 留下的 last_exit=1）。
     # 用库内最近一轮的 status/notes 补出分层结论，避免"历史误记"贯穿整轮心跳。
     run_outcome: dict | None = None
@@ -645,7 +659,8 @@ def main(argv: list[str] | None = None) -> int:
 
         # §七.5：备份不能只挂在 daily 成功之后——日更连续失败（数据源坏、门禁拦）
         # 时恰恰最需要一份可回退的备份。这里按最小间隔独立触发一次。
-        if backup_due(last_backup_at):
+        if _backup_ready():
+            last_backup_try = time.time()
             log("触发周期备份（上次 %s）" % (
                 "从未" if last_backup_at is None
                 else "%.1f 小时前" % ((time.time() - float(last_backup_at)) / 3600.0)))
@@ -657,6 +672,10 @@ def main(argv: list[str] | None = None) -> int:
         target = next_target(now, slots)
         log("next run at %s" % target.isoformat(sep=" ", timespec="seconds"))
         while not _stop and datetime.now() < target:
+            # 周末/节假日没有 daily 窗口，但备份仍按最小间隔独立到期；长等待期间
+            # 必须周期性检查，否则周五晚间备份后要等到周一才再备份，直接饿死 health。
+            if _backup_ready():
+                break
             beat()
             time.sleep(min(POLL_SECONDS, max(1.0, (target - datetime.now()).total_seconds())))
 

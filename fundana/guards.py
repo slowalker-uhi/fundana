@@ -746,11 +746,13 @@ def reconcile_ledger(conn, root, *, apply: bool = False) -> dict[str, Any]:
 
 
 def retention_plan(items: list[dict[str, Any]], *, keep_daily: int = 3,
-                   keep_weekly: int = 2, now: datetime | None = None) -> dict[str, Any]:
+                   keep_weekly: int = 2, now: datetime | None = None,
+                   keep_failed: int = 1) -> dict[str, Any]:
     """有限备份保留：日常 3 份 + 最近 2 个自然周各留 1 份，PROTECTED 永不删。
 
     去重口径：同一 (stamp 的 ISO 周, generation) 只留一份——同一天连打两次包不算
-    两周的覆盖。返回 {"keep": [...], "prune": [...], "reason": {...}}，不执行删除，
+    两周的覆盖。无效/失败包不占日常名额，只保留最新 keep_failed 份作现场。
+    返回 {"keep": [...], "prune": [...], "reason": {...}}，不执行删除，
     删除由调用方按清单执行（宿主不批量删）。
     """
     now = now or datetime.now().astimezone()
@@ -769,12 +771,21 @@ def retention_plan(items: list[dict[str, Any]], *, keep_daily: int = 3,
         dated.append((ts, item))
     dated.sort(key=lambda pair: pair[0], reverse=True)
     daily_kept = 0
+    failed_kept = 0
     weeks_kept: list[tuple[int, int]] = []
     for ts, item in dated:
         path = str(item.get("path"))
         if item.get("protected"):
             keep.append(path)
             reason[path] = "protected"
+            continue
+        if item.get("valid") is False:
+            if failed_kept < keep_failed:
+                keep.append(path)
+                reason[path] = "failed_evidence"
+                failed_kept += 1
+            else:
+                reason[path] = "beyond_failed_retention"
             continue
         week = (ts.isocalendar()[0], ts.isocalendar()[1])
         gen = int(item.get("generation") or 0)
@@ -801,7 +812,8 @@ def retention_plan(items: list[dict[str, Any]], *, keep_daily: int = 3,
     prune = [str(i.get("path")) for _, i in dated if str(i.get("path")) not in keep_set]
     return {"keep": keep, "prune": prune, "reason": reason,
             "counts": {"total": len(items), "keep": len(keep), "prune": len(prune),
-                       "protected_kept": sum(1 for p in keep if reason.get(p) == "protected")}}
+                       "protected_kept": sum(1 for p in keep if reason.get(p) == "protected"),
+                       "failed_kept": failed_kept}}
 
 # ---------------------------------------------------------------------------
 # F-80 第二层：重大"非迁移"写入同样要有恢复点

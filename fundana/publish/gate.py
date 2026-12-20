@@ -418,15 +418,26 @@ def coverage_policy_check(ctx: dict[str, Any] | None) -> dict[str, Any]:
           "effective_basis": (ctx or {}).get("effective_basis"),
           "candidates": pol.get("candidates")}
     if pol.get("qualified"):
-        due_n = pol.get("verified_due_covered") or 0
-        due_d = pol.get("due_universe_size") or 0
+        strict = pol.get("due_strict") or {}
+        if strict.get("covered") is not None and strict.get("denominator"):
+            due_n = int(strict.get("covered"))
+            due_d = int(strict.get("denominator"))
+            due_thr = float(strict.get("threshold_pct") or 97.0)
+            basis_label = "严格到期"
+        else:
+            due_n = pol.get("verified_due_covered") or 0
+            due_d = pol.get("due_universe_size") or 0
+            due_thr = 100.0 * float(pol.get("due_threshold") or 0.97)
+            basis_label = "到期"
         full = pol.get("exact_date_coverage") or {}
+        due_read = pol.get("due_attainment") or {}
         return _check("coverage_policy", "block", "pass",
-                      "双门禁通过（%s）：到期 %d/%d = %.2f%%（线 97.00%%）、"
-                      "全量 %s/%s = %.2f%%（线 88.00%%）；旧 90%% 线读数 %s%%（仅对照）"
-                      % (pol.get("target_date"), due_n, due_d,
-                         100.0 * due_n / due_d if due_d else 0.0,
+                      "双门禁通过（%s）：%s %d/%d = %.2f%%（线 %.2f%%）、"
+                      "全量 %s/%s = %.2f%%（线 88.00%%）；普通到期 %s/%s（仅对照）；旧 90%% 线读数 %s%%（仅对照）"
+                      % (pol.get("target_date"), basis_label, due_n, due_d,
+                         100.0 * due_n / due_d if due_d else 0.0, due_thr,
                          full.get("num"), full.get("den"), full.get("pct") or 0.0,
+                         due_read.get("covered", "—"), due_read.get("denominator", "—"),
                          (pol.get("legacy_coverage_90") or {}).get("pct")), ev)
     # 试点档（active_pilot）下旧 90% 线只是读数：旧线通过而双门禁未过时，
     # 这次发布本身就不该成立（§8.4）。历史 run 仍按只读事实报 warn，不改旧结论。

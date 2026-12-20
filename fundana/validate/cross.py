@@ -1067,18 +1067,17 @@ def summarize(conn, business_date: str | None = None,
                            (batch_id,)).fetchone()
         if _bt:
             batch_target = _bt[0]
-    target_clause = ""
-    target_params: list = []
-    if batch_target:
-        target_clause = (" AND (field='nav_date' OR (date_a=? AND date_b=?))")
-        target_params = [batch_target, batch_target]
+    # 2026-12-20：不再在 SQL 里提前过滤到“目标日行”。过滤放在可比性判定
+    # （date_class == same_day + COMPARABLE_STATUSES）里做，日期诊断必须看到全部
+    # unit_nav 行；否则 non_target_date/undetermined/date_shift 会被静默漏报
+    # （Gen113 实际 214 条 undetermined + 1 条疑似错位，旧汇总显示 0）。
     rows = conn.execute(
         "SELECT field, status, source_a, source_b, pair_kind, basis, date_class,"
         " COUNT(*) AS n FROM nav_cross_check"
         " WHERE business_date=? AND field != 'return_1y'"
-        " AND ((? IS NULL AND batch_id IS NULL) OR batch_id=?)" + target_clause +
+        " AND ((? IS NULL AND batch_id IS NULL) OR batch_id=?)"
         " GROUP BY 1,2,3,4,5,6,7",
-        (business_date, batch_id, batch_id, *target_params)).fetchall()
+        (business_date, batch_id, batch_id)).fetchall()
     total = 0
     legacy_rows = 0
     by_status: dict[str, int] = {}

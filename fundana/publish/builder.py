@@ -75,13 +75,14 @@ def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]
         " f.company_name, f.estab_date,"
         " d.style_code, d.scores_json, d.thresholds_json, d.reason_codes_json, d.risk_json, d.passed,"
         " d.layer_reached, pr.asset_scale_billion, pr.recurring_fee_pct,"
-        " pr.max_sub_fee_pct, pr.field_src_json, fm.has_discount, h.effective_days,"
+        " pr.max_sub_fee_pct, i.purchase_fee_pct, pr.field_src_json, fm.has_discount, h.effective_days,"
         " (SELECT MIN(t.days) FROM fund_manager_tenure t"
         "  WHERE t.fcode=p.fcode AND t.is_current=1) AS manager_tenure_min_days,"
         " b.buyable_state, sc.family_id"
         " FROM screen_pick p"
         " JOIN screen_decision d ON d.run_id=p.run_id AND d.fcode=p.fcode"
         " JOIN fund f ON f.fcode=p.fcode"
+        " LEFT JOIN screen_run_input i ON i.run_id=p.run_id AND i.fcode=p.fcode"
         " LEFT JOIN fund_profile pr ON pr.fcode=p.fcode"
         " LEFT JOIN fund_fee_meta fm ON fm.fcode=p.fcode"
         " LEFT JOIN fund_holding_policy h ON h.fcode=p.fcode"
@@ -247,10 +248,23 @@ def _share_scale(field_src_json: str | None) -> float | None:
 
 
 def _cost(row, horizon_days: int) -> float | None:
-    """持有期总成本（ADR-059），口径与 fundana.fees.holding 完全一致。"""
+    """持有期总成本（ADR-059），口径与 fundana.fees.holding 完全一致。
+
+    优先使用本轮筛选快照的 purchase_fee_pct（1 万元档真实申购费）；缺失时与
+    筛选引擎一致：明确 0 才是免费，有挂牌价用挂牌价原价，二者都缺失则成本未知。
+    """
     from ..fees.holding import holding_cost
-    out = holding_cost(row["recurring_fee_pct"], row["max_sub_fee_pct"],
-                       row["has_discount"], horizon_days)
+    rec = row["recurring_fee_pct"]
+    if rec is None:
+        return None
+    fee = row["purchase_fee_pct"] if "purchase_fee_pct" in row.keys() else None
+    if fee is None:
+        sub = row["max_sub_fee_pct"]
+        if sub is None:
+            return None
+        fee = 0.0 if float(sub) == 0.0 else float(sub)
+    out = holding_cost(rec, row["max_sub_fee_pct"], row["has_discount"],
+                       horizon_days, purchase_fee_pct=fee)
     return None if out is None else out["total_pct"]
 
 

@@ -2578,18 +2578,10 @@ function layerNote(k, d) {
   if (k === "near") return "未通过全部门槛，仅作研究观察";
   return "";
 }
-async function loadRankLayerBar() {
+function renderRankLayerBar(d) {
   var box = document.getElementById("rank-layers");
-  if (!box) return state.__layers || null;
-  if (state.board !== "bond_stable" && state.board !== "bond_enhanced") {
-    box.innerHTML = ""; state.__layers = null; return null;
-  }
-  try {
-    const res = await api("/rankings/layers?board=" + encodeURIComponent(state.board));
-    state.__layers = res.data || null;
-  } catch (e) { state.__layers = null; }
-  const d = state.__layers;
-  if (!d) { box.innerHTML = ""; return null; }
+  if (!box) return;
+  if (!d) { box.innerHTML = ""; return; }
   const c = d.counts || {};
   const cur = state.rankLayer || "formal";
   const defs = [["formal", "正式入选", c.formal], ["qualified", "全部合格候选", c.qualified]];
@@ -2605,6 +2597,20 @@ async function loadRankLayerBar() {
         esc(x[1]) + ' ' + fmtInt(x[2] || 0) + '</button>';
     }).join("") +
     '<span class="small muted">' + esc(layerNote(cur, d)) + '</span></div>';
+}
+async function loadRankLayerBar() {
+  var box = document.getElementById("rank-layers");
+  if (!box) return state.__layers || null;
+  if (state.board !== "bond_stable" && state.board !== "bond_enhanced") {
+    box.innerHTML = ""; state.__layers = null; return null;
+  }
+  try {
+    const res = await api("/rankings/layers?board=" + encodeURIComponent(state.board));
+    state.__layers = res.data || null;
+  } catch (e) { state.__layers = null; }
+  const d = state.__layers;
+  if (!d) { box.innerHTML = ""; return null; }
+  renderRankLayerBar(d);
   return d;
 }
 function setRankLayer(k) {
@@ -2727,6 +2733,19 @@ function renderRankLayer(body, d, layer) {
     return '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="event.stopPropagation();toggleCompare(\'' +
       esc(code) + '\')">' + (on ? "已选对比" : "对比") + '</button>';
   };
+  const sortNames = { rank: "排名", formal_score: "正式分", annual_1y: "1年年化",
+    sharpe: "夏普", mdd: "1年回撤", scale: "家族规模", fee: "费率", ret_1w: "近1周",
+    ret_1m: "近1月", ret_3m: "近3月", ret_6m: "近6月", composite: "综合分",
+    rank_score: "排序分" };
+  const sortSpec = (state.sortSpec && state.sortSpec.length) ? state.sortSpec
+    : [{ key: state.sort || "rank", order: state.order || "asc" }];
+  const firstSort = sortSpec[0] || {};
+  const sortTxt = (sortNames[firstSort.key] || firstSort.key || "—") +
+    (firstSort.order === "desc" ? " ↓" : " ↑");
+  const endDates = Array.from(new Set(rows.map(function (r) { return r.metric_end_date; })
+    .filter(Boolean))).sort().reverse();
+  const endTxt = endDates.length ? endDates.slice(0, 2).join(" / ") + (endDates.length > 2 ? " 等" : "")
+    : (d.metric_as_of || "—");
   const tr = rows.map(function (r) {
     let stateTxt = "";
     if (layer === "qualified" || layer === "research") {
@@ -2737,9 +2756,18 @@ function renderRankLayer(body, d, layer) {
       stateTxt = '<span class="badge ' + (layer === "violation" ? "bad" : "warn") + '">' +
         esc(layer === "pending" ? "持仓待核" : (layer === "violation" ? "持仓超限" : "接近门槛")) + '</span>';
     }
+    let costTxt = "";
+    if (r.cost_1y_pct != null) {
+      costTxt = ' · 成本 ' + fmtNum(r.cost_1y_pct, 2) + '%';
+      if (r.recurring_fee_pct != null && r.purchase_fee_pct != null) {
+        costTxt += '（持续费 ' + fmtNum(r.recurring_fee_pct, 2) + '% + 申购费 ' +
+          fmtNum(r.purchase_fee_pct, 2) + '%）';
+      }
+    } else if (r.recurring_fee_pct != null && r.purchase_fee_pct == null) {
+      costTxt = ' · 成本待确认（缺申购费档）';
+    }
     const extra = (r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '') +
-      '<div class="small muted">' + esc(r.buyable_label || '') +
-      (r.cost_1y_pct == null ? '' : ' · 成本 ' + fmtNum(r.cost_1y_pct, 2) + '%') + '</div>';
+      '<div class="small muted">' + esc(r.buyable_label || '') + costTxt + '</div>';
     const fextra = (layer === "pending" || layer === "violation" || layer === "research") && r.scope
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
@@ -2756,6 +2784,7 @@ function renderRankLayer(body, d, layer) {
     esc(titleMap[layer] || "") + ' ' + fmtInt(total) + ' 只 · 第 ' +
     (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
     ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
+    ' · 排序：' + esc(sortTxt) + ' · 指标截止：' + esc(endTxt) +
     ' · 候选分层是研究视图，不改变正式榜成员</div>' +
     '<div class="toolbar" id="layer-filters" style="margin:8px 0;flex-wrap:wrap">' +
     '<input id="lf-min-return" type="number" step="0.1" placeholder="近1年收益≥%" value="' + esc((state.layerFilters || {}).minReturn || "") + '" style="width:130px">' +
@@ -2773,7 +2802,8 @@ function renderRankLayer(body, d, layer) {
   if (metaEl) metaEl.textContent = "共 " + fmtInt(total) + " 条 · 第 " +
     (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
     " · 第 " + (d.generation == null ? "—" : d.generation) + " 版 · 数据日 " + (d.nav_as_of || "—") +
-    (d.metric_as_of ? " · 指标日 " + d.metric_as_of : "");
+    (d.metric_as_of ? " · 指标日 " + d.metric_as_of : "") +
+    " · 排序：" + sortTxt + " · 指标截止：" + endTxt;
 }
 
 async function loadRankings() {
@@ -2784,6 +2814,7 @@ async function loadRankings() {
     /* 同一榜单在筛选/排序/翻页/切换分层时复用已加载的分层数据，避免每次交互都重新等 API。 */
     const layers = (state.__layers && state.__layers.board === state.board)
       ? state.__layers : await loadRankLayerBar();
+    if (layers) renderRankLayerBar(layers);
     if (layers && state.rankLayer && state.rankLayer !== "formal") {
       /* 候选分层视图：折叠变化中心，避免把分层表推到首屏下方 */
       const chBox = document.getElementById("rank-changes");
