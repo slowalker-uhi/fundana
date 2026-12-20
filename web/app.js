@@ -2730,8 +2730,6 @@ function renderRankLayer(body, d, layer) {
   const rows = allRows.slice(start, start + limit);
   const titleMap = { qualified: "全部合格候选", research: "研究候选（非正式推荐）",
     pending: "持仓待核", violation: "持仓超限", near: "接近门槛" };
-  const evidenceLink = '<a class="linkbtn small" href="#/fund/' + esc(r.fcode) +
-    '?tab=overview&focus=holdings" onclick="event.stopPropagation()" title="打开持仓风险证据">证据</a>';
   const cmpBtn = function (code) {
     var on = (state.compareCodes || []).indexOf(code) >= 0;
     return '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="event.stopPropagation();toggleCompare(\'' +
@@ -2772,6 +2770,8 @@ function renderRankLayer(body, d, layer) {
     }
     const extra = (r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '') +
       '<div class="small muted">' + esc(r.buyable_label || '') + costTxt + '</div>';
+    const evidenceLink = '<a class="linkbtn small" href="#/fund/' + esc(r.fcode) +
+      '?tab=overview&focus=holdings" onclick="event.stopPropagation()" title="打开持仓风险证据">证据</a>';
     const fextra = (layer === "pending" || layer === "violation" || layer === "research") && r.scope
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
