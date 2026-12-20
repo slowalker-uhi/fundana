@@ -449,7 +449,7 @@ def _md(report: dict[str, Any]) -> str:
         "- 正式榜单：generation %s · 净值日 %s · 指标日 %s · 发布时间 %s" % (
             pub.get("generation"), pub.get("nav_as_of"), pub.get("metric_as_of"),
             pub.get("created_at")),
-        "- 候选覆盖（目标净值日 %s）：严格到期 %s/%s=%s%s；普通到期 %s/%s=%s；全量 %s/%s=%s（%s）；到期证据构成 已证 %s · 历史兼容 %s · 未证 %s · 缺行 %s" % (
+        "- 候选覆盖（目标净值日 %s）：严格到期 %s/%s=%s%s；普通到期 %s/%s=%s；全量 %s/%s=%s（%s）；普通到期证据构成 已证 %s · 历史兼容 %s · 未证 %s · 缺行 %s（分母为普通到期，不等同严格到期）" % (
             cov.get("target_nav_date") or "无",
             strict.get("num"), strict.get("den"), _fmt_pct(strict.get("pct")),
             _strict_gap_text(strict),

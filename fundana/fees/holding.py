@@ -112,9 +112,11 @@ def effective_purchase_fees(conn, amount_cny: float = 10000.0) -> dict[str, dict
     """
     out: dict[str, dict[str, Any]] = {}
     try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(fund_fee_tier)")}
+        raw_expr = "raw_label" if "raw_label" in cols else "NULL AS raw_label"
         rows = conn.execute(
             "SELECT fcode, kind, tier_no, amount_lo_cny, amount_hi_cny, rate_pct,"
-            " discount_pct, fixed_cny, raw_label FROM fund_fee_tier"
+            " discount_pct, fixed_cny, " + raw_expr + " FROM fund_fee_tier"
             " WHERE kind IN ('purchase','subscription') ORDER BY fcode,"
             " CASE kind WHEN 'purchase' THEN 0 ELSE 1 END, tier_no").fetchall()
     except Exception:                                        # noqa: BLE001

@@ -201,22 +201,33 @@ BACKUP_STARTUP_GRACE = float(os.environ.get("FUNDANA_BACKUP_STARTUP_GRACE_HOURS"
 STARTED_AT = time.time()
 
 
-def backup_due(last_backup_at: float | None) -> bool:
+def backup_due(last_backup_at: float | None, now: float | None = None) -> bool:
     """§七.5：周期备份判据（与 daily 成败解耦）。"""
     if not BACKUP_DIR:
         return False
     if last_backup_at is None:
         return True
-    return (time.time() - float(last_backup_at)) > BACKUP_MIN_INTERVAL
+    stamp = time.time() if now is None else float(now)
+    return (stamp - float(last_backup_at)) > BACKUP_MIN_INTERVAL
 
 
 def backup_ready(last_backup_at: float | None, last_try_at: float,
                  now: float | None = None) -> bool:
     """备份是否该尝试：到期且距上次失败尝试已过退避时间（成功会更新 last_backup_at）。"""
-    if not backup_due(last_backup_at):
-        return False
     stamp = time.time() if now is None else float(now)
+    if not backup_due(last_backup_at, now=stamp):
+        return False
     return last_try_at <= 0 or (stamp - float(last_try_at)) >= BACKUP_RETRY_DELAY_S
+
+
+def backup_after_attempt(last_backup_at: float | None, last_backup_exit: int | None,
+                         last_try_at: float, code: int, *, now: float | None = None
+                         ) -> tuple[float | None, int, float]:
+    """记录一次备份尝试的结果：成功更新 last_backup_at，失败按完成时刻重新计退避。"""
+    stamp = time.time() if now is None else float(now)
+    if code == 0:
+        return stamp, 0, 0.0
+    return last_backup_at, code, stamp
 
 
 def run_backup(label: str = "daily") -> tuple[int, float]:
@@ -583,7 +594,8 @@ def main(argv: list[str] | None = None) -> int:
     last_exit = beat.get("last_exit")
     last_backup_at = beat.get("last_backup_at") if isinstance(beat.get("last_backup_at"), (int, float)) else None
     last_backup_exit = beat.get("last_backup_exit")
-    last_backup_try = 0.0
+    last_backup_try = (beat.get("last_backup_try_at")
+                       if isinstance(beat.get("last_backup_try_at"), (int, float)) else 0.0)
 
     def _backup_ready() -> bool:
         return backup_ready(last_backup_at, last_backup_try)
@@ -610,6 +622,7 @@ def main(argv: list[str] | None = None) -> int:
     def beat(light: bool = False, **extra: object) -> None:
         fields = dict(extra, last_backup_at=last_backup_at,
                       last_backup_exit=last_backup_exit,
+                      last_backup_try_at=(last_backup_try or None),
                       backup_dir=BACKUP_DIR or None,
                       started_at=STARTED_AT)
         if run_outcome:
@@ -651,7 +664,8 @@ def main(argv: list[str] | None = None) -> int:
             # 唯一能保证备份内容与发布点一致的时刻（F-09）。
             if code == 0 and BACKUP_DIR:
                 bcode, _ = run_with_beat(lambda: run_backup("daily"), lambda: beat(light=True))
-                last_backup_at, last_backup_exit = (time.time() if bcode == 0 else last_backup_at), bcode
+                last_backup_at, last_backup_exit, last_backup_try = backup_after_attempt(
+                    last_backup_at, last_backup_exit, last_backup_try, bcode)
             beat(last_duration_s=round(elapsed, 1),
                  last_slot=due.isoformat(timespec="minutes"),
                  **meta)
@@ -665,7 +679,9 @@ def main(argv: list[str] | None = None) -> int:
                 "从未" if last_backup_at is None
                 else "%.1f 小时前" % ((time.time() - float(last_backup_at)) / 3600.0)))
             bcode, belapsed = run_with_beat(lambda: run_backup("periodic"), lambda: beat(light=True))
-            last_backup_at, last_backup_exit = (time.time() if bcode == 0 else last_backup_at), bcode
+            # 退避从失败“结束”时算起：长于 600s 的备份失败不会一结束就立刻重试。
+            last_backup_at, last_backup_exit, last_backup_try = backup_after_attempt(
+                last_backup_at, last_backup_exit, last_backup_try, bcode)
             beat(last_backup_duration_s=round(belapsed, 1))
             continue
 

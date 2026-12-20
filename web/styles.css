@@ -701,6 +701,33 @@ nav { position: relative; }
   margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
 @media (max-width: 380px) { .rank-cards .rc-metrics { grid-template-columns: 1fr; } }
 
+/* ── Stage 6.35：候选分层移动端卡片化（无需横移到表尾才能看到缺项/对比）── */
+@media (max-width: 760px) {
+  .layer-wrap { overflow: visible; max-height: none; border: 0; background: transparent; }
+  .layer-wrap .layer-table { display: block; width: 100%; min-width: 0; }
+  .layer-wrap .layer-table thead { display: none; }
+  .layer-wrap .layer-table tbody { display: grid; gap: 8px; }
+  .layer-wrap .layer-table tr {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "fund fund fund actions"
+      "status status status status"
+      "style ret mdd mdd";
+    gap: 4px 8px; align-items: center; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  }
+  .layer-wrap .layer-table td { display: block; border: 0; padding: 0; min-width: 0; }
+  .layer-wrap .layer-table td.lt-fund { grid-area: fund; }
+  .layer-wrap .layer-table td.lt-style { grid-area: style; justify-self: start; }
+  .layer-wrap .layer-table td.lt-ret { grid-area: ret; justify-self: end; }
+  .layer-wrap .layer-table td.lt-mdd { grid-area: mdd; justify-self: end; }
+  .layer-wrap .layer-table td.lt-status { grid-area: status; line-height: 1.55; }
+  .layer-wrap .layer-table td.lt-actions { grid-area: actions; justify-self: end; }
+  .layer-wrap .layer-table td.lt-ret::before { content: attr(data-label) " "; color: var(--muted); font-family: inherit; font-weight: 400; }
+  .layer-wrap .layer-table td.lt-mdd::before { content: attr(data-label) " "; color: var(--muted); font-family: inherit; font-weight: 400; }
+  .layer-wrap .layer-table tr:hover { background: var(--panel); }
+}
+
 /* ── Stage 6.19（D-124 / RATIO-01 / UI-PC-01）────────────────────────────
    1) 比率截断标记：≥10 后面的 * 必须看起来像"注释"而不是"数值单位"；
    2) 对比页图表优先：SVG 自适应宽度，指标表折叠后不再挤压首屏；

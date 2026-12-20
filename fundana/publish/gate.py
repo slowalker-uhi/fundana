@@ -482,6 +482,7 @@ def coverage_evidence_check(conn, ctx: dict[str, Any] | None,
     res = ce.verify(evidence, nav_as_of=nav_as_of, business_date=business_date)
     full = evidence.get("full_88") or {}
     due = evidence.get("due_97") or {}
+    strict = evidence.get("due_strict_97") or {}
     ev = {"evidence_id": evidence.get("evidence_id"),
           "target_nav_date": evidence.get("target_nav_date"),
           "latest_observed_date": evidence.get("latest_observed_date"),
@@ -489,15 +490,24 @@ def coverage_evidence_check(conn, ctx: dict[str, Any] | None,
           "mode": evidence.get("mode"),
           "full_88": {"num": full.get("num"), "den": full.get("den"), "pct": full.get("pct")},
           "due_97": {"num": due.get("num"), "den": due.get("den"), "pct": due.get("pct")},
+          "due_strict_97": {"num": strict.get("num"), "den": strict.get("den"),
+                            "pct": strict.get("pct")},
+          "due_evidence_mix": evidence.get("due_evidence_mix") or {},
           "qualified": evidence.get("qualified"),
           "eligible_nav_date": evidence.get("eligible_nav_date"),
           "blocked_by": evidence.get("blocked_by"),
           "codes": res.get("codes"), "lag_days": res.get("lag_days")}
     if res["ok"]:
+        if strict.get("den"):
+            due_text = ("严格到期 %s/%s=%.2f%%（普通到期 %s/%s=%.2f%% 仅对照）"
+                        % (strict.get("num"), strict.get("den"), strict.get("pct") or 0.0,
+                           due.get("num"), due.get("den"), due.get("pct") or 0.0))
+        else:
+            due_text = "普通到期 %s/%s=%.2f%%（证据无严格到期读数）" % (
+                due.get("num"), due.get("den"), due.get("pct") or 0.0)
         return _check("coverage_evidence", "block", "pass",
-                      "证据 %s 支持净值日 %s（到期 %s/%s=%.2f%%，全量 %s/%s=%.2f%%）"
-                      % (str(evidence.get("evidence_id"))[:12], nav_as_of,
-                         due.get("num"), due.get("den"), due.get("pct") or 0.0,
+                      "证据 %s 支持净值日 %s（%s；全量 %s/%s=%.2f%%）"
+                      % (str(evidence.get("evidence_id"))[:12], nav_as_of, due_text,
                          full.get("num"), full.get("den"), full.get("pct") or 0.0), ev)
     return _check("coverage_evidence", "block", "block",
                   "覆盖证据与发布日不一致：%s；证据目标日 %s / 发布净值日 %s / 业务日 %s"

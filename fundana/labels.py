@@ -244,7 +244,9 @@ REASON_LABELS = {
     "zero_drawdown": "没有回撤，卡玛不定义",
     "zero_volatility": "波动为零，夏普不定义",
     "fee_schedule_unavailable": "未采到费率档位",
-    "nav_return_window_unavailable": "持有窗口内没有净值",
+    "nav_return_window_unavailable": "持有窗口内没有可用收益",
+    "nav_return_events_unavailable": "收益事件证据不可用",
+    "nav_return_distribution_model_rejected": "累计净值不满足加法模型，收益口径降级",
     "purchase_tier_not_found": "投入金额未落到任何申购档",
     "redemption_tier_not_found": "持有天数未落到任何赎回档",
     "scale_missing": "缺少规模数据",
@@ -367,6 +369,15 @@ def label_reason(code) -> str:
         return "动态门槛通过维度不足（%s 项）" % passed
     if text.startswith("nav_return_window_proxy:"):
         return "持有窗口不足，改用 %s 天收益" % text.split(":", 1)[1].rstrip("d")
+    if text.startswith("nav_return_unconfirmed_steps:"):
+        return "收益链存在 %s 个未确认步骤" % text.split(":", 1)[1]
+    if text.startswith("nav_return_distribution_inferred:"):
+        return "含 %s 次未公告分红推断" % text.split(":", 1)[1]
+    if text.startswith("nav_return_basis_proxy:"):
+        basis = text.split(":", 1)[1]
+        return "收益使用代理口径（%s）" % basis
+    if text.startswith("nav_return_error:"):
+        return "收益计算失败（%s）" % text.split(":", 1)[1]
     head, _, kind = text.partition(":")
     field = FIELD_LABELS.get(head)
     if field and kind in KIND_LABELS:

@@ -6,6 +6,20 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.3] - 2026-12-20
+
+Stage 6.35：统一费用情景的收益/成本口径，补齐自选成本、覆盖分母文案、窄屏证据入口与备份失败退避。
+
+### Fixed
+- **报价基础收益统一经济收益链**：`fees.model.quote` 在生产库改用 `metrics.engine.load_series`、`window.build_window`、`totalreturn.load_events` 与 `window.resolve_returns`，与详情/对比同截止日、同窗口；不再用供应商两位小数日增长率替代。窗口无效、事件证据不可用或存在未确认步骤时返回空并带原因，不再用 365 天指标顶替请求持有期。报价附带 `nav_return_end_date / nav_return_basis / nav_return_evidence`，详情费用卡展示。
+- **自选成本与当前费用同源**：自选列表/CSV 改用 `effective_purchase_fees + holding_cost` 计算 1 年成本，显示持续费与 1 万元档申购费；缺档且无挂牌价显示成本待确认，不按一折或 0 估算。
+- **覆盖证据严格/普通到期分开**：`publish.gate.coverage_evidence_check` 优先展示严格到期并标注普通到期仅对照；日报 Markdown 与页面把「缺行 78」明确归到普通到期分母。
+- **候选分层窄屏可用**：≤760px 时候选分层表改为卡片布局，首屏直接看到基金、状态/缺项、对比与「证据」入口；证据入口直达详情持仓风险证据卡片。
+- **备份失败退避**：退避从失败结束时刻起算并持久化 `last_backup_try_at`；长失败/重启不会立即重试；`backup_due/backup_ready` 支持显式 `now`，便于确定性测试。
+
+### 验证
+- `tests/test_stage635.py` 覆盖报价经济收益链、无效窗口不回退、自选真实成本/缺档、覆盖证据严格措辞与备份失败退避；定向回归见本版本提交后的测试记录。
+
 ## [1.8.2] - 2026-12-20
 
 Stage 6.34：修复分红重复计入、统一真实成本口径、补全日期诊断、备份轮换与周末调度、研究分层状态与证据展示。

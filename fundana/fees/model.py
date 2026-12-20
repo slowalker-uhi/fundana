@@ -49,6 +49,11 @@ class Quote:
     redemption: Tier | None = None
     net_return_pct: float | None = None
     net_return_discount_pct: float | None = None
+    # 报价基础收益与详情/对比共用经济收益链；附带口径与截止日，前端必须显示，
+    # 不能把 365 天参考值或旧供应商增长率链冒充请求持有期的复权收益。
+    nav_return_end_date: str | None = None
+    nav_return_basis: str | None = None
+    nav_return_evidence: str | None = None
     return_type: str = "unknown"
     fee_model_state: str = "unavailable"
     user_fit: str = "compatible_with_cost_unknown"
@@ -127,24 +132,25 @@ def net_return_decimal(nav_return_pct: float, f_in_pct: float, f_out_pct: float,
     return (1.0 + r) * (1.0 - f_out) / (1.0 + f_in) - 1.0
 
 
-def _trailing_return_pct(conn, fcode: str, days: int) -> tuple[float | None, int]:
-    """按持有期窗口复算链式复投总回报 (窗口=(end-days, end])；数据不足返回 (None, n)。
+def _legacy_trailing_return_pct(conn, fcode: str, days: int) -> tuple[float | None, int, str | None]:
+    """旧库/最小测试桩（净值表没有 unit_nav/acc_nav）兼容路径。
 
-    与指标引擎同一口径：只用日增长率链式复利，不用单位净值/累计净值（见 ADR-005）。
+    只按供应商日增长率链式复利。生产库有完整净值列，不走这里；返回口径标为
+    daily_growth_pct，避免把兼容路径误当成新的单位净值事件复权口径。
     """
     try:
         rows = conn.execute(
             "SELECT nav_date, growth_pct FROM fund_nav_daily"
             " WHERE fcode=? AND growth_pct IS NOT NULL ORDER BY nav_date", (fcode,)).fetchall()
     except sqlite3.OperationalError:
-        return None, 0
+        return None, 0, None
     if len(rows) < 2:
-        return None, len(rows)
+        return None, len(rows), None
     try:
         end = _dt.date.fromisoformat(str(rows[-1]["nav_date"])[:10])
         cutoff = (end - _dt.timedelta(days=int(days))).isoformat()
     except ValueError:
-        return None, len(rows)
+        return None, len(rows), None
     wealth = 1.0
     n = 0
     for r in rows:
@@ -153,8 +159,101 @@ def _trailing_return_pct(conn, fcode: str, days: int) -> tuple[float | None, int
             wealth *= 1.0 + float(r["growth_pct"]) / 100.0
             n += 1
     if n < 2:
-        return None, n
-    return (wealth - 1.0) * 100.0, n
+        return None, n, None
+    return (wealth - 1.0) * 100.0, n, end.isoformat()
+
+
+def _trailing_return_pct(conn, fcode: str, days: int, formula_contract: str | None = None
+                         ) -> tuple[float | None, int, dict[str, Any]]:
+    """按请求持有期计算报价基础收益，与详情/对比共用经济收益合同。
+
+    生产库（fund_nav_daily 含 unit_nav/acc_nav）走 metrics.engine.load_series +
+    window.build_window + totalreturn.load_events + window.resolve_returns。结果
+    不跨口径回退：空窗、点数不足、缺口、未确认步骤、事件库失败都返回 None 并带
+    原因，由调用方展示；只有缺列的老库/最小测试桩才走供应商增长率兼容路径。
+
+    返回 (pct, n_returns, meta)；meta 记录截止日、口径、证据状态与失败原因。
+    """
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(fund_nav_daily)")}
+    except sqlite3.Error:
+        cols = set()
+    if not {"unit_nav", "acc_nav"}.issubset(cols):
+        pct, n, end = _legacy_trailing_return_pct(conn, fcode, days)
+        meta = {"basis": "daily_growth_pct", "evidence": "legacy_schema",
+                "end_date": end, "legacy_schema": True, "reasons": []}
+        if pct is None:
+            meta["reasons"] = ["nav_return_window_unavailable"]
+        return pct, n, meta
+    if days <= 0:
+        return None, 0, {"basis": None, "evidence": "invalid", "end_date": None,
+                         "legacy_schema": False, "reasons": ["nav_return_window_unavailable"]}
+    latest_row = conn.execute(
+        "SELECT MAX(nav_date) AS d FROM fund_nav_daily WHERE fcode=? AND unit_nav IS NOT NULL",
+        (fcode,)).fetchone()
+    latest = latest_row["d"] if latest_row else None
+    if not latest:
+        return None, 0, {"basis": None, "evidence": "no_series", "end_date": None,
+                         "legacy_schema": False, "reasons": ["nav_return_window_unavailable"]}
+    try:
+        from ..metrics import contract as contract_mod
+        from ..metrics import engine as metrics_engine
+        from ..metrics import totalreturn
+        from ..metrics import window as window_mod
+        series = metrics_engine.load_series(conn, fcode, latest)
+        if not series:
+            return None, 0, {"basis": None, "evidence": "no_series", "end_date": None,
+                             "legacy_schema": False, "reasons": ["nav_return_window_unavailable"]}
+        events: dict[str, tuple[float, float]] = {}
+        event_error = None
+        try:
+            events = totalreturn.load_events(conn, fcode, series[0].nav_date, latest)
+        except Exception as exc:                              # noqa: BLE001
+            event_error = "%s: %s" % (type(exc).__name__, str(exc)[:120])
+        win = window_mod.build_window(series, int(days), latest, 7, None)
+        precision = (not formula_contract
+                     or formula_contract in contract_mod.PRECISION_RETURN_CONTRACTS)
+        returns, basis, _proxy = window_mod.resolve_returns(
+            win, win.anchor_row, events, precision=precision)
+    except Exception as exc:                                  # noqa: BLE001
+        return None, 0, {"basis": None, "evidence": "invalid", "end_date": latest,
+                         "legacy_schema": False,
+                         "reasons": ["nav_return_window_unavailable",
+                                     "nav_return_error:%s" % type(exc).__name__]}
+    fatal = [r for r in (win.reasons or []) if r.startswith(
+        ("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded"))]
+    reasons: list[str] = []
+    if fatal or not returns:
+        reasons.append("nav_return_window_unavailable")
+    if event_error:
+        reasons.append("nav_return_events_unavailable")
+    if int(getattr(win, "unconfirmed_steps", 0) or 0) > 0:
+        reasons.append("nav_return_unconfirmed_steps:%d" % int(win.unconfirmed_steps))
+    if getattr(win, "distribution_model_rejected", False):
+        reasons.append("nav_return_distribution_model_rejected")
+    inferred = int(getattr(win, "distribution_inferred_rows", 0) or 0)
+    if inferred > 0:
+        reasons.append("nav_return_distribution_inferred:%d" % inferred)
+    proxy_basis = basis in ("accum_proxy", "price_return_proxy")
+    if proxy_basis:
+        reasons.append("nav_return_basis_proxy:%s" % basis)
+    valid = bool(returns) and not fatal and not event_error and not int(
+        getattr(win, "unconfirmed_steps", 0) or 0)
+    end_date = (getattr(win, "return_dates", None) or [None])[-1] if valid else None
+    meta = {
+        "basis": basis, "evidence": ("confirmed" if valid and not proxy_basis
+                                     else "proxy" if valid else "invalid"),
+        "end_date": end_date, "legacy_schema": False, "reasons": reasons,
+        "events_applied": int(getattr(win, "events_applied", 0) or 0),
+        "unconfirmed_steps": int(getattr(win, "unconfirmed_steps", 0) or 0),
+        "n_obs": len(returns), "event_error": event_error,
+    }
+    if not valid:
+        return None, len(returns), meta
+    wealth = 1.0
+    for r in returns:
+        wealth *= 1.0 + float(r)
+    return (wealth - 1.0) * 100.0, len(returns), meta
 
 
 def quote(conn, fcode: str, amount_cny: float, holding_days: int,
@@ -169,16 +268,27 @@ def quote(conn, fcode: str, amount_cny: float, holding_days: int,
         sql += " AND formula_contract=?"
         params.append(formula_contract)
     metric = conn.execute(sql + " ORDER BY computed_at DESC LIMIT 1", params).fetchone()
-    period_return, period_obs = _trailing_return_pct(conn, fcode, holding_days)
+    period_return, period_obs, ret_meta = _trailing_return_pct(
+        conn, fcode, holding_days, formula_contract)
+    q.nav_return_basis = ret_meta.get("basis")
+    q.nav_return_evidence = ret_meta.get("evidence")
+    q.nav_return_end_date = ret_meta.get("end_date")
     if period_return is not None:
         q.nav_return_pct = period_return
         q.nav_return_window_days = int(holding_days)
-    elif metric and metric["total_return_pct"] is not None:
+        for reason in ret_meta.get("reasons") or []:
+            if reason not in q.reasons:
+                q.reasons.append(reason)
+    elif ret_meta.get("legacy_schema") and metric and metric["total_return_pct"] is not None:
+        # 仅旧库/最小测试桩兼容：完整净值列的生产库不再用 365 天指标替代请求窗口。
         q.nav_return_pct = float(metric["total_return_pct"])
         q.nav_return_window_days = 365
+        q.nav_return_end_date = None
         q.reasons.append("nav_return_window_proxy:365d")
     else:
-        q.reasons.append("nav_return_window_unavailable")
+        for reason in ret_meta.get("reasons") or ["nav_return_window_unavailable"]:
+            if reason not in q.reasons:
+                q.reasons.append(reason)
     lock_days = None
     try:
         policy = conn.execute("SELECT effective_days FROM fund_holding_policy WHERE fcode=?",
@@ -270,6 +380,8 @@ def as_dict(q: Quote) -> dict[str, Any]:
     return {
         "fcode": q.fcode, "amount_cny": q.amount_cny, "holding_days": q.holding_days,
         "nav_return_pct": q.nav_return_pct, "nav_return_window_days": q.nav_return_window_days,
+        "nav_return_end_date": q.nav_return_end_date, "nav_return_basis": q.nav_return_basis,
+        "nav_return_evidence": q.nav_return_evidence,
         "purchase": tier(q.purchase),
         "redemption": tier(q.redemption), "net_return_pct": q.net_return_pct,
         "net_return_discount_pct": q.net_return_discount_pct,

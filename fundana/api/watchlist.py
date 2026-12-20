@@ -13,8 +13,9 @@ from typing import Any
 from .. import db
 from ..fees import holding as holding_mod
 
-_COST_1Y = holding_mod.cost_sql("w.fcode", alias="p")
-
+# 2026-12-20：自选页成本不再用 SQL 统一一折/把缺档当 0 的旧估算。改为在 Python
+# 中复用 fees.holding.effective_purchase_fees + holding_cost，与对比/报价同口径；
+# 正式榜仍读各自冻结的 screen_run_input，不回填历史。
 # 0080 之前的库没有 group_name/updated_at 列。测试与旧备份里仍会遇到这种 schema，
 # 所以列清单按实际表结构拼，而不是让 SELECT 直接报 no such column。
 _SELECT_HEAD = "SELECT w.fcode, w.added_at, w.source, w.note, w.group_name, w.updated_at,"
@@ -23,8 +24,8 @@ _SELECT_HEAD_LEGACY = ("SELECT w.fcode, w.added_at, w.source, w.note,"
 
 _SELECT_TAIL = (
     " f.name, f.type_text, f.estab_date,"
-    " s.style_code, p.asset_scale_billion, p.recurring_fee_pct,"
-    " " + _COST_1Y + " AS cost_1y_pct,"
+    " s.style_code, p.asset_scale_billion, p.recurring_fee_pct, p.max_sub_fee_pct,"
+    " fm.has_discount,"
     " b.buyable_state, b.business_date,"
     " m.annual_dec AS annual_1y_dec, m.total_return_pct AS ret_1y_pct,"
     " m.sharpe AS sharpe_1y, m.mdd_dec AS mdd_1y_dec,"
@@ -98,12 +99,52 @@ def _select(conn) -> str:
         tail = tail.replace("m3.total_return_pct AS ret_3m_pct,", "NULL AS ret_3m_pct,")
     if "end_date" not in fm:
         tail = tail.replace("m.end_date AS metric_end_date,", "NULL AS metric_end_date,")
+    if "has_discount" not in _columns(conn, "fund_fee_meta"):
+        tail = tail.replace(" fm.has_discount,", " NULL AS has_discount,")
     if not _has_table(conn, "fund_metric_daily"):
         tail = tail.replace(
             " (SELECT MAX(md.as_of) FROM fund_metric_daily md"
             "   WHERE md.fcode=w.fcode AND md.period_days=365"
             "   AND md.formula_contract=?) AS metric_as_of,", " NULL AS metric_as_of,")
     return (_SELECT_HEAD if has_group_cols(conn) else _SELECT_HEAD_LEGACY) + tail
+
+
+def _enrich_costs(conn, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """为自选行补当前 1 年持有成本与费用依据（与报价/对比同口径）。
+
+    有真实申购档用 effective_purchase_fees；无档但挂牌价明确给出时按挂牌价原价
+    （与筛选引擎一致）；两者都没有时成本为 None 并写明 purchase_fee_missing，
+    绝不默认一折或 0。成本公式：持续计提费 + 申购费按 1 年摊薄。
+    """
+    if not rows:
+        return rows
+    try:
+        fee_map = holding_mod.effective_purchase_fees(conn)
+    except Exception:                                         # noqa: BLE001
+        fee_map = {}
+    for row in rows:
+        rec = row.get("recurring_fee_pct")
+        fee_info = fee_map.get(str(row.get("fcode") or "")) or {}
+        purchase = fee_info.get("purchase_fee_pct")
+        basis = fee_info.get("basis")
+        if purchase is None:
+            sub = row.get("max_sub_fee_pct")
+            if sub is not None:
+                purchase = 0.0 if float(sub) == 0.0 else float(sub)
+                basis = ("explicit_zero" if float(sub) == 0.0
+                         else "list_fee_no_discount_evidence")
+            else:
+                basis = "purchase_fee_missing"
+        row["purchase_fee_pct"] = purchase
+        row["cost_basis"] = basis
+        if rec is None or purchase is None:
+            row["cost_1y_pct"] = None
+            continue
+        prof = holding_mod.holding_cost(
+            rec, row.get("max_sub_fee_pct"), row.get("has_discount"), 365,
+            purchase_fee_pct=purchase)
+        row["cost_1y_pct"] = None if prof is None else prof.get("total_pct")
+    return rows
 
 
 class WatchlistError(ValueError):
@@ -115,13 +156,15 @@ def list_items(conn, formula_contract: str) -> list[dict[str, Any]]:
     # 同一秒内连续添加时 added_at 相同，用 rowid 兜底保证"后加的在前面"
     rows = conn.execute(_select(conn) + " ORDER BY w.added_at DESC, w.rowid DESC",
                         _contract_params(conn, formula_contract)).fetchall()
-    return [dict(r) for r in rows]
+    return _enrich_costs(conn, [dict(r) for r in rows])
 
 
 def get(conn, fcode: str, formula_contract: str) -> dict[str, Any] | None:
     row = conn.execute(_select(conn) + " WHERE w.fcode=?",
                        _contract_params(conn, formula_contract) + (fcode,)).fetchone()
-    return dict(row) if row else None
+    if not row:
+        return None
+    return _enrich_costs(conn, [dict(row)])[0]
 
 
 def add(conn, fcode: str, formula_contract: str, source: str = "manual",
