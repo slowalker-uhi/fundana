@@ -1,0 +1,75 @@
+{
+  "stage": "6.35",
+  "version": "1.8.3",
+  "deploy_commit": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+  "local": {
+    "full_suite": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2244,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 298.4
+    },
+    "targeted": [
+      {
+        "command": "python -m unittest tests.test_stage635 tests.test_fee tests.test_stage621_watchlist tests.test_holding_cost tests.test_stage634 tests.test_stage612 tests.test_batch_e tests.test_docker_scheduler",
+        "result": "OK"
+      },
+      {
+        "command": "python -m unittest tests.test_release_version tests.test_stage635 tests.test_stage621_watchlist tests.test_stage614_ui_p1",
+        "tests": 49,
+        "result": "OK"
+      }
+    ]
+  },
+  "candidate_image_full_suite": {
+    "image": "fundana:1.8.3",
+    "image_id": "sha256:f2232231069144c61146cb0d0286f35c496ddafbc1d84df7f074caf61364a2c6",
+    "git_sha": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+    "command": "docker run --rm -e TZ=Asia/Shanghai -e PYTHONIOENCODING=utf-8 --entrypoint python -w /app fundana:1.8.3 -m unittest discover -s tests -t .",
+    "tests": 2217,
+    "skipped": 13,
+    "result": "OK",
+    "seconds": 291.956
+  },
+  "new_tests": {
+    "file": "tests/test_stage635.py",
+    "cases": 7,
+    "names": [
+      "test_quote_uses_economic_return_chain_not_growth_rounding",
+      "test_quote_does_not_substitute_365_metric_for_invalid_window",
+      "test_quote_rejects_event_table_failure",
+      "test_watchlist_uses_real_purchase_fee_not_legacy_discount",
+      "test_watchlist_missing_tier_and_listed_fee_is_unknown",
+      "test_evidence_detail_prefers_strict_due_and_marks_ordinary_reference",
+      "test_retry_delay_is_measured_from_failed_attempt_completion"
+    ]
+  },
+  "ci": {
+    "deploy_run": {
+      "run": "50585789839",
+      "commit": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 661333,
+        "digest": "sha256:c89af362153cfd085ce5b02ff15e27d60cd1baf3062340b6250b6ba7fbbec31b"
+      }
+    }
+  },
+  "production": {
+    "checks": 15,
+    "passed": 15,
+    "failed": 0,
+    "page_errors": 0,
+    "screenshots": 6,
+    "evidence": "audit/ui/stage635/deployed/checks.json"
+  },
+  "canary": {
+    "image": "fundana:1.8.3",
+    "read_only_production_volumes": true,
+    "checks": 15,
+    "passed": 15,
+    "page_errors": 0
+  }
+}

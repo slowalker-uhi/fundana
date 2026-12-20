@@ -1,0 +1,387 @@
+{
+  "stage": "6.35",
+  "version": "1.8.3",
+  "deploy_commit": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+  "image": {
+    "tag": "fundana:1.8.3",
+    "id": "sha256:f2232231069144c61146cb0d0286f35c496ddafbc1d84df7f074caf61364a2c6",
+    "built_from_commit": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+    "git_sha_label": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+    "created": "2026-12-20T05:25:35.365315777Z"
+  },
+  "health": {
+    "status": "ok",
+    "tables": 100,
+    "db": "/app/var/db/fundana.db",
+    "code_version": "1.8.3"
+  },
+  "containers": [
+    "fundana-api fundana:1.8.3 healthy",
+    "fundana-scheduler fundana:1.8.3 healthy"
+  ],
+  "migration": {
+    "applied": [],
+    "note": "no migration; schema 0083; 100 tables"
+  },
+  "publication": {
+    "generation": 114,
+    "publication_id": "02ee93f81c644b20b1803f9f681727cc",
+    "run_id": "20261220T115740-screen-dd3f5c",
+    "nav_as_of": "2026-12-18",
+    "metric_as_of": "2026-12-18",
+    "counts": {
+      "bond_stable": 9,
+      "bond_enhanced": 2,
+      "bond_core": 2,
+      "bond_core10": 1,
+      "bond_long": 1,
+      "bond_watch": 88,
+      "bond_locked": 9,
+      "bond_rookie": 30
+    }
+  },
+  "report": {
+    "report_id": "manual-2026-12-20T11:59:33+08:00#r3",
+    "business_date": "2026-12-18",
+    "kind": "formal_publication",
+    "previous_report_id": "20261218T225000-daily-be10e0#r2"
+  },
+  "coverage": {
+    "status": "qualified",
+    "qualified": true,
+    "generation": 114,
+    "evidence_id": "914a245f21a7ea851b21f19e67506556",
+    "due_strict_97": {
+      "den": 8486,
+      "needed": 8232,
+      "num": 8351,
+      "pass": true,
+      "pct": 98.4091,
+      "reasons": null,
+      "shortfall": 0,
+      "slack": 119,
+      "source": "policy_due_strict",
+      "source_path": "policy.due_strict",
+      "threshold": 97.0
+    },
+    "due_97": {
+      "by_class": {
+        "daily": {
+          "due": 7864,
+          "due_calendar": 7864,
+          "due_carryover": 0,
+          "due_covered": 7843,
+          "due_no_cadence": 0,
+          "expected_on_date": 7864,
+          "n": 7864,
+          "nav_on_date": 7843,
+          "no_series": 0,
+          "not_due": 0,
+          "unknown_or_unverified": 21,
+          "verified": 7843,
+          "weekly_stale": 0
+        },
+        "irregular": {
+          "due": 16,
+          "due_calendar": 0,
+          "due_carryover": 0,
+          "due_covered": 16,
+          "due_no_cadence": 0,
+          "expected_on_date": 0,
+          "n": 16,
+          "nav_on_date": 16,
+          "no_series": 0,
+          "not_due": 0,
+          "unknown_or_unverified": 0,
+          "verified": 16,
+          "weekly_stale": 0
+        },
+        "lifecycle_pending": {
+          "due": 0,
+          "due_calendar": 0,
+          "due_carryover": 0,
+          "due_covered": 0,
+          "due_no_cadence": 0,
+          "expected_on_date": 0,
+          "n": 330,
+          "nav_on_date": 104,
+          "no_series": 195,
+          "not_due": 330,
+          "unknown_or_unverified": 0,
+          "verified": 0,
+          "weekly_stale": 0
+        },
+        "unknown_schedule": {
+          "due": 69,
+          "due_calendar": 0,
+          "due_carryover": 0,
+          "due_covered": 18,
+          "due_no_cadence": 0,
+          "expected_on_date": 0,
+          "n": 69,
+          "nav_on_date": 18,
+          "no_series": 47,
+          "not_due": 0,
+          "unknown_or_unverified": 51,
+          "verified": 0,
+          "weekly_stale": 0
+        },
+        "weekly": {
+          "due": 480,
+          "due_calendar": 480,
+          "due_carryover": 0,
+          "due_covered": 474,
+          "due_no_cadence": 0,
+          "expected_on_date": 480,
+          "n": 491,
+          "nav_on_date": 474,
+          "no_series": 0,
+          "not_due": 11,
+          "unknown_or_unverified": 6,
+          "verified": 474,
+          "weekly_stale": 0
+        }
+      },
+      "den": 8429,
+      "num": 8351,
+      "pass": true,
+      "pct": 99.0746,
+      "threshold": 97.0,
+      "unknown_or_unverified_due": 78
+    },
+    "full_88": {
+      "den": 8770,
+      "num": 8455,
+      "pass": true,
+      "pct": 96.4082,
+      "source": "policy_exact",
+      "threshold": 88.0
+    },
+    "due_evidence_mix": {
+      "legacy": 0,
+      "missing": 78,
+      "proven": 8351,
+      "unproven": 0
+    }
+  },
+  "quotes": {
+    "003167": {
+      "nav_return_pct": 2.702958132501898,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": [],
+      "purchase": {
+        "tier_no": 1,
+        "amount_lo_cny": 0.0,
+        "amount_hi_cny": 1000000.0,
+        "days_lo": null,
+        "days_hi": null,
+        "rate_pct": 0.8,
+        "discount_pct": 0.08,
+        "fixed_cny": null,
+        "band_known": true
+      },
+      "net_return_pct": 1.8878552901804513,
+      "net_return_discount_pct": 2.6208614433472333
+    },
+    "009615": {
+      "nav_return_pct": 3.2572882559425143,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": [],
+      "purchase": {
+        "tier_no": 1,
+        "amount_lo_cny": 0.0,
+        "amount_hi_cny": 1000000.0,
+        "days_lo": null,
+        "days_hi": null,
+        "rate_pct": 0.6,
+        "discount_pct": 0.06,
+        "fixed_cny": null,
+        "band_known": true
+      },
+      "net_return_pct": 2.64143961823311,
+      "net_return_discount_pct": 3.195371033322525
+    },
+    "022842": {
+      "nav_return_pct": 5.0122850122849005,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": [],
+      "purchase": {
+        "tier_no": 1,
+        "amount_lo_cny": 0.0,
+        "amount_hi_cny": 1000000.0,
+        "days_lo": null,
+        "days_hi": null,
+        "rate_pct": 0.8,
+        "discount_pct": 0.4,
+        "fixed_cny": null,
+        "band_known": true
+      },
+      "net_return_pct": 4.178854178854063,
+      "net_return_discount_pct": 4.593909374785765
+    },
+    "010803": {
+      "nav_return_pct": 3.2328411059043605,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": [],
+      "purchase": {
+        "tier_no": 1,
+        "amount_lo_cny": 0.0,
+        "amount_hi_cny": 1000000.0,
+        "days_lo": null,
+        "days_hi": null,
+        "rate_pct": 0.6,
+        "discount_pct": 0.06,
+        "fixed_cny": null,
+        "band_known": true
+      },
+      "net_return_pct": 2.6171382762468776,
+      "net_return_discount_pct": 3.1709385427787007
+    },
+    "010053": {
+      "nav_return_pct": 4.541241890639491,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": [
+        "purchase_tier_not_found"
+      ],
+      "purchase": null,
+      "net_return_pct": null,
+      "net_return_discount_pct": null
+    }
+  },
+  "watchlist": {
+    "count": 5,
+    "items": [
+      {
+        "fcode": "472007",
+        "name": "汇添富利率债",
+        "cost_1y_pct": 0.31,
+        "recurring_fee_pct": 0.25,
+        "purchase_fee_pct": 0.06,
+        "cost_basis": "tier_discount_pct",
+        "metric_as_of": "2026-12-18",
+        "nav_date": "2026-12-18"
+      },
+      {
+        "fcode": "004401",
+        "name": "金信民兴债券C",
+        "cost_1y_pct": 0.44,
+        "recurring_fee_pct": 0.44,
+        "purchase_fee_pct": 0.0,
+        "cost_basis": "tier_rate_pct",
+        "metric_as_of": "2026-12-18",
+        "nav_date": "2026-12-18"
+      },
+      {
+        "fcode": "485119",
+        "name": "工银信用纯债债券A",
+        "cost_1y_pct": 0.48,
+        "recurring_fee_pct": 0.4,
+        "purchase_fee_pct": 0.08,
+        "cost_basis": "tier_discount_pct",
+        "metric_as_of": "2026-12-18",
+        "nav_date": "2026-12-18"
+      },
+      {
+        "fcode": "000003",
+        "name": "中海可转债债券A",
+        "cost_1y_pct": 1.03,
+        "recurring_fee_pct": 0.95,
+        "purchase_fee_pct": 0.08,
+        "cost_basis": "tier_discount_pct",
+        "metric_as_of": "2026-12-18",
+        "nav_date": "2026-12-18"
+      },
+      {
+        "fcode": "000032",
+        "name": "易方达信用债债券A",
+        "cost_1y_pct": 0.53,
+        "recurring_fee_pct": 0.45,
+        "purchase_fee_pct": 0.08,
+        "cost_basis": "tier_discount_pct",
+        "metric_as_of": "2026-12-18",
+        "nav_date": "2026-12-18"
+      }
+    ]
+  },
+  "ui": {
+    "checks": 15,
+    "passed": 15,
+    "failed": [],
+    "screenshots": 6,
+    "evidence": "audit/ui/stage635/deployed/checks.json",
+    "page_errors": 0
+  },
+  "tests": {
+    "local_full": {
+      "tests": 2244,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 298.4,
+      "note": "run on commit 4cb91c7; production code identical to final 7588c41"
+    },
+    "final_image_full": {
+      "image": "fundana:1.8.3",
+      "image_id": "sha256:f2232231069144c61146cb0d0286f35c496ddafbc1d84df7f074caf61364a2c6",
+      "git_sha": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+      "tests": 2217,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 291.956
+    },
+    "stage635_cases": 7,
+    "canary": {
+      "base": "http://127.0.0.1:8092",
+      "checks": 15,
+      "passed": 15,
+      "page_errors": 0
+    }
+  },
+  "ci": {
+    "deploy_run": {
+      "run": "50585789839",
+      "commit": "7588c41cb4db7a0869a3ac22459f7de31e18d6b2",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 661333,
+        "digest": "sha256:c89af362153cfd085ce5b02ff15e27d60cd1baf3062340b6250b6ba7fbbec31b"
+      }
+    }
+  },
+  "scheduler": {
+    "next_run": "2026-12-21T07:30:00",
+    "last_run_at_local": "2026-12-18T23:00:08",
+    "last_generation": 113,
+    "last_backup_at": 1797738793.6157088,
+    "last_backup_exit": 0,
+    "last_backup_try_at": null,
+    "natural_days_accepted": 0,
+    "natural_days_target": 3
+  },
+  "backups": [
+    "20261220T111203-periodic"
+  ],
+  "open_items": [
+    "2027 official trading calendar not registered (first missing 2027-01-01; calendar_unknown_year retained)",
+    "natural scheduler 3/3 pending (next window 2026-12-21 07:30)",
+    "full-size backup --verify / isolated restore pending",
+    "holdings pending: stable 95 / enhanced 16; full portfolio/issuer/rating/duration unavailable",
+    "strategy IC CI lower bound / DSR>=0.95 / rolling OOS pending; RESEARCH_ONLY",
+    "earlier quarter inspections, Q1/Q2 raw_missing=10, multi-contract cleanup"
+  ]
+}

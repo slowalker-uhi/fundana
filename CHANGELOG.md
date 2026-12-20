@@ -18,7 +18,10 @@ Stage 6.35：统一费用情景的收益/成本口径，补齐自选成本、覆
 - **备份失败退避**：退避从失败结束时刻起算并持久化 `last_backup_try_at`；长失败/重启不会立即重试；`backup_due/backup_ready` 支持显式 `now`，便于确定性测试。
 
 ### 验证
-- `tests/test_stage635.py` 覆盖报价经济收益链、无效窗口不回退、自选真实成本/缺档、覆盖证据严格措辞与备份失败退避；定向回归见本版本提交后的测试记录。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,244 tests OK（skipped=13，298.400s）**；最终候选镜像 `fundana:1.8.3`（image `sha256:f2232231…`，GIT_SHA `7588c41`）内全量 → **2,217 tests OK（skipped=13，291.956s）**；`tests/test_stage635.py` 7 项（报价经济收益链、无效窗口不回退、事件表失败、自选真实成本/缺档、覆盖证据严格措辞、备份失败退避）；`tests.test_release_version` 通过。
+- 只读生产卷金丝雀（端口 8092）与部署后生产（8091）均 **15/15 checks**、6 张 1440/390 截图、0 pageerror；`003167` 365 天报价基础收益 2.7030% 与详情/对比一致；自选 5 条成本与依据一致；覆盖严格 98.41% / 普通 99.07% 未变。
+- CI：部署提交 `7588c41` 的 run `50585789839` success，artifact `browser-artifacts` 661,333 字节 digest `sha256:c89af362…`；Gen114/r3 保持不变，备份仍仅 `20261220T111203-periodic`；详见 `audit/deliverables/stage635/`。
+- 未完成：2027 官方交易日历、自然调度 3/3、全尺寸恢复验证、持仓待核 95/16、策略 IC/DSR、更早季度巡检与 Q1/Q2 raw_missing 10。
 
 ## [1.8.2] - 2026-12-20
 
