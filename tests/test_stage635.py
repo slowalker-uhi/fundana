@@ -105,23 +105,21 @@ class QuoteReturnContractTest(unittest.TestCase):
         self.assertIsNone(q.net_return_pct)
         conn.close()
 
-    def test_quote_rejects_unconfirmed_event_step(self):
+    def test_quote_rejects_event_table_failure(self):
         conn = _modern_conn()
         _seed_fee(conn)
-        # 无事件但单位净值出现极端台阶且无证据 -> resolve_returns 记 unconfirmed。
         for i, d in enumerate(_business_days(date(2026, 12, 18), 230)):
-            unit = 1.0 if i < 220 else 1.0 + 0.02 * (i - 219)
-            growth = 0.0 if i < 220 else 2.0
+            unit = 1.0 + 0.0002 * i
             conn.execute("INSERT INTO fund_nav_daily VALUES('X',?,?,?,?,?)",
-                         (d.isoformat(), unit, unit, growth, "provider_dated"))
+                         (d.isoformat(), round(unit, 4), round(unit, 4), 0.02, "provider_dated"))
+        conn.execute("DROP TABLE fund_corporate_action")
+        conn.execute("CREATE TABLE fund_corporate_action(event_id TEXT)")
         conn.commit()
         q = model.quote(conn, "X", 10000, 365, formula_contract="fundana-risk-2026.12.6")
-        # 该构造可能被识别为拆分/正常行情；只要未被确认，就不能输出基础收益。
-        if q.nav_return_pct is not None:
-            self.assertEqual(q.nav_return_evidence, "confirmed")
-        else:
-            self.assertTrue(any(r.startswith("nav_return_unconfirmed_steps:")
-                                for r in q.reasons) or "nav_return_window_unavailable" in q.reasons)
+        self.assertIsNone(q.nav_return_pct)
+        self.assertIn("nav_return_events_unavailable", q.reasons)
+        self.assertEqual(q.nav_return_evidence, "invalid")
+        self.assertIsNone(q.net_return_pct)
         conn.close()
 
 
