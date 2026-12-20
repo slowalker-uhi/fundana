@@ -1,0 +1,5534 @@
+{
+  "captured_at": "2026-12-20T18:08:01.559448+08:00",
+  "api": {
+    "healthz": {
+      "status": "ok",
+      "tables": 100,
+      "db": "/app/var/db/fundana.db",
+      "code_version": "1.8.5"
+    },
+    "publication": {
+      "schema_version": 1,
+      "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+      "gate": {
+        "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+        "run_id": "20261220T180447-screen-00a2a5",
+        "status": "warning",
+        "checks": [
+          {
+            "code": "source_incomplete",
+            "severity": "block",
+            "status": "pass",
+            "detail": "三个必需源均在 3d 内成功",
+            "evidence": null
+          },
+          {
+            "code": "risk_unready",
+            "severity": "block",
+            "status": "pass",
+            "detail": "365 天指标覆盖 14/14",
+            "evidence": {
+              "formal": 14,
+              "with_metric": 14
+            }
+          },
+          {
+            "code": "no_formal_members",
+            "severity": "block",
+            "status": "pass",
+            "detail": "正式入榜 14 只",
+            "evidence": {
+              "formal": 14
+            }
+          },
+          {
+            "code": "formal_count_fold",
+            "severity": "block",
+            "status": "pass",
+            "detail": "L9 通过 18；发布 14；折叠 4（company_cap 1、family_rep_lost 3）",
+            "evidence": {
+              "l9_pass": 18,
+              "published": 14,
+              "folded": 4,
+              "trim": {
+                "family_rep_lost": {
+                  "n": 3,
+                  "boards": {
+                    "bond_stable": 3
+                  },
+                  "examples": [
+                    "003040",
+                    "018137",
+                    "019369"
+                  ],
+                  "items": [
+                    {
+                      "board": "bond_stable",
+                      "fcode": "003040",
+                      "reason": "family_rep_lost",
+                      "family_id": "广发基金::广发集富纯债",
+                      "company": null,
+                      "style": null
+                    },
+                    {
+                      "board": "bond_stable",
+                      "fcode": "018137",
+                      "reason": "family_rep_lost",
+                      "family_id": "景顺长城基金::景顺长城中债0-3年政策性金融债指数",
+                      "company": null,
+                      "style": null
+                    },
+                    {
+                      "board": "bond_stable",
+                      "fcode": "019369",
+                      "reason": "family_rep_lost",
+                      "family_id": "银华基金::银华安丰中短期政策性金融债债券",
+                      "company": null,
+                      "style": null
+                    }
+                  ]
+                },
+                "company_cap": {
+                  "n": 1,
+                  "boards": {
+                    "bond_stable": 1
+                  },
+                  "examples": [
+                    "008783"
+                  ],
+                  "items": [
+                    {
+                      "board": "bond_stable",
+                      "fcode": "008783",
+                      "reason": "company_cap",
+                      "family_id": null,
+                      "company": "南方基金",
+                      "style": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "code": "enhanced_empty",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "增强榜 2 只",
+            "evidence": {
+              "enhanced": 2
+            }
+          },
+          {
+            "code": "validation_context",
+            "severity": "block",
+            "status": "pass",
+            "detail": "上下文 2b40f9a63e4a86db3aa675fba09299f9：业务日 2026-12-18 / 净值日 2026-12-18 / 池 8770",
+            "evidence": {
+              "context_id": "2b40f9a63e4a86db3aa675fba09299f9",
+              "business_date": "2026-12-18",
+              "nav_as_of": "2026-12-18",
+              "universe": 8770
+            }
+          },
+          {
+            "code": "validation_batch",
+            "severity": "block",
+            "status": "pass",
+            "detail": "批次 daily-7dc8b9c4e3e41778：任务日 2026-12-18 / 净值日 2026-12-18 / 17239 行 / 2026-12-20T18:05:26+08:00 完成",
+            "evidence": {
+              "batch_id": "daily-7dc8b9c4e3e41778",
+              "run_id": "20261220T180447-screen-00a2a5",
+              "business_date": "2026-12-18",
+              "nav_as_of": "2026-12-18",
+              "started_at": "2026-12-20T18:05:16+08:00",
+              "finished_at": "2026-12-20T18:05:26+08:00",
+              "rows": 17239
+            }
+          },
+          {
+            "code": "validation_hard_block",
+            "severity": "block",
+            "status": "pass",
+            "detail": "同日可比 8448 行，不一致 0.00%；同日对齐 8448 只（99.2%）；旧语义行 0 不计入分母",
+            "evidence": {
+              "batch_id": "daily-7dc8b9c4e3e41778",
+              "total": 17239,
+              "by_status": {
+                "pass": 16896,
+                "soft_lag": 66,
+                "date_shift": 1,
+                "non_target_date": 62,
+                "undetermined": 214
+              },
+              "comparable": 8448,
+              "same_day": 8448,
+              "same_day_ratio": 0.9922480620155039,
+              "by_date_class": {
+                "date_shift_suspected": 1,
+                "non_target_date": 62,
+                "same_day": 8448,
+                "undetermined": 214
+              },
+              "legacy_rows": 0,
+              "date_buckets": {
+                "date_shift": 1,
+                "stale": 0,
+                "undetermined": 214,
+                "soft_lag": 66,
+                "date_lag": 0,
+                "non_target_date": 62
+              }
+            }
+          },
+          {
+            "code": "validation_formal_target",
+            "severity": "block",
+            "status": "pass",
+            "detail": "正式候选 14/14 已逐只完成目标日 2026-12-18 交叉校验",
+            "evidence": {
+              "formal": 14,
+              "verified": 14,
+              "missing": [],
+              "target_nav_date": "2026-12-18"
+            }
+          },
+          {
+            "code": "validation_tolerance_soft",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "容差中间带 soft 0 行（0.00%，预算 40.00%）",
+            "evidence": {
+              "soft": 0,
+              "soft_ratio": 0.0,
+              "comparable": 8448,
+              "by_pair_kind": {
+                "same_source": {
+                  "pass": 16896,
+                  "soft_lag": 66,
+                  "date_shift": 1,
+                  "non_target_date": 62,
+                  "undetermined": 214
+                }
+              }
+            }
+          },
+          {
+            "code": "validation_date_alignment",
+            "severity": "block",
+            "status": "pass",
+            "detail": "已证实错位 0 / 疑似 1 / 滞后 0 / 无法定位 214（占 8725 行 2.46%；库内日期陈旧 0，数值同时命中两日 1226）",
+            "evidence": {
+              "batch_id": "daily-7dc8b9c4e3e41778",
+              "by_date_class": {
+                "date_shift_suspected": 1,
+                "non_target_date": 62,
+                "same_day": 8448,
+                "undetermined": 214
+              },
+              "date_issue": 215,
+              "nav_rows": 8725,
+              "stale_snapshot_date": 0,
+              "ambiguous_equal_dates": 1226
+            }
+          },
+          {
+            "code": "validation_cross_source",
+            "severity": "block",
+            "status": "warn",
+            "detail": "缺少跨供应商校验证据（本轮 cross_sample 批次=无，最近 2026-12-18 起无可比样本）",
+            "evidence": {
+              "cross": {
+                "comparable": 0,
+                "mismatch": 0,
+                "soft": 0,
+                "ratio": null,
+                "soft_ratio": null,
+                "dates": 0,
+                "sources": [],
+                "batch_id": null
+              }
+            }
+          },
+          {
+            "code": "date_evidence",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "日期已证 8455 行 / 未证 0 行（0.00%）",
+            "evidence": {
+              "date_evidence": {
+                "available": true,
+                "date": "2026-12-18",
+                "by_evidence": {
+                  "change": 7076,
+                  "provider_dated": 1379
+                },
+                "proven": 8455,
+                "unproven": 0,
+                "legacy": 0,
+                "provider_dated": 1379,
+                "unproven_ratio": 0.0
+              }
+            }
+          },
+          {
+            "code": "metric_input_integrity",
+            "severity": "block",
+            "status": "pass",
+            "detail": "没有输入已失效的指标行",
+            "evidence": {}
+          },
+          {
+            "code": "artifact_mismatch",
+            "severity": "block",
+            "status": "pass",
+            "detail": "产物 166 个与 manifest 一致",
+            "evidence": {
+              "bad": []
+            }
+          },
+          {
+            "code": "revision_unvalidated",
+            "severity": "block",
+            "status": "pass",
+            "detail": "manifest 结构合法",
+            "evidence": null
+          },
+          {
+            "code": "source_disabled",
+            "severity": "block",
+            "status": "pass",
+            "detail": "所有必需源均已注册",
+            "evidence": {
+              "missing": []
+            }
+          },
+          {
+            "code": "research_degraded",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "研究类产物齐全",
+            "evidence": {
+              "missing": []
+            }
+          },
+          {
+            "code": "forward_not_ready",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "成熟前瞻观测 27044 条",
+            "evidence": {
+              "matured": 27044
+            }
+          },
+          {
+            "code": "valuation_unavailable",
+            "severity": "warn",
+            "status": "warn",
+            "detail": "盘中估值源（fundgz）已下线，系统不提供实时估值，只发布已确认净值",
+            "evidence": {
+              "source": "fundgz",
+              "state": "offline"
+            }
+          },
+          {
+            "code": "stale_publication",
+            "severity": "block",
+            "status": "warn",
+            "detail": "有效净值日 2026-12-18（应披露池覆盖 96.41%，8770 只；筛选池 8455 只；监控池 9244 只；生命周期未知 87 只；新基金补全 66.9%） / 指标 2026-12-18；口径告警：unknown_lifecycle_in_denominator: 87 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案",
+            "evidence": {
+              "business_date": "2026-12-18",
+              "nav_as_of": "2026-12-18",
+              "run_context_nav_as_of": "2026-12-18",
+              "run_context_universe": 8770,
+              "run_context_screening": 8455,
+              "run_context_monitor": 9244,
+              "run_context_unknown_lifecycle": 87,
+              "run_context_new_fund_backfill_pct": 66.93,
+              "run_context_coverage_pct": 96.41,
+              "run_context_current_coverage_pct": 96.41,
+              "coverage_min_pct": 90.0,
+              "pool_conflicts": [
+                "unknown_lifecycle_in_denominator: 87 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案"
+              ],
+              "run_context_hash": "84b9efcfba7a",
+              "metric_as_of": "2026-12-18",
+              "source": "run_context"
+            }
+          },
+          {
+            "code": "coverage_policy",
+            "severity": "block",
+            "status": "pass",
+            "detail": "双门禁通过（2026-12-18）：严格到期 8351/8486 = 98.41%（线 97.00%）、全量 8455/8770 = 96.41%（线 88.00%）；普通到期 8351/8429（仅对照）；旧 90% 线读数 96.41%（仅对照）",
+            "evidence": {
+              "policy_version": "coverage-policy-2026.12.1",
+              "mode": "active_pilot",
+              "target_date": "2026-12-18",
+              "due": {
+                "num": 8351,
+                "den": 8429,
+                "threshold_pct": 97.0
+              },
+              "full": {
+                "den": 8770,
+                "num": 8455,
+                "pct": 96.41
+              },
+              "full_threshold_pct": 88.0,
+              "legacy_90": {
+                "den": 8770,
+                "num": 8455,
+                "pass": true,
+                "pct": 96.41,
+                "threshold_pct": 90.0
+              },
+              "blocked_by": [],
+              "unknown_schedule_count": 69,
+              "effective_basis": null,
+              "candidates": 1
+            }
+          },
+          {
+            "code": "coverage_evidence",
+            "severity": "block",
+            "status": "pass",
+            "detail": "证据 04f1a253ebec 支持净值日 2026-12-18（严格到期 8351/8486=98.41%（普通到期 8351/8429=99.07% 仅对照）；全量 8455/8770=96.41%）",
+            "evidence": {
+              "evidence_id": "04f1a253ebec4447a57b1e7302e4aaec",
+              "target_nav_date": "2026-12-18",
+              "latest_observed_date": "2026-12-18",
+              "nav_as_of": "2026-12-18",
+              "business_date": "2026-12-18",
+              "mode": "active_pilot",
+              "full_88": {
+                "num": 8455,
+                "den": 8770,
+                "pct": 96.4082
+              },
+              "due_97": {
+                "num": 8351,
+                "den": 8429,
+                "pct": 99.0746
+              },
+              "due_strict_97": {
+                "num": 8351,
+                "den": 8486,
+                "pct": 98.4091
+              },
+              "due_evidence_mix": {
+                "legacy": 0,
+                "missing": 78,
+                "proven": 8351,
+                "unproven": 0
+              },
+              "qualified": true,
+              "eligible_nav_date": "2026-12-18",
+              "blocked_by": [],
+              "codes": [],
+              "lag_days": 0
+            }
+          },
+          {
+            "code": "pit_provenance",
+            "severity": "block",
+            "status": "pass",
+            "detail": "指标来自 daily 快照（as_of=2026-12-18，8008 只/72072 行）；最新表补全 26588 行（原日表 undefined 14212 行，按 period 补齐）",
+            "evidence": {
+              "as_of": "2026-12-18",
+              "mode": "snapshot",
+              "source": "daily",
+              "rows": 72072,
+              "codes": 8008,
+              "degraded": false,
+              "lookahead_rows": 0,
+              "lookahead_codes": 0,
+              "snapshot_rows": 0,
+              "daily_rows": 45484,
+              "reason": "as_of_snapshot_filled",
+              "daily_total_rows": 59696,
+              "daily_undefined_rows": 14212,
+              "filled_rows": 26588,
+              "filled_codes": 8008,
+              "filled_fields": 0,
+              "filled_periods": {
+                "7": 8008,
+                "1460": 8008,
+                "1095": 2914,
+                "1825": 4568,
+                "730": 1441,
+                "90": 147,
+                "365": 631,
+                "180": 386,
+                "30": 485
+              },
+              "latest_nav_date": "2026-12-18",
+              "formula_contract": "fundana-risk-2026.12.6"
+            }
+          },
+          {
+            "code": "data_staleness",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "持仓 2026Q3 / 费率 2026-12-14T03:25:13+08:00 / 规模 2026-11-03 / profile 2026-12-18T22:58:31+08:00",
+            "evidence": {
+              "holding": 79,
+              "fee": 4,
+              "scale": 45,
+              "profile": 0
+            }
+          },
+          {
+            "code": "benchmark_index",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "CBC_CFZS_00 最新交易日 2026-12-18（距 2026-12-18 0 天）",
+            "evidence": {
+              "date": "2026-12-18",
+              "age_days": 0
+            }
+          },
+          {
+            "code": "provenance_integrity",
+            "severity": "block",
+            "status": "pass",
+            "detail": "源事实 raw_sha256 全部可回查 raw_object（12 张表）",
+            "evidence": {
+              "ok": true,
+              "status": "ok",
+              "tables": [
+                {
+                  "table": "fund_nav_daily",
+                  "rows": 451384,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_directory",
+                  "rows": 1258730,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_snapshot_status",
+                  "rows": 1242581,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_pzd_profile",
+                  "rows": 10799,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_jbgk_profile",
+                  "rows": 11571,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_zqcc_holding",
+                  "rows": 1836665,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_manager_history",
+                  "rows": 48796,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "src_rank_row",
+                  "rows": 5068,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "market_index_daily",
+                  "rows": 238,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "fund_fee_meta",
+                  "rows": 8644,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "fund_holding_bond",
+                  "rows": 255310,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                },
+                {
+                  "table": "fund_scale_history",
+                  "rows": 7902,
+                  "missing_raw": 0,
+                  "bad_format": 0,
+                  "ok": true
+                }
+              ],
+              "missing_total": 0,
+              "bad_format_total": 0,
+              "unregistered_sources": [],
+              "nav_since": "2026-09-19"
+            }
+          },
+          {
+            "code": "comparability_freshness",
+            "severity": "block",
+            "status": "pass",
+            "detail": "旗标 2026-12-18/fundana-risk-2026.12.6；9002 行，命中 1078；与指标同批",
+            "evidence": {
+              "as_of": "2026-12-18",
+              "formula_contract": "fundana-risk-2026.12.6",
+              "rows": 9002,
+              "flagged": 1078,
+              "age_days": 0,
+              "formal_flagged": 0,
+              "metric_rows": 9002
+            }
+          },
+          {
+            "code": "index_repair_pending",
+            "severity": "info",
+            "status": "not_applicable",
+            "detail": "本期只做债券型，无指数修复流程",
+            "evidence": null
+          },
+          {
+            "code": "batch_not_frozen",
+            "severity": "block",
+            "status": "pass",
+            "detail": "批次 daily-2026-12-18-v12.1 已冻结 42 条阈值",
+            "evidence": {
+              "batch_id": "daily-2026-12-18-v12.1",
+              "frozen_rows": 42
+            }
+          },
+          {
+            "code": "board_drift",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "正式榜进出比例 18.5%",
+            "evidence": {
+              "path": "/app/reports/screen/20261220T180447-screen-00a2a5/board_diff.json",
+              "drift": 0.1852
+            }
+          },
+          {
+            "code": "family_duplicate",
+            "severity": "block",
+            "status": "pass",
+            "detail": "正式榜无多份额重复",
+            "evidence": {
+              "duplicate_families": 0
+            }
+          },
+          {
+            "code": "company_cap",
+            "severity": "block",
+            "status": "pass",
+            "detail": "每榜单公司最多 2 只（上限 2）",
+            "evidence": {
+              "checked": true,
+              "cap": 2,
+              "violations": [],
+              "max_count": 2,
+              "by_board": {
+                "bond_stable": 2,
+                "bond_enhanced": 1
+              }
+            }
+          },
+          {
+            "code": "board_ratio",
+            "severity": "block",
+            "status": "not_applicable",
+            "detail": "独立配额模式：双榜各自按展示上限截取，不适用小榜比例约束（稳健 12 / 增强 2）",
+            "evidence": {
+              "applicable": false,
+              "mode": "independent",
+              "stable": 12,
+              "enhanced": 2,
+              "total": 14,
+              "min_ratio": 0.25
+            }
+          },
+          {
+            "code": "rank_score_order",
+            "severity": "block",
+            "status": "pass",
+            "detail": "名次与排序分方向一致（Spearman(rank,score)=-1.0；rank 1 为最高分）",
+            "evidence": {
+              "boards": {
+                "bond_enhanced": {
+                  "n": 2,
+                  "inversions": 0,
+                  "missing": 0,
+                  "spearman": -1.0
+                },
+                "bond_stable": {
+                  "n": 12,
+                  "inversions": 0,
+                  "missing": 0,
+                  "spearman": -1.0
+                }
+              },
+              "n": 14,
+              "inversions": 0,
+              "missing": 0,
+              "spearman": -1.0
+            }
+          },
+          {
+            "code": "dynamic_boundary",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "正式榜 7.1% 的综合分在动态线 ±1.0 分内",
+            "evidence": {
+              "share": 0.0714,
+              "near": 1,
+              "threshold": 62.0
+            }
+          },
+          {
+            "code": "board_turnover",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "正式榜换手 25.0%（上限 25%）",
+            "evidence": {
+              "prev_run_id": "20261220T115740-screen-dd3f5c",
+              "generation": 114,
+              "boards": {
+                "bond_stable": {
+                  "turnover": 0.25,
+                  "entered": 3,
+                  "left": 0
+                },
+                "bond_enhanced": {
+                  "turnover": 0.0,
+                  "entered": 0,
+                  "left": 0
+                }
+              }
+            }
+          },
+          {
+            "code": "cross_board_family",
+            "severity": "info",
+            "status": "pass",
+            "detail": "跨榜视图有 2 个家族出现多次（最多 3 行）；core/core10 与 stable 重叠属视图重复，不是独立标的",
+            "evidence": {
+              "rows": 19,
+              "unique_codes": 15,
+              "unique_families": 15,
+              "duplicate_families": 2,
+              "max_family_rows": 3,
+              "per_board": {
+                "bond_stable": 12,
+                "bond_enhanced": 2,
+                "bond_core": 3,
+                "bond_core10": 1,
+                "bond_long": 1
+              },
+              "duplicate_examples": [
+                [
+                  "银华基金::银华安丰中短期政策性金融债债券",
+                  3
+                ],
+                [
+                  "鹏扬基金::鹏扬淳旭债券",
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "code": "long_board_5y",
+            "severity": "block",
+            "status": "pass",
+            "detail": "长期核心榜 5 年覆盖均≥60% 且 5 年年化非空（或榜单为空）",
+            "evidence": {
+              "n": 1
+            }
+          },
+          {
+            "code": "lifecycle_coverage",
+            "severity": "warn",
+            "status": "pass",
+            "detail": "生命周期样本 1863 只（清盘 1863、合并 0；其中 469 只有历史净值；walkforward 仍从当前 fund 表构造，无法纳入已移除的清盘样本；历史 IC/DSR 的幸存者偏差未校正）；公开目录快照 29 天，消失候选 4 只（债券，不等于清盘）",
+            "evidence": {
+              "funds": 1863,
+              "by_status": {
+                "liquidated": 1863
+              },
+              "with_nav": 469,
+              "survivorship": {
+                "status": "ok",
+                "snapshots": 29,
+                "first_date": "2026-11-20",
+                "latest_date": "2026-12-18",
+                "coverage_days": 29,
+                "lookback_days": 30,
+                "baseline_count": 30977,
+                "latest_count": 30927,
+                "missing_count": 50,
+                "bond_missing_count": 4,
+                "candidates": [
+                  {
+                    "fcode": "007315",
+                    "name": "汇安嘉盈一年持有期债券A",
+                    "type_text": "债券型-混合二级",
+                    "last_seen": "2026-12-11",
+                    "days_missing": 7,
+                    "in_fund_table": true,
+                    "fund_status": "active",
+                    "estab_date": "2021-02-02",
+                    "nav_last_date": "2026-11-13",
+                    "nav_stale_days": 35,
+                    "status": "directory_missing_candidate"
+                  }
+                ],
+                "candidates_total": 4,
+                "lifecycle_funds": 1863,
+                "note": "目录消失只表示最新公开目录不再出现，不等于清盘/合并；候选不进入筛选宇宙，也不能用来校正长期幸存者偏差。当前目录历史仅 29 天；长期清盘样本以 fund_lifecycle 的 EID 公告为准。"
+              }
+            }
+          },
+          {
+            "code": "dsr_skill",
+            "severity": "warn",
+            "status": "warn",
+            "detail": "未登记 DSR：不能声明有选基技能",
+            "evidence": {
+              "dsr": null
+            }
+          },
+          {
+            "code": "report_consistency",
+            "severity": "block",
+            "status": "pass",
+            "detail": "报告数字与数据库一致：L9 18、发布 14、cohort 29、成熟观测 1504",
+            "evidence": {
+              "facts": {
+                "l9_pass": 18,
+                "published": 14,
+                "folded": 4,
+                "formal_by_board": {
+                  "bond_stable": 12,
+                  "bond_enhanced": 2
+                },
+                "board_counts": {
+                  "bond_stable": 12,
+                  "bond_enhanced": 2,
+                  "bond_core": 3,
+                  "bond_core10": 1,
+                  "bond_long": 1,
+                  "bond_watch": 88,
+                  "bond_locked": 9,
+                  "bond_rookie": 30
+                },
+                "cohorts": 29,
+                "matured_formal_observations": 1504,
+                "data_asof": {
+                  "holding_report_period": "2026Q3",
+                  "fee_observed_at": "2026-12-14T03:25:13+08:00",
+                  "scale_report_period": "2026-11-03",
+                  "manager_start_date": "2027-06-03",
+                  "profile_updated_at": "2026-12-18T22:58:31+08:00"
+                }
+              },
+              "expected": {
+                "l9_pass": 18,
+                "published": 14,
+                "folded": 4,
+                "formal_by_board": {
+                  "bond_stable": 12,
+                  "bond_enhanced": 2
+                },
+                "cohorts": 29,
+                "matured_formal_observations": 1504
+              },
+              "problems": []
+            }
+          }
+        ],
+        "downgraded": false,
+        "blocks": [],
+        "warnings": [
+          "validation_cross_source",
+          "valuation_unavailable",
+          "stale_publication",
+          "dsr_skill"
+        ],
+        "warning_count": 4,
+        "blocking_count": 0,
+        "warning_codes": [
+          "dsr_skill",
+          "stale_publication",
+          "validation_cross_source",
+          "valuation_unavailable"
+        ],
+        "blocking_codes": [],
+        "generated_at": "2026-12-20T18:06:22+08:00"
+      },
+      "run_id": "20261220T180447-screen-00a2a5",
+      "generated_at": "2026-12-20T18:06:38+08:00",
+      "formula_contract": "fundana-risk-2026.12.6",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "profile": "bond_v1",
+      "counts": {
+        "bond_stable": 12,
+        "bond_enhanced": 2,
+        "bond_core": 3,
+        "bond_core10": 1,
+        "bond_long": 1,
+        "bond_watch": 88,
+        "bond_locked": 9,
+        "bond_rookie": 30
+      },
+      "files": [
+        {
+          "path": "all_formal_candidates.csv",
+          "sha256": "ae80260e21bdda1b52c6a96347b68bc495e0da04aed42b3881b56730ed4788ad",
+          "size": 23636
+        },
+        {
+          "path": "bond_core.csv",
+          "sha256": "9c3e6a56c7633e169afbfe34dd1c5a865fc1beb2171b1350b638d1eb7a23f02e",
+          "size": 5423
+        },
+        {
+          "path": "bond_core10.csv",
+          "sha256": "6befa00428b9a0ebc01bdfdf5278a6ab6f2dcb9658d41ffa8385b0f6440f70c9",
+          "size": 2687
+        },
+        {
+          "path": "bond_enhanced.csv",
+          "sha256": "ad12ea221652b0407cb67bb7eb0220baedd95de49b74f479710d66e9e991e8f0",
+          "size": 4690
+        },
+        {
+          "path": "bond_locked.csv",
+          "sha256": "dc6e062291d61e7911244dd6513e339ac7e1a43705b69faf12cecf6c554dc687",
+          "size": 14683
+        },
+        {
+          "path": "bond_long.csv",
+          "sha256": "ac671d5815b9f678cf4f0eab725423c7c5a237c957d3127def5f9da6f833cda1",
+          "size": 2655
+        },
+        {
+          "path": "bond_rookie.csv",
+          "sha256": "c803ef057b675749de5bcd4abc5af77873537c5c58227252d89be5534fb115b9",
+          "size": 35660
+        },
+        {
+          "path": "bond_stable.csv",
+          "sha256": "069ae1d5c1b394c71d638060993843a68f6bf53246765c7c6c02d6e293869960",
+          "size": 18467
+        },
+        {
+          "path": "bond_watch.csv",
+          "sha256": "978c25ffe16a56df02ee41312fc0a435ddc3f6818332e2301c29f631ae1e7d13",
+          "size": 129608
+        },
+        {
+          "path": "decisions/000032.json",
+          "sha256": "d94c016f337de461b81cdd59e8abb61b9300b63a307e90bd9dbd95f1658e5ea8",
+          "size": 17607
+        },
+        {
+          "path": "decisions/000205.json",
+          "sha256": "9bfeec567459e1bc769004955fc5e05ac28b7a884626ea280308b6530938a82a",
+          "size": 17588
+        },
+        {
+          "path": "decisions/000289.json",
+          "sha256": "5aaeec33da2e5deedc67a09e96aa09b5b126f2432b8f889dfe999d3c4fd36f0e",
+          "size": 16268
+        },
+        {
+          "path": "decisions/000469.json",
+          "sha256": "5f21eaeb535fbe012e5b73e07f973d17429036ccbae361fca8fee3b419ec47b0",
+          "size": 17549
+        },
+        {
+          "path": "decisions/000516.json",
+          "sha256": "516c254ea9701dd8c5d1c6e688fe33940e45c9c81b9ff81da7a680459381a79a",
+          "size": 17382
+        },
+        {
+          "path": "decisions/000517.json",
+          "sha256": "eb0b829cb39e14f290078789cddb8ce6eec17dcfe375130b6206c86afb77abc4",
+          "size": 17386
+        },
+        {
+          "path": "decisions/001950.json",
+          "sha256": "198d234a5740e19da9a4add59973305c048de24b73e2d4da41a7582d7005949d",
+          "size": 16266
+        },
+        {
+          "path": "decisions/002143.json",
+          "sha256": "fbb2cb72dba32e482a920584f00bd349bdbd2f0cf1896bdbd28d047c6d7aaf2f",
+          "size": 16809
+        },
+        {
+          "path": "decisions/002548.json",
+          "sha256": "7bce5873044466d876d3a17599146a0444d1e9d23101125d78df6f063e1bf994",
+          "size": 17557
+        },
+        {
+          "path": "decisions/002603.json",
+          "sha256": "e615d58ddd2113dab41a27adb6820574abea2f65cafffb3b391ada104cb2ccc6",
+          "size": 17554
+        },
+        {
+          "path": "decisions/002985.json",
+          "sha256": "b612282ab746579b8cb4f7d55277c2f911e0e26b64aa000963f7cd69c58a9855",
+          "size": 15790
+        },
+        {
+          "path": "decisions/003039.json",
+          "sha256": "a2c7f7ed7de140c3b2bec13d56382f16a73e666ffdeee902f18e50dd52953d1c",
+          "size": 17553
+        },
+        {
+          "path": "decisions/003167.json",
+          "sha256": "c92844409b09bd9137f13f77dbcbb7758ef0233e58e3a9720519f16888cb1774",
+          "size": 18160
+        },
+        {
+          "path": "decisions/003199.json",
+          "sha256": "8cdc17e97211eb5ed609e24b00f2e2484c5595644339f2f08b8c8f83e6a5e769",
+          "size": 16884
+        },
+        {
+          "path": "decisions/003259.json",
+          "sha256": "d928e658a4edb51b616d277450cd69a0c12b60fc3a699ebe2e893b7beee62e82",
+          "size": 17611
+        },
+        {
+          "path": "decisions/003337.json",
+          "sha256": "75e71724ae4a5dd1cfb31ae41fe6876d60cb2eef6da3fff7e9a9f18c4a30fa89",
+          "size": 17785
+        },
+        {
+          "path": "decisions/003500.json",
+          "sha256": "4859151c93933e7ef9b2057e7f8b49dbcc21ac434d76114672a0ad5241351e83",
+          "size": 17493
+        },
+        {
+          "path": "decisions/004032.json",
+          "sha256": "44d1c1e550051ea97fde184f1822d2b97a4d434fc9dd33a4e207782ce99a08b6",
+          "size": 17134
+        },
+        {
+          "path": "decisions/004438.json",
+          "sha256": "931b63556c26a17e1cc6c72507443b6b761690c6840d5073fc12c352b547a118",
+          "size": 17200
+        },
+        {
+          "path": "decisions/004736.json",
+          "sha256": "34d2757b8d425908714ca754e2f37e6a42c2a9aac9d736beaf17e7a4e6912476",
+          "size": 17312
+        },
+        {
+          "path": "decisions/005019.json",
+          "sha256": "3351d1e2f81a0f33131ac019fea6918f7f5e612cf5cc61d53748330a90384488",
+          "size": 16035
+        },
+        {
+          "path": "decisions/005124.json",
+          "sha256": "54e7874fdd6134ce38f1179974938b02adfa1adc1423cad59dc916b45b450d28",
+          "size": 16888
+        },
+        {
+          "path": "decisions/005361.json",
+          "sha256": "2d852feed27401d2aec922af1a4d0d0e9b24ff823fc3de3020389d3ac7eca4c0",
+          "size": 15700
+        },
+        {
+          "path": "decisions/005375.json",
+          "sha256": "47146b58cf44280dea19fc5bc50a276757fa8d6dd9ba21c49c5320aab5ff6edd",
+          "size": 16540
+        },
+        {
+          "path": "decisions/005383.json",
+          "sha256": "0a9d1d2c5fcc2abab70294962de873377748d883b8e414fcd89a76c388daa856",
+          "size": 17146
+        },
+        {
+          "path": "decisions/005398.json",
+          "sha256": "6238ba3a1756e2be694eac6be9e2e7f6565c65e728ed3100f3f63e1ffec51489",
+          "size": 17270
+        },
+        {
+          "path": "decisions/005455.json",
+          "sha256": "ece4fc7d8b10a229a536c5ca963d7749b26bf8ed3e25d759f18528677bef3574",
+          "size": 16136
+        },
+        {
+          "path": "decisions/005485.json",
+          "sha256": "970e5268507d492575b727d1887ed1b7a0fa7ea52536d7723ff1ec0fe8a81aa8",
+          "size": 17483
+        },
+        {
+          "path": "decisions/005595.json",
+          "sha256": "b6f0605fb5b88ae8cc80d03df080f474dc2707b37435a34b496b61a1d667c045",
+          "size": 17371
+        },
+        {
+          "path": "decisions/005749.json",
+          "sha256": "6883dd490a2025648b9c43fdf000b09c7b2c634da2f50e1bec8bdccc4fbe6825",
+          "size": 17085
+        },
+        {
+          "path": "decisions/005766.json",
+          "sha256": "a2ab63efdb755a3af645de775538034a7f748d948fbd2092d52e5a75edba3c57",
+          "size": 17542
+        },
+        {
+          "path": "decisions/005862.json",
+          "sha256": "c77f08a84c310814411e0fb52f27202dfb87d84938eee14be07ae77f99887096",
+          "size": 15768
+        },
+        {
+          "path": "decisions/005871.json",
+          "sha256": "9312c2488ab33d5a2d92773dd159edcc3e2d8273102da616f3bb70dc7fd43fe5",
+          "size": 17278
+        },
+        {
+          "path": "decisions/005896.json",
+          "sha256": "e503bceae5c086b4341f72beae15e3eba2456cc9bc9816bd2a304739f002b5c3",
+          "size": 17368
+        },
+        {
+          "path": "decisions/005988.json",
+          "sha256": "0bb0428b46f816630e048772abe521fb97b4135b348b9e5799116784db05413b",
+          "size": 15690
+        },
+        {
+          "path": "decisions/005989.json",
+          "sha256": "558b20bdba036e06332b1a91741ef114f7202c56f3d2f69c3c13d43671af77ae",
+          "size": 15661
+        },
+        {
+          "path": "decisions/006004.json",
+          "sha256": "321d6687be2941046da880e97413cb8d6c34262cbb9f96d30774e783a9e031d6",
+          "size": 17053
+        },
+        {
+          "path": "decisions/006163.json",
+          "sha256": "e14b6a78bf0a8d328f7d66205715032d1815603b457e13113674ec657ff3ef6b",
+          "size": 16143
+        },
+        {
+          "path": "decisions/006171.json",
+          "sha256": "fbbf635c3333caf927e8d9357fb27e5c29245ecf68524db92429a0e200f665e5",
+          "size": 17426
+        },
+        {
+          "path": "decisions/006187.json",
+          "sha256": "39da1c10adab95ac5f7bea9f01e3c3fa85c2af715b41472bf149cc9d343b7d06",
+          "size": 17252
+        },
+        {
+          "path": "decisions/006219.json",
+          "sha256": "2e88de2264b27087a8864112c42579878b4e427f6f4066032d7b376966df9dbd",
+          "size": 17368
+        },
+        {
+          "path": "decisions/006645.json",
+          "sha256": "c701513a6e69ea376588a049897dafd7a26c379ba68e3cd9ab37d2c9c0bb0a61",
+          "size": 17047
+        },
+        {
+          "path": "decisions/006747.json",
+          "sha256": "c3ee748d6f82ec6da6a5b182947fa64e7e441aa61f3ec92772cf90fdda51d0fe",
+          "size": 17479
+        },
+        {
+          "path": "decisions/006750.json",
+          "sha256": "3119bfeb1ec590da62490441f2221b8c2ad5c39ce5f68f83155822471a7ade9a",
+          "size": 17145
+        },
+        {
+          "path": "decisions/006897.json",
+          "sha256": "048b85b64ed6db8f31ba9724e323f98c4b199536aa3c476ccb00c9eb23e020d5",
+          "size": 15735
+        },
+        {
+          "path": "decisions/006927.json",
+          "sha256": "abfa0f80b40a4e5e37ae75117f5b0d599cd176726f5126b1f2b2b831d45850b4",
+          "size": 15852
+        },
+        {
+          "path": "decisions/006934.json",
+          "sha256": "4b7996f1cb7d77ed15a1a5f825bc49c6401fe7261795db9abb3030cef9059b65",
+          "size": 16942
+        },
+        {
+          "path": "decisions/006984.json",
+          "sha256": "25b2214a3c6c0a48fe1d78771bc9e78ecafafb9218a5a402a4edd64583426fe8",
+          "size": 17319
+        },
+        {
+          "path": "decisions/006997.json",
+          "sha256": "812dfacb3d5340303735786af4c23656f24c8229bbbcc5afb500cb826394bfdc",
+          "size": 17054
+        },
+        {
+          "path": "decisions/007278.json",
+          "sha256": "9d68e0830777293ddf0216ea6b3fc0c34217a2f82ed23b8d0b45f64a62bcb6bb",
+          "size": 17695
+        },
+        {
+          "path": "decisions/007336.json",
+          "sha256": "908967d1ea0e0571aa4254b3fa58adbef2bc81c0462bf441b8347eba517ac6cf",
+          "size": 17365
+        },
+        {
+          "path": "decisions/007429.json",
+          "sha256": "d94cdf4cbefc652ad0be38561b54da684ba88ed14f42370420a272aac60116e6",
+          "size": 15502
+        },
+        {
+          "path": "decisions/007513.json",
+          "sha256": "77a630c8db2ae3949a4ca2cb09e5429b25e3efbf4885fddb7c921c4466811dc8",
+          "size": 17687
+        },
+        {
+          "path": "decisions/007598.json",
+          "sha256": "889726c5168360cee4cc4305db7c588f2caf2dc5f0cfc1ee438d3f40c3a4f6c2",
+          "size": 17398
+        },
+        {
+          "path": "decisions/007617.json",
+          "sha256": "73c0d34d4ae2a37bc7474c193003f68da2ad9757882812305b19f8d8c2abf4f6",
+          "size": 17401
+        },
+        {
+          "path": "decisions/007618.json",
+          "sha256": "18334deca0f80fe87770c26706be0d2caa1904feedc86e846352d0101c189b24",
+          "size": 17297
+        },
+        {
+          "path": "decisions/007889.json",
+          "sha256": "69babeacc1c8c2db50e2524f670c03c381aa354c4d860e5c6c9c54418689e0af",
+          "size": 17366
+        },
+        {
+          "path": "decisions/008064.json",
+          "sha256": "777c85bc40f2b55c3af2cf5a8b8bb524b08fa65b9fdadfa9ac0475117aa35d06",
+          "size": 17357
+        },
+        {
+          "path": "decisions/008139.json",
+          "sha256": "d06a505a92ab491544b484e64dbd689605f0a008ac84fcd80d473cc2884f0609",
+          "size": 15834
+        },
+        {
+          "path": "decisions/008344.json",
+          "sha256": "341b0e7df7e339b7f41bd73c2d9914ce84e8484cee0ac2749a6082de17b188c9",
+          "size": 17385
+        },
+        {
+          "path": "decisions/008362.json",
+          "sha256": "c281be7ac3410d17f9a4536f66b88c33ed520a6c65da06a01c08f7bb7d41749a",
+          "size": 17149
+        },
+        {
+          "path": "decisions/008509.json",
+          "sha256": "24adc4d2ddea3ca6c9e623712934c43724b333ea754fe0d35bb71b29a7b0dc5b",
+          "size": 17069
+        },
+        {
+          "path": "decisions/008620.json",
+          "sha256": "f377ff1b186e7e22bb6521854bba52d506ebc7ffec908721008d0cd587cfea4d",
+          "size": 17653
+        },
+        {
+          "path": "decisions/008649.json",
+          "sha256": "18d73654d4417e69ff26f56b9d9161b27fe23626e38ae3ce7b60966eed79b6a1",
+          "size": 17157
+        },
+        {
+          "path": "decisions/008693.json",
+          "sha256": "bec55738d74b00c633b36241bc6cb18beee65b2ca97abda86e228bb97f7fa23e",
+          "size": 17315
+        },
+        {
+          "path": "decisions/008738.json",
+          "sha256": "5fb377c9b8da75cd079926c2832548160b53883455afcdb07a34ae240f072e91",
+          "size": 17383
+        },
+        {
+          "path": "decisions/008761.json",
+          "sha256": "b23ad62ca013f05e1c61ea66be677ba5837cc7e5137965022eb91ad9a3fa1184",
+          "size": 16825
+        },
+        {
+          "path": "decisions/008783.json",
+          "sha256": "938b8e3b8260e694cfc480bac9fdb394fd662ce013ab41cbc3e63179e4f196f1",
+          "size": 17050
+        },
+        {
+          "path": "decisions/008807.json",
+          "sha256": "964f6df92c9d67b1bac771802337b509ad78661b128d0577eeb8bf2395bbdf04",
+          "size": 17187
+        },
+        {
+          "path": "decisions/008875.json",
+          "sha256": "9cf9ecd737706ea7f19452a69ba17abc863b85c7baf5c1435cbe9f6a313d61cd",
+          "size": 16487
+        },
+        {
+          "path": "decisions/008938.json",
+          "sha256": "09183db5634de6d288a3644cde1f6f69aee87d510487ce8cf8469aca57132bc1",
+          "size": 16963
+        },
+        {
+          "path": "decisions/009166.json",
+          "sha256": "bf357b714a9731643640bffee6609d59948049a438232a14cfd22c09b6167acb",
+          "size": 16168
+        },
+        {
+          "path": "decisions/009219.json",
+          "sha256": "289782b01fe7eb6c5e7104a8199d85b7e0d67ca3498a9311459d173c296c7494",
+          "size": 17075
+        },
+        {
+          "path": "decisions/009343.json",
+          "sha256": "bcdec27d1ced4852f617e860343606ba215a5defb3cd8b2d7eea05e4312d7aa7",
+          "size": 17059
+        },
+        {
+          "path": "decisions/009593.json",
+          "sha256": "4f6b7dc42a7677a24faa17d3bf014d5b9fd698c3e9d34c2d00192050b4823c8a",
+          "size": 16834
+        },
+        {
+          "path": "decisions/009615.json",
+          "sha256": "752deef8acbe3581545fb19efb799820411c37a7fe4aad1fffe3e8b039500c93",
+          "size": 16732
+        },
+        {
+          "path": "decisions/009786.json",
+          "sha256": "18f86a6474b4aceeae53d9d5398bca191d0459d458a3662e4cf8f14163a4bf3f",
+          "size": 16958
+        },
+        {
+          "path": "decisions/009802.json",
+          "sha256": "a4411eb1276b7d5d897c7fd853eed07a9fe6909188093cb9384ee288440e6b8c",
+          "size": 17170
+        },
+        {
+          "path": "decisions/010803.json",
+          "sha256": "fb0baf27e4e4af915d1f034db06601d4c377446a93cdf6856665eb15e09237f7",
+          "size": 17778
+        },
+        {
+          "path": "decisions/011880.json",
+          "sha256": "e53ab6ecea8fb6d49317f829724242d45a6fcc84a451b5618313593445c81864",
+          "size": 16670
+        },
+        {
+          "path": "decisions/012797.json",
+          "sha256": "ad7daa20f6980ba9270b03a6532d57ae8ac91e14868398348794e3dfa564fce7",
+          "size": 16343
+        },
+        {
+          "path": "decisions/012948.json",
+          "sha256": "a7a51ea3e69609ce246414d8cc7d2244c3d991db1263af355a22f6fcebe47c97",
+          "size": 17209
+        },
+        {
+          "path": "decisions/013115.json",
+          "sha256": "f9dd77dfdf38d6babb0475c1238b22c4856306618133eeabfa238e4b61722fb2",
+          "size": 17019
+        },
+        {
+          "path": "decisions/013265.json",
+          "sha256": "e29ca923bca9487e5a53feb958f0d419ef0a9ff6de45833acc296ed68666c327",
+          "size": 15429
+        },
+        {
+          "path": "decisions/013966.json",
+          "sha256": "f74c7c3147e166151cd2aa30f9e3c301728585c1f941991c4bdad12d32fdfd7a",
+          "size": 15399
+        },
+        {
+          "path": "decisions/014086.json",
+          "sha256": "cfcdd417e2473c42b93b05bd967fedf320419f1fe2f222db57e3c8e8738ff2a7",
+          "size": 16760
+        },
+        {
+          "path": "decisions/014290.json",
+          "sha256": "d685698f90161d8455b14fb6db53e3d263718de6151793f623ff107b945fdc9f",
+          "size": 16828
+        },
+        {
+          "path": "decisions/014452.json",
+          "sha256": "d1fc0bf853f4e67d86d1183a5c0d72110db1ee5e77b415dcad4249067666eac0",
+          "size": 15584
+        },
+        {
+          "path": "decisions/014973.json",
+          "sha256": "25e8618b057f1db28e2ddd447dae4dc7bd8aed0a52d7ee575c9210f61ce9546d",
+          "size": 17100
+        },
+        {
+          "path": "decisions/015209.json",
+          "sha256": "4acd90f15d870492fa6a91bc1bacc94549ad7d0c17dd23d2a417f513f11ffd57",
+          "size": 16947
+        },
+        {
+          "path": "decisions/015315.json",
+          "sha256": "3b60af0722bb6873cb94ac976a04e9057496c1f5f77aa005c1b039fdeb8b741c",
+          "size": 17030
+        },
+        {
+          "path": "decisions/015316.json",
+          "sha256": "286f8ac0a4b045c48fc33adb7c7e67de81e4b94adad2997a443336e5efb37598",
+          "size": 17050
+        },
+        {
+          "path": "decisions/015330.json",
+          "sha256": "e954af4dc609067de0c600e2f5c1c776929c5d314bfb9c1abd3314a9f46c485a",
+          "size": 15576
+        },
+        {
+          "path": "decisions/015397.json",
+          "sha256": "0d028cbde42da54f54f3c5aff3da0ab2cda90ca73c9275e50793bb23c42054a1",
+          "size": 16857
+        },
+        {
+          "path": "decisions/015487.json",
+          "sha256": "d3e74bb0f06623c4fd0c9d1d972a1b27faeeae6f3032e433902fe2ccff1be3ea",
+          "size": 15344
+        },
+        {
+          "path": "decisions/015488.json",
+          "sha256": "9928b8d6c2582644be1be453180c2ccc6b7ba9610f4ee42451da9ae9b201a359",
+          "size": 14945
+        },
+        {
+          "path": "decisions/015492.json",
+          "sha256": "dc306886e1d6f48df713a81b8ff046213a592d57373925b2a54c414574e6dd1e",
+          "size": 17143
+        },
+        {
+          "path": "decisions/016212.json",
+          "sha256": "fc597603e3ae1b6068167d286f9db985646e8d617e17b20006742b014f244ffd",
+          "size": 16610
+        },
+        {
+          "path": "decisions/016301.json",
+          "sha256": "2cbb1d58fc2a048e0cc7550c0423db504bc62b94c4b60547ed86870d1d72b837",
+          "size": 15385
+        },
+        {
+          "path": "decisions/016302.json",
+          "sha256": "c59e6e85b303fe5bc553067c22cade8d8c1fc96d64bc27b56f61cd6391375d6d",
+          "size": 15388
+        },
+        {
+          "path": "decisions/016512.json",
+          "sha256": "6ed1695f4b0f30b1713c6d389cf53ab5f2302a508f10ce7a128613c13e10eac3",
+          "size": 16283
+        },
+        {
+          "path": "decisions/018138.json",
+          "sha256": "aa9cb557b6309be6762132049062ad0cceda7598a6707217b57e5f0c0f131a79",
+          "size": 16213
+        },
+        {
+          "path": "decisions/018192.json",
+          "sha256": "3b3bb2ef46b9b9fc36d7f0ec39beed069a92e72390cc74d7536addbdfd05f6f2",
+          "size": 16523
+        },
+        {
+          "path": "decisions/018193.json",
+          "sha256": "36fd92513774b06c1fda1ef61a806fefcd17b22f23f4d71ec631fd5e71f7ca1a",
+          "size": 16523
+        },
+        {
+          "path": "decisions/018407.json",
+          "sha256": "8075336768d3ae7c279393753fc6b3217437185c74f6d1794ca97f245bebe5da",
+          "size": 14988
+        },
+        {
+          "path": "decisions/019074.json",
+          "sha256": "7727af6927639fd3951a6722e1f06046dc9e808ad387ff18608c0ec450b74a2e",
+          "size": 16450
+        },
+        {
+          "path": "decisions/019515.json",
+          "sha256": "2421ee1a37d3f970305718fc7a375a76129f81c8a45bb09d1c44abd30292ae44",
+          "size": 16642
+        },
+        {
+          "path": "decisions/019724.json",
+          "sha256": "0216d6d879375811fc797c0f7fdeb2dba62c9dd180df498f02304416cbe26d5b",
+          "size": 15916
+        },
+        {
+          "path": "decisions/020060.json",
+          "sha256": "ccee2f6f4045882c88b9a291664f61040ecf42638817671c12645ec3935edf35",
+          "size": 16951
+        },
+        {
+          "path": "decisions/020144.json",
+          "sha256": "db742b883beff10210411012dff9acfaa2e85480b9f075ee5e23d1a6e70f1ace",
+          "size": 15012
+        },
+        {
+          "path": "decisions/020153.json",
+          "sha256": "f8ccb55533a5add697fc038573401813bff1afd07246bf15d7de1376079c8eec",
+          "size": 14018
+        },
+        {
+          "path": "decisions/020295.json",
+          "sha256": "06d9d41731cabea89ff4a14788bda2dd410be914b1100a74acec90b7ee0cdc72",
+          "size": 14181
+        },
+        {
+          "path": "decisions/020376.json",
+          "sha256": "8dcca2e11a6b7c47b0288a4db3d7f9351e79ccada8dda3afeacf52ffabc504fd",
+          "size": 14655
+        },
+        {
+          "path": "decisions/020545.json",
+          "sha256": "2cca79f534b93cfbebc98c3295174a16c201daae759572c8b3461828a2c15565",
+          "size": 14733
+        },
+        {
+          "path": "decisions/020569.json",
+          "sha256": "8963b39d39a616deb47e1439fe51c61d69a6dafcbc6867400a89a830fda96a7c",
+          "size": 14969
+        },
+        {
+          "path": "decisions/020627.json",
+          "sha256": "3dfcd7785166c12079e0387beb7f224c27f082b4f2ee1cdc12adbc25ebe3395a",
+          "size": 14884
+        },
+        {
+          "path": "decisions/020716.json",
+          "sha256": "6f1faa82f3a8a1f94ccfa59d25b2791240056510eeee9fff39bb25604d8e7097",
+          "size": 14718
+        },
+        {
+          "path": "decisions/020718.json",
+          "sha256": "2b3c63fee10d0cb8019b17897548bf5961a9222d2e932eb4060e9c34ac02244f",
+          "size": 14520
+        },
+        {
+          "path": "decisions/020807.json",
+          "sha256": "240d98ddd92f4ed425c3d0d14121ba741ae876347b8b96bf7fd1b0c91484301f",
+          "size": 14481
+        },
+        {
+          "path": "decisions/020935.json",
+          "sha256": "a935964f36dadff1f49c377167fb2e6220e194c00a0ad56701827b4041285cff",
+          "size": 14551
+        },
+        {
+          "path": "decisions/020943.json",
+          "sha256": "cf500018471730f488a740e4fa0fd562fca65d9983f5345d8cd6023eebfaf4a7",
+          "size": 14231
+        },
+        {
+          "path": "decisions/021105.json",
+          "sha256": "de33b56ae40f7e6f302858ebde79c097386a2972e3659f4fa97152dec6d244f5",
+          "size": 14415
+        },
+        {
+          "path": "decisions/021119.json",
+          "sha256": "b77f181ad4811da44490ee6c3858b5f4c0c6031c472805c23a7b3817359715df",
+          "size": 14745
+        },
+        {
+          "path": "decisions/021220.json",
+          "sha256": "249bba4579b7d48c6ac57cac594a7a0cf54644c1a5a0610bff1bef521b0d5de5",
+          "size": 14984
+        },
+        {
+          "path": "decisions/021340.json",
+          "sha256": "77319ea3f63b579c1a1d30dc8889c75ce5d972b47337f60300f4c8a3618f1c99",
+          "size": 14214
+        },
+        {
+          "path": "decisions/021409.json",
+          "sha256": "ee0de86cf6c1c545c32af5f13d95edd3bfd3ca9b536d06c80153e3749561d8f0",
+          "size": 14721
+        },
+        {
+          "path": "decisions/021422.json",
+          "sha256": "db414c43aad40359f79c8c0c003036933ed6505cbbaf60e0fe69814ef081b8bb",
+          "size": 14816
+        },
+        {
+          "path": "decisions/021430.json",
+          "sha256": "78c8a30696bbee5e4bc711db2e32d96de365cbf8e35da359fc2cfb50067bedd8",
+          "size": 14763
+        },
+        {
+          "path": "decisions/021695.json",
+          "sha256": "f69bfdc63fdf489ef3cfdb1258460231db812e8524937a39f0293449982bc755",
+          "size": 14289
+        },
+        {
+          "path": "decisions/021767.json",
+          "sha256": "8e6ffa3040cabb253860dbe72410e91731203d5b1de7f8b872abe19b7e9bc982",
+          "size": 14536
+        },
+        {
+          "path": "decisions/021781.json",
+          "sha256": "755569257eca05adb5cc04a722e4f2e72965947d7ee942b064f574772cfa9a13",
+          "size": 14535
+        },
+        {
+          "path": "decisions/021808.json",
+          "sha256": "2e0c2119e020dd1ae4fc0ec654eaa8f4a1b56df786324ceb35c3c41565f6bdd5",
+          "size": 14883
+        },
+        {
+          "path": "decisions/022056.json",
+          "sha256": "bba89a1093166eb9d6c62e4b69e7866505805ac0f22f9c27117d8da4f01da857",
+          "size": 14494
+        },
+        {
+          "path": "decisions/022111.json",
+          "sha256": "78d512739792f8cc6634b3bc1e37bdbe7922a4efb0ade2d6eba746a5ab6dd923",
+          "size": 14728
+        },
+        {
+          "path": "decisions/022289.json",
+          "sha256": "a628a90c371fe6babebb292ad0f5a636099d5492694d04f03d96599fe7bcbdb8",
+          "size": 14662
+        },
+        {
+          "path": "decisions/022379.json",
+          "sha256": "a9dd82a4e3226ace17d64a5d486b5d61daf2d6ae9130a317b5749a2af1071339",
+          "size": 14422
+        },
+        {
+          "path": "decisions/023072.json",
+          "sha256": "ff310411d0804f6261c8cad5193ac81f627a58c86b5a4eb7e744733ccb231de0",
+          "size": 14572
+        },
+        {
+          "path": "decisions/023626.json",
+          "sha256": "23d6debb950839bd22d0b763ebe88aedbb4d671bda9f1844bfe893eef12170d9",
+          "size": 14608
+        },
+        {
+          "path": "decisions/023818.json",
+          "sha256": "4908013b981f99ede72d17bee46a3924c250a70466baa521777942438e214f44",
+          "size": 14897
+        },
+        {
+          "path": "decisions/472007.json",
+          "sha256": "8e2b6de0d17d201f4119d160666b85c6af16c72028d2d4feda4cdb12c22f7f39",
+          "size": 16622
+        },
+        {
+          "path": "decisions/511060.json",
+          "sha256": "57ffbc3f44ce19a1557cd73efeff5bd381fc6ef84acec439bbba7a26e4c5f304",
+          "size": 17452
+        },
+        {
+          "path": "decisions/519334.json",
+          "sha256": "3b5547efc1b9903cc03fe1eaa6bf2977e5d29a36b31e4f91ad9d00b9402e6d0c",
+          "size": 17161
+        },
+        {
+          "path": "diagnostics/bond_stable_by_family.csv",
+          "sha256": "d29d33b0919d3af4ce7b3f823d3e5b937e56bf119fe6de090707ace4f1e98ef6",
+          "size": 1287
+        },
+        {
+          "path": "diagnostics/conflicts.csv",
+          "sha256": "e9ddad5efde67b0496d4a64cfdbbd6b347878f5ca39aea476098f4677bb2bf6e",
+          "size": 24
+        },
+        {
+          "path": "diagnostics/coverage.csv",
+          "sha256": "64116ae8320a8760564fed5223a1f6cab0272e5232fb990e152049c447ea128b",
+          "size": 27904628
+        },
+        {
+          "path": "diagnostics/cross_check_summary.json",
+          "sha256": "4c79ce94fbc92dad679e286d7cfe01c4ff62a88010e00a664a8566b67bcf845c",
+          "size": 1880
+        },
+        {
+          "path": "diagnostics/enhanced_near_miss.csv",
+          "sha256": "1791c3a662479e6da5977c2b5e6bae18d8d2e7c328bf9983b307889e65d212f7",
+          "size": 189974
+        },
+        {
+          "path": "diagnostics/family_duplicates.csv",
+          "sha256": "92601d64744d917a89293ad21fd7dff0f3d1ffbfd1bd77c935bd97d0efc27288",
+          "size": 1011
+        },
+        {
+          "path": "diagnostics/fee_coverage.csv",
+          "sha256": "3b05f62c4a9ea983162bd1fd2f99450d61b556b9bc3f2d1fafb1a5ff28d17de9",
+          "size": 512259
+        },
+        {
+          "path": "diagnostics/forward_status.json",
+          "sha256": "cd5037ee0b8e45a10874846e3209f402405a098bda45a16bfbfa074025698940",
+          "size": 121533
+        },
+        {
+          "path": "diagnostics/layers.json",
+          "sha256": "03fc192180e4a3187180aaa0d908300e5df4b28e6e67406001236f83952fd541",
+          "size": 174
+        },
+        {
+          "path": "diagnostics/manager_blocked.csv",
+          "sha256": "2457a71b5fef81e3117a6f0387464ad144045cf4a40b17bb3244f03ce3ea253c",
+          "size": 4657
+        },
+        {
+          "path": "diagnostics/nulls.csv",
+          "sha256": "8e89cb0b75c78c4c8fa3ff520dbdf1ac2f6be60596f9ae8436fc4838d9b14573",
+          "size": 367
+        },
+        {
+          "path": "diagnostics/publication_gate.json",
+          "sha256": "cdeba5b2d3593624ab004c83c553f26c037888bf26910038740a29ab5ab8480d",
+          "size": 24806
+        },
+        {
+          "path": "diagnostics/rejections.json",
+          "sha256": "bc841d904873d77f31aa94669ff4373ef4e002ffe235d1ab4780493bfd47a7f1",
+          "size": 1208
+        },
+        {
+          "path": "diagnostics/relief_candidates.csv",
+          "sha256": "6716bf141d1bd4863ca3e5287cdade15fe78cc7860b2e85ee6c7d9c099fa0fc1",
+          "size": 89
+        },
+        {
+          "path": "diagnostics/style_evidence.csv",
+          "sha256": "3cfceff6c66b441090eac2410998d4ee1bdb65b19853ed686cd16089c1a61f55",
+          "size": 666
+        },
+        {
+          "path": "diagnostics/tail_coverage.csv",
+          "sha256": "c09b897091f1fc35a7f67f1d0eb57010943ca4f1ec87998e736aa84097e09273",
+          "size": 383
+        },
+        {
+          "path": "report.json",
+          "sha256": "e1b03cd0295c55d80ffe9642946215954e2e92c8e8ae2daa1fa29b24b3e46ecb",
+          "size": 837643
+        },
+        {
+          "path": "report.md",
+          "sha256": "9d624dada2a0421e01f4e30b68f1f7045f190507e015da8f463658d83f224238",
+          "size": 40025
+        },
+        {
+          "path": "summary.md",
+          "sha256": "e3dfc515208371b182b2cf036954894b88136a1a236687fb1baf3a27ea3b2f9f",
+          "size": 7197
+        }
+      ],
+      "generation": 115,
+      "committed_at": "2026-12-20T18:06:38+08:00",
+      "nav_as_of": "2026-12-18",
+      "metric_as_of": "2026-12-18",
+      "coverage_as_of": "2026-12-18",
+      "coverage_pct": 96.4082
+    },
+    "coverage": {
+      "business_date": "2026-12-18",
+      "qualified": true,
+      "status": "qualified",
+      "generation": 115,
+      "full_88": {
+        "den": 8770,
+        "num": 8455,
+        "pass": true,
+        "pct": 96.4082,
+        "source": "policy_exact",
+        "threshold": 88.0
+      },
+      "due_97": {
+        "by_class": {
+          "daily": {
+            "due": 7864,
+            "due_calendar": 7864,
+            "due_carryover": 0,
+            "due_covered": 7843,
+            "due_no_cadence": 0,
+            "expected_on_date": 7864,
+            "n": 7864,
+            "nav_on_date": 7843,
+            "no_series": 0,
+            "not_due": 0,
+            "unknown_or_unverified": 21,
+            "verified": 7843,
+            "weekly_stale": 0
+          },
+          "irregular": {
+            "due": 16,
+            "due_calendar": 0,
+            "due_carryover": 0,
+            "due_covered": 16,
+            "due_no_cadence": 0,
+            "expected_on_date": 0,
+            "n": 16,
+            "nav_on_date": 16,
+            "no_series": 0,
+            "not_due": 0,
+            "unknown_or_unverified": 0,
+            "verified": 16,
+            "weekly_stale": 0
+          },
+          "lifecycle_pending": {
+            "due": 0,
+            "due_calendar": 0,
+            "due_carryover": 0,
+            "due_covered": 0,
+            "due_no_cadence": 0,
+            "expected_on_date": 0,
+            "n": 330,
+            "nav_on_date": 104,
+            "no_series": 195,
+            "not_due": 330,
+            "unknown_or_unverified": 0,
+            "verified": 0,
+            "weekly_stale": 0
+          },
+          "unknown_schedule": {
+            "due": 69,
+            "due_calendar": 0,
+            "due_carryover": 0,
+            "due_covered": 18,
+            "due_no_cadence": 0,
+            "expected_on_date": 0,
+            "n": 69,
+            "nav_on_date": 18,
+            "no_series": 47,
+            "not_due": 0,
+            "unknown_or_unverified": 51,
+            "verified": 0,
+            "weekly_stale": 0
+          },
+          "weekly": {
+            "due": 480,
+            "due_calendar": 480,
+            "due_carryover": 0,
+            "due_covered": 474,
+            "due_no_cadence": 0,
+            "expected_on_date": 480,
+            "n": 491,
+            "nav_on_date": 474,
+            "no_series": 0,
+            "not_due": 11,
+            "unknown_or_unverified": 6,
+            "verified": 474,
+            "weekly_stale": 0
+          }
+        },
+        "den": 8429,
+        "num": 8351,
+        "pass": true,
+        "pct": 99.0746,
+        "threshold": 97.0,
+        "unknown_or_unverified_due": 78
+      },
+      "due_strict_97": {
+        "den": 8486,
+        "needed": 8232,
+        "num": 8351,
+        "pass": true,
+        "pct": 98.4091,
+        "reasons": null,
+        "shortfall": 0,
+        "slack": 119,
+        "source": "policy_due_strict",
+        "source_path": "policy.due_strict",
+        "threshold": 97.0
+      },
+      "due_evidence_mix": {
+        "legacy": 0,
+        "missing": 78,
+        "proven": 8351,
+        "unproven": 0
+      }
+    },
+    "strategy": {
+      "evidence_level": "LEVEL_1_RESEARCH",
+      "research_only": true,
+      "research": {
+        "rank_ic": 0.3722,
+        "rank_ic_ci": null,
+        "forward_cohorts": 12,
+        "forward_rank_annual_ic": 0.011,
+        "forward_rank_mdd_ic": -0.025,
+        "dsr": null,
+        "n_trials_declared": null,
+        "provenance": "asserted",
+        "provenance_note": "历史报告断言值，非本进程计算；输入版本与试验次数不可追溯。Stage 6.9 季度队列重建得到 rank IC -0.019（CI 含 0），见 computed 段与 audit_report §11。",
+        "matured_cohorts": 0,
+        "matured_observations": 0,
+        "all_matured_cohorts": 13,
+        "all_matured_observations": 27044,
+        "matured_scope": "formula_contract",
+        "total_observations": 268456,
+        "note": "matured_cohorts 是 distinct cohort_id 的个数（验收线 min_matured_cohorts 用它）；matured_observations 是成熟观测行数（基金×持有期），两者不可互换；有 formula_contract 时只统计该契约，all_matured_* 单独列全库历史"
+      }
+    },
+    "daily": {
+      "report_id": "manual-2026-12-20T18:06:46+08:00#r4",
+      "kind": "formal_publication",
+      "status_label": "正式榜单已更新",
+      "business_date": "2026-12-18"
+    },
+    "layers_bond_stable": {
+      "board": "bond_stable",
+      "board_label": "纯债稳健榜",
+      "generation": 115,
+      "run_id": "20261220T180447-screen-00a2a5",
+      "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+      "nav_as_of": "2026-12-18",
+      "metric_as_of": "2026-12-18",
+      "cap": 50,
+      "quota_mode": "independent",
+      "counts": {
+        "formal": 12,
+        "qualified": 12,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 4,
+        "holdings_pending": 91,
+        "holdings_violation": 2,
+        "near_miss": 481,
+        "research_candidates": 103
+      },
+      "funnel": {
+        "universe": 5827,
+        "base_failed": 3632,
+        "base_layers": {
+          "L1": 1012,
+          "L2": 1140,
+          "L3": 173,
+          "L4": 10,
+          "L5": 1289,
+          "L5.5": 8
+        },
+        "admission_reached": 2195,
+        "admission_failed": 2034,
+        "admission_passed": 161,
+        "dynamic_failed": 19,
+        "manager_blocked": 33,
+        "holdings_pending": 91,
+        "risk_blocked": 1,
+        "holdings_violation": 2,
+        "risk_blocked_other": 0,
+        "qualified": 16,
+        "formal": 12,
+        "stage_counts": {
+          "L1": 1012,
+          "L2": 1140,
+          "L3": 173,
+          "L4": 10,
+          "L5": 1289,
+          "L5.5": 8,
+          "L6C": 2034,
+          "L7": 19,
+          "L8": 33,
+          "L8H": 92,
+          "L8R": 1,
+          "L9": 16
+        }
+      },
+      "dedupe_excluded": [
+        {
+          "fcode": "003040",
+          "name": "广发集富纯债C",
+          "style_code": "bond_pure",
+          "style_label": "纯债（综合）",
+          "family_id": "广发基金::广发集富纯债",
+          "company_name": "广发基金",
+          "ret_1y_pct": 3.943338218590653,
+          "annual_1y": 0.039460917382866834,
+          "annual_1y_pct": 3.9461,
+          "mdd_1y": 0.004803073967338922,
+          "ret_1w_pct": -3.3306690738754696e-14,
+          "ret_1m_pct": 0.5817723780529915,
+          "ret_3m_pct": 1.0686154195731046,
+          "ret_6m_pct": 1.754823283721585,
+          "sharpe_1y": 2.144836865544334,
+          "sortino_1y": 6.099105978767754,
+          "calmar_1y": 8.215762999113174,
+          "cost_1y_pct": 0.5,
+          "purchase_fee_pct": 0.0,
+          "recurring_fee_pct": 0.5,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 46.98,
+          "share_scale_billion": 5.65,
+          "manager_tenure_min_days": 590,
+          "purchase_status": "限大额",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "限大额",
+          "composite": 66.5947,
+          "formal_score": 69.163,
+          "rank_score": 68.8343,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 10,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 40.4269,
+            "holdings_identity_state": "bounded_unknown",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "convertible",
+              "credit_issuer",
+              "credit_top3",
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": 5.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": 25.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.01,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": 45.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.01,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 25.0,
+              "known_lb": 14.16,
+              "upper_bound": 14.16,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 90.0,
+              "known_lb": 43.18,
+              "upper_bound": 66.78,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 40.4269,
+            "evidence_quality": "limited",
+            "report_evidence": {
+              "announcement_id": "AN202610271830977323",
+              "publish_date": "2026-10-27",
+              "bond_total_pct": 106.81,
+              "non_rate_upper_pct": 0.01,
+              "convertible_pct": 0.0,
+              "convertible_disclosed": true
+            }
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 40.4269,
+          "representative_fcode": "003039",
+          "representative_name": "广发集富纯债A",
+          "representative_rank": 4,
+          "company_representatives": null,
+          "reason_code": "family_rep_lost",
+          "reason_text": "同家族代表份额为 广发集富纯债A（003039 #4）；同家族仅展示一只",
+          "state": "dedupe_excluded"
+        },
+        {
+          "fcode": "019369",
+          "name": "银华安丰中短期政策性金融债债券D",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "银华基金::银华安丰中短期政策性金融债债券",
+          "company_name": "银华基金",
+          "ret_1y_pct": 2.9191400879176044,
+          "annual_1y": 0.029211684218390932,
+          "annual_1y_pct": 2.9212,
+          "mdd_1y": 0.0033522674364468985,
+          "ret_1w_pct": 0.11160714285713969,
+          "ret_1m_pct": 0.42918454935618744,
+          "ret_3m_pct": 0.9188074254639744,
+          "ret_6m_pct": 1.3941220798794118,
+          "sharpe_1y": 2.352993133544436,
+          "sortino_1y": 9.296887268097834,
+          "calmar_1y": 8.714007689479777,
+          "cost_1y_pct": 0.46,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 51.98,
+          "share_scale_billion": 9.57,
+          "manager_tenure_min_days": 1198,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 65.9059,
+          "formal_score": 60.6682,
+          "rank_score": 61.5427,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 6,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 43.0879,
+            "holdings_identity_state": "bounded_unknown",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 14.37,
+              "upper_bound": 14.37,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 55.48,
+              "upper_bound": 105.43,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 43.0879,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 43.0879,
+          "representative_fcode": "006645",
+          "representative_name": "银华安丰中短期政策性金融债债券A",
+          "representative_rank": 10,
+          "company_representatives": null,
+          "reason_code": "family_rep_lost",
+          "reason_text": "同家族代表份额为 银华安丰中短期政策性金融债债券A（006645 #10）；同家族仅展示一只",
+          "state": "dedupe_excluded"
+        },
+        {
+          "fcode": "018137",
+          "name": "景顺长城中债0-3年政策性金融债指数A",
+          "style_code": "bond_index",
+          "style_label": "指数债",
+          "family_id": "景顺长城基金::景顺长城中债0-3年政策性金融债指数",
+          "company_name": "景顺长城基金",
+          "ret_1y_pct": 3.1240235712148623,
+          "annual_1y": 0.031261964165916645,
+          "annual_1y_pct": 3.1262,
+          "mdd_1y": 0.0018837993257984076,
+          "ret_1w_pct": 0.05858230814292931,
+          "ret_1m_pct": 0.45089198196426317,
+          "ret_3m_pct": 1.0750567117072451,
+          "ret_6m_pct": 1.6260570202307978,
+          "sharpe_1y": 2.8699190207416176,
+          "sortino_1y": 10.0,
+          "calmar_1y": 16.5951668724942,
+          "cost_1y_pct": 0.25,
+          "purchase_fee_pct": 0.05,
+          "recurring_fee_pct": 0.2,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 61.38,
+          "share_scale_billion": 59.89,
+          "manager_tenure_min_days": 492,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 65.2996,
+          "formal_score": 67.8685,
+          "rank_score": 67.2833,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 6,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 39.8686,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 9.86,
+              "upper_bound": 9.86,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 39.45,
+              "upper_bound": 70.85,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 39.8686,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 39.8686,
+          "representative_fcode": "018138",
+          "representative_name": "景顺长城中债0-3年政策性金融债指数C",
+          "representative_rank": 7,
+          "company_representatives": null,
+          "reason_code": "family_rep_lost",
+          "reason_text": "同家族代表份额为 景顺长城中债0-3年政策性金融债指数C（018138 #7）；同家族仅展示一只",
+          "state": "dedupe_excluded"
+        },
+        {
+          "fcode": "008783",
+          "name": "南方乐元中短利率债A",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "南方基金::南方乐元中短利率债",
+          "company_name": "南方基金",
+          "ret_1y_pct": 2.6342655982270813,
+          "annual_1y": 0.02636093464953304,
+          "annual_1y_pct": 2.6361,
+          "mdd_1y": 0.0018313253012048891,
+          "ret_1w_pct": 0.048063058733038844,
+          "ret_1m_pct": 0.39548567570169,
+          "ret_3m_pct": 0.9407428959363084,
+          "ret_6m_pct": 1.3437195715676697,
+          "sharpe_1y": 2.0415848619236248,
+          "sortino_1y": 9.771536805681887,
+          "calmar_1y": 14.394457736257625,
+          "cost_1y_pct": 0.43,
+          "purchase_fee_pct": 0.08,
+          "recurring_fee_pct": 0.35,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 17.59,
+          "share_scale_billion": 16.88,
+          "manager_tenure_min_days": 770,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 66.3243,
+          "formal_score": 59.92,
+          "rank_score": 61.2166,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 52.8805,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 14.08,
+              "upper_bound": 14.08,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 56.36,
+              "upper_bound": 86.61,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 52.8805,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 52.8805,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": [
+            {
+              "fcode": "009615",
+              "name": "南方中债0-2年国开行债券指数A",
+              "rank": 2
+            },
+            {
+              "fcode": "008761",
+              "name": "南方骏元中短期利率债债券A",
+              "rank": 8
+            }
+          ],
+          "reason_code": "company_cap",
+          "reason_text": "南方基金本榜已有 2 只：南方中债0-2年国开行债券指数A（009615 #2）、南方骏元中短期利率债债券A（008761 #8）（每公司上限 2 只）",
+          "state": "dedupe_excluded"
+        }
+      ],
+      "formal": [
+        {
+          "fcode": "472007",
+          "name": "汇添富利率债",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "汇添富基金::汇添富利率债",
+          "company_name": "汇添富基金",
+          "ret_1y_pct": 2.9023996964809617,
+          "annual_1y": 0.029044162351679503,
+          "annual_1y_pct": 2.9044,
+          "mdd_1y": 0.00141616314199422,
+          "ret_1w_pct": 0.11997046880767304,
+          "ret_1m_pct": 0.6587493041380288,
+          "ret_3m_pct": 1.364103522376925,
+          "ret_6m_pct": 1.8207414359454388,
+          "sharpe_1y": 2.7147399747427556,
+          "sortino_1y": 10.0,
+          "calmar_1y": 20.0,
+          "cost_1y_pct": 0.31,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.25,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 7.7,
+          "share_scale_billion": 7.18,
+          "manager_tenure_min_days": 477,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 82.6633,
+          "formal_score": 71.8323,
+          "rank_score": 79.4684,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 43.0082,
+            "holdings_identity_state": "bounded_unknown",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 11.89,
+              "upper_bound": 11.89,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 44.75,
+              "upper_bound": 79.7,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 43.0082,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 43.0082,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 1,
+          "state": "formal"
+        },
+        {
+          "fcode": "009615",
+          "name": "南方中债0-2年国开行债券指数A",
+          "style_code": "bond_index",
+          "style_label": "指数债",
+          "family_id": "南方基金::南方中债0-2年国开行债券指数",
+          "company_name": "南方基金",
+          "ret_1y_pct": 3.2572882559425143,
+          "annual_1y": 0.03259555247333368,
+          "annual_1y_pct": 3.2596,
+          "mdd_1y": 0.001063315611406379,
+          "ret_1w_pct": 0.028848927781521816,
+          "ret_1m_pct": 0.5704341100261079,
+          "ret_3m_pct": 1.0099048358904739,
+          "ret_6m_pct": 1.540258092051472,
+          "sharpe_1y": 3.553689243682086,
+          "sortino_1y": 10.0,
+          "calmar_1y": 20.0,
+          "cost_1y_pct": 0.26,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.2,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 5.48,
+          "share_scale_billion": 4.83,
+          "manager_tenure_min_days": 658,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 75.682,
+          "formal_score": 74.4714,
+          "rank_score": 75.3707,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 7,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 88.5585,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 20.45,
+              "upper_bound": 20.45,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 74.15,
+              "upper_bound": 83.73,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 88.5585,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 88.5585,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 2,
+          "state": "formal"
+        },
+        {
+          "fcode": "008875",
+          "name": "国寿安保尊恒利率债债券A",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "国寿安保基金::国寿安保尊恒利率债债券",
+          "company_name": "国寿安保基金",
+          "ret_1y_pct": 3.260309042543663,
+          "annual_1y": 0.03262578169362862,
+          "annual_1y_pct": 3.2626,
+          "mdd_1y": 0.002888826763582264,
+          "ret_1w_pct": 0.08361204013378476,
+          "ret_1m_pct": 0.5694548170276814,
+          "ret_3m_pct": 1.097972972972916,
+          "ret_6m_pct": 1.6320754716982133,
+          "sharpe_1y": 2.6881552896102825,
+          "sortino_1y": 9.642052898809695,
+          "calmar_1y": 11.293782688848848,
+          "cost_1y_pct": 0.48,
+          "purchase_fee_pct": 0.08,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 18.41,
+          "share_scale_billion": 17.24,
+          "manager_tenure_min_days": 574,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 77.3302,
+          "formal_score": 72.6758,
+          "rank_score": 73.7079,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 7,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 41.6934,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 10.39,
+              "upper_bound": 10.39,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 41.66,
+              "upper_bound": 75.51,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 41.6934,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 41.6934,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 3,
+          "state": "formal"
+        },
+        {
+          "fcode": "003039",
+          "name": "广发集富纯债A",
+          "style_code": "bond_pure",
+          "style_label": "纯债（综合）",
+          "family_id": "广发基金::广发集富纯债",
+          "company_name": "广发基金",
+          "ret_1y_pct": 4.344079348963326,
+          "annual_1y": 0.04347118500833824,
+          "annual_1y_pct": 4.3471,
+          "mdd_1y": 0.004803073967339255,
+          "ret_1w_pct": -2.220446049250313e-14,
+          "ret_1m_pct": 0.6794245842452584,
+          "ret_3m_pct": 1.2642034298459226,
+          "ret_6m_pct": 1.951739243627748,
+          "sharpe_1y": 2.4724942144578432,
+          "sortino_1y": 6.7941322590512705,
+          "calmar_1y": 9.050700718735724,
+          "cost_1y_pct": 0.48,
+          "purchase_fee_pct": 0.08,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 46.98,
+          "share_scale_billion": 39.79,
+          "manager_tenure_min_days": 590,
+          "purchase_status": "限大额",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "限大额",
+          "composite": 70.5439,
+          "formal_score": 73.414,
+          "rank_score": 72.9587,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 10,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 40.4269,
+            "holdings_identity_state": "bounded_unknown",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "convertible",
+              "credit_issuer",
+              "credit_top3",
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": 5.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": 25.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.01,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": 45.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.01,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 25.0,
+              "known_lb": 14.16,
+              "upper_bound": 14.16,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 90.0,
+              "known_lb": 43.18,
+              "upper_bound": 66.78,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 40.4269,
+            "evidence_quality": "limited",
+            "report_evidence": {
+              "announcement_id": "AN202610271830977323",
+              "publish_date": "2026-10-27",
+              "bond_total_pct": 106.81,
+              "non_rate_upper_pct": 0.01,
+              "convertible_pct": 0.0,
+              "convertible_disclosed": true
+            }
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 40.4269,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 4,
+          "state": "formal"
+        },
+        {
+          "fcode": "020060",
+          "name": "鹏扬淳旭债券A",
+          "style_code": "bond_pure",
+          "style_label": "纯债（综合）",
+          "family_id": "鹏扬基金::鹏扬淳旭债券",
+          "company_name": "鹏扬基金",
+          "ret_1y_pct": 4.424016087330962,
+          "annual_1y": 0.044271123412260804,
+          "annual_1y_pct": 4.4271,
+          "mdd_1y": 0.004156659892850412,
+          "ret_1w_pct": 0.13774104683195176,
+          "ret_1m_pct": 0.9535271246065902,
+          "ret_3m_pct": 1.7447284941220609,
+          "ret_6m_pct": 2.780395852969031,
+          "sharpe_1y": 3.4063837582645085,
+          "sortino_1y": 9.418897478246588,
+          "calmar_1y": 10.650648490247796,
+          "cost_1y_pct": 0.46,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 36.55,
+          "share_scale_billion": 33.05,
+          "manager_tenure_min_days": 1074,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 67.5637,
+          "formal_score": 73.9105,
+          "rank_score": 71.8534,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 35.5307,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "convertible",
+              "credit_issuer",
+              "credit_top3",
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": 5.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-26",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": 25.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-26",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": 45.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-26",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 25.0,
+              "known_lb": 7.79,
+              "upper_bound": 7.79,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 90.0,
+              "known_lb": 32.07,
+              "upper_bound": 48.52,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 35.5307,
+            "evidence_quality": "limited",
+            "report_evidence": {
+              "announcement_id": "AN202610261830906084",
+              "publish_date": "2026-10-26",
+              "bond_total_pct": 90.26,
+              "non_rate_upper_pct": 0.0,
+              "convertible_pct": 0.0,
+              "convertible_disclosed": true
+            }
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 35.5307,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 5,
+          "state": "formal"
+        },
+        {
+          "fcode": "009593",
+          "name": "国泰中债1-3年国开债A",
+          "style_code": "bond_index",
+          "style_label": "指数债",
+          "family_id": "国泰基金::国泰中债1-3年国开债",
+          "company_name": "国泰基金",
+          "ret_1y_pct": 2.4494638220960097,
+          "annual_1y": 0.024511619328830614,
+          "annual_1y_pct": 2.4512,
+          "mdd_1y": 0.0014561693039513157,
+          "ret_1w_pct": 0.05749880210830227,
+          "ret_1m_pct": 0.31706379707923116,
+          "ret_3m_pct": 0.9377416860015808,
+          "ret_6m_pct": 1.3886191493491573,
+          "sharpe_1y": 2.3012659601886662,
+          "sortino_1y": 10.0,
+          "calmar_1y": 16.8329460470828,
+          "cost_1y_pct": 0.26,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.2,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 26.08,
+          "share_scale_billion": 19.51,
+          "manager_tenure_min_days": 520,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 70.274,
+          "formal_score": 62.5515,
+          "rank_score": 68.1673,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 7,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 73.8512,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 28.27,
+              "upper_bound": 28.27,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 78.43,
+              "upper_bound": 106.2,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 73.8512,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 73.8512,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 6,
+          "state": "formal"
+        },
+        {
+          "fcode": "018138",
+          "name": "景顺长城中债0-3年政策性金融债指数C",
+          "style_code": "bond_index",
+          "style_label": "指数债",
+          "family_id": "景顺长城基金::景顺长城中债0-3年政策性金融债指数",
+          "company_name": "景顺长城基金",
+          "ret_1y_pct": 3.088886524036316,
+          "annual_1y": 0.03091034566193618,
+          "annual_1y_pct": 3.091,
+          "mdd_1y": 0.0019733596447951696,
+          "ret_1w_pct": 0.05831470502479785,
+          "ret_1m_pct": 0.43902439024392503,
+          "ret_3m_pct": 1.060174732502217,
+          "ret_6m_pct": 1.6084852784450154,
+          "sharpe_1y": 2.799221174234498,
+          "sortino_1y": 10.0,
+          "calmar_1y": 15.663817664186908,
+          "cost_1y_pct": 0.21,
+          "purchase_fee_pct": 0.0,
+          "recurring_fee_pct": 0.21,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 61.38,
+          "share_scale_billion": 0.56,
+          "manager_tenure_min_days": 492,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 64.8499,
+          "formal_score": 67.8978,
+          "rank_score": 66.7536,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 6,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 39.8686,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 9.86,
+              "upper_bound": 9.86,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 39.45,
+              "upper_bound": 70.85,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 39.8686,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 39.8686,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 7,
+          "state": "formal"
+        },
+        {
+          "fcode": "008761",
+          "name": "南方骏元中短期利率债债券A",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "南方基金::南方骏元中短期利率债债券",
+          "company_name": "南方基金",
+          "ret_1y_pct": 2.6096508218432124,
+          "annual_1y": 0.026114613924792973,
+          "annual_1y_pct": 2.6115,
+          "mdd_1y": 0.0016253943971700213,
+          "ret_1w_pct": 0.04718316504670472,
+          "ret_1m_pct": 0.40723553366792675,
+          "ret_3m_pct": 0.9521995810322093,
+          "ret_6m_pct": 1.3769363166953763,
+          "sharpe_1y": 2.035742031393537,
+          "sortino_1y": 9.909921970090213,
+          "calmar_1y": 16.06663217878762,
+          "cost_1y_pct": 0.43,
+          "purchase_fee_pct": 0.08,
+          "recurring_fee_pct": 0.35,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 10.01,
+          "share_scale_billion": 6.51,
+          "manager_tenure_min_days": 525,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 71.3652,
+          "formal_score": 62.1598,
+          "rank_score": 66.0468,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 73.6403,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 27.98,
+              "upper_bound": 27.98,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 76.77,
+              "upper_bound": 104.25,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 73.6403,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 73.6403,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 8,
+          "state": "formal"
+        },
+        {
+          "fcode": "011880",
+          "name": "国泰中债1-5年政金债A",
+          "style_code": "bond_index",
+          "style_label": "指数债",
+          "family_id": "国泰基金::国泰中债1-5年政金债",
+          "company_name": "国泰基金",
+          "ret_1y_pct": 2.7202605345179043,
+          "annual_1y": 0.02722148859148943,
+          "annual_1y_pct": 2.7221,
+          "mdd_1y": 0.002228180318323947,
+          "ret_1w_pct": 0.10126116174169475,
+          "ret_1m_pct": 0.39700858646478654,
+          "ret_3m_pct": 1.040698754878333,
+          "ret_6m_pct": 1.5007000778356705,
+          "sharpe_1y": 2.2086674956002006,
+          "sortino_1y": 10.0,
+          "calmar_1y": 12.216914568191513,
+          "cost_1y_pct": 0.26,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.2,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 33.02,
+          "share_scale_billion": 27.06,
+          "manager_tenure_min_days": 520,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 63.407,
+          "formal_score": 60.8599,
+          "rank_score": 64.4451,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 7,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 59.487,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 17.11,
+              "upper_bound": 17.11,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 62.39,
+              "upper_bound": 92.94,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 59.487,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 59.487,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 9,
+          "state": "formal"
+        },
+        {
+          "fcode": "006645",
+          "name": "银华安丰中短期政策性金融债债券A",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "银华基金::银华安丰中短期政策性金融债债券",
+          "company_name": "银华基金",
+          "ret_1y_pct": 2.9324240773202614,
+          "annual_1y": 0.029344617724328392,
+          "annual_1y_pct": 2.9345,
+          "mdd_1y": 0.003284534534534589,
+          "ret_1w_pct": 0.11247539600713896,
+          "ret_1m_pct": 0.4325340855665383,
+          "ret_3m_pct": 0.9164777021920534,
+          "ret_6m_pct": 1.3954812986520126,
+          "sharpe_1y": 2.3732385862658,
+          "sortino_1y": 9.373325178377181,
+          "calmar_1y": 8.934178470583948,
+          "cost_1y_pct": 0.46,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 51.98,
+          "share_scale_billion": 39.42,
+          "manager_tenure_min_days": 1225,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 65.9211,
+          "formal_score": 61.7239,
+          "rank_score": 61.692,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 43.0879,
+            "holdings_identity_state": "bounded_unknown",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 14.37,
+              "upper_bound": 14.37,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 55.48,
+              "upper_bound": 105.43,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 43.0879,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 43.0879,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 10,
+          "state": "formal"
+        },
+        {
+          "fcode": "009219",
+          "name": "大成彭博农发行债券1-3年指数A",
+          "style_code": "bond_index",
+          "style_label": "指数债",
+          "family_id": "大成基金::大成彭博农发行债券1-3年指数",
+          "company_name": "大成基金",
+          "ret_1y_pct": 2.521330649026976,
+          "annual_1y": 0.025230791929572893,
+          "annual_1y_pct": 2.5231,
+          "mdd_1y": 0.0020111089829533135,
+          "ret_1w_pct": 0.065500140357444,
+          "ret_1m_pct": 0.23432374168146364,
+          "ret_3m_pct": 0.5926065280781989,
+          "ret_6m_pct": 1.1827041347336475,
+          "sharpe_1y": 2.531910333657007,
+          "sortino_1y": 10.0,
+          "calmar_1y": 12.545710920410427,
+          "cost_1y_pct": 0.25,
+          "purchase_fee_pct": 0.05,
+          "recurring_fee_pct": 0.2,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 20.41,
+          "share_scale_billion": 7.51,
+          "manager_tenure_min_days": 512,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 62.5708,
+          "formal_score": 60.4423,
+          "rank_score": 58.2753,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 9,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 53.1253,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "convertible",
+              "credit_issuer",
+              "credit_top3",
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、credit_top3、top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": 5.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": 25.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.01,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": 45.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.01,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 25.0,
+              "known_lb": 13.86,
+              "upper_bound": 13.86,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 90.0,
+              "known_lb": 51.76,
+              "upper_bound": 89.36,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 53.1253,
+            "evidence_quality": "limited",
+            "report_evidence": {
+              "announcement_id": "AN202610271830979076",
+              "publish_date": "2026-10-27",
+              "bond_total_pct": 97.43,
+              "non_rate_upper_pct": 0.01,
+              "convertible_pct": 0.0,
+              "convertible_disclosed": true
+            }
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 53.1253,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 11,
+          "state": "formal"
+        },
+        {
+          "fcode": "006934",
+          "name": "平安3-5年期政策性金融债债券A",
+          "style_code": "bond_rate",
+          "style_label": "利率债",
+          "family_id": "平安基金::平安3-5年期政策性金融债债券",
+          "company_name": "平安基金",
+          "ret_1y_pct": 2.8879087370377476,
+          "annual_1y": 0.028899150669411844,
+          "annual_1y_pct": 2.8899,
+          "mdd_1y": 0.0035717474774532576,
+          "ret_1w_pct": 0.1083228019498339,
+          "ret_1m_pct": 0.3161118325505363,
+          "ret_3m_pct": 0.7488586077786019,
+          "ret_6m_pct": 1.1579633395375044,
+          "sharpe_1y": 2.08774957385875,
+          "sortino_1y": 7.867326052489534,
+          "calmar_1y": 8.091039708668777,
+          "cost_1y_pct": 0.43,
+          "purchase_fee_pct": 0.03,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 40.34,
+          "share_scale_billion": 35.92,
+          "manager_tenure_min_days": 652,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 63.2711,
+          "formal_score": 58.8145,
+          "rank_score": 57.3941,
+          "risk_status": "watch",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（top1、top10）",
+          "risk_summary": {
+            "status": "watch",
+            "blocked": false,
+            "watch": true,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [
+              "2020_h1"
+            ],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 56.8171,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 60.0,
+              "known_lb": 19.74,
+              "upper_bound": 19.74,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 120.0,
+              "known_lb": 70.01,
+              "upper_bound": 113.81,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 56.8171,
+            "evidence_quality": "limited",
+            "report_evidence": null
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 56.8171,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 12,
+          "state": "formal"
+        }
+      ],
+      "near_miss_sample": [
+        {
+          "fcode": "006848",
+          "name": "博时中债5-10农发行A",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "019461",
+          "name": "摩根瑞锦纯债债券C",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "006917",
+          "name": "上银慧祥利债券C",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "006177",
+          "name": "中信保诚稳达A",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "006178",
+          "name": "中信保诚稳达C",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "006172",
+          "name": "万家鑫悦纯债A",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "004001",
+          "name": "宏利恒利债券A",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "019881",
+          "name": "中信保诚稳达E",
+          "reason_code": "composite",
+          "reason_text": "综合分未达门槛",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        }
+      ],
+      "pending_sample": [
+        {
+          "fcode": "016210",
+          "name": "摩根瑞享纯债债券A",
+          "unknown_constraints": [
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 21.4473
+        },
+        {
+          "fcode": "006762",
+          "name": "国泰聚享纯债债券A",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 30.1739
+        },
+        {
+          "fcode": "016211",
+          "name": "摩根瑞享纯债债券C",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 21.4473
+        },
+        {
+          "fcode": "003566",
+          "name": "博时臻选纯债债券A",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3",
+            "top10"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 62.7377
+        },
+        {
+          "fcode": "006055",
+          "name": "鹏扬淳合债券A",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 41.9646
+        },
+        {
+          "fcode": "020319",
+          "name": "鹏扬淳合债券D",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 41.9646
+        },
+        {
+          "fcode": "003452",
+          "name": "招商招盛纯债A",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 13.1589
+        },
+        {
+          "fcode": "020082",
+          "name": "易方达信用债债券D",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 13.6338
+        }
+      ]
+    },
+    "layers_bond_enhanced": {
+      "board": "bond_enhanced",
+      "board_label": "增强债榜",
+      "generation": 115,
+      "run_id": "20261220T180447-screen-00a2a5",
+      "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+      "nav_as_of": "2026-12-18",
+      "metric_as_of": "2026-12-18",
+      "cap": 50,
+      "quota_mode": "independent",
+      "counts": {
+        "formal": 2,
+        "qualified": 2,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 0,
+        "holdings_pending": 16,
+        "holdings_violation": 0,
+        "near_miss": 49,
+        "research_candidates": 18
+      },
+      "funnel": {
+        "universe": 2921,
+        "base_failed": 2027,
+        "base_layers": {
+          "L1": 816,
+          "L2": 200,
+          "L3": 261,
+          "L4": 1,
+          "L5": 703,
+          "L5.5": 46
+        },
+        "admission_reached": 894,
+        "admission_failed": 868,
+        "admission_passed": 26,
+        "dynamic_failed": 0,
+        "manager_blocked": 8,
+        "holdings_pending": 16,
+        "risk_blocked": 0,
+        "holdings_violation": 0,
+        "risk_blocked_other": 0,
+        "qualified": 2,
+        "formal": 2,
+        "stage_counts": {
+          "L1": 816,
+          "L2": 200,
+          "L3": 261,
+          "L4": 1,
+          "L5": 703,
+          "L5.5": 46,
+          "L6E": 868,
+          "L8": 8,
+          "L8H": 16,
+          "L9": 2
+        }
+      },
+      "dedupe_excluded": [],
+      "formal": [
+        {
+          "fcode": "010803",
+          "name": "天弘庆享债券A",
+          "style_code": "bond_secondary_enhanced",
+          "style_label": "二级债基（增强）",
+          "family_id": "天弘基金::天弘庆享债券",
+          "company_name": "天弘基金",
+          "ret_1y_pct": 3.2328411059043605,
+          "annual_1y": 0.03235090817556174,
+          "annual_1y_pct": 3.2351,
+          "mdd_1y": 0.0034777424483305452,
+          "ret_1w_pct": -0.01976284584981336,
+          "ret_1m_pct": 0.45394058284267125,
+          "ret_3m_pct": 0.990906409525727,
+          "ret_6m_pct": 1.73260222873024,
+          "sharpe_1y": 2.0165641966332326,
+          "sortino_1y": 6.590907229000849,
+          "calmar_1y": 9.30227256796761,
+          "cost_1y_pct": 0.46,
+          "purchase_fee_pct": 0.06,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 17.12,
+          "share_scale_billion": 16.94,
+          "manager_tenure_min_days": 797,
+          "purchase_status": "限大额",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "限大额",
+          "composite": 86.0319,
+          "formal_score": 89.4251,
+          "rank_score": 87.4029,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 8,
+            "holdings_scope": "top5",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 48.2726,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "convertible",
+              "credit_issuer",
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": 40.0,
+              "known_lb": 0.0,
+              "upper_bound": 0.0,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": 35.0,
+              "known_lb": 0.0,
+              "upper_bound": 10.02,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 35.0,
+              "known_lb": 12.26,
+              "upper_bound": 12.26,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 95.0,
+              "known_lb": 45.41,
+              "upper_bound": 75.36,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "top5",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "top5",
+            "coverage_pct": 48.2726,
+            "evidence_quality": "limited",
+            "report_evidence": {
+              "announcement_id": "AN202610271830983978",
+              "publish_date": "2026-10-27",
+              "bond_total_pct": 94.07,
+              "non_rate_upper_pct": 10.02,
+              "convertible_pct": 0.0,
+              "convertible_disclosed": true
+            }
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 48.2726,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 1,
+          "state": "formal"
+        },
+        {
+          "fcode": "003167",
+          "name": "前海开源鼎瑞债券A",
+          "style_code": "bond_secondary_enhanced",
+          "style_label": "二级债基（增强）",
+          "family_id": "前海开源基金::前海开源鼎瑞债券",
+          "company_name": "前海开源基金",
+          "ret_1y_pct": 2.702958132501898,
+          "annual_1y": 0.027048342888805532,
+          "annual_1y_pct": 2.7048,
+          "mdd_1y": 0.005882893648313514,
+          "ret_1w_pct": -0.055182562310274186,
+          "ret_1m_pct": 0.23983027395995116,
+          "ret_3m_pct": 0.3972653362897649,
+          "ret_6m_pct": 0.9662733438632554,
+          "sharpe_1y": 1.4439703539435431,
+          "sortino_1y": 5.735488573156401,
+          "calmar_1y": 4.5977956607391075,
+          "cost_1y_pct": 0.48,
+          "purchase_fee_pct": 0.08,
+          "recurring_fee_pct": 0.4,
+          "metric_end_date": "2026-12-18",
+          "metric_state": "publication_snapshot",
+          "asset_scale_billion": 10.2,
+          "share_scale_billion": 9.34,
+          "manager_tenure_min_days": 598,
+          "purchase_status": "开放申购",
+          "buyable_state": "confirmed_yes",
+          "buyable_label": "可申购",
+          "composite": 79.8919,
+          "formal_score": 86.6748,
+          "rank_score": 81.4435,
+          "risk_status": "ok",
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_summary": {
+            "status": "ok",
+            "blocked": false,
+            "watch": false,
+            "unknown": false,
+            "blocked_flags": [],
+            "watch_flags": [],
+            "unknown_flags": [],
+            "n_flags": 10,
+            "holdings_scope": "partial_deep",
+            "holdings_basis": "lower_bound",
+            "certified_absence": false,
+            "holdings_coverage_pct": 63.1616,
+            "holdings_identity_state": "resolved",
+            "holdings_evidence_quality": "limited",
+            "holdings_eligible": true,
+            "holdings_constraint_state": "holdings_limited",
+            "holdings_unknown_constraints": [],
+            "holdings_violated_constraints": [],
+            "holdings_limited_constraints": [
+              "convertible",
+              "credit_issuer",
+              "top1",
+              "top10"
+            ],
+            "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）"
+          },
+          "holdings_constraints": [
+            {
+              "name": "convertible",
+              "limit": 40.0,
+              "known_lb": 4.04,
+              "upper_bound": 4.04,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "partial_deep",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_issuer",
+              "limit": 35.0,
+              "known_lb": 0.0,
+              "upper_bound": 7.23,
+              "verdict": "limited_pass",
+              "reason": "report_allocation_bound_satisfied",
+              "evidence_source": "fund_report_evidence",
+              "report_period": null,
+              "report_publish_date": "2026-10-27",
+              "scope": "partial_deep",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "credit_top3",
+              "limit": null,
+              "known_lb": null,
+              "upper_bound": null,
+              "verdict": "not_applicable",
+              "reason": "not_applicable_for_style",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "partial_deep",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top1",
+              "limit": 35.0,
+              "known_lb": 19.68,
+              "upper_bound": 19.68,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "partial_deep",
+              "basis": "holdings_partial"
+            },
+            {
+              "name": "top10",
+              "limit": 95.0,
+              "known_lb": 61.86,
+              "upper_bound": 87.61,
+              "verdict": "limited_pass",
+              "reason": "limited_disclosure_bound_satisfied",
+              "evidence_source": null,
+              "report_period": null,
+              "report_publish_date": null,
+              "scope": "partial_deep",
+              "basis": "holdings_partial"
+            }
+          ],
+          "constraint_evidence": {
+            "report_period": "2026Q3",
+            "scope": "partial_deep",
+            "coverage_pct": 63.1616,
+            "evidence_quality": "limited",
+            "report_evidence": {
+              "announcement_id": "AN202610271830982375",
+              "publish_date": "2026-10-27",
+              "bond_total_pct": 99.95,
+              "non_rate_upper_pct": 7.23,
+              "convertible_pct": 4.04,
+              "convertible_disclosed": true
+            }
+          },
+          "reason_codes": [],
+          "failed_checks": [],
+          "report_period": "2026Q3",
+          "scope": "partial_deep",
+          "coverage_pct": 63.1616,
+          "representative_fcode": null,
+          "representative_name": null,
+          "representative_rank": null,
+          "company_representatives": null,
+          "rank": 2,
+          "state": "formal"
+        }
+      ],
+      "near_miss_sample": [
+        {
+          "fcode": "015909",
+          "name": "方正富邦鸿远债券C",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 4 项（要求 5 项）",
+          "strict_passed": 4,
+          "strict_required": 5,
+          "strict_total": 7
+        },
+        {
+          "fcode": "016719",
+          "name": "富国稳健双盈债券发起式A",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 4 项（要求 5 项）",
+          "strict_passed": 4,
+          "strict_required": 5,
+          "strict_total": 7
+        },
+        {
+          "fcode": "016720",
+          "name": "富国稳健双盈债券发起式C",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 4 项（要求 5 项）",
+          "strict_passed": 4,
+          "strict_required": 5,
+          "strict_total": 7
+        },
+        {
+          "fcode": "006839",
+          "name": "安信聚利增强债券A",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 3 项（要求 5 项）",
+          "strict_passed": 3,
+          "strict_required": 5,
+          "strict_total": 7
+        },
+        {
+          "fcode": "006840",
+          "name": "安信聚利增强债券C",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 3 项（要求 5 项）",
+          "strict_passed": 3,
+          "strict_required": 5,
+          "strict_total": 7
+        },
+        {
+          "fcode": "004655",
+          "name": "汇添富鑫汇债券A",
+          "reason_code": "fee",
+          "reason_text": "持有成本超过上限",
+          "strict_passed": null,
+          "strict_required": null,
+          "strict_total": null
+        },
+        {
+          "fcode": "010927",
+          "name": "大成元吉增利债券A",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 3 项（要求 5 项）",
+          "strict_passed": 3,
+          "strict_required": 5,
+          "strict_total": 7
+        },
+        {
+          "fcode": "675121",
+          "name": "西部利得汇逸债券A",
+          "reason_code": "strict_overlay",
+          "reason_text": "严格七项仅通过 3 项（要求 5 项）",
+          "strict_passed": 3,
+          "strict_required": 5,
+          "strict_total": 7
+        }
+      ],
+      "pending_sample": [
+        {
+          "fcode": "519162",
+          "name": "新华增怡债券A",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top10",
+          "coverage_pct": 16.0152
+        },
+        {
+          "fcode": "006207",
+          "name": "泰康裕泰债券A",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 29.2765
+        },
+        {
+          "fcode": "006208",
+          "name": "泰康裕泰债券C",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 29.2765
+        },
+        {
+          "fcode": "005138",
+          "name": "前海开源弘丰债券A",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 15.8331
+        },
+        {
+          "fcode": "005139",
+          "name": "前海开源弘丰债券C",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 15.8331
+        },
+        {
+          "fcode": "015500",
+          "name": "山证资管裕辰债券发起式",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 25.8319
+        },
+        {
+          "fcode": "020002",
+          "name": "国泰金龙债券A",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "partial_deep",
+          "coverage_pct": 18.5446
+        },
+        {
+          "fcode": "020012",
+          "name": "国泰金龙债券C",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "partial_deep",
+          "coverage_pct": 18.5446
+        }
+      ]
+    },
+    "review": {
+      "run_id": "20261220T180447-screen-00a2a5",
+      "as_of": "2026-12-18",
+      "source": "frozen",
+      "basis": "frozen_decision",
+      "count": 107,
+      "total": 107,
+      "prefix_rows_scanned": 1667,
+      "prefix_outside_final": 1560,
+      "layer8h_prefix_not_pending": 1,
+      "note": "持仓待核：证据不足以证明每条适用硬门满足；不占正式榜位、不参与正式排名，但保留研究价值。 本列表为筛选时冻结结论；当前补证/重算须另看，不覆盖历史。",
+      "items_sample": [
+        {
+          "fcode": "000015",
+          "name": "华夏纯债债券A",
+          "layer_reached": "L8H",
+          "state": "holdings_unknown",
+          "unknown_constraints": [
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 21.4402
+        },
+        {
+          "fcode": "000033",
+          "name": "易方达信用债债券C",
+          "layer_reached": "L8H",
+          "state": "holdings_unknown",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 13.6338
+        },
+        {
+          "fcode": "000147",
+          "name": "易方达高等级信用债债券A",
+          "layer_reached": "L8H",
+          "state": "holdings_unknown",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 15.2636
+        },
+        {
+          "fcode": "000148",
+          "name": "易方达高等级信用债债券C",
+          "layer_reached": "L8H",
+          "state": "holdings_unknown",
+          "unknown_constraints": [
+            "convertible",
+            "credit_issuer",
+            "credit_top3"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 15.2636
+        },
+        {
+          "fcode": "000186",
+          "name": "华泰柏瑞季季红债券A",
+          "layer_reached": "L8H",
+          "state": "holdings_unknown",
+          "unknown_constraints": [
+            "credit_issuer"
+          ],
+          "report_period": "2026Q3",
+          "scope": "top5",
+          "coverage_pct": 17.3626
+        }
+      ]
+    },
+    "changes_bond_stable": {
+      "board": "bond_stable",
+      "counts": {
+        "formal": 12,
+        "stable": 12,
+        "enhanced": 0,
+        "entered": 1,
+        "returned": 2,
+        "held": 9,
+        "exited": 0,
+        "passed_hidden": 4,
+        "l9_passed": 16
+      },
+      "passed_hidden": [
+        {
+          "fcode": "003040",
+          "board": "bond_stable",
+          "name": "广发集富纯债C",
+          "layer_reached": "L9",
+          "reason_code": "family_rep_lost",
+          "reason_text": "通过筛选，受同家族代表份额规则限制"
+        },
+        {
+          "fcode": "008783",
+          "board": "bond_stable",
+          "name": "南方乐元中短利率债A",
+          "layer_reached": "L9",
+          "reason_code": "company_cap",
+          "reason_text": "通过筛选，受基金公司展示数量上限限制"
+        },
+        {
+          "fcode": "018137",
+          "board": "bond_stable",
+          "name": "景顺长城中债0-3年政策性金融债指数A",
+          "layer_reached": "L9",
+          "reason_code": "family_rep_lost",
+          "reason_text": "通过筛选，受同家族代表份额规则限制"
+        },
+        {
+          "fcode": "019369",
+          "board": "bond_stable",
+          "name": "银华安丰中短期政策性金融债债券D",
+          "layer_reached": "L9",
+          "reason_code": "family_rep_lost",
+          "reason_text": "通过筛选，受同家族代表份额规则限制"
+        }
+      ],
+      "changes": [
+        {
+          "fcode": "472007",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 1
+        },
+        {
+          "fcode": "009615",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 2
+        },
+        {
+          "fcode": "008875",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 3
+        },
+        {
+          "fcode": "003039",
+          "change": "returned",
+          "board": "bond_stable",
+          "rank": 4
+        },
+        {
+          "fcode": "020060",
+          "change": "returned",
+          "board": "bond_stable",
+          "rank": 5
+        },
+        {
+          "fcode": "009593",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 6
+        },
+        {
+          "fcode": "018138",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 7
+        },
+        {
+          "fcode": "008761",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 8
+        },
+        {
+          "fcode": "011880",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 9
+        },
+        {
+          "fcode": "006645",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 10
+        },
+        {
+          "fcode": "009219",
+          "change": "entered",
+          "board": "bond_stable",
+          "rank": 11
+        },
+        {
+          "fcode": "006934",
+          "change": "held",
+          "board": "bond_stable",
+          "rank": 12
+        }
+      ]
+    },
+    "changes_bond_enhanced": {
+      "board": "bond_enhanced",
+      "counts": {
+        "formal": 2,
+        "stable": 0,
+        "enhanced": 2,
+        "entered": 0,
+        "returned": 0,
+        "held": 2,
+        "exited": 0,
+        "passed_hidden": 0,
+        "l9_passed": 2
+      },
+      "passed_hidden": [],
+      "changes": [
+        {
+          "fcode": "010803",
+          "change": "held",
+          "board": "bond_enhanced",
+          "rank": 1
+        },
+        {
+          "fcode": "003167",
+          "change": "held",
+          "board": "bond_enhanced",
+          "rank": 2
+        }
+      ]
+    },
+    "quotes": {
+      "008146": {
+        "nav_return_pct": null,
+        "nav_return_evidence": "invalid",
+        "nav_return_end_date": null
+      },
+      "021569": {
+        "nav_return_pct": null,
+        "nav_return_evidence": "invalid",
+        "nav_return_end_date": null
+      },
+      "000032": {
+        "nav_return_pct": 3.8407042564058136,
+        "nav_return_evidence": "partial",
+        "nav_return_end_date": "2026-12-18"
+      },
+      "003167": {
+        "nav_return_pct": 2.702958132501898,
+        "nav_return_evidence": "confirmed",
+        "nav_return_end_date": "2026-12-18"
+      },
+      "009615": {
+        "nav_return_pct": 3.2572882559425143,
+        "nav_return_evidence": "confirmed",
+        "nav_return_end_date": "2026-12-18"
+      }
+    }
+  },
+  "db": {
+    "run": {
+      "run_id": "20261220T180447-screen-00a2a5",
+      "batch_id": "daily-2026-12-18-v12.1",
+      "business_date": "2026-12-18",
+      "nav_as_of": "2026-12-18",
+      "metric_as_of": "2026-12-18",
+      "created_at": "2026-12-20T18:05:08+08:00",
+      "formal_count": 18,
+      "published_count": 14,
+      "board_trim_json": "{\"family_rep_lost\": {\"n\": 3, \"boards\": {\"bond_stable\": 3}, \"examples\": [\"003040\", \"018137\", \"019369\"], \"items\": [{\"board\": \"bond_stable\", \"fcode\": \"003040\", \"reason\": \"family_rep_lost\", \"family_id\": \"广发基金::广发集富纯债\", \"company\": null, \"style\": null}, {\"board\": \"bond_stable\", \"fcode\": \"018137\", \"reason\": \"family_rep_lost\", \"family_id\": \"景顺长城基金::景顺长城中债0-3年政策性金融债指数\", \"company\": null, \"style\": null}, {\"board\": \"bond_stable\", \"fcode\": \"019369\", \"reason\": \"family_rep_lost\", \"family_id\": \"银华基金::银华安丰中短期政策性金融债债券\", \"company\": null, \"style\": null}]}, \"company_cap\": {\"n\": 1, \"boards\": {\"bond_stable\": 1}, \"examples\": [\"008783\"], \"items\": [{\"board\": \"bond_stable\", \"fcode\": \"008783\", \"reason\": \"company_cap\", \"family_id\": null, \"company\": \"南方基金\", \"style\": null}]}}"
+    },
+    "context": {
+      "run_id": "20261220T180439-rescreen-25305a",
+      "context_id": "2b40f9a63e4a86db3aa675fba09299f9",
+      "business_date": "2026-12-18",
+      "screen_run_id": "20261220T180447-screen-00a2a5",
+      "created_at": "2026-12-20T18:04:47+08:00"
+    },
+    "old_new_changes": [
+      [
+        "003039",
+        "L8H",
+        "L9",
+        0,
+        1
+      ],
+      [
+        "003040",
+        "L8H",
+        "L9",
+        0,
+        1
+      ],
+      [
+        "009219",
+        "L8H",
+        "L9",
+        0,
+        1
+      ],
+      [
+        "020060",
+        "L8H",
+        "L9",
+        0,
+        1
+      ]
+    ],
+    "report_evidence": [
+      {
+        "fcode": "003039",
+        "report_period": "2026Q3",
+        "source": "official_report_pdf",
+        "announcement_id": "AN202610271830977323",
+        "publish_date": "2026-10-27",
+        "complete": 1,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": 86.61,
+        "non_rate_upper_pct": 0.01
+      },
+      {
+        "fcode": "003040",
+        "report_period": "2026Q3",
+        "source": "official_report_pdf",
+        "announcement_id": "AN202610271830977323",
+        "publish_date": "2026-10-27",
+        "complete": 1,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": 86.61,
+        "non_rate_upper_pct": 0.01
+      },
+      {
+        "fcode": "009219",
+        "report_period": "2026Q3",
+        "source": "official_report_pdf",
+        "announcement_id": "AN202610271830979076",
+        "publish_date": "2026-10-27",
+        "complete": 1,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": 95.65,
+        "non_rate_upper_pct": 0.01
+      },
+      {
+        "fcode": "014712",
+        "report_period": "2026Q3",
+        "source": "em_fund_announcement",
+        "announcement_id": "AN202610261830907054",
+        "publish_date": "2026-10-26",
+        "complete": 1,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": 10.94,
+        "non_rate_upper_pct": 110.66
+      },
+      {
+        "fcode": "015500",
+        "report_period": "2026Q3",
+        "source": "em_fund_announcement",
+        "announcement_id": "AN202610261830920902",
+        "publish_date": "2026-10-26",
+        "complete": 0,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": null,
+        "non_rate_upper_pct": null
+      },
+      {
+        "fcode": "020060",
+        "report_period": "2026Q3",
+        "source": "official_report_pdf",
+        "announcement_id": "AN202610261830906084",
+        "publish_date": "2026-10-26",
+        "complete": 1,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": 42.23,
+        "non_rate_upper_pct": 0.0
+      },
+      {
+        "fcode": "206015",
+        "report_period": "2026Q3",
+        "source": "em_fund_announcement",
+        "announcement_id": "AN202610261830902583",
+        "publish_date": "2026-10-26",
+        "complete": 0,
+        "parser_version": "report-evidence-2026.12.2",
+        "policy_financial_pct": null,
+        "non_rate_upper_pct": null
+      }
+    ],
+    "publications": [
+      {
+        "generation": 115,
+        "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+        "run_id": "20261220T180447-screen-00a2a5",
+        "nav_as_of": "2026-12-18",
+        "status": "committed",
+        "created_at": "2026-12-20T18:06:38+08:00"
+      },
+      {
+        "generation": 114,
+        "publication_id": "02ee93f81c644b20b1803f9f681727cc",
+        "run_id": "20261220T115740-screen-dd3f5c",
+        "nav_as_of": "2026-12-18",
+        "status": "committed",
+        "created_at": "2026-12-20T11:59:25+08:00"
+      },
+      {
+        "generation": 113,
+        "publication_id": "3e9223de2a7f4d5f991899e2ce8b2635",
+        "run_id": "20261218T225848-screen-50b1ab",
+        "nav_as_of": "2026-12-18",
+        "status": "committed",
+        "created_at": "2026-12-18T22:59:48+08:00"
+      }
+    ]
+  },
+  "backups": [
+    "20261220T111203-periodic",
+    "20261220T163758-pre-1.8.5"
+  ],
+  "backup_facts": {
+    "name": "20261220T163758-pre-1.8.5",
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "total_bytes": 12440091785,
+    "elapsed_s": 2491.1,
+    "created_at": "2026-12-20T17:19:29+08:00",
+    "consistency": {
+      "publication_during_backup": false,
+      "reports_vs_db": true,
+      "reports_empty": false
+    },
+    "db": {
+      "generation": 114,
+      "schema_version": "0083_purchase_fee_snapshot.sql",
+      "quick_check": "ok",
+      "published_nav_as_of": "2026-12-18",
+      "published_metric_as_of": "2026-12-18"
+    },
+    "reports": {
+      "generation": 114,
+      "file_count": 13289
+    }
+  },
+  "restore_drill": {
+    "backup": "20261220T163758-pre-1.8.5",
+    "windows_host_restore_ok": false,
+    "windows_host_problem": "reports_restore_failed: OSError [Errno 22] Invalid argument (report run filenames contain +08:00 colons); reports_file_count_mismatch 13289 vs 92",
+    "db_copy_s": 68.3,
+    "db_restored_generation": 114,
+    "raw_files": 7531,
+    "raw_bytes": 212349086,
+    "linux_reports_extracted": 13289,
+    "isolated_api_port": 8092,
+    "isolated_api_image": "fundana:1.8.5",
+    "isolated_health": "ok/1.8.5/100 tables",
+    "isolated_publication": "Gen114 02ee93f8...",
+    "isolated_stable_counts": {
+      "formal": 9,
+      "pending": 95,
+      "violation": 2
+    },
+    "isolated_enhanced_counts": {
+      "formal": 2,
+      "pending": 16
+    },
+    "isolated_review_total": 111,
+    "isolated_daily_report": "manual-2026-12-20T11:59:33+08:00#r3",
+    "startable": true,
+    "note": "DB/raw/state restored by host backup.restore; reports extracted inside Linux container because Windows cannot create colon filenames; isolated container started and read-only checks passed."
+  }
+}

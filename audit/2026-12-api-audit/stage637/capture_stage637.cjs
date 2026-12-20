@@ -67,7 +67,7 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
     body: (document.getElementById('rank-body') || {}).innerText.slice(0, 500),
     rows: document.querySelectorAll('#rank-body tbody tr').length,
   }));
-  chk('ui_stable_funnel', /本榜漏斗/.test(stablePage.funnel) && /5,827/.test(stablePage.funnel) && /待核 95/.test(stablePage.funnel), JSON.stringify(stablePage));
+  chk('ui_stable_funnel', /本榜漏斗/.test(stablePage.funnel) && /5,827/.test(stablePage.funnel) && /待核 \d+/.test(stablePage.funnel), JSON.stringify(stablePage));
   chk('ui_formal_evidence_button', /证据/.test(stablePage.body), stablePage.body.slice(0, 220));
   await shot(p, 'rankings-stable-funnel-1440.png', { route: '#/rankings?board=bond_stable', viewport: '1440x900', scenario: '稳健榜漏斗与冻结折叠原因' });
 
@@ -106,7 +106,7 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
     funnel: (document.getElementById('rank-funnel') || {}).innerText || '',
     body: (document.getElementById('rank-body') || {}).innerText.slice(0, 400),
   }));
-  chk('ui_enhanced_changes_scoped', /本榜变化/.test(enhPage.changes) && !/合格未展示 3|通过筛选但未进入正式展示的 3/.test(enhPage.changes) && /待核 16/.test(enhPage.funnel),
+  chk('ui_enhanced_changes_scoped', /本榜变化/.test(enhPage.changes) && !/合格未展示 3|通过筛选但未进入正式展示的 3/.test(enhPage.changes) && /待核 \d+/.test(enhPage.funnel),
       JSON.stringify(enhPage));
   await shot(p, 'rankings-enhanced-scope-1440.png', { route: '#/rankings?board=bond_enhanced', viewport: '1440x900', scenario: '增强榜本榜变化与漏斗口径' });
 

@@ -1,0 +1,13 @@
+# Stage 6.37 闭环矩阵
+
+| 编号 | 发现/目标 | 代码实现 | 验证证据 | 生产生效 | 状态 |
+|---|---|---|---|---|---|
+| FROZEN-01 | `/review/holdings` 把 L2/L3 早期淘汰与已证超限混进待核，并用当前数据重算历史结论 | `screen/holdings_review.py` 默认读冻结 `risk_json`，只返回最终 L8H/`holdings_unknown`；`source=current` 才重算并标 `current_recomputed`；API/CLI 默认 `source=frozen` | `test_stage637.py`；生产 Gen115 返回 107 条、全部 L8H/unknown；前缀 1,667、最终外 1,560；Gen114 基线返回 111 | 1.8.5 生产生效 | **CLOSED（生产生效）** |
+| FUNNEL-02 | 双榜漏斗缺少全量/基础门/折叠解释，家族/公司折叠只显示笼统原因 | `api/board_layers.py` 返回 `universe/base_failed/admission_reached/admission_passed/dynamic_failed/manager_blocked/holdings_pending/holdings_violation/qualified/formal`；折叠显示代表份额与公司占位；`screen/engine.py` 保存 `board_trim_json.items` 全量明细 | 生产 Gen115 稳健 5,827→2,195→161→16→12、折叠 4；增强 2,921→894→26→2→2、折叠 0；`capture_stage637.cjs` 17/17 | 1.8.5 生产生效 | **CLOSED（生产生效）** |
+| CHANGES-03 | 增强榜下方误显示稳健榜「合格未展示 3 只」 | `api/changes.py` 增加 `board` 过滤，`server.py` 接收 `board` 参数；前端 `loadRankingChanges` 按当前正式榜请求并改标题「本榜变化」 | `test_stage637.py::ChangesBoardScopeStage637Test`；生产 `/rankings/changes?board=bond_enhanced` `passed_hidden=0`，稳健 4 条均为 `bond_stable` | 1.8.5 生产生效 | **CLOSED（生产生效）** |
+| EVID-04 | 榜单行不能直接查看冻结门槛/持仓上下界与报告证据 | `decision.view` 返回 `holdings_eligibility/risk_summary`；`web/app.js` 增加「筛选时证据」弹窗、待核约束上下界与缺项筛选；`styles.css` 修复窄屏下拉溢出 | 生产 17/17 checks；证据弹窗含门槛快照与持仓证据；390px 待核页无横向溢出 | 1.8.5 生产生效 | **CLOSED（生产生效）** |
+| PARSER-05 | 定期报告中文词内空格导致「政策 性金融债」漏读；缺行仍 `complete=1`；模板新增地方政府债未扣减 | `report_evidence.py` 标签按字符允许 `\s*`；`_REQUIRED_ALL` 含政策性金融债；新增地方政府债并计入非利率上界扣减；`PARSER_VERSION=report-evidence-2026.12.2` | `test_stage637.py`；014712 生产修复后政策性金融债 10.94%、非利率上界 110.66%、complete=1；020060 地方政府债 46.40%、非利率上界 0.0 | 1.8.5 生产生效 | **CLOSED（生产生效）** |
+| DATA-06 | 稳健/增强正式榜过少；009219、003039/003040、020060 有官方原文却停在 L8H | 通过官方/公开 PDF 原文哈希补入 `fund_report_evidence`（`source=official_report_pdf`），同批次同上下文受控重筛（不 `--force`、不降门禁） | 仅 4 只 L8H→L9；稳健正式 9→12（003039、020060、009219），003040 家族折叠；增强 2→2；原 9 只全部保留；`verify --db` 170 文件通过 | Gen115 生产生效 | **CLOSED（生产生效）** |
+| BACKUP-07 | 生产数据写入前缺少当前基线完整恢复点与隔离启动验证 | `backup --include-raw --label pre-1.8.5` 生成 PROTECTED 包并登记；主机恢复 DB/raw/state + Linux 卷解包 reports；隔离 8092 启动 1.8.5 | 新包 valid/protected/raw 12,440,091,785 字节、Gen114、quick_check ok；隔离核对 Gen114 9/2、待核 111、日报 r3 | 2026-12-20 17:19 完成 | **CLOSED（启动演练）；OPEN（Windows reports 冒号文件名）** |
+| REL-08 | 版本、镜像、CI、tag、Release 与交付 | `fundana:1.8.5`、`ab7fa28`、tag `v1.8.5`、Release、`audit/deliverables/stage637/` | 本地 2,256 OK；镜像 2,229 OK；CI `50604510822` success；17/17 UI；`verify --db` ok | 生产生效 | **CLOSED** |
+| OPEN-09 | 2027 日历、自然 3/3、压力事件复投、严格 PIT、独立源、策略样本外、EM 公告正文出口、Q1/Q2 raw_missing | 未降门禁、未伪造证据 | 日历缺 2027；自然 0/3；策略 `RESEARCH_ONLY`；待核 91/16；EM 正文 `RemoteDisconnected` | 保持待办/阻断 | **OPEN / DEFERRED** |

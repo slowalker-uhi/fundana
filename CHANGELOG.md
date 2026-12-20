@@ -18,7 +18,12 @@ Stage 6.37：冻结持仓待核口径、双榜漏斗与分榜变化、榜单行�
 - **定期报告解析**：`report_evidence.parse_allocation` 容忍中文词内空格/换行（修复「政策 性金融债」漏读），支持报告模板单列的「地方政府债」并从非利率上界扣减；缺失政策性金融债行不再标 `complete=1`。`PARSER_VERSION=report-evidence-2026.12.2`。
 
 ### 验证
-- PENDING：本地/镜像全量、生产验收、CI、发布与交付见 `audit/deliverables/stage637/`。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,256 tests OK（skipped=13，324.166s）**；最终候选镜像 `fundana:1.8.5`（image `sha256:10bef62bed54371504574be01d76d01731fa28d27dbb39dbc197ce74c8a98045`，GIT_SHA `ab7fa28`）内全量 → **2,229 tests OK（skipped=13，274.475s）**；`tests/test_stage637.py` 5 项。
+- 生产验收（Gen115，8091）：**17/17 checks**、5 张 1440/390 截图、0 pageerror；稳健 12 / 增强 2、持仓待核 91/16（冻结复核 107）、折叠 4/0、变化中心增强榜 `合格未展示 0`、待核约束上下界与证据弹窗可用；`verify --db` 通过（170 文件，`ok=true`）。
+- 证据补录：`009219`/`003039`/`003040`/`020060` 四只 PDF 原文哈希落库（`official_report_pdf`），重筛仅 4 只 L8H→L9、稳健正式 +3（003039、020060、009219），003040 同家族折叠；增强不变。014712 断行修复后 `complete=1`（政策性金融债 10.94%、非利率上界 110.66%）仍待核。
+- 备份/恢复：`backups/20261220T163758-pre-1.8.5`（valid、PROTECTED、含 raw、12,440,091,785 字节、Gen114）已登记；主机恢复 DB/raw/state + Linux 卷解包 reports，隔离 8092 启动 1.8.5 核对 Gen114 9/2、待核 111、日报 r3 通过；Windows 主机直接解 reports 因 `+08:00` 冒号文件名失败，跨平台恢复脚本仍待修。
+- CI：部署提交 `ab7fa28` 的 run `50604510822` success，artifact `browser-artifacts` 667,623 字节 digest `sha256:817ebac1…`；tag `v1.8.5` 指向 `ab7fa28`，Release 已创建；详见 `audit/deliverables/stage637/`。
+- 未完成：2027 官方交易日历、自然调度 3/3、压力事件复投、严格 PIT、独立供应商可比、持仓待核 91/16、策略 IC/DSR、更早季度巡检与 Q1/Q2 raw_missing 10、Windows 主机 `backup.restore` reports 冒号文件名。
 
 ## [1.8.4] - 2026-12-20
 

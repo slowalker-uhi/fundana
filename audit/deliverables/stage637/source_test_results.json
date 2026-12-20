@@ -1,0 +1,91 @@
+{
+  "stage": "6.37",
+  "version": "1.8.5",
+  "deployment_commit": "ab7fa28308198e83618c73e78e2cceb14db8bea1",
+  "image": "fundana:1.8.5",
+  "image_sha256": "sha256:10bef62bed54371504574be01d76d01731fa28d27dbb39dbc197ce74c8a98045",
+  "local_full": {
+    "command": "python -m unittest discover -s tests -t .",
+    "tests": 2256,
+    "skipped": 13,
+    "seconds": 324.166,
+    "ok": true,
+    "note": "提交前工作树全量；最终镜像内全量为最终代码基线"
+  },
+  "image_full": {
+    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.5 -B -X utf8 -m unittest discover -s tests -t .",
+    "tests": 2229,
+    "skipped": 13,
+    "seconds": 274.475,
+    "ok": true
+  },
+  "stage637_tests": {
+    "file": "tests/test_stage637.py",
+    "tests": 5,
+    "ok": true,
+    "cases": [
+      "report_evidence: 中文断行 + 地方政府债",
+      "report_evidence: 缺失政策性金融债不置零且 complete=false",
+      "holdings_review: 冻结口径只返回最终 L8H unknown，前缀计数分开",
+      "changes: 增强榜范围过滤",
+      "changes: 稳健榜范围保留退出并过滤他榜隐藏"
+    ]
+  },
+  "targeted_regression": {
+    "tests": 20,
+    "ok": true,
+    "modules": ["tests.test_stage637", "tests.test_release_version", "tests.test_stage632", "tests.test_stage622_holdings_review"]
+  },
+  "production_verify_db": {
+    "generation": 115,
+    "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+    "files_checked": 170,
+    "ok": true,
+    "gate": "warning",
+    "problems": []
+  },
+  "ui_acceptance": {
+    "script": "audit/2026-12-api-audit/stage637/capture_stage637.cjs",
+    "generation": 115,
+    "checks": 17,
+    "passed": 17,
+    "failed": 0,
+    "screenshots": 5,
+    "page_errors": 0,
+    "output_dir": "audit/ui/stage637/deployed"
+  },
+  "ci": {
+    "run_id": 50604510822,
+    "head_sha": "ab7fa28308198e83618c73e78e2cceb14db8bea1",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 667623,
+    "artifact_digest": "sha256:817ebac18357929518b29a054b01306f5516ac14c6a1c1f3561efa7b91917141"
+  },
+  "backup": {
+    "path": "backups/20261220T163758-pre-1.8.5",
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "total_bytes": 12440091785,
+    "elapsed_s": 2491.1,
+    "generation": 114,
+    "quick_check": "ok",
+    "reports_file_count": 13289
+  },
+  "restore_drill": {
+    "isolated_api_port": 8092,
+    "isolated_api_image": "fundana:1.8.5",
+    "health": "ok/1.8.5/100 tables",
+    "publication": "Gen114 02ee93f81c644b20b1803f9f681727cc",
+    "stable_counts": {"formal": 9, "holdings_pending": 95, "holdings_violation": 2},
+    "enhanced_counts": {"formal": 2, "holdings_pending": 16, "holdings_violation": 0},
+    "review_total": 111,
+    "daily_report": "manual-2026-12-20T11:59:33+08:00#r3",
+    "reports_files": 13289,
+    "raw_files": 7531,
+    "windows_host_restore": "reports_restore_failed: colon in +08:00 filename; reports 92/13289",
+    "linux_reports_extraction": "ok 13289 files",
+    "startable": true
+  }
+}
