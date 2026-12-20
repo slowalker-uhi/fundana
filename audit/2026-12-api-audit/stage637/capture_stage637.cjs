@@ -49,7 +49,7 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
       JSON.stringify(changesStable.data && changesStable.data.counts));
   const rv = review.data || {};
   chk('review_frozen_final_only', rv.source === 'frozen' && rv.basis === 'frozen_decision' &&
-      rv.total === sc.holdings_pending && rv.count === rv.total && (rv.items || []).every(x => x.layer_reached === 'L8H' && x.state === 'holdings_unknown') &&
+      rv.total === sc.holdings_pending + ec.holdings_pending && rv.count === rv.total && (rv.items || []).every(x => x.layer_reached === 'L8H' && x.state === 'holdings_unknown') &&
       rv.prefix_outside_final > 0,
       JSON.stringify({ source: rv.source, basis: rv.basis, total: rv.total, count: rv.count, prefix_outside_final: rv.prefix_outside_final, sample: (rv.items || [])[0] }));
   const q146 = quotes['008146'].data || {}, q032 = quotes['000032'].data || {};
@@ -67,7 +67,7 @@ async function go(p, hash) { await p.goto(BASE + '/#' + hash, { waitUntil: 'domc
     body: (document.getElementById('rank-body') || {}).innerText.slice(0, 500),
     rows: document.querySelectorAll('#rank-body tbody tr').length,
   }));
-  chk('ui_stable_funnel', /本榜漏斗/.test(stablePage.funnel) && /5827/.test(stablePage.funnel) && /持仓待核/.test(stablePage.funnel), JSON.stringify(stablePage));
+  chk('ui_stable_funnel', /本榜漏斗/.test(stablePage.funnel) && /5,827/.test(stablePage.funnel) && /持仓待核/.test(stablePage.funnel), JSON.stringify(stablePage));
   chk('ui_formal_evidence_button', /证据/.test(stablePage.body), stablePage.body.slice(0, 220));
   await shot(p, 'rankings-stable-funnel-1440.png', { route: '#/rankings?board=bond_stable', viewport: '1440x900', scenario: '稳健榜漏斗与冻结折叠原因' });
 

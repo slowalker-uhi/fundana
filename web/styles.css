@@ -701,6 +701,15 @@ nav { position: relative; }
   margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
 @media (max-width: 380px) { .rank-cards .rc-metrics { grid-template-columns: 1fr; } }
 
+/* ── Stage 6.37：候选分层筛选控件与冻结约束（窄屏不因长原因下拉溢出）── */
+#layer-filters { align-items: center; }
+#layer-filters select, #layer-filters input { max-width: 100%; min-width: 0; }
+@media (max-width: 760px) {
+  #layer-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #layer-filters select, #layer-filters input, #layer-filters button { width: 100%; max-width: 100%; box-sizing: border-box; }
+  #rank-funnel { overflow-wrap: anywhere; }
+}
+
 /* ── Stage 6.35：候选分层移动端卡片化（无需横移到表尾才能看到缺项/对比）── */
 @media (max-width: 760px) {
   .layer-wrap { overflow: visible; max-height: none; border: 0; background: transparent; }

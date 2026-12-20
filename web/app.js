@@ -2016,7 +2016,7 @@ var RANK_COLUMN_SPECS = [
   { key: "fund", label: "基金", cls: "nm", core: true, sortable: true, sticky: true,
     sortKey: "name",
     title: "代码 + 名称；同家族折叠时标出本轮入榜份额数（点表头按名称排序）",
-    cell: function (r) {
+    cell: function (r, i, ctx) {
       var fam = r.family_members > 1
         ? ' <span class="badge mini" title="同一家族本轮入榜的份额数">同家族 ' + r.family_members + " 只</span>"
         : "";
