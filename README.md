@@ -5,7 +5,7 @@
 > 本系统**不预测收益、不构成投资建议**。所有榜单都带证据等级与数据可信度，未通过前瞻验证的策略只标为研究/观察。
 
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-2,225%20passed-brightgreen)](#测试与验证)
+[![tests](https://img.shields.io/badge/tests-2,237%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0083-blue)](#架构与目录)
 [![image](https://img.shields.io/badge/image-fundana%3A1.8.2-informational)](#维护升级与恢复)
 
@@ -61,8 +61,8 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 - 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
   影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
-**当前生产（2026-12-18 11:00 +08:00，fundana:1.8.1，镜像 sha256:c685c670…，GIT_SHA f222997）**：
-正式榜单为 generation **112**（`f61a47095355426f8f7cd0cd0263b3f0`，run `20261217T225902-screen-53c1a5`，nav/metric 2026-12-17，冻结公式 `fundana-risk-2026.12.6`；稳健榜正式 **11**、研究候选 112、持仓待核 101、持仓超限 2、接近门槛 569；增强榜正式 **2**（010803、003167）、研究候选 15、持仓待核 13、接近门槛 56；八榜 stable 11 / enhanced 2 / core 3 / core10 1 / long 1 / watch 92 / locked 8 / rookie 30）。12-17 严格到期覆盖 **7,815/8,033=97.2862%**、全量 **7,920/8,756=90.4523%**，到期证据构成已证 7,815 / 历史兼容 0 / 未证 0 / 缺行 159；日报 `20261218T073000-daily-187f3c#r1`（`data_update`，绑定 Gen112；指标 8,503/8,000/7,377/6,967/410）。**备份策略（1.8.1）**：日常备份默认只保留最新 **1** 份（`keep_daily=1, keep_weekly=0`，`pre-*`/`milestone-*` 仍由 PROTECTED 单独保留）；当前 `backups/` 仅保留 `20261218T073421-daily`（11.31 GB，valid/protected=no/includes_raw/Gen112/quick_check=ok），旧 28 份已清理；Docker 未使用镜像与构建缓存已清理（`fundana:1.8.1` 运行中，api/scheduler healthy，healthz `code_version=1.8.1`）。
+**当前生产（2026-12-20 12:00 +08:00，fundana:1.8.2，镜像 sha256:c0bb6ad1…，GIT_SHA 7b8e067）**：
+正式榜单为 generation **114**（`02ee93f81c644b20b1803f9f681727cc`，run `20261220T115740-screen-dd3f5c`，context `f401261f…`，nav/metric 2026-12-18，冻结公式 `fundana-risk-2026.12.6`；稳健榜正式 **9**、研究候选 104、持仓待核 95、持仓超限 2、接近门槛 481；增强榜正式 **2**（010803、003167）、研究候选 18、持仓待核 16、接近门槛 49；八榜 stable 9 / enhanced 2 / core 2 / core10 1 / long 1 / watch 88 / locked 9 / rookie 30）。12-18 严格到期覆盖 **8,351/8,486=98.41%**、全量 **8,455/8,770=96.41%**，到期证据构成已证 8,351 / 历史兼容 0 / 未证 0 / 缺行 78；门禁 0 block / 4 warn（含日期诊断：疑似错位 1 / 无法定位 214 / 占 2.46%，仍低于 5% 线）。日报 `manual-2026-12-20T11:59:33+08:00#r3`（`formal_publication`，Gen114，business_date 2026-12-18；指标 8,528/8,008/7,377/7,354/23）。本轮修复：同一分红多源重复计入（009615 一年收益 6.0024%→3.2573%）、对比/发布/份额成本统一真实 1 万元档、日期诊断完整披露、门禁严格/普通到期口径分开、备份轮换先落 manifest 并只保留 1 份日常包、周末备份独立到期、研究分层状态/排序/截止日/成本构成可见。当前仅保留 `backups/20261220T111203-periodic`（valid/protected/含 raw，11.48 GB，recovery_point `df57dca4…`；旧两份已被新轮换清理）；api/scheduler healthy，healthz `code_version=1.8.2`。PENDING：连续 3 个应披露交易日自然调度验收、稳健 95 / 增强 16 只持仓待核、更早季度巡检、策略 IC/DSR（`RESEARCH_ONLY`）、10GB `backup --verify` 超时。
 
 ## 4. 快速开始
 

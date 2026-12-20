@@ -19,7 +19,10 @@ Stage 6.34：修复分红重复计入、统一真实成本口径、补全日期�
 - **研究页状态与证据**：分层切换后按钮与说明同步更新；分层卡片显示当前排序指标、实际指标截止日、成本构成（持续费+申购费）或「成本待确认」。
 
 ### 验证
-- 待本轮部署后回填。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,237 tests OK（skipped=13，304.990s）**；最终候选镜像 `fundana:1.8.2`（image `sha256:c0bb6ad1…`，GIT_SHA `7b8e067`）内全量 → **2,210 tests OK（skipped=13，297.172s）**；`tests/test_stage634.py` 7 项（分红去重/成本一致性/日期诊断/门禁口径）、`tests/test_stage618_forward.py` 日期健壮性修正。
+- CI：部署提交 `7b8e067` 的 run `50573648131` success（backend/browser/frontend-static-verified），artifact `browser-artifacts` 651,297 字节 digest `sha256:23fdb9c9…`；tag `v1.8.2` 指向 `7b8e067`。
+- 生产：Gen114 `02ee93f8…`（稳健正式 9 / 研究 104 / 待核 95 / 超限 2 / 接近 481；增强正式 2 / 研究 18 / 待核 16 / 接近 49；八榜 stable 9/enhanced 2/core 2/core10 1/long 1/watch 88/locked 9/rookie 30）；覆盖严格到期 8,351/8,486=98.41%、全量 8,455/8,770=96.41%、证据构成 8,351/0/0/78；日期诊断疑似 1 / 无法定位 214 / 2.46%；009615 一年收益 6.0024%→3.2573%；022842 对比成本 1.03%、010803 0.46%、010053 成本未知；日报 `manual-2026-12-20T11:59:33+08:00#r3`；备份仅 `20261220T111203-periodic`（PROTECTED，含 raw，旧两份已清理）；生产验收 28/28 checks、9 张 1440/390 截图、0 pageerror；详见 `audit/deliverables/stage634/`。
+- 未完成：连续 3 个应披露交易日自然调度验收、策略 IC 置信区间下界与 DSR≥0.95、稳健 95/增强 16 只持仓待核、更早季度巡检与 Q1/Q2 raw_missing 10、10GB `backup --verify` 超时。
 
 ## [1.8.1] - 2026-12-18
 
