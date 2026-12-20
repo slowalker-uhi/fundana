@@ -14,6 +14,7 @@
 | 13:33 | 生产验收 capture（8091） | `audit/ui/stage635/deployed/`：**15/15 checks**、6 张 1440/390 截图、0 pageerror |
 | 13:33 | 生产事实复核 | Gen114 `02ee93f8…` 与 r3 不变；严格到期 98.41%、普通到期 99.07%、缺行 78 归普通分母；003167 报价基础收益 2.702958%（截至 2026-12-18、unit_nav_total_return、confirmed）；自选 5 条成本与依据；备份仅 `20261220T111203-periodic` |
 | 13:33 | CI（部署提交 `7588c41`） | run `50585789839` success；artifact `browser-artifacts` 661,333 字节 digest `sha256:c89af362153cfd085ce5b02ff15e27d60cd1baf3062340b6250b6ba7fbbec31b` |
+| 13:34–13:37 | 全量验包（唯一 PROTECTED 恢复点） | `backup --verify backups\20261220T111203-periodic` → `ok=true`、`problems=[]`、`total_bytes=12,320,074,175`、Gen113、`quick_check=ok`（7 个产物 sha256 + SQLite 校验；未做隔离恢复启动） |
 
 ## 用户可见变化（已上线且可感知）
 
@@ -33,5 +34,5 @@
 - 未执行生产数据写入、迁移或发布；Gen114 与 r3 保持不变，未使用 `--force`。
 - 2027 年官方交易日历未登记（首个未登记日 2027-01-01），`calendar_unknown_year` 阻断保留；未按工作日猜测。
 - 连续 3 个应披露交易日自然调度验收 0/3；下一次窗口 2026-12-21 07:30。
-- 大库全量 `backup --verify` / 隔离恢复启动未在本轮完成；未做生产写入，沿用已验证的 PROTECTED 恢复点。
+- 全量 `backup --verify` 已通过（`ok=true`、`quick_check=ok`）；隔离恢复启动未在本轮完成；未做生产写入，沿用已验证的 PROTECTED 恢复点。
 - 稳健 95 / 增强 16 只持仓待核、完整组合/发行人/评级/久期、策略 IC/DSR、更早季度巡检与 Q1/Q2 raw_missing 10 仍遗留。

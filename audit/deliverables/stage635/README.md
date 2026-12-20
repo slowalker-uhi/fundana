@@ -13,14 +13,14 @@
 
 | 文件 | 说明 | 字节 | sha256 |
 |---|---|---:|---|
-| `audit_report.md` | Stage 6.35 总审计报告（报价收益统一/自选成本/覆盖文案/移动端证据入口/备份退避） | 9858 | `539786fc4fd265380fa40e51422b739a4f3fa44c0923249b82e7b7d5b6b94e05` |
-| `findings_closure_matrix.md` | 问题与闭环矩阵（代码实现/验证证据/生产生效） | 3700 | `a4d5afcc8d012f22d1570b1a9290d455be21b9f4a0d1dd25cddb808b5c4b5cb7` |
-| `production_acceptance_log.md` | 生产部署、金丝雀、验收与未完成日志 | 4252 | `d604b7b44c1095cc9f75c79002d127424050e422bb26d2a81cfbe53a9bb5bccb` |
-| `next_phase_plan.md` | Stage 6.36 下一阶段计划与硬约束 | 3861 | `cddd761de813292fa512f6bba76027c60b6f510ae818abdd0ee3eb959e076f04` |
-| `production_facts_stage635.json` | 镜像/健康/Gen114/覆盖/报价/自选/UI/测试/CI/调度事实 | 10856 | `1abb8cf1710345c2216f26d6eb709915006f61543d15cc42e978f37841a988b2` |
+| `audit_report.md` | Stage 6.35 总审计报告（报价收益统一/自选成本/覆盖文案/移动端证据入口/备份退避） | 10356 | `61a996b10c7cb213595ac1e5015683e7c50a0debd7299a2df8a93ad8a6b446cf` |
+| `findings_closure_matrix.md` | 问题与闭环矩阵（代码实现/验证证据/生产生效） | 3792 | `0a1b5821af305c4a481b30f289834bfb35e3308979d70c41503630a0c9bc805c` |
+| `production_acceptance_log.md` | 生产部署、金丝雀、验收与未完成日志 | 4564 | `d9e325303af19ef25ba87eb9d11cf3ab44a7d1b14653f01ece0611acf0de26aa` |
+| `next_phase_plan.md` | Stage 6.36 下一阶段计划与硬约束 | 3956 | `2e088e25a1d1d2e56504c9dd5a4afcaf46a8f51125188db45b4f51cfba548075` |
+| `production_facts_stage635.json` | 镜像/健康/Gen114/覆盖/报价/自选/UI/测试/CI/调度事实 | 11226 | `93971744d807b538a7b1210173f9448a43450b7b7698ce814fa92faf9f599138` |
 | `source_test_results.json` | 本地全量、最终镜像全量、定向测试、金丝雀与 CI | 2468 | `c66cd5d6de7132c505eb34a5d1fcae846abcbabf37666474a9753af9e3d8688f` |
 | `ui_screenshots_stage635_deployed.zip` | 6 张 1440/390 生产截图 + checks/facts/index | 717253 | `51e94e3098898051447971f3dca5f01616c3e7229c00499c64fe17ea81716feb` |
-| `code_review_stage635.zip` | 5dd11bd..7588c41 diff + 变更源码 + 审计脚本/验收证据 | 283781 | `811bcaabc391c62f77d413d5207dd3d24a9def24d04eb56b15dc2eaa2ed7d9fd` |
+| `code_review_stage635.zip` | 5dd11bd..7588c41 diff + 变更源码 + 审计脚本/验收证据 | 284229 | `3a40bfb4128e78cb0f5a1c3dcfb4a273abb56575c02bb25ec9d1a0f04d127004` |
 
 ## 关键事实
 
@@ -28,7 +28,7 @@
 - **自选成本**：5 条自选 0.31/0.44/0.48/1.03/0.53%，显示持续费 + 1 万档申购费；缺档显示成本待确认；未改自选数据。
 - **覆盖文案**：严格 8,351/8,486=98.41%；普通 8,351/8,429=99.07%；缺行 78 明确归普通到期分母；阈值/分母/门禁判断未改。
 - **移动端**：390 宽候选分层卡片化，操作区/状态区在视口内，点击证据直达详情持仓风险证据卡片。
-- **备份退避**：失败按结束时刻计 600s 退避并持久化 `last_backup_try_at`；唯一备份 `20261220T111203-periodic` 保持。
-- **未完成**：2027 官方交易日历未取得；自然调度 3/3 待 12-21 起观察；全尺寸恢复验证待做；持仓待核 95/16；策略 `RESEARCH_ONLY`。
+- **备份退避与验包**：失败按结束时刻计 600s 退避并持久化 `last_backup_try_at`；唯一备份 `20261220T111203-periodic` 全量 `backup --verify` 通过（`ok=true`、`problems=[]`、`quick_check=ok`，12.32GB）。
+- **未完成**：2027 官方交易日历未取得；自然调度 3/3 待 12-21 起观察；隔离恢复启动待做；持仓待核 95/16；策略 `RESEARCH_ONLY`。
 
 详见 `audit_report.md`、`findings_closure_matrix.md`、`production_acceptance_log.md`、`next_phase_plan.md` 与 `production_facts_stage635.json`。

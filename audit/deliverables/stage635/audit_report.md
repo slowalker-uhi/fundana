@@ -16,7 +16,7 @@
 3. **自选成本与当前费用同源**：自选列表/CSV 改用 `effective_purchase_fees + holding_cost`，显示持续计提费 + 1 万元档申购费按 1 年摊薄；缺档且无挂牌价返回 `purchase_fee_missing`，成本待确认。生产 5 条自选：472007 0.31%、004401 0.44%、485119 0.48%、000003 1.03%、000032 0.53%；未新增或修改生产自选。
 4. **覆盖分母文案统一**：`publish.gate.coverage_evidence_check` 优先读取严格到期（`due_strict_97`），普通到期单列「仅对照」；日报 Markdown 与页面把证据构成标为「普通到期证据构成（分母为普通到期，不等同严格到期）」，Gen114 仍为严格 8,351/8,486=98.41%、普通 8,351/8,429=99.07%、缺行 78 归普通分母；门禁判断、阈值与分母未改。
 5. **窄屏候选分层可用**：≤760px 候选分层表卡片化，基金、证据/对比/收藏操作、缺项与披露范围无需横移到表尾；新增「证据」入口直达详情 `#holdings-evidence-card`（`?tab=overview&focus=holdings`）。390×844 验收：页面无横向溢出、容器 `scrollWidth == clientWidth`、操作区与状态区均在视口内、点击证据后卡片定位成功。
-6. **备份失败退避修正**：`backup_after_attempt` 在失败结束时记录 `last_backup_try_at` 并持久化到心跳，长于 600 秒的失败/重启不会立即重试；`backup_due/backup_ready` 支持显式 `now` 做确定性测试。周末成功轮换与唯一 PROTECTED 备份保持不变。
+6. **备份失败退避修正 + 全量验包**：`backup_after_attempt` 在失败结束时记录 `last_backup_try_at` 并持久化到心跳，长于 600 秒的失败/重启不会立即重试；`backup_due/backup_ready` 支持显式 `now` 做确定性测试。周末成功轮换与唯一 PROTECTED 备份保持不变。`backup --verify` 对 12.32GB 恢复点完成全量产物 sha256 与 SQLite `quick_check`，结果 `ok=true`、`problems=[]`；隔离恢复启动仍待下一轮。
 7. **边界未变**：2027 官方交易日历仍未取得可核对全年表，`calendar_unknown_year` 阻断保留；连续 3 个应披露交易日自然调度仍为 0/3（下一次窗口 2026-12-21 07:30）；持仓待核、完整组合/发行人/评级/久期边界、策略 `RESEARCH_ONLY` 未变。
 
 ## 2. 问题与修复
@@ -48,13 +48,14 @@
   - 报告：普通到期证据构成（分母为普通到期，不等同严格到期）；
   - 桌面/移动持仓待核：证据入口可见，390 宽无横向滚动、操作区与状态区在视口内；点击证据后详情卡片定位成功。
 - **测试**：本地全量 2,244 OK（skipped=13，298.400s）；最终镜像内全量 2,217 OK（skipped=13，291.956s）；`tests/test_stage635.py` 7 项；`tests.test_release_version` 通过。
+- **恢复点验包**：`python -m fundana backup --verify backups\20261220T111203-periodic` → `ok=true`、`problems=[]`、`total_bytes=12,320,074,175`、Gen113、`quick_check=ok`；覆盖 7 个产物文件 sha256 与 SQLite 校验，未做隔离恢复启动。
 - **CI/镜像**：部署提交 CI `50585789839` success；artifact `browser-artifacts` 661,333 字节 `sha256:c89af362…`；镜像 ID `sha256:f2232231…`、GIT_SHA `7588c41`。
 
 ## 5. 未完成 / 风险
 
 - 2027 年官方节假日/交易日历尚未取得可核对全年公告；首个未登记日 2027-01-01，相关年份门禁按 `calendar_unknown_year` 阻断（不按工作日猜测）。需国务院/交易所正式公告后补表并回归。
 - 连续 3 个应披露交易日自然调度验收仍为 0/3；下一次窗口 2026-12-21 07:30，需按自然日继续记录。
-- 大库全量 `backup --verify` 与隔离恢复启动仍为 P0 待办（本轮未做生产数据写入/迁移，沿用已验证的 PROTECTED 恢复点）。
+- 全量 `backup --verify` 已通过（`ok=true`、`problems=[]`、`quick_check=ok`）；隔离目录恢复启动仍为 P0 待办。本轮未做生产数据写入/迁移，沿用已验证的 PROTECTED 恢复点。
 - 稳健 95 / 增强 16 只持仓待核；完整组合、发行人集中度、评级、精确久期、历史逐日限购仍不可从公开 API 获得；不猜测不放宽。
 - 策略 IC 置信区间下界、DSR≥0.95、滚动样本外未完成，继续 `RESEARCH_ONLY`；Gen114 消融结论未变。
 - 更早季度巡检、Q1/Q2 `raw_missing=10`、多契约清理仍遗留；`em_status_snapshot` 上限与供应商独立性边界未变。

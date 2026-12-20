@@ -379,9 +379,19 @@
   "open_items": [
     "2027 official trading calendar not registered (first missing 2027-01-01; calendar_unknown_year retained)",
     "natural scheduler 3/3 pending (next window 2026-12-21 07:30)",
-    "full-size backup --verify / isolated restore pending",
+    "isolated restore/start of backup pending (full backup --verify passed)",
     "holdings pending: stable 95 / enhanced 16; full portfolio/issuer/rating/duration unavailable",
     "strategy IC CI lower bound / DSR>=0.95 / rolling OOS pending; RESEARCH_ONLY",
     "earlier quarter inspections, Q1/Q2 raw_missing=10, multi-contract cleanup"
-  ]
+  ],
+  "backup_verify": {
+    "ok": true,
+    "path": "backups/20261220T111203-periodic",
+    "problems": [],
+    "total_bytes": 12320074175,
+    "generation": 113,
+    "quick_check": "ok",
+    "checked_at": "2026-12-20T13:37:00+08:00",
+    "scope": "full artifact sha256 + sqlite quick_check via backup --verify; isolated restore/start still pending"
+  }
 }

@@ -91,7 +91,7 @@
 - 回滚/备份：当前仅保留 `backups/20261220T111203-periodic`（valid、PROTECTED、includes_raw、schema 0083、Gen113 快照、quick_check=ok，12,320,074,175 字节 / 11.48GB，elapsed 2,469.4s；`pruned` 记录清理 `20261218T230009-daily`、`20261218T073421-daily`）；1.8.2 修复轮换先落 manifest、失败包最多留 1 份，调度器周末按 20h 间隔独立补备；1.8.3 失败退避从结束时刻计 600s 并持久化 `last_backup_try_at`。
 - 研究实验：`audit/2026-12-api-audit/stage633/strategy_ablation.py` 当前截面消融（Gen114，RESEARCH_ONLY）：A 固定综合分失败 415 只，动态门槛后仍 415 只失败（0 通过）；B 严格外层失败 29 只，若七项中 4 项可入准入 11 只/8 家族，但按当前下游 manager/holdings/risk 复核 0 只通过；IC/DSR 未完成，不改正式阈值。
 - API 能力边界：`api_audit_result.json` 17 源 HTTP 200；em_status_snapshot 硬上限 30,000 < directory 30,927；lsjz 1,405 条分页；em_pzd 全历史；dj_nav/tx_nav 独立性未证实；fundgz 下线；无法获得完整组合/发行人集中度/评级/精确久期/历史逐日限购。矩阵见 `audit/deliverables/stage633/api_capability_matrix.json`。
-- PENDING：2027 官方交易日历未登记（2027-01-01 起 `calendar_unknown_year` 阻断）、稳健 95 / 增强 16 只持仓待核的完整持仓/合同级来源、更早季度巡检、连续 3 个应披露交易日自然调度验收（0/3，下一次 2026-12-21 07:30）、新契约 forward cohort、策略 IC 置信区间下界/DSR≥0.95、Q1/Q2 raw_missing 10、全尺寸 `backup --verify`/隔离恢复与多契约清理。
+- PENDING：2027 官方交易日历未登记（2027-01-01 起 `calendar_unknown_year` 阻断）、稳健 95 / 增强 16 只持仓待核的完整持仓/合同级来源、更早季度巡检、连续 3 个应披露交易日自然调度验收（0/3，下一次 2026-12-21 07:30）、新契约 forward cohort、策略 IC 置信区间下界/DSR≥0.95、Q1/Q2 raw_missing 10、全量 `backup --verify` 已通过（`ok=true`、`quick_check=ok`，12.32GB），隔离恢复启动与多契约清理待办。
 
 ## 9. 变更流程
 
