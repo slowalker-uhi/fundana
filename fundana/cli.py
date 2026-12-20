@@ -1279,12 +1279,15 @@ def cmd_holdings_review(args: argparse.Namespace) -> int:
     conn = db.connect(cfg)
     try:
         out = holdings_review.pending(conn, getattr(args, "run_id", None),
-                                      limit=int(getattr(args, "limit", 100) or 100))
+                                      limit=int(getattr(args, "limit", 500) or 500),
+                                      source=getattr(args, "source", "frozen") or "frozen")
     except ValueError as exc:
         print("[FAIL] %s" % exc, file=sys.stderr)
         return 1
     summary = {k: out.get(k) for k in ("run_id", "as_of", "formula_contract",
-                                       "screen_contract", "count", "note")}
+                                       "screen_contract", "source", "basis", "count",
+                                       "total", "prefix_rows_scanned",
+                                       "prefix_outside_final", "note")}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if getattr(args, "full", False):
         print(json.dumps(out.get("items") or [], ensure_ascii=False, indent=2, default=str))
@@ -2935,7 +2938,9 @@ def build_parser() -> argparse.ArgumentParser:
     hr = sub.add_parser("holdings-review",
                         help="D-157 持仓待核分组：证据不足以证明硬门满足的基金与逐约束明细（只读）")
     hr.add_argument("--run-id", default=None, help="默认最新 screen_run")
-    hr.add_argument("--limit", type=int, default=100)
+    hr.add_argument("--limit", type=int, default=500)
+    hr.add_argument("--source", choices=["frozen", "current"], default="frozen",
+                    help="frozen=筛选时冻结结论（默认）；current=按当前数据重算（仅复核）")
     hr.add_argument("--full", action="store_true", help="输出每条明细")
     hr.add_argument("--out", default=None, help="明细 JSON 落盘路径")
     hr.set_defaults(func=cmd_holdings_review)

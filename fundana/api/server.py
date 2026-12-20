@@ -423,7 +423,14 @@ class Handler(BaseHTTPRequestHandler):
             self._market()
         elif path == "/api/v1/rankings/changes":
             conn = db.connect(self.cfg)
-            self._json(200, True, changes_mod.ranking_changes(conn, self._contract()))
+            board = (qs.get("board") or [""])[0].strip() or None
+            try:
+                data = changes_mod.ranking_changes(conn, self._contract(), board=board)
+            except ValueError:
+                self._json(400, False, error={"code": "unknown_board", "board": board,
+                                              "allowed": sorted(changes_mod.FORMAL)})
+                return
+            self._json(200, True, data, meta={"board": board, "read_only": True})
         elif path == "/api/v1/rankings/layers":
             # 2026.12.6（Stage 6.30）：榜单候选分层 —— 正式入选 / 全部合格 / 持仓待核 / 接近门槛
             from . import board_layers
@@ -519,15 +526,16 @@ class Handler(BaseHTTPRequestHandler):
         conn = db.connect(self.cfg)
         run_id = (qs.get("run_id") or [None])[0]
         try:
-            limit = int((qs.get("limit") or ["100"])[0])
-        except (TypeError, ValueError):
-            limit = 100
-        try:
-            data = holdings_review.pending(conn, run_id, limit=limit)
+            limit = int((qs.get("limit") or ["500"])[0])
+            source = (qs.get("source") or ["frozen"])[0].strip().lower() or "frozen"
+            data = holdings_review.pending(conn, run_id, limit=limit, source=source)
         except ValueError as exc:
-            self._json(404, False, error={"code": "unknown_run", "message": str(exc)})
+            self._json(400, False, error={"code": "bad_holdings_review",
+                                          "message": str(exc)})
             return
-        self._json(200, True, data)
+        self._json(200, True, data,
+                   meta={"source": data.get("basis"), "read_only": True,
+                         "frozen_decision": data.get("source") == "frozen"})
 
     def _publish_hold(self) -> None:
         """正式发布暂停状态（OPS-01 / D-157）。只读：切换只允许走 CLI 的显式 release。

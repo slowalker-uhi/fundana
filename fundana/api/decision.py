@@ -545,6 +545,18 @@ def _view(conn, fcode: str, run_id: str | None = None,
         except (TypeError, ValueError):
             data_flags = {}
     enhanced_meta = thresholds.get("enhanced_relative_meta") or {}
+    risk_obj = {}
+    if dec["risk_json"]:
+        try:
+            risk_obj = json.loads(dec["risk_json"]) or {}
+        except (TypeError, ValueError):
+            risk_obj = {}
+    if not isinstance(risk_obj, dict):
+        risk_obj = {}
+    holdings_eligibility = risk_obj.get("holdings_eligibility")
+    if not isinstance(holdings_eligibility, dict):
+        holdings_eligibility = None
+    risk_summary = risk_obj.get("summary") if isinstance(risk_obj.get("summary"), dict) else {}
     if enhanced_meta:
         # 增强风格走的是"同风格分位 + 绝对地板"的独立准入，门槛值不是固定线；
         # 它落在 fixed_or_admission 组里（历史字段名），标题必须改，否则会误导成固定阈值。
@@ -586,6 +598,8 @@ def _view(conn, fcode: str, run_id: str | None = None,
         "caveat_text": explain.as_text(exp["caveat"]),
         "share_class_compare": share_compare,
         "groups": groups,
+        "holdings_eligibility": holdings_eligibility,
+        "risk_summary": risk_summary,
         "enhanced_relative_meta": enhanced_meta or None,
         "previous": previous,
         "counterfactual": _counterfactual(

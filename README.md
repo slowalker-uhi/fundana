@@ -7,7 +7,7 @@
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-2,237%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0083-blue)](#架构与目录)
-[![image](https://img.shields.io/badge/image-fundana%3A1.8.4-informational)](#维护升级与恢复)
+[![image](https://img.shields.io/badge/image-fundana%3A1.8.5-informational)](#维护升级与恢复)
 
 ---
 

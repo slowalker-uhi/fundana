@@ -14,23 +14,40 @@ from typing import Any
 from . import db
 from .fetch.http import Fetcher
 
-PARSER_VERSION = "report-evidence-2026.12.1"
+PARSER_VERSION = "report-evidence-2026.12.2"
+
+# 报告正文经 JSON/HTML 抽取后，中文词中间常出现空格或换行（如「政策 性金融债」）。
+# 标签匹配按字符间允许 \s*，不能要求关键词在原文中连续。
+_LABEL_TEXT = {
+    "government": "国家债券",
+    "central_bank": "央行票据",
+    "financial": "金融债券",
+    "policy_financial": "政策性金融债",
+    "local_government": "地方政府债",
+    "corporate": "企业债券",
+    "short_term": "企业短期融资券",
+    "medium_term": "中期票据",
+    "interbank_cd": "同业存单",
+    "other": "其他",
+    "total": "合计",
+}
+
+
+def _flex_token(token: str) -> str:
+    return r"\s*".join(re.escape(ch) for ch in token)
+
 
 _LABELS = {
-    "government": r"国家债券",
-    "central_bank": r"央行票据",
-    "financial": r"金融债券",
-    "policy_financial": r"其中[:：]?\s*政策性金融债",
-    "corporate": r"企业债券",
-    "short_term": r"企业短期融资券",
-    "medium_term": r"中期票据",
-    "convertible": r"可转债（可交换债）|可转债\(可交换债\)",
-    "interbank_cd": r"同业存单",
-    "other": r"其他",
-    "total": r"合计",
+    key: _flex_token(text) for key, text in _LABEL_TEXT.items()
 }
+_LABELS["policy_financial"] = _flex_token("其中") + r"\s*[:：]?\s*" + _LABELS["policy_financial"]
+_LABELS["local_government"] = _LABELS["local_government"] + r"(?:\s*券)?"
+_LABELS["convertible"] = (
+    _flex_token("可转债") + r"\s*[（(]\s*" + _flex_token("可交换债") + r"\s*[）)]"
+)
 _REQUIRED = ("government", "financial", "corporate", "short_term", "medium_term",
              "convertible", "interbank_cd", "other", "total")
+_REQUIRED_ALL = _REQUIRED + ("policy_financial",)
 
 
 def _num(raw: str | None) -> float | None:
@@ -86,12 +103,13 @@ def parse_allocation(text: str) -> dict[str, Any] | None:
         values[key] = _num(m.group(2))
         present[key] = True
     errors: list[str] = []
-    missing = [k for k in _REQUIRED if not present.get(k) or values.get(k) is None]
+    missing = [k for k in _REQUIRED_ALL if not present.get(k) or values.get(k) is None]
     if missing:
         errors.append("missing_rows:" + ",".join(missing))
     total = values.get("total")
     if total is not None:
         primary = sum(values.get(k) or 0.0 for k in _REQUIRED if k != "total")
+        primary += values.get("local_government") or 0.0
         if abs(primary - total) > max(1.0, abs(total) * 0.015):
             errors.append("sum_mismatch:%.4f!=%.4f" % (primary, total))
     policy = values.get("policy_financial")
@@ -99,14 +117,19 @@ def parse_allocation(text: str) -> dict[str, Any] | None:
         errors.append("policy_exceeds_financial")
     non_rate_upper = None
     if total is not None and values.get("government") is not None and policy is not None:
-        non_rate_upper = round(max(0.0, total - values["government"] - policy), 4)
-    complete = bool(total is not None and total > 0 and not errors)
+        # 地方政府债同属利率类，但只在部分报告模板单列。缺行时不扣减，保留更保守的上界；
+        # 明确披露为「-」时值为 0，与缺行严格区分。
+        local_gov = values.get("local_government") or 0.0
+        non_rate_upper = round(max(0.0, total - values["government"] - policy - local_gov), 4)
+    complete = bool(total is not None and total > 0 and not errors and non_rate_upper is not None)
     return {
         "complete": complete,
         "bond_total_pct": total,
         "government_pct": values.get("government"),
         "financial_pct": values.get("financial"),
         "policy_financial_pct": policy,
+        "local_government_pct": values.get("local_government"),
+        "local_government_disclosed": bool(present.get("local_government")),
         "corporate_pct": values.get("corporate"),
         "short_term_pct": values.get("short_term"),
         "medium_term_pct": values.get("medium_term"),
@@ -219,7 +242,7 @@ def fetch_report(fetcher: Fetcher, fcode: str, report_period: str, *,
         "page_count": page_count, "complete": complete,
         **{k: alloc.get(k) for k in (
             "bond_total_pct", "government_pct", "financial_pct", "policy_financial_pct",
-            "corporate_pct", "short_term_pct", "medium_term_pct", "convertible_pct",
+            "local_government_pct", "corporate_pct", "short_term_pct", "medium_term_pct", "convertible_pct",
             "convertible_disclosed", "interbank_cd_pct", "other_pct", "non_rate_upper_pct")},
         "detail": detail,
     }

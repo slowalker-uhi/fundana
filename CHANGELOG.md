@@ -6,6 +6,20 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.5] - 2026-12-20
+
+Stage 6.37：冻结持仓待核口径、双榜漏斗与分榜变化、榜单行「筛选时证据」、定期报告中文断行与地方政府债解析。
+
+### Fixed
+- **持仓待核默认读冻结决策**：`screen.holdings_review.pending` 默认只返回最终 L8H 且冻结状态为 `holdings_unknown` 的份额；历史 L2/L3 原因码前缀扫到的早期淘汰/已证超限不再混入。`/api/v1/review/holdings` 与 `fundana holdings-review` 默认 `source=frozen`，显式 `source=current` 才按当前输入重算并标 `current_recomputed`。
+- **双榜漏斗与折叠解释**：`api/board_layers` 返回全量→基础门→业绩准入→动态/经理→待核/超限→全门通过→正式的分层计数；家族折叠显示代表份额与名次，公司上限显示本榜已占名额的同公司基金；接近门槛显示增强严格七项通过数/要求。`screen.engine` 的 `board_trim_json` 保留全部正式双榜折叠明细 `items`。
+- **变化中心按榜隔离**：`api/changes.ranking_changes(board=...)` 与页面请求按当前正式榜过滤；增强榜不再显示稳健榜的「合格未展示 3 只」。
+- **榜单行筛选时证据**：正式榜与候选分层行可打开只读证据卡，显示冻结门槛逐项通过/失败、持仓约束下界/上界/限值与报告证据；`api/decision.view` 返回冻结 `holdings_eligibility` 与 `risk_summary`。
+- **定期报告解析**：`report_evidence.parse_allocation` 容忍中文词内空格/换行（修复「政策 性金融债」漏读），支持报告模板单列的「地方政府债」并从非利率上界扣减；缺失政策性金融债行不再标 `complete=1`。`PARSER_VERSION=report-evidence-2026.12.2`。
+
+### 验证
+- PENDING：本地/镜像全量、生产验收、CI、发布与交付见 `audit/deliverables/stage637/`。
+
 ## [1.8.4] - 2026-12-20
 
 Stage 6.36：收紧报价缺口口径、区分推断分红证据、修复筛选重放费用语义、冻结榜单输入字段并分离当前申购状态，策略成熟度按当前契约统计。

@@ -1,9 +1,14 @@
 """D-157：把「持仓待核」做成可查询分组（只读，不占正式榜位）。
 
-正式榜只收"每项适用硬门都有可靠证据证明满足"的基金；证据不足（unknown）的基金
-留在观察池的「持仓待核」里，保留研究价值但不参与正式排名。本模块不新增主页面、
-不写库，只从既有 `screen_decision` 的原因码找出这批基金，并按当前输入重算
-逐约束证据（下界/上界/限值/判定），供 API/报告引用。
+Stage 6.37：默认读取发布时冻结的 ``screen_decision.risk_json`` 中的
+``holdings_eligibility``，不再用今天的数据重算历史结论。生产里的历史
+``reason_codes_json`` 在 L2/L3 也可能带有 ``holdings_unknown`` 前缀（风险扫描
+先于可投/锁定期判断），所以默认只返回最终停在 L8H 且冻结状态为
+``holdings_unknown`` 的份额，并另列被前缀扫到的早期份额数量。
+
+需要复核“按当前输入重算会怎样”时显式传 ``source="current"``；这种结果标
+``basis="current_recomputed"``，绝不覆盖冻结结论。旧 run 没有 risk_json 列时
+只能回退到重算，同样显式标注依据。
 """
 from __future__ import annotations
 
@@ -22,73 +27,177 @@ def _latest_run(conn) -> str | None:
     return row[0] if row else None
 
 
+def _has_col(conn, table: str, col: str) -> bool:
+    try:
+        return any(r[1] == col for r in conn.execute("PRAGMA table_info(%s)" % table))
+    except Exception:                                      # noqa: BLE001
+        return False
+
+
+def _json(raw, default):
+    try:
+        v = json.loads(raw or "")
+        return v if v is not None else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _reason_codes(raw) -> list:
+    codes = _json(raw, [])
+    return [c for c in codes if isinstance(c, str)] if isinstance(codes, list) else []
+
+
+def _frozen_item(row: dict, run: dict) -> dict[str, Any] | None:
+    """从冻结决策构造一条待核；状态不是 holdings_unknown 时返回 None。"""
+    risk = _json(row.get("risk_json"), {})
+    if not isinstance(risk, dict):
+        return None
+    hel = risk.get("holdings_eligibility")
+    if not isinstance(hel, dict):
+        return None
+    if str(hel.get("state") or "") != H.HOLDINGS_UNKNOWN:
+        return None
+    codes = [c for c in _reason_codes(row.get("reason_codes_json"))
+             if REASON_PREFIX in c]
+    unknown = list(hel.get("unknown_constraints") or [])
+    if not unknown:
+        unknown = [c.split(REASON_PREFIX, 1)[1] for c in codes]
+    if not unknown:
+        return None
+    return {
+        "fcode": row["fcode"],
+        "style": row.get("style_code") or "bond_pure",
+        "name": row.get("name"),
+        "layer_reached": row.get("layer_reached"),
+        "state": hel.get("state"),
+        "label": hel.get("label"),
+        "scope": hel.get("holdings_scope"),
+        "coverage_pct": hel.get("holdings_coverage_pct"),
+        "report_period": hel.get("report_period"),
+        "unknown_constraints": unknown,
+        "violated_constraints": list(hel.get("violated_constraints") or []),
+        "limited_constraints": list(hel.get("limited_constraints") or []),
+        "constraints": hel.get("constraints") or [],
+        "reason_codes": codes,
+        "basis": "frozen_decision",
+        "run_id": run.get("run_id"),
+        "as_of": run.get("metric_as_of") or run.get("nav_as_of"),
+    }
+
+
+def _current_item(conn, row: dict, as_of: str, style_limits) -> dict[str, Any]:
+    style = row.get("style_code") or "bond_pure"
+    codes = [c for c in _reason_codes(row.get("reason_codes_json"))
+             if REASON_PREFIX in c]
+    limits = style_limits(style)
+    el = H.eligibility(conn, row["fcode"], as_of, kind=risk_gate.bond_kind,
+                       limits=limits)
+    return {
+        "fcode": row["fcode"], "style": style, "name": row.get("name"),
+        "layer_reached": row.get("layer_reached"),
+        "state": el["constraint_state"], "label": el["label"],
+        "scope": el["holdings_scope"],
+        "coverage_pct": el["holdings_coverage_pct"],
+        "report_period": el["report_period"],
+        "unknown_constraints": el["unknown_constraints"],
+        "violated_constraints": el["violated_constraints"],
+        "limited_constraints": el["limited_constraints"],
+        "constraints": el["constraints"],
+        "reason_codes": codes,
+        "basis": "current_recomputed",
+    }
+
+
 def pending(conn, run_id: str | None = None, *, limit: int = 200,
-            style_limits=None) -> dict[str, Any]:
+            style_limits=None, source: str = "frozen") -> dict[str, Any]:
     """某轮里因持仓证据 unknown 被拦下的基金（持仓待核分组）。
 
-    `style_limits` 默认用 `screen.engine._holdings_limits`（按风格取硬门），
-    测试可注入固定 limits。返回 {"run_id","count","items":[...]}；每条含
-    fcode/style/layer/unknown_constraints/constraints 明细与 label。
+    默认 ``source="frozen"``：只读该 run 冻结的决策，返回最终 L8H 的待核份额；
+    ``source="current"``：按当前数据库重算（旧诊断语义），结果标重算依据。
+    ``style_limits`` 仅对重算生效，默认用 ``screen.engine._holdings_limits``。
     """
+    source = (source or "frozen").strip().lower()
+    if source not in ("frozen", "current"):
+        raise ValueError("unknown holdings review source: %s" % source)
     run_id = run_id or _latest_run(conn)
     if not run_id:
-        return {"run_id": None, "count": 0, "items": [], "reason": "no_screen_run"}
+        return {"run_id": None, "count": 0, "total": 0, "items": [], "source": source,
+                "reason": "no_screen_run"}
     run = conn.execute(
-        "SELECT run_id, metric_as_of, nav_as_of, formula_contract, screen_contract"
-        " FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
+        "SELECT run_id, metric_as_of, nav_as_of, formula_contract, screen_contract,"
+        " created_at FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
     if run is None:
         raise ValueError("run_id 不存在: %s" % run_id)
     run = dict(run)
     as_of = run.get("metric_as_of") or run.get("nav_as_of")
-    rows = conn.execute(
+    limit = max(1, int(limit or 200))
+    has_risk = _has_col(conn, "screen_decision", "risk_json")
+    base_sql = (
         "SELECT d.fcode, d.style_code, d.layer_reached, d.reason_codes_json,"
-        " (SELECT name FROM fund f WHERE f.fcode=d.fcode) AS name"
-        " FROM screen_decision d"
-        " WHERE d.run_id=? AND d.reason_codes_json LIKE ? ORDER BY d.fcode LIMIT ?",
-        (run_id, "%" + REASON_PREFIX + "%", int(limit))).fetchall()
-
-    if style_limits is None:
+        + (" d.risk_json," if has_risk else "")
+        + " (SELECT name FROM fund f WHERE f.fcode=d.fcode) AS name"
+        " FROM screen_decision d WHERE d.run_id=? AND d.reason_codes_json LIKE ?"
+    )
+    params: list[Any] = [run_id, "%holdings_unknown%"]
+    # 诊断：历史前缀扫到的份额数（含 L2/L3 已淘汰及已证超限）与最终待核分开。
+    prefix_total = conn.execute(
+        "SELECT COUNT(*) FROM screen_decision d WHERE d.run_id=?"
+        " AND d.reason_codes_json LIKE ?", tuple(params)).fetchone()[0]
+    if has_risk and source == "frozen":
+        base_sql += " AND d.layer_reached='L8H'"
+    base_sql += " ORDER BY d.fcode"
+    raw_rows = [dict(r) for r in conn.execute(base_sql, params)]
+    if source == "current" or not has_risk:
         from . import engine as screen_engine
-        style_limits = screen_engine._holdings_limits
-
-    items = []
-    for r in rows:
-        style = r["style_code"] or "bond_pure"
-        try:
-            reasons = json.loads(r["reason_codes_json"] or "[]")
-        except (TypeError, ValueError):
-            reasons = []
-        codes = [c for c in reasons if isinstance(c, str) and REASON_PREFIX in c]
-        limits = style_limits(style)
-        try:
-            el = H.eligibility(conn, r["fcode"], as_of, kind=risk_gate.bond_kind,
-                               limits=limits)
-        except Exception as exc:                         # noqa: BLE001
-            items.append({"fcode": r["fcode"], "style": style,
-                          "name": r["name"],
-                          "layer_reached": r["layer_reached"],
-                          "unknown_constraints": [c.split(REASON_PREFIX, 1)[1]
-                                                  for c in codes],
-                          "error": "%s: %s" % (type(exc).__name__, exc)})
-            continue
-        items.append({
-            "fcode": r["fcode"], "style": style,
-            "name": r["name"],
-            "layer_reached": r["layer_reached"],
-            "state": el["constraint_state"],
-            "label": el["label"],
-            "scope": el["holdings_scope"],
-            "coverage_pct": el["holdings_coverage_pct"],
-            "report_period": el["report_period"],
-            "unknown_constraints": el["unknown_constraints"],
-            "violated_constraints": el["violated_constraints"],
-            "limited_constraints": el["limited_constraints"],
-            "constraints": el["constraints"],
-            "reason_codes": codes,
-        })
-    return {"run_id": run_id, "as_of": as_of,
-            "formula_contract": run.get("formula_contract"),
-            "screen_contract": run.get("screen_contract"),
-            "count": len(items), "items": items,
-            "note": ("持仓待核：证据不足以证明每条适用硬门满足；不占正式榜位、"
-                     "不参与正式排名，但保留研究价值。")}
+        if style_limits is None:
+            style_limits = screen_engine._holdings_limits
+    items: list[dict[str, Any]] = []
+    skipped_not_pending = 0
+    for row in raw_rows:
+        if source == "frozen" and has_risk:
+            item = _frozen_item(row, run)
+            if item is None:
+                skipped_not_pending += 1
+                continue
+        else:
+            try:
+                item = _current_item(conn, row, as_of, style_limits)
+            except Exception as exc:                         # noqa: BLE001
+                item = {
+                    "fcode": row["fcode"], "style": row.get("style_code") or "bond_pure",
+                    "name": row.get("name"), "layer_reached": row.get("layer_reached"),
+                    "unknown_constraints": [c.split(REASON_PREFIX, 1)[1] for c in
+                                            _reason_codes(row.get("reason_codes_json"))
+                                            if REASON_PREFIX in c],
+                    "reason_codes": _reason_codes(row.get("reason_codes_json")),
+                    "basis": "current_recomputed",
+                    "error": "%s: %s" % (type(exc).__name__, exc),
+                }
+        items.append(item)
+    total = len(items)
+    items = items[:limit]
+    note = ("持仓待核：证据不足以证明每条适用硬门满足；不占正式榜位、"
+            "不参与正式排名，但保留研究价值。")
+    if source == "frozen":
+        note += " 本列表为筛选时冻结结论；当前补证/重算须另看，不覆盖历史。"
+        if not has_risk:
+            note += " 旧 run 缺少 risk_json，以下为当前输入重算。"
+    else:
+        note += " 当前输入重算，仅用于复核，不代表筛选时冻结结论。"
+    return {
+        "run_id": run_id,
+        "as_of": as_of,
+        "formula_contract": run.get("formula_contract"),
+        "screen_contract": run.get("screen_contract"),
+        "run_created_at": run.get("created_at"),
+        "source": source,
+        "basis": ("frozen_decision" if source == "frozen" and has_risk
+                  else "current_recomputed"),
+        "count": len(items),
+        "total": total,
+        "prefix_rows_scanned": prefix_total,
+        "prefix_outside_final": max(0, prefix_total - total),
+        "layer8h_prefix_not_pending": skipped_not_pending,
+        "items": items,
+        "note": note,
+    }

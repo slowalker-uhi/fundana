@@ -175,17 +175,27 @@ def board_layers(conn, board: str, contract: str) -> dict:
                                     else ("可申购" if r.get("buyable_state") == "confirmed_yes"
                                           else "待确认")))
         r["constraint_evidence"] = {}
+        r["holdings_constraints"] = []
+        r["risk_summary"] = {}
         try:
             risk = _j(r.get("risk_json"), {})
             hel = risk.get("holdings_eligibility") or {}
             r.update({
                 "risk_status": (risk.get("summary") or {}).get("status"),
+                "risk_summary": risk.get("summary") or {},
                 "holdings_state": hel.get("state"),
+                "holdings_label": hel.get("label"),
                 "unknown_constraints": hel.get("unknown_constraints") or [],
                 "violated_constraints": hel.get("violated_constraints") or [],
                 "limited_constraints": hel.get("limited_constraints") or [],
-                "holdings_label": hel.get("label"),
             })
+            r["holdings_constraints"] = [
+                {k: c.get(k) for k in ("name", "limit", "known_lb", "upper_bound",
+                                       "verdict", "reason", "evidence_source",
+                                       "report_period", "report_publish_date",
+                                       "scope", "basis")}
+                for c in (hel.get("constraints") or []) if isinstance(c, dict)
+            ]
             r["constraint_evidence"] = {
                 "report_period": hel.get("report_period"),
                 "scope": hel.get("holdings_scope"),
@@ -211,8 +221,11 @@ def board_layers(conn, board: str, contract: str) -> dict:
                   "asset_scale_billion", "share_scale_billion",
                   "manager_tenure_min_days", "purchase_status", "buyable_state",
                   "buyable_label", "composite", "formal_score", "rank_score",
-                  "risk_status", "holdings_state", "constraint_evidence", "reason_codes",
-                  "failed_checks", "report_period", "scope", "coverage_pct")
+                  "risk_status", "holdings_state", "holdings_label", "risk_summary",
+                  "holdings_constraints", "constraint_evidence", "reason_codes",
+                  "failed_checks", "report_period", "scope", "coverage_pct",
+                  "representative_fcode", "representative_name", "representative_rank",
+                  "company_representatives")
     def _row_base(r):
         return {k: r.get(k) for k in _item_keys}
     for r in rows:
@@ -220,44 +233,52 @@ def board_layers(conn, board: str, contract: str) -> dict:
         r['scope'] = (r.get("constraint_evidence") or {}).get("scope") or r.get("holdings_scope")
         r['coverage_pct'] = ((r.get("constraint_evidence") or {}).get("coverage_pct")
                              or r.get("holdings_coverage_pct"))
-    # 筛选漏斗（仅本榜风格，从进入业绩准入层开始；L1–L5.5 明细仍由各风格
-    # 基础筛选负责）。数字直接来自本轮 screen_decision，不从页面推测。
+    # 筛选漏斗（仅本榜风格，从全量冻结份额到正式席位）。数字直接来自本轮
+    # screen_decision 的互斥停止层，避免把同一只基金同时算进风险与持仓。
     layers = {}
     for lr in rows:
         layers[lr.get("layer_reached")] = layers.get(lr.get("layer_reached"), 0) + 1
     if board == T.BOARD_ENHANCED:
         admission_failed = layers.get("L6E", 0)
-        manager_blocked = layers.get("L8", 0)
-        holdings_pending_n = layers.get("L8H", 0)
-        risk_blocked_n = layers.get("L8R", 0)
-        qualified_n = layers.get("L9", 0)
     else:
         admission_failed = layers.get("L6C", 0)
-        manager_blocked = layers.get("L8", 0)
-        holdings_pending_n = layers.get("L8H", 0)
-        risk_blocked_n = layers.get("L8R", 0)
-        qualified_n = layers.get("L9", 0)
-    admission_passed = (manager_blocked + holdings_pending_n + risk_blocked_n + qualified_n
+    manager_blocked = layers.get("L8", 0)
+    risk_blocked_n = layers.get("L8R", 0)
+    qualified_n = layers.get("L9", 0)
+    admission_passed = (manager_blocked + layers.get("L8H", 0) + risk_blocked_n + qualified_n
                         + layers.get("L7", 0))
+    pending_final = sum(1 for r in rows if r.get("layer_reached") == "L8H"
+                        and r.get("holdings_state") == "holdings_unknown")
+    violation_final = sum(
+        1 for r in rows if r.get("layer_reached") in ("L8H", "L8R")
+        and r.get("holdings_state") == "holdings_violation")
+    risk_other = sum(
+        1 for r in rows if r.get("layer_reached") == "L8R"
+        and r.get("holdings_state") != "holdings_violation")
+    base_layers = ("L1", "L2", "L3", "L4", "L5", "L5.5")
+    base_failed = sum(layers.get(x, 0) for x in base_layers)
     out["funnel"] = {
+        "universe": len(rows),
+        "base_failed": base_failed,
+        "base_layers": {x: layers.get(x, 0) for x in base_layers},
         "admission_reached": admission_failed + admission_passed,
         "admission_failed": admission_failed,
         "admission_passed": admission_passed,
         "dynamic_failed": layers.get("L7", 0),
         "manager_blocked": manager_blocked,
-        "holdings_pending": holdings_pending_n,
+        "holdings_pending": pending_final,
         "risk_blocked": risk_blocked_n,
+        "holdings_violation": violation_final,
+        "risk_blocked_other": risk_other,
         "qualified": qualified_n,
         "formal": len(picks),
+        "stage_counts": {k: layers.get(k, 0) for k in (
+            "L1", "L2", "L3", "L4", "L5", "L5.5", "L6C", "L6E",
+            "L7", "L8", "L8H", "L8R", "L9") if layers.get(k, 0)},
     }
     # 漏斗严格按实际判定状态拆分：L8H 中已证伪超限的不能算作"持仓待核"。
     by_code = {r["fcode"]: r for r in rows}
     passed = [r for r in rows if int(r.get("passed") or 0) == 1]
-    out["funnel"]["holdings_pending"] = sum(1 for r in rows if r.get("layer_reached") == "L8H"
-                                            and r.get("holdings_state") == "holdings_unknown")
-    out["funnel"]["holdings_violation"] = sum(
-        1 for r in rows if r.get("layer_reached") in ("L8H", "L8R")
-        and r.get("holdings_state") == "holdings_violation")
     out["funnel"]["qualified"] = len(passed)
 
     # ── 正式入选 ───────────────────────────────────────────
@@ -283,13 +304,31 @@ def board_layers(conn, board: str, contract: str) -> dict:
 
     fam_dedup, comp_dedup_ex = set(), set()
     _tr = conn.execute("SELECT board_trim_json FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
-    for _reason, _payload in (_j(_tr["board_trim_json"] if _tr else None, {}) or {}).items():
-        if isinstance(_payload, dict):
-            for _c in _payload.get("examples") or []:
-                if _reason == "family_rep_lost":
-                    fam_dedup.add(_c)
-                elif _reason == "company_cap":
-                    comp_dedup_ex.add(_c)
+    _trim = _j(_tr["board_trim_json"] if _tr else None, {}) or {}
+    _trim_items = {}
+    for _reason, _payload in _trim.items():
+        if not isinstance(_payload, dict):
+            continue
+        _items = [it for it in (_payload.get("items") or [])
+                  if isinstance(it, dict) and it.get("board") == board and it.get("fcode")]
+        if _items:
+            for _it in _items:
+                _trim_items[_it["fcode"]] = _reason
+            continue
+        # 旧 publication 只冻结了 examples + boards 计数；仅在能确定本榜时套用。
+        _boards = _payload.get("boards") or {}
+        if _boards and board not in _boards:
+            continue
+        for _c in _payload.get("examples") or []:
+            if _reason == "family_rep_lost":
+                fam_dedup.add(_c)
+            elif _reason == "company_cap":
+                comp_dedup_ex.add(_c)
+    for _c, _reason in _trim_items.items():
+        if _reason == "family_rep_lost":
+            fam_dedup.add(_c)
+        elif _reason == "company_cap":
+            comp_dedup_ex.add(_c)
     fam_groups = {}
     for r in passed:
         fam = r.get("family_id") or r["fcode"]
@@ -303,10 +342,16 @@ def board_layers(conn, board: str, contract: str) -> dict:
             cands = [c for c in codes if c not in fam_dedup] or codes
             ordered = sorted(cands, key=_score_key)
             rep = ordered[0]
-        reps.append(next(g for g in group if g["fcode"] == rep))
+        rep_row = next(g for g in group if g["fcode"] == rep)
+        reps.append(rep_row)
         for g in group:
             if g["fcode"] != rep:
-                fam_dedup_rows.append(g)
+                fam_dedup_rows.append({
+                    **g,
+                    "representative_fcode": rep_row["fcode"],
+                    "representative_name": rep_row.get("name"),
+                    "representative_rank": (picks.get(rep_row["fcode"]) or {}).get("rank"),
+                })
     # 2) 公司上限（每榜 COMPANY_CAP）
     reps.sort(key=lambda r: (-( (_j(r.get("scores_json"), {}).get("rank_score")) or 0.0),
                              r["fcode"]))
@@ -314,7 +359,16 @@ def board_layers(conn, board: str, contract: str) -> dict:
     for r in reps:
         comp = r.get("company_name") or ""
         if (comp and comp_count2.get(comp, 0) >= T.COMPANY_CAP) or r["fcode"] in comp_dedup_ex:
-            comp_dedup_rows.append(r)
+            same_company = [p for p in picks.values()
+                            if p.get("fcode") in {x["fcode"] for x in comp_kept}
+                            and (by_code.get(p["fcode"]) or {}).get("company_name") == comp]
+            comp_dedup_rows.append({
+                **r,
+                "company_representatives": [
+                    {"fcode": p["fcode"], "name": p.get("name"), "rank": p.get("rank")}
+                    for p in sorted(same_company, key=lambda x: x.get("rank") or 9999)
+                ],
+            })
         else:
             if comp:
                 comp_count2[comp] = comp_count2.get(comp, 0) + 1
@@ -323,15 +377,27 @@ def board_layers(conn, board: str, contract: str) -> dict:
     picked_set = set(picks)
     hidden_rows, dedupe_rows = [], []
     for r in fam_dedup_rows:
-        item = {**_row_base(r),
+        _rep = r.get("representative_fcode")
+        _rep_txt = ("%s（%s%s）" % (
+            r.get("representative_name") or _rep, _rep,
+            " #%s" % r["representative_rank"] if r.get("representative_rank") else "")) if _rep else ""
+        dedupe_rows.append({**_row_base(r),
                 "reason_code": "family_rep_lost",
-                "reason_text": "同家族另一份额已入榜（同家族仅展示一只）",
-                "state": "dedupe_excluded"}
-        dedupe_rows.append(item)
+                "reason_text": ("同家族代表份额为 " + _rep_txt + "；同家族仅展示一只") if _rep else
+                               "同家族另一份额已入榜（同家族仅展示一只）",
+                "state": "dedupe_excluded"})
     for r in comp_dedup_rows:
+        _company_reps = r.get("company_representatives") or []
+        _rep_txt = "、".join("%s（%s%s）" % (
+            x.get("name") or x.get("fcode"), x.get("fcode"),
+            " #%s" % x["rank"] if x.get("rank") else "") for x in _company_reps)
         dedupe_rows.append({**_row_base(r),
                             "reason_code": "company_cap",
-                            "reason_text": "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
+                            "reason_text": (
+                                "%s本榜已有 %d 只：%s（每公司上限 %d 只）"
+                                % (r.get("company_name") or "该公司", len(_company_reps), _rep_txt,
+                                   T.COMPANY_CAP)) if _company_reps else
+                                "同一基金公司展示已达上限（每榜 %d 只）" % T.COMPANY_CAP,
                             "state": "dedupe_excluded"})
     for r in comp_kept:
         if r["fcode"] in picked_set:
@@ -405,12 +471,19 @@ def board_layers(conn, board: str, contract: str) -> dict:
             failed = [k for k, v in checks.items() if isinstance(v, dict) and not v.get("pass")]
             if len(failed) == 1:
                 k = failed[0]
+                extra = {}
                 if k == "strict_overlay":
                     ov = checks.get(k) or {}
+                    strict = th.get("enhanced_strict") or {}
+                    extra = {
+                        "strict_passed": ov.get("value"),
+                        "strict_required": ov.get("min"),
+                        "strict_total": len(strict) if isinstance(strict, dict) else None,
+                    }
                     txt = "严格七项仅通过 %s 项（要求 %s 项）" % (ov.get("value"), ov.get("min"))
                 else:
                     txt = _ENH_CHECK_CN.get(k, k)
-                item = {"reason_code": k, "reason_text": txt}
+                item = {"reason_code": k, "reason_text": txt, **extra}
         elif board == T.BOARD_STABLE and layer in ("L6C", "L7", "L8"):
             rs = _j(r.get("reason_codes_json"), [])
             if isinstance(rs, list) and len(rs) == 1:
@@ -419,9 +492,13 @@ def board_layers(conn, board: str, contract: str) -> dict:
                     item = {"reason_code": code, "reason_text": _STABLE_REASON_CN[code]}
         if item is None:
             continue
+        _failed = list(r.get("failed_checks") or [])
         near_rows.append({**_row_base(r),
                           "reason_code": item["reason_code"], "reason_text": item["reason_text"],
-                          "layer_reached": layer, "state": "near_miss"})
+                          "layer_reached": layer, "state": "near_miss",
+                          "failed_checks": _failed,
+                          **{k: v for k, v in item.items()
+                             if k in ("strict_passed", "strict_required", "strict_total")}})
     near_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["near_miss"] = near_rows
 

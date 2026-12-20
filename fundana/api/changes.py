@@ -36,14 +36,30 @@ def _decision_text(codes: list[str]) -> str:
         "scale_below_3.00": "规模低于门槛",
         "buyable_confirmed_no": "当前不可申购",
         "buyable_unknown": "申购状态待确认",
+        "holdings_unknown": "持仓证据不足（待核）",
+        "holdings_violation": "持仓风险已知超限",
+        "manager_tenure_below_365d": "经理任职不足 365 天",
+        "manager_career_below_365d": "经理职业年限不足 365 天",
+        "locked": "持有期受限",
     }
     txt = mapping.get(first)
+    if not txt:
+        head = first.split(":", 1)[0]
+        txt = mapping.get(head)
     if not txt:
         txt = first.split(":")[0].replace("_", " ")
     return "未通过筛选门槛：" + txt
 
 
-def ranking_changes(conn, contract: str) -> dict:
+def ranking_changes(conn, contract: str, board: str | None = None) -> dict:
+    """榜单变化。传入 board 时只返回该正式榜的成员/退出/合格未展示。
+
+    不带 board 保留旧行为（双榜汇总）；页面默认按当前榜查询，避免在增强榜
+    下方显示稳健榜的“合格未展示 3 只”而被误读为本榜名额截断。
+    """
+    board = (board or "").strip() or None
+    if board is not None and board not in FORMAL:
+        raise ValueError("unknown_board")
     pubs = conn.execute(
         "SELECT publication_id, run_id, generation, nav_as_of, metric_as_of, created_at"
         " FROM publication WHERE status='committed' ORDER BY generation DESC LIMIT 2").fetchall()
@@ -57,11 +73,15 @@ def ranking_changes(conn, contract: str) -> dict:
     def formal_picks(run: str | None):
         if not run:
             return {}
+        sql = ("SELECT p.board,p.fcode,p.rank,p.formal_score,f.name,s.style_code"
+               " FROM screen_pick p JOIN fund f ON f.fcode=p.fcode"
+               " LEFT JOIN fund_style s ON s.fcode=p.fcode WHERE p.run_id=?")
+        params = [run]
+        if board:
+            sql += " AND p.board=?"
+            params.append(board)
         out = {}
-        for r in conn.execute(
-                "SELECT p.board,p.fcode,p.rank,p.formal_score,f.name,s.style_code"
-                " FROM screen_pick p JOIN fund f ON f.fcode=p.fcode"
-                " LEFT JOIN fund_style s ON s.fcode=p.fcode WHERE p.run_id=?", (run,)):
+        for r in conn.execute(sql, params):
             if r["board"] in FORMAL:
                 out[r["fcode"]] = dict(r)
         return out
@@ -78,9 +98,15 @@ def ranking_changes(conn, contract: str) -> dict:
         events = {}
     decisions = {}
     for r in conn.execute(
-            "SELECT fcode,passed,layer_reached,reason_codes_json"
+            "SELECT fcode,passed,layer_reached,reason_codes_json,style_code"
             " FROM screen_decision WHERE run_id=?", (run_id,)):
         decisions[r["fcode"]] = dict(r)
+    def _board_of_style(style: str | None) -> str | None:
+        if style in T.STABLE_STYLES:
+            return T.BOARD_STABLE
+        if style in T.ENHANCED_STYLES:
+            return T.BOARD_ENHANCED
+        return None
     trim = {}
     row = conn.execute("SELECT board_trim_json FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
     if row:
@@ -88,11 +114,18 @@ def ranking_changes(conn, contract: str) -> dict:
         for reason, payload in raw.items():
             if not isinstance(payload, dict):
                 continue
+            items = [it for it in (payload.get("items") or []) if isinstance(it, dict)]
+            if items:
+                for item in items:
+                    if item.get("fcode") and (not board or item.get("board") == board):
+                        trim[item["fcode"]] = {"reason": reason, "board": item.get("board")}
+                continue
+            boards = payload.get("boards") or {}
+            if board and boards and board not in boards:
+                continue
             for code in payload.get("examples") or []:
-                trim[code] = {"reason": reason}
-            for item in payload.get("items") or []:
-                if isinstance(item, dict) and item.get("fcode"):
-                    trim[item["fcode"]] = {"reason": reason, "board": item.get("board")}
+                trim[code] = {"reason": reason,
+                              "board": (board if board and set(boards) == {board} else None)}
 
     def decorate(p, change=None):
         out = dict(p)
@@ -140,16 +173,22 @@ def ranking_changes(conn, contract: str) -> dict:
     for code, d in decisions.items():
         if not d.get("passed") or code in current:
             continue
+        code_board = _board_of_style(d.get("style_code"))
+        if board and code_board != board:
+            continue
         tr = trim.get(code) or {}
         reason = tr.get("reason") or "formal_display_limit"
         hidden.append({
             "fcode": code,
+            "board": code_board,
             "name": (conn.execute("SELECT name FROM fund WHERE fcode=?", (code,)).fetchone() or [None])[0],
             "layer_reached": d.get("layer_reached"),
             "reason_code": reason,
             "reason_text": REASON_TEXT.get(reason, "通过筛选，未进入正式展示（同族/公司/榜单约束）"),
         })
 
+    scoped_decisions = [d for d in decisions.values()
+                        if not board or _board_of_style(d.get("style_code")) == board]
     counts = {
         "formal": len(current), "stable": sum(1 for p in current.values() if p["board"] == "bond_stable"),
         "enhanced": sum(1 for p in current.values() if p["board"] == "bond_enhanced"),
@@ -158,7 +197,7 @@ def ranking_changes(conn, contract: str) -> dict:
         "held": sum(1 for x in current_rows if x["change"] == "held"),
         "exited": len(exited),
         "passed_hidden": len(hidden),
-        "l9_passed": len(decisions) and sum(1 for d in decisions.values() if d.get("passed")),
+        "l9_passed": sum(1 for d in scoped_decisions if d.get("passed")),
     }
-    return {"latest": latest, "previous": previous, "counts": counts,
+    return {"latest": latest, "previous": previous, "board": board, "counts": counts,
             "current": current_rows, "changes": changes, "passed_hidden": hidden}

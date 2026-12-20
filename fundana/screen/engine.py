@@ -2959,11 +2959,18 @@ def _persist(conn, cfg, run_id: str, decisions: dict[str, dict[str, Any]],
         if board not in T.FORMAL_BOARDS:
             continue
         reason = d.get("reason") or "unknown"
-        ent = trim.setdefault(reason, {"n": 0, "boards": {}, "examples": []})
+        ent = trim.setdefault(reason, {"n": 0, "boards": {}, "examples": [], "items": []})
         ent["n"] += 1
         ent["boards"][board] = ent["boards"].get(board, 0) + 1
         if len(ent["examples"]) < 20 and d.get("fcode"):
             ent["examples"].append(d["fcode"])
+        # Stage 6.37：保留全部正式双榜折叠明细，供发布后逐只解释；不再只留前 20 个示例。
+        if d.get("fcode"):
+            ent["items"].append({
+                "board": board, "fcode": d["fcode"], "reason": reason,
+                "family_id": d.get("family_id"), "company": d.get("company"),
+                "style": d.get("style"),
+            })
     trim_json = json.dumps(trim, ensure_ascii=False) if trim else None
     conn.execute(
         "INSERT INTO screen_run(run_id, profile, config_hash, code_version, formula_contract,"
