@@ -82,7 +82,7 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.8.3`（image `sha256:f2232231069144c61146cb0d0286f35c496ddafbc1d84df7f074caf61364a2c6`，GIT_SHA `7588c41`，CI `50585789839` success），schema 0083/healthz 100 表；api/scheduler healthy。
+- 生产镜像：`fundana:1.8.4`（image `sha256:baa1598509073207aab48616dd57e565180b2af1e4412c1f0a411e7810d43beb`，GIT_SHA `f3053c5`，CI `50595947249` success），schema 0083/healthz 100 表；api/scheduler healthy。
 - 发布基线：Gen114 `02ee93f81c644b20b1803f9f681727cc`（run `20261220T115740-screen-dd3f5c`，context `f401261f40b06d29a2b87ab4e6c71f6f`，nav/metric 2026-12-18，冻结 `fundana-risk-2026.12.6`；稳健正式 9、研究候选 104、持仓待核 95、持仓超限 2、接近门槛 481；增强正式 2（010803、003167）、研究候选 18、持仓待核 16、接近门槛 49；八榜 stable 9/enhanced 2/core 2/core10 1/long 1/watch 88/locked 9/rookie 30）。12-18 严格到期覆盖 8,351/8,486=98.41%、普通到期 8,351/8,429=99.07%、全量 8,455/8,770=96.41%、普通到期证据构成 8,351/0/0/78（缺行 78 属普通分母）；日期诊断：疑似错位 1 / 无法定位 214 / 2.46%。
 - 当前指标：`fundana-risk-2026.12.6`（nav/metric 2026-12-16）；2026-12-16 NAV 7,902 行、日期证据 NULL=0（provider_dated 1,639 / change 6,263，flat_unproven 0）。2026Q1/Q2 持仓按 raw 修复 run `20261217T141123-holdings-repair-edf08e`：15,275 键、mismatched 4,250、src_replaced 377、canonical_replaced 4,250、ledger_written 4,250、unresolved=0、errors=0；复跑 `1ea287` mismatched=0、raw_missing=10；2026Q3 保持上一轮修复。分红 run `20261217T142133-dividends-a4741f`：4 codes/8 events/4 CONFIRMED（010803 三次、019161 一次）。
 - 报告证据：`fund_report_evidence` 2026Q3 18 只/18 行全部 complete=1；010803 债券合计 94.07、政策性金融债 62.60、可转债 0、非利率上界 10.02；003167 非利率上界 7.23。增强榜 2 只正式成员均 `holdings_limited`；其余 13 只仍持仓待核（credit_issuer 等未证）。
@@ -91,7 +91,7 @@
 - 回滚/备份：当前仅保留 `backups/20261220T111203-periodic`（valid、PROTECTED、includes_raw、schema 0083、Gen113 快照、quick_check=ok，12,320,074,175 字节 / 11.48GB，elapsed 2,469.4s；`pruned` 记录清理 `20261218T230009-daily`、`20261218T073421-daily`）；1.8.2 修复轮换先落 manifest、失败包最多留 1 份，调度器周末按 20h 间隔独立补备；1.8.3 失败退避从结束时刻计 600s 并持久化 `last_backup_try_at`。
 - 研究实验：`audit/2026-12-api-audit/stage633/strategy_ablation.py` 当前截面消融（Gen114，RESEARCH_ONLY）：A 固定综合分失败 415 只，动态门槛后仍 415 只失败（0 通过）；B 严格外层失败 29 只，若七项中 4 项可入准入 11 只/8 家族，但按当前下游 manager/holdings/risk 复核 0 只通过；IC/DSR 未完成，不改正式阈值。
 - API 能力边界：`api_audit_result.json` 17 源 HTTP 200；em_status_snapshot 硬上限 30,000 < directory 30,927；lsjz 1,405 条分页；em_pzd 全历史；dj_nav/tx_nav 独立性未证实；fundgz 下线；无法获得完整组合/发行人集中度/评级/精确久期/历史逐日限购。矩阵见 `audit/deliverables/stage633/api_capability_matrix.json`。
-- PENDING：2027 官方交易日历未登记（2027-01-01 起 `calendar_unknown_year` 阻断）、稳健 95 / 增强 16 只持仓待核的完整持仓/合同级来源、更早季度巡检、连续 3 个应披露交易日自然调度验收（0/3，下一次 2026-12-21 07:30）、新契约 forward cohort、策略 IC 置信区间下界/DSR≥0.95、Q1/Q2 raw_missing 10、全量 `backup --verify` 已通过（`ok=true`、`quick_check=ok`，12.32GB），隔离恢复启动与多契约清理待办。
+- PENDING：2027 官方交易日历未登记（2027-01-01 起 `calendar_unknown_year` 阻断）、稳健 95 / 增强 16 只持仓待核的完整持仓/合同级来源、更早季度巡检、连续 3 个应披露交易日自然调度验收（0/3，下一次 2026-12-21 07:30）、新契约 forward cohort、策略 IC 置信区间下界/DSR≥0.95、Q1/Q2 raw_missing 10、隔离恢复启动、压力事件复投与严格 PIT、多契约清理。
 
 ## 9. 变更流程
 

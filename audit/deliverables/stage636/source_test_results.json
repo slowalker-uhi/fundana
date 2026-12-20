@@ -1,0 +1,58 @@
+{
+  "stage": "6.36",
+  "version": "1.8.4",
+  "deploy_commit": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+  "local": {
+    "full_suite": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2251,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 305.679
+    },
+    "targeted": {
+      "command": "python -m unittest tests.test_stage636 tests.test_stage635 tests.test_stage634 tests.test_stage613 tests.test_stage633 tests.test_stage69 tests.test_strategy_evidence tests.test_stage617_f111 tests.test_stage621_watchlist tests.test_stage621_fee tests.test_fee tests.test_holding_cost tests.test_publish tests.test_report_consistency tests.test_report_schema tests.test_report_v2 tests.test_validate tests.test_batch_e tests.test_docker_scheduler tests.test_release_version",
+      "tests": 273,
+      "skipped": 1,
+      "result": "OK"
+    }
+  },
+  "candidate_image_full_suite": {
+    "image": "fundana:1.8.4",
+    "image_id": "sha256:baa1598509073207aab48616dd57e565180b2af1e4412c1f0a411e7810d43beb",
+    "git_sha": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+    "tests": 2224,
+    "skipped": 13,
+    "result": "OK",
+    "seconds": 291.897
+  },
+  "new_tests": {
+    "file": "tests/test_stage636.py",
+    "cases": 7
+  },
+  "ci": {
+    "deploy_run": {
+      "run": "50595947249",
+      "commit": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 661744,
+        "digest": "sha256:73886f964671a777c5ded59687e8db3921a1512633ec84ba6eded3614e79c96b"
+      }
+    }
+  },
+  "production": {
+    "checks": 12,
+    "passed": 12,
+    "failed": 0,
+    "page_errors": 0,
+    "screenshots": 3,
+    "evidence": "audit/ui/stage636/deployed/checks.json"
+  },
+  "canary": {
+    "checks": 12,
+    "passed": 12,
+    "page_errors": 0
+  }
+}

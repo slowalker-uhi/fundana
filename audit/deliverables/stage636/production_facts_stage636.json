@@ -1,0 +1,339 @@
+{
+  "stage": "6.36",
+  "version": "1.8.4",
+  "deploy_commit": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+  "image": {
+    "tag": "fundana:1.8.4",
+    "id": "sha256:baa1598509073207aab48616dd57e565180b2af1e4412c1f0a411e7810d43beb",
+    "built_from_commit": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+    "git_sha_label": "f3053c5b18097a1d7a7f98efd9b355f432907334"
+  },
+  "health": {
+    "status": "ok",
+    "tables": 100,
+    "db": "/app/var/db/fundana.db",
+    "code_version": "1.8.4"
+  },
+  "containers": [
+    "fundana-api fundana:1.8.4 healthy",
+    "fundana-scheduler fundana:1.8.4 healthy"
+  ],
+  "migration": {
+    "applied": [],
+    "note": "no migration; schema 0083; 100 tables"
+  },
+  "publication": {
+    "generation": 114,
+    "publication_id": "02ee93f81c644b20b1803f9f681727cc",
+    "run_id": "20261220T115740-screen-dd3f5c",
+    "nav_as_of": "2026-12-18",
+    "metric_as_of": "2026-12-18",
+    "counts": {
+      "bond_stable": 9,
+      "bond_enhanced": 2,
+      "bond_core": 2,
+      "bond_core10": 1,
+      "bond_long": 1,
+      "bond_watch": 88,
+      "bond_locked": 9,
+      "bond_rookie": 30
+    }
+  },
+  "report": {
+    "report_id": "manual-2026-12-20T11:59:33+08:00#r3",
+    "business_date": "2026-12-18",
+    "kind": "formal_publication",
+    "previous_report_id": "20261218T225000-daily-be10e0#r2"
+  },
+  "coverage": {
+    "status": "qualified",
+    "qualified": true,
+    "generation": 114,
+    "evidence_id": "914a245f21a7ea851b21f19e67506556",
+    "due_strict_97": {
+      "den": 8486,
+      "needed": 8232,
+      "num": 8351,
+      "pass": true,
+      "pct": 98.4091,
+      "reasons": null,
+      "shortfall": 0,
+      "slack": 119,
+      "source": "policy_due_strict",
+      "source_path": "policy.due_strict",
+      "threshold": 97.0
+    },
+    "due_97": {
+      "by_class": {
+        "daily": {
+          "due": 7864,
+          "due_calendar": 7864,
+          "due_carryover": 0,
+          "due_covered": 7843,
+          "due_no_cadence": 0,
+          "expected_on_date": 7864,
+          "n": 7864,
+          "nav_on_date": 7843,
+          "no_series": 0,
+          "not_due": 0,
+          "unknown_or_unverified": 21,
+          "verified": 7843,
+          "weekly_stale": 0
+        },
+        "irregular": {
+          "due": 16,
+          "due_calendar": 0,
+          "due_carryover": 0,
+          "due_covered": 16,
+          "due_no_cadence": 0,
+          "expected_on_date": 0,
+          "n": 16,
+          "nav_on_date": 16,
+          "no_series": 0,
+          "not_due": 0,
+          "unknown_or_unverified": 0,
+          "verified": 16,
+          "weekly_stale": 0
+        },
+        "lifecycle_pending": {
+          "due": 0,
+          "due_calendar": 0,
+          "due_carryover": 0,
+          "due_covered": 0,
+          "due_no_cadence": 0,
+          "expected_on_date": 0,
+          "n": 330,
+          "nav_on_date": 104,
+          "no_series": 195,
+          "not_due": 330,
+          "unknown_or_unverified": 0,
+          "verified": 0,
+          "weekly_stale": 0
+        },
+        "unknown_schedule": {
+          "due": 69,
+          "due_calendar": 0,
+          "due_carryover": 0,
+          "due_covered": 18,
+          "due_no_cadence": 0,
+          "expected_on_date": 0,
+          "n": 69,
+          "nav_on_date": 18,
+          "no_series": 47,
+          "not_due": 0,
+          "unknown_or_unverified": 51,
+          "verified": 0,
+          "weekly_stale": 0
+        },
+        "weekly": {
+          "due": 480,
+          "due_calendar": 480,
+          "due_carryover": 0,
+          "due_covered": 474,
+          "due_no_cadence": 0,
+          "expected_on_date": 480,
+          "n": 491,
+          "nav_on_date": 474,
+          "no_series": 0,
+          "not_due": 11,
+          "unknown_or_unverified": 6,
+          "verified": 474,
+          "weekly_stale": 0
+        }
+      },
+      "den": 8429,
+      "num": 8351,
+      "pass": true,
+      "pct": 99.0746,
+      "threshold": 97.0,
+      "unknown_or_unverified_due": 78
+    },
+    "full_88": {
+      "den": 8770,
+      "num": 8455,
+      "pass": true,
+      "pct": 96.4082,
+      "source": "policy_exact",
+      "threshold": 88.0
+    },
+    "due_evidence_mix": {
+      "legacy": 0,
+      "missing": 78,
+      "proven": 8351,
+      "unproven": 0
+    }
+  },
+  "quotes": {
+    "008146": {
+      "nav_return_pct": null,
+      "nav_return_window_days": null,
+      "nav_return_end_date": null,
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "invalid",
+      "reasons": [
+        "nav_return_window_unavailable",
+        "nav_return_distribution_inferred:2"
+      ]
+    },
+    "021569": {
+      "nav_return_pct": null,
+      "nav_return_window_days": null,
+      "nav_return_end_date": null,
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "invalid",
+      "reasons": [
+        "nav_return_window_unavailable"
+      ]
+    },
+    "000032": {
+      "nav_return_pct": 3.8407042564058136,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "partial",
+      "reasons": [
+        "nav_return_distribution_inferred:4"
+      ]
+    },
+    "003167": {
+      "nav_return_pct": 2.702958132501898,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": []
+    },
+    "009615": {
+      "nav_return_pct": 3.2572882559425143,
+      "nav_return_window_days": 365,
+      "nav_return_end_date": "2026-12-18",
+      "nav_return_basis": "unit_nav_total_return",
+      "nav_return_evidence": "confirmed",
+      "reasons": []
+    }
+  },
+  "ranking_enhanced": [
+    {
+      "fcode": "010803",
+      "manager_tenure_min_days": 797,
+      "asset_scale_billion": 17.12,
+      "buyable_state": "confirmed_yes",
+      "buyable_label": "限大额",
+      "purchase_status": "限大额",
+      "buyable_source": "frozen_input",
+      "buyable_as_of": "2026-12-18",
+      "current_buyable_state": "confirmed_yes",
+      "current_buyable_label": "可申购",
+      "current_buyable_as_of": "2026-12-18"
+    },
+    {
+      "fcode": "003167",
+      "manager_tenure_min_days": 598,
+      "asset_scale_billion": 10.2,
+      "buyable_state": "confirmed_yes",
+      "buyable_label": "可申购",
+      "purchase_status": "开放申购",
+      "buyable_source": "frozen_input",
+      "buyable_as_of": "2026-12-18",
+      "current_buyable_state": "confirmed_yes",
+      "current_buyable_label": "可申购",
+      "current_buyable_as_of": "2026-12-18"
+    }
+  ],
+  "ranking_watch": [
+    {
+      "fcode": "000469",
+      "manager_tenure_min_days": 477,
+      "asset_scale_billion": 31.13,
+      "buyable_state": "confirmed_no",
+      "buyable_label": "暂停申购",
+      "purchase_status": "暂停申购",
+      "buyable_source": "frozen_input",
+      "current_buyable_label": "不可申购"
+    }
+  ],
+  "strategy": {
+    "evidence_level": "LEVEL_1_RESEARCH",
+    "research_only": true,
+    "verdict": "INSUFFICIENT"
+  },
+  "strategy_research": {
+    "matured_cohorts": 0,
+    "matured_observations": 0,
+    "all_matured_cohorts": 13,
+    "all_matured_observations": 27044,
+    "matured_scope": "formula_contract"
+  },
+  "ui": {
+    "checks": 12,
+    "passed": 12,
+    "failed": [],
+    "screenshots": 3,
+    "evidence": "audit/ui/stage636/deployed/checks.json",
+    "page_errors": 0
+  },
+  "tests": {
+    "local_full": {
+      "tests": 2251,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 305.679
+    },
+    "final_image_full": {
+      "image": "fundana:1.8.4",
+      "image_id": "sha256:baa1598509073207aab48616dd57e565180b2af1e4412c1f0a411e7810d43beb",
+      "git_sha": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+      "tests": 2224,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 291.897
+    },
+    "stage636_cases": 7,
+    "canary": {
+      "checks": 12,
+      "passed": 12,
+      "page_errors": 0
+    }
+  },
+  "ci": {
+    "deploy_run": {
+      "run": "50595947249",
+      "commit": "f3053c5b18097a1d7a7f98efd9b355f432907334",
+      "conclusion": "success",
+      "artifact": {
+        "name": "browser-artifacts",
+        "bytes": 661744,
+        "digest": "sha256:73886f964671a777c5ded59687e8db3921a1512633ec84ba6eded3614e79c96b"
+      }
+    }
+  },
+  "scheduler": {
+    "next_run": "2026-12-21T07:30:00",
+    "last_run_at_local": "2026-12-18T23:00:08",
+    "last_generation": 113,
+    "last_backup_exit": 0,
+    "last_backup_try_at": null,
+    "natural_days_accepted": 0,
+    "natural_days_target": 3
+  },
+  "backups": [
+    "20261220T111203-periodic"
+  ],
+  "backup_verify": {
+    "ok": true,
+    "total_bytes": 12320074175,
+    "generation": 113,
+    "quick_check": "ok",
+    "scope": "full artifact sha256 + sqlite quick_check; isolated restore/start pending"
+  },
+  "open_items": [
+    "2027 official trading calendar not registered",
+    "natural scheduler 3/3 pending",
+    "isolated restore/start pending",
+    "stress risk still uses acc_nav ratio",
+    "PIT still fills latest table 26588 rows; strict snapshot mode pending",
+    "independent cross-source comparable 0",
+    "holdings pending stable 95 / enhanced 16",
+    "strategy current contract matured cohorts 0; RESEARCH_ONLY"
+  ]
+}

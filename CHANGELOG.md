@@ -19,7 +19,10 @@ Stage 6.36：收紧报价缺口口径、区分推断分红证据、修复筛选�
 - **策略证据范围**：`strategy_evidence.snapshot(formula_contract=...)` 的成熟队列/观测只统计当前契约，另列 `all_matured_*`；Gen114 当前契约成熟队列 0，等级回到 `LEVEL_1_RESEARCH`。
 
 ### 验证
-- 新增 `tests/test_stage636.py` 7 项：报价缺口上限、推断分红部分口径、重放缺档未知/挂牌原价、冻结与当前可购分离、当前契约成熟度、PIT 补全明细；定向回归 273 项通过（skipped=1）。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,251 tests OK（skipped=13，305.679s）**；最终候选镜像 `fundana:1.8.4`（image `sha256:baa15985…`，GIT_SHA `f3053c5`）内全量 → **2,224 tests OK（skipped=13，291.897s）**；`tests/test_stage636.py` 7 项；定向回归 273 项通过（skipped=1）。
+- 只读生产卷金丝雀与部署后生产（8091）均 **12/12 checks**、3 张 1440/390 截图、0 pageerror；008146/021569 报价 null+invalid，000032 3.8407%+partial，010803 797 天/限大额/当前可申购，000469 31.13 亿，策略 `LEVEL_1_RESEARCH`（当前契约成熟 0 / 全库 13）。
+- CI：部署提交 `f3053c5` 的 run `50595947249` success，artifact `browser-artifacts` 661,744 字节 digest `sha256:73886f96…`；Gen114/r3 保持不变，备份仍仅 `20261220T111203-periodic`；详见 `audit/deliverables/stage636/`。
+- 未完成：2027 官方交易日历、自然调度 3/3、隔离恢复启动、压力事件复投、严格 PIT、独立供应商可比、持仓待核 95/16、策略 IC/DSR、更早季度巡检与 Q1/Q2 raw_missing 10。
 
 ## [1.8.3] - 2026-12-20
 
