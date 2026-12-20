@@ -17,8 +17,8 @@
 | `findings_closure_matrix.md` | 问题与闭环矩阵（代码实现/验证证据/生产生效） | 3700 | `a4d5afcc8d012f22d1570b1a9290d455be21b9f4a0d1dd25cddb808b5c4b5cb7` |
 | `production_acceptance_log.md` | 生产部署、金丝雀、验收与未完成日志 | 4252 | `d604b7b44c1095cc9f75c79002d127424050e422bb26d2a81cfbe53a9bb5bccb` |
 | `next_phase_plan.md` | Stage 6.36 下一阶段计划与硬约束 | 3861 | `cddd761de813292fa512f6bba76027c60b6f510ae818abdd0ee3eb959e076f04` |
-| `production_facts_stage635.json` | 镜像/健康/Gen114/覆盖/报价/自选/UI/测试/CI/调度事实 | 11243 | `e68e9941131b7503c0b5fcb910f64130fcfe5012388b1befa9ae72e17b4253c9` |
-| `source_test_results.json` | 本地全量、最终镜像全量、定向测试、金丝雀与 CI | 2543 | `cc24993fb5e79007b0e06e80bd57524e0a52d0da2d23a746b8099345d1647191` |
+| `production_facts_stage635.json` | 镜像/健康/Gen114/覆盖/报价/自选/UI/测试/CI/调度事实 | 10856 | `1abb8cf1710345c2216f26d6eb709915006f61543d15cc42e978f37841a988b2` |
+| `source_test_results.json` | 本地全量、最终镜像全量、定向测试、金丝雀与 CI | 2468 | `c66cd5d6de7132c505eb34a5d1fcae846abcbabf37666474a9753af9e3d8688f` |
 | `ui_screenshots_stage635_deployed.zip` | 6 张 1440/390 生产截图 + checks/facts/index | 717253 | `51e94e3098898051447971f3dca5f01616c3e7229c00499c64fe17ea81716feb` |
 | `code_review_stage635.zip` | 5dd11bd..7588c41 diff + 变更源码 + 审计脚本/验收证据 | 283781 | `811bcaabc391c62f77d413d5207dd3d24a9def24d04eb56b15dc2eaa2ed7d9fd` |
 
