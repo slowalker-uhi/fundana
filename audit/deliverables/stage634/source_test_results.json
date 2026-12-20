@@ -1,0 +1,74 @@
+{
+  "stage": "6.34",
+  "version": "1.8.2",
+  "deploy_commit": "7b8e067c68310303955a46f55df71bbdcd596fe1",
+  "final_main_commit": "797f6c292038119db9cd24352906abffd031d445",
+  "local": {
+    "full_suite": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2237,
+      "skipped": 13,
+      "result": "OK",
+      "seconds": 304.990
+    },
+    "targeted": [
+      {"command": "python -m unittest tests.test_stage634 tests.test_share_class tests.test_holding_cost tests.test_stage617_f94guard tests.test_stage621_events tests.test_stage633 tests.test_batch_e tests.test_stage612 tests.test_stage618_backup_layout tests.test_docker_scheduler", "tests": 171, "result": "OK (after fixing test fixture date sensitivity)"},
+      {"command": "python -m unittest tests.test_stage618_forward", "tests": 8, "result": "OK"},
+      {"command": "python -m unittest tests.test_release_version", "tests": 6, "result": "OK"},
+      {"command": "python -m unittest tests.test_validate tests.test_validate_cross_taxonomy tests.test_gate_boundary tests.test_gate_checks tests.test_publish tests.test_publish_guard tests.test_publish_generation tests.test_report_consistency tests.test_report_schema tests.test_report_v2 tests.test_coverage_policy tests.test_stage623_due_strict_evidence tests.test_stage633 tests.test_stage634", "tests": 142, "result": "OK"}
+    ],
+    "new_tests": {
+      "file": "tests/test_stage634.py",
+      "cases": 7,
+      "names": [
+        "test_same_amount_from_two_sources_is_counted_once",
+        "test_distinct_amounts_same_day_still_add",
+        "test_unbounded_fixed_purchase_tier_not_assumed",
+        "test_compare_cost_uses_same_purchase_fee_as_engine",
+        "test_builder_cost_reads_snapshot_purchase_fee",
+        "test_diagnostics_include_non_target_and_undetermined",
+        "test_gate_reports_strict_due_not_ordinary_due"
+      ]
+    },
+    "test_robustness_fix": "tests/test_stage618_forward.py uses dynamic self.today for out-of-window event date"
+  },
+  "candidate_image_full_suite": {
+    "image": "fundana:1.8.2",
+    "image_id": "sha256:c0bb6ad1405e8990156fc61b3afccea6d575d34d2a9c80fa88ab5c715f483f35",
+    "git_sha": "7b8e067c68310303955a46f55df71bbdcd596fe1",
+    "command": "docker run --rm -e TZ=Asia/Shanghai -e PYTHONIOENCODING=utf-8 --entrypoint python -w /app fundana:1.8.2 -m unittest discover -s tests -t .",
+    "tests": 2210,
+    "skipped": 13,
+    "result": "OK",
+    "seconds": 297.172
+  },
+  "ci": {
+    "deploy_commit_run": {
+      "run": "50573648131",
+      "commit": "7b8e067c68310303955a46f55df71bbdcd596fe1",
+      "conclusion": "success",
+      "jobs": {
+        "backend · 后端全量测试": "success",
+        "frontend-static-verified · 前端静态资产": "success",
+        "browser · 隔离浏览器端到端（fixture + Playwright）": "success",
+        "image · 候选镜像构建（手动触发，默认关闭）": "skipped",
+        "image-verify · 回灌校验（ID / labels / 架构 / 镜像内回归）": "skipped"
+      },
+      "artifact": {"name": "browser-artifacts", "bytes": 651297, "digest": "sha256:23fdb9c9b7976575a6facdd410236a092b9ebde3e7ffd627311d699820092024"}
+    },
+    "final_main_run": {
+      "run": "50578987877",
+      "commit": "797f6c292038119db9cd24352906abffd031d445",
+      "conclusion": "success",
+      "artifact": {"name": "browser-artifacts", "bytes": 651300, "digest": "sha256:cdeb6f78ef3f854e012abe04873cfa1947fc456c6f16796b845e6b807e3be62f"}
+    }
+  },
+  "production": {
+    "checks": 28,
+    "passed": 28,
+    "failed": 0,
+    "page_errors": 0,
+    "screenshots": 9,
+    "evidence": "audit/ui/stage634/deployed/checks.json"
+  }
+}
