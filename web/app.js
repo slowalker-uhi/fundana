@@ -1469,6 +1469,7 @@ async function route() {
   state.q = "";
   state.style = "";
   state.__layers = null;
+  state.layerFilters = {};
   state.fundRunId = null;
   state.dynamicStage = "all";
   if (queryPart) {
@@ -2574,6 +2575,11 @@ async function renderRankings() {
 async function renderBoardViewNote() {
   const box = document.getElementById("board-view-note");
   if (!box) return;
+  if (isNarrowViewport() && (state.board === "bond_stable" || state.board === "bond_enhanced")) {
+    /* 窄屏首屏优先展示实际候选行；候选分层的 layerNote 已说明正式/待核家族数。 */
+    box.innerHTML = "";
+    return;
+  }
   const cat = (state.boardCatalog || {})[state.board] || {};
   const meta = state.__rankMeta || {};
   const parts = [];
@@ -2828,10 +2834,10 @@ function renderRankLayerBar(d) {
   const f = d.funnel || {};
   const narrowBar = isNarrowViewport();
   const flow = f.universe == null ? "" : (narrowBar
-    ? "漏斗：全量 " + fmtInt(f.universe) + " → 基础通过 " + fmtInt((f.universe || 0) - (f.base_failed || 0)) +
-      " → 准入 " + fmtInt(f.admission_reached) + " → 通过 " + fmtInt(f.admission_passed) +
-      " → 全门 " + fmtInt(f.qualified) + " → 正式 " + fmtInt(f.formal) +
-      "（待核 " + fmtInt(f.holdings_pending) + "、超限 " + fmtInt(f.holdings_violation) + "）"
+    ? "漏斗：全量 " + fmtInt(f.universe) + " → 准入 " + fmtInt(f.admission_reached) +
+      " → 通过 " + fmtInt(f.admission_passed) + " → 全门 " + fmtInt(f.qualified) +
+      " → 正式 " + fmtInt(f.formal) + "（待核 " + fmtInt(f.holdings_pending) +
+      "、超限 " + fmtInt(f.holdings_violation) + "）"
     : "本榜漏斗：" + fmtInt(f.universe) + " 只 → 基础门通过 " + fmtInt((f.universe || 0) - (f.base_failed || 0)) +
       " → 进入业绩准入 " + fmtInt(f.admission_reached) + " → 通过 " + fmtInt(f.admission_passed) +
       " → 全门通过 " + fmtInt(f.qualified) + " → 正式 " + fmtInt(f.formal) +
@@ -3117,12 +3123,16 @@ function renderRankLayer(body, d, layer) {
   const filterBlock = '<details class="rank-filters layer-filter-details"' + (narrow ? "" : " open") +
     '><summary>筛选候选（收益 / 回撤 / 成本 / 规模 / 经理任职 / 申购状态 / 缺项原因）</summary>' +
     filterHtml + '</details>';
+  const headTxt = narrow
+    ? esc(titleMap[layer] || "") + ' ' + fmtInt(total) + ' 份额' + esc(famTxt) +
+      ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—")
+    : esc(titleMap[layer] || "") + ' ' + fmtInt(total) + ' 份额' + esc(famTxt) + ' · 第 ' +
+      (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
+      ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
+      ' · 排序：' + esc(sortTxt) + ' · 指标截止：' + esc(endTxt) +
+      ' · 候选分层是研究视图，不改变正式榜成员';
   body.innerHTML = '<div class="card" style="padding:10px 12px"><div class="small muted" style="margin-bottom:6px">' +
-    esc(titleMap[layer] || "") + ' ' + fmtInt(total) + ' 份额' + esc(famTxt) + ' · 第 ' +
-    (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
-    ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
-    ' · 排序：' + esc(sortTxt) + ' · 指标截止：' + esc(endTxt) +
-    ' · 候选分层是研究视图，不改变正式榜成员</div>' +
+    headTxt + '</div>' +
     filterBlock +
     '<div class="table-wrap layer-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
     '<th class="num">' + (useAnnual ? "1年年化" : "近1年") + '</th><th class="num">最大回撤</th><th>状态 / 原因</th><th>操作</th></tr></thead><tbody>' +
@@ -3246,20 +3256,21 @@ async function renderDynamicResearch(body, layers) {
         cmp + ' ' + starBtn(r.fcode) + '</td></tr>';
     }).join("") || '<tr><td colspan="6" class="muted">当前筛选条件下没有动态过线份额</td></tr>';
     const narrowDyn = isNarrowViewport();
-    body.innerHTML = '<div class="card" style="padding:10px 12px">' +
-      '<div class="notice warn" style="margin-bottom:8px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 = 50% 费后同类收益分位 + 30% 低回撤分位 + 20% 四季度胜率分位；动态线为同风格有效家族代表综合分中位数。' +
-      '费后净收益扣除 1 年持有成本（持续费+1 万档申购费+满 1 年赎回费），缺费不填 0。' +
-      '正式榜、持仓证据与独立风险门不变；过线不等于正式入选。</div>' +
-      '<div class="small muted" style="margin-bottom:8px">本次动态过线 <b>' + fmtInt(c.dynamic_passed_shares) + '</b> 份额 / ' + fmtInt(c.dynamic_passed_families) +
+    const noticeHtml = narrowDyn
+      ? '<div class="notice warn" style="margin-bottom:6px"><b>增强债动态研究（RESEARCH_ONLY）</b>：同风格单一综合分 + 动态中位线；不改正式榜，过线不等于正式入选。</div>'
+      : '<div class="notice warn" style="margin-bottom:8px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 = 50% 费后同类收益分位 + 30% 低回撤分位 + 20% 四季度胜率分位；动态线为同风格有效家族代表综合分中位数。' +
+        '费后净收益扣除 1 年持有成本（持续费+1 万档申购费+满 1 年赎回费），缺费不填 0。' +
+        '正式榜、持仓证据与独立风险门不变；过线不等于正式入选。</div>';
+    const countsHtml = '<div class="small muted" style="margin-bottom:8px">本次动态过线 <b>' + fmtInt(c.dynamic_passed_shares) + '</b> 份额 / ' + fmtInt(c.dynamic_passed_families) +
       ' 家族（研究，不是正式增量）；经理阻断 ' + fmtInt(c.manager_blocked) + '，独立风险阻断 ' + fmtInt(c.risk_blocked) +
       '，已知持仓超限 ' + fmtInt(c.holdings_violation) + '，持仓待核 ' + fmtInt(c.holdings_pending) +
-      '，动态研究候选 ' + fmtInt(c.research_candidates) + '（另家族折叠 ' + fmtInt(c.family_folded) + '）</div>' +
-      '<details class="inline-help"' + (narrowDyn ? "" : " open") + '><summary>同风格动态线与有效家族（' +
+      '，动态研究候选 ' + fmtInt(c.research_candidates) + '（另家族折叠 ' + fmtInt(c.family_folded) + '）</div>';
+    const styleDetails = '<details class="inline-help"' + (narrowDyn ? "" : " open") + '><summary>同风格动态线与有效家族（' +
       esc(String(Object.keys(styles).length)) + ' 个风格）</summary>' +
       '<div class="table-wrap" id="dyn-style-summary" style="margin-top:6px"><table><thead><tr><th>风格</th><th class="num">份额</th><th class="num">有效家族</th>' +
       '<th class="num">动态线</th><th class="num">同类费后中位</th><th class="num">过线份额 / 家族</th><th>状态</th></tr></thead><tbody>' +
-      styleRows + '</tbody></table></div></details>' +
-      '<details class="rank-filters"' + (narrowDyn ? "" : " open") + '><summary>筛选动态候选（代码 / 风格 / 阶段）</summary>' +
+      styleRows + '</tbody></table></div></details>';
+    const filterDetails = '<details class="rank-filters"' + (narrowDyn ? "" : " open") + '><summary>筛选动态候选（代码 / 风格 / 阶段）</summary>' +
       '<div class="toolbar" id="dyn-filters" style="margin:8px 0;flex-wrap:wrap">' +
       '<input id="dyn-q" type="search" placeholder="代码或名称" value="' + esc(state.q || "") + '" style="width:150px">' +
       '<select id="dyn-style" aria-label="动态研究风格筛选">' + styleOpts + '</select>' +
@@ -3267,14 +3278,17 @@ async function renderDynamicResearch(body, layers) {
         return '<option value="' + esc(o[0]) + '"' + ((state.dynamicStage || "all") === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>';
       }).join("") + '</select>' +
       '<button class="primary" onclick="applyDynamicFilters()">应用筛选</button>' +
-      '<button class="ghost" onclick="clearDynamicFilters()">清空</button></div></details>' +
-      '<div class="small muted" style="margin-bottom:6px">显示 ' + fmtInt(total) + ' 条 · 第 ' +
+      '<button class="ghost" onclick="clearDynamicFilters()">清空</button></div></details>';
+    const metaLine = '<div class="small muted" style="margin-bottom:6px">显示 ' + fmtInt(total) + ' 条 · 第 ' +
       (total ? (start + 1) + "–" + Math.min(start + limit, total) : "0") +
       ' 条 · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.as_of || "—") +
-      ' · 规则 ' + esc(d.rule_version || d.strategy || "—") + '</div>' +
-      '<div class="table-wrap layer-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
+      ' · 规则 ' + esc(d.rule_version || d.strategy || "—") + '</div>';
+    const tableHtml = '<div class="table-wrap layer-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
       '<th class="num">绝对 / 费后</th><th class="num">超额 / 回撤</th><th>状态 / 同类线 / 实际风险</th><th>操作</th></tr></thead><tbody>' +
-      tr + '</tbody></table></div></div>';
+      tr + '</tbody></table></div>';
+    body.innerHTML = '<div class="card" style="padding:10px 12px">' + noticeHtml + countsHtml +
+      (narrowDyn ? "" : styleDetails + filterDetails) + metaLine + tableHtml +
+      (narrowDyn ? styleDetails + filterDetails : "") + '</div>';
     const metaEl = document.getElementById("rank-meta");
     if (metaEl) metaEl.textContent = "动态研究（RESEARCH_ONLY）· 显示 " + fmtInt(total) + " 条 · 第 " +
       (total ? (start + 1) + "–" + Math.min(start + limit, total) : "0") + " 条 · 第 " +

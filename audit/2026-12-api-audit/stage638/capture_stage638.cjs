@@ -438,7 +438,7 @@ function csvLines(text) { return text.trim().split(/\r?\n/); }
   await shot(p, 'enhanced-credit-filter-390.png', { route: '#/rankings?board=bond_enhanced&reason=credit_issuer', viewport: '390x844', scenario: '移动端单项发行人集中度筛选 15 个份额' });
 
   await go(p, '/rankings?board=bond_enhanced&layer=dynamic');
-  await p.waitForSelector('#dyn-filters', { timeout: 30000 });
+  await p.waitForSelector('#dyn-style-summary', { state: 'attached', timeout: 30000 });
   await p.waitForSelector('#rank-body .layer-table tbody tr', { timeout: 15000 });
   await sleep(600);
   const mobDyn = await p.evaluate(() => {
