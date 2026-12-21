@@ -3257,7 +3257,7 @@ async function renderDynamicResearch(body, layers) {
     }).join("") || '<tr><td colspan="6" class="muted">当前筛选条件下没有动态过线份额</td></tr>';
     const narrowDyn = isNarrowViewport();
     const noticeHtml = narrowDyn
-      ? '<div class="notice warn" style="margin-bottom:6px"><b>增强债动态研究（RESEARCH_ONLY）</b>：同风格单一综合分 + 动态中位线；不改正式榜，过线不等于正式入选。</div>'
+      ? '<div class="notice warn" style="margin-bottom:6px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 + 动态中位线；不改正式榜，过线不等于正式入选。</div>'
       : '<div class="notice warn" style="margin-bottom:8px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 = 50% 费后同类收益分位 + 30% 低回撤分位 + 20% 四季度胜率分位；动态线为同风格有效家族代表综合分中位数。' +
         '费后净收益扣除 1 年持有成本（持续费+1 万档申购费+满 1 年赎回费），缺费不填 0。' +
         '正式榜、持仓证据与独立风险门不变；过线不等于正式入选。</div>';
