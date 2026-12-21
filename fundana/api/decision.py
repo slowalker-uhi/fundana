@@ -495,11 +495,21 @@ def view(conn, fcode: str, run_id: str | None = None,
 def _view(conn, fcode: str, run_id: str | None = None,
           prev_run: str | None = None) -> dict | None:
     if run_id is None:
-        row = conn.execute(
-            "SELECT run_id FROM screen_run ORDER BY created_at DESC LIMIT 1").fetchone()
+        # Stage 6.38：默认绑定最新已提交 publication 的 run，而不是最新
+        # screen_run；研究/影子 run 不得改变详情与证据卡的正式口径。
+        row = None
+        try:
+            row = conn.execute(
+                "SELECT run_id FROM publication WHERE status='committed'"
+                " ORDER BY generation DESC LIMIT 1").fetchone()
+        except Exception:                                    # noqa: BLE001 - legacy test DB
+            row = None
+        if not row or not row[0]:
+            row = conn.execute(
+                "SELECT run_id FROM screen_run ORDER BY created_at DESC LIMIT 1").fetchone()
         if not row:
             return None
-        run_id = row["run_id"]
+        run_id = row["run_id"] if isinstance(row, sqlite3.Row) else row[0]
     dec = conn.execute(
         "SELECT * FROM screen_decision WHERE run_id=? AND fcode=?", (run_id, fcode)).fetchone()
     if not dec:

@@ -17,11 +17,22 @@ from typing import Any
 
 from .. import holdings_evidence as H
 from .. import risk_gate
+from . import thresholds as T
 
 REASON_PREFIX = "holdings_unknown:"
 
 
 def _latest_run(conn) -> str | None:
+    # Stage 6.38: default to the latest committed publication, not the newest
+    # research/screen run (a shadow run must never change the formal review).
+    try:
+        row = conn.execute(
+            "SELECT run_id FROM publication WHERE status='committed'"
+            " ORDER BY generation DESC LIMIT 1").fetchone()
+        if row and row[0]:
+            return row[0]
+    except Exception:                                      # noqa: BLE001 - legacy test DB
+        pass
     row = conn.execute(
         "SELECT run_id FROM screen_run ORDER BY created_at DESC LIMIT 1").fetchone()
     return row[0] if row else None
@@ -109,12 +120,15 @@ def _current_item(conn, row: dict, as_of: str, style_limits) -> dict[str, Any]:
 
 
 def pending(conn, run_id: str | None = None, *, limit: int = 200,
-            style_limits=None, source: str = "frozen") -> dict[str, Any]:
+            style_limits=None, source: str = "frozen",
+            reason: str | None = None, board: str | None = None) -> dict[str, Any]:
     """某轮里因持仓证据 unknown 被拦下的基金（持仓待核分组）。
 
     默认 ``source="frozen"``：只读该 run 冻结的决策，返回最终 L8H 的待核份额；
     ``source="current"``：按当前数据库重算（旧诊断语义），结果标重算依据。
     ``style_limits`` 仅对重算生效，默认用 ``screen.engine._holdings_limits``。
+    ``reason``（Stage 6.38）：按单项约束包含筛选（如 ``credit_issuer`` 或
+    ``unknown:credit_issuer``），命中含该项的任意缺项组合，不再只匹配完整组合。
     """
     source = (source or "frozen").strip().lower()
     if source not in ("frozen", "current"):
@@ -174,6 +188,34 @@ def pending(conn, run_id: str | None = None, *, limit: int = 200,
                     "error": "%s: %s" % (type(exc).__name__, exc),
                 }
         items.append(item)
+    raw_total = len(items)
+    board_key = (board or "").strip() or None
+    allowed_styles = None
+    if board_key:
+        allowed_styles = {
+            T.BOARD_ENHANCED: set(T.ENHANCED_STYLES),
+            T.BOARD_STABLE: set(T.STABLE_STYLES),
+        }.get(board_key, {board_key})
+        items = [it for it in items if it.get("style") in allowed_styles]
+    all_total = len(items)
+    prefix_scanned = (prefix_total if not board_key else
+                      sum(1 for r in raw_rows
+                          if (r.get("style_code") or "bond_pure") in allowed_styles))
+    by_constraint: dict[str, int] = {}
+    for item in items:
+        for c in item.get("unknown_constraints") or []:
+            by_constraint[c] = by_constraint.get(c, 0) + 1
+    reason_key = None
+    if reason is not None:
+        r = str(reason).strip()
+        if r.startswith("unknown:"):
+            r = r[len("unknown:"):]
+        elif r.startswith(REASON_PREFIX):
+            r = r[len(REASON_PREFIX):]
+        if r and r != "all":
+            reason_key = r
+            items = [it for it in items
+                     if reason_key in (it.get("unknown_constraints") or [])]
     total = len(items)
     items = items[:limit]
     note = ("持仓待核：证据不足以证明每条适用硬门满足；不占正式榜位、"
@@ -195,8 +237,13 @@ def pending(conn, run_id: str | None = None, *, limit: int = 200,
                   else "current_recomputed"),
         "count": len(items),
         "total": total,
-        "prefix_rows_scanned": prefix_total,
-        "prefix_outside_final": max(0, prefix_total - total),
+        "total_before_reason": all_total,
+        "board": board_key,
+        "reason": reason_key,
+        "by_constraint": dict(sorted(by_constraint.items())),
+        "prefix_rows_scanned": prefix_scanned,
+        "prefix_outside_final": max(0, prefix_scanned - all_total),
+        "raw_pending_before_board": raw_total,
         "layer8h_prefix_not_pending": skipped_not_pending,
         "items": items,
         "note": note,

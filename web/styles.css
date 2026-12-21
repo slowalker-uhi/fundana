@@ -704,10 +704,16 @@ nav { position: relative; }
 /* ── Stage 6.37：候选分层筛选控件与冻结约束（窄屏不因长原因下拉溢出）── */
 #layer-filters { align-items: center; }
 #layer-filters select, #layer-filters input { max-width: 100%; min-width: 0; }
+/* Stage 6.38：候选筛选在窄屏默认折叠，保证首屏能看到实际候选行 */
+details.layer-filter-details { margin: 6px 0; }
+details.layer-filter-details > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+#board-view-note .notice { line-height: 1.6; }
 @media (max-width: 760px) {
   #layer-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   #layer-filters select, #layer-filters input, #layer-filters button { width: 100%; max-width: 100%; box-sizing: border-box; }
   #rank-funnel { overflow-wrap: anywhere; }
+  #board-view-note .notice { padding: 8px 10px; font-size: 12px; }
+  .layer-bar { margin: 4px 0 !important; }
 }
 
 /* ── Stage 6.35：候选分层移动端卡片化（无需横移到表尾才能看到缺项/对比）── */

@@ -15,6 +15,7 @@ const state = {
   fund: "",
   fundTab: "overview",
   fundFocus: null,
+  fundRunId: null,
   fundCache: null,
   table: null,
   shadowWindow: 1095,
@@ -41,6 +42,8 @@ const state = {
   rankGroup: rankColsPref() ? "all" : "core",
   sortSpec: [{ key: "rank", order: "asc" }],
   layerFilters: {},
+  boardCatalog: {},
+  dynamicStage: "all",
 };
 
 /* ── 工具 ───────────────────────────────────────────── */
@@ -530,6 +533,25 @@ function ensureMetrics() {
 
 function metricMeta(key) { return (state.metrics || {})[key] || null; }
 
+/* Stage 6.38：榜单元数据（目标/视角/数量说明）。只读缓存，失败不影响主流程。 */
+let boardsPromise = null;
+function ensureBoards() {
+  if (state.boardCatalog && Object.keys(state.boardCatalog).length) {
+    return Promise.resolve(state.boardCatalog);
+  }
+  if (!boardsPromise) {
+    boardsPromise = api("/meta/boards").then(function (res) {
+      var map = {};
+      (Array.isArray(res.data) ? res.data : []).forEach(function (b) {
+        if (b && b.board) map[b.board] = b;
+      });
+      state.boardCatalog = map;
+      return map;
+    }).catch(function () { boardsPromise = null; return {}; });
+  }
+  return boardsPromise;
+}
+
 var UNIT_CN = { pct: "百分点（%）", dec: "小数比率（0.02 = 2%）", num: "数值", billion: "亿元",
   count: "个数", days: "天", score: "分" };
 
@@ -567,6 +589,12 @@ var CONSTRAINT_LABELS = {
 var CONSTRAINT_VERDICTS = {
   verified_pass: "已验证通过", limited_pass: "有限披露通过",
   unknown: "证据不足", known_violation: "已知超限", not_applicable: "不适用",
+};
+var STAGE_LABELS_CN = {
+  manager_blocked: "经理门阻断", risk_blocked: "独立风险门阻断",
+  holdings_violation: "已知持仓超限", holdings_pending: "持仓待核",
+  downstream_qualified: "全门通过（待家族折叠）", research_candidate: "动态研究候选（家族代表）",
+  family_folded: "同家族折叠", risk_error: "风险复核异常",
 };
 function screeningEvidenceHtml(dec, generation) {
   var h = dec.holdings_eligibility || null;
@@ -1427,6 +1455,7 @@ window.addEventListener("resize", function () {
 async function route() {
   await ensureLabels();
   await ensureMetrics();
+  await ensureBoards();
   /* 空 hash 统一落到 #/rankings：默认首页可复制、可分享，证据里也不再是空串。 */
   if (!location.hash) {
     try { history.replaceState(null, "", "#/rankings"); } catch (e) {}
@@ -1440,6 +1469,8 @@ async function route() {
   state.q = "";
   state.style = "";
   state.__layers = null;
+  state.fundRunId = null;
+  state.dynamicStage = "all";
   if (queryPart) {
     const params = new URLSearchParams(queryPart);
     if (params.get("board")) state.board = params.get("board");
@@ -1447,6 +1478,7 @@ async function route() {
     if (params.get("q")) state.q = params.get("q");
     /* 2026.12.6：候选分层深链 layer=qualified|pending|near */
     if (params.get("layer")) state.rankLayer = params.get("layer");
+    else if (state.board === "bond_stable" || state.board === "bond_enhanced") state.rankLayer = "research";
     /* 2026.12.5：首页摘要直达——change=formal|returned|exited|hidden|all */
     if (params.get("change")) state.changeFilter = params.get("change");
     if (params.get("codes")) state.compareCodes = params.get("codes").split(",").filter(Boolean).slice(0, 3);
@@ -1456,6 +1488,8 @@ async function route() {
     }
     if (params.get("tab")) state.fundTabParam = params.get("tab");
     if (params.get("focus")) state.fundFocus = params.get("focus");
+    if (params.get("run_id")) state.fundRunId = params.get("run_id");
+    if (params.get("dyn_stage")) state.dynamicStage = params.get("dyn_stage");
     if (params.get("dedupe")) state.dedupe = params.get("dedupe") !== "0";
     if (params.get("sort")) {
       var keys = params.get("sort").split(",").filter(Boolean).slice(0, 3);
@@ -1874,6 +1908,12 @@ function riskTitle(r) {
 function riskInner(r) {
   var s = r.risk_status;
   var title = riskTitle(r);
+  if (r.holdings_state === "holdings_violation") {
+    return '<span class="badge bad" title="' + esc("冻结持仓证据已证实超过风险约束；不进入正式榜/可投列表；" + title) + '">持仓超限</span>';
+  }
+  if (r.holdings_state === "holdings_unknown") {
+    return '<span class="badge warn" title="' + esc("冻结持仓证据不足，待核；不占正式榜位；" + title) + '">持仓待核</span>';
+  }
   if (s === "block" || r.risk_blocked) {
     return '<span class="badge bad" title="' + esc("已因独立风险门退出正式榜；" + title) + '">拦截</span>';
   }
@@ -1884,6 +1924,9 @@ function riskInner(r) {
     return '<span class="badge warn" title="' + esc("持仓数据不足，不能证明集中度安全；" + title) + '">未知</span>';
   }
   if (s === "ok") return '<span class="badge good" title="' + esc(title) + '">通过</span>';
+  if (r.holdings_state == null && !s && (state.board === "bond_rookie" || state.board === "bond_watch" || state.board === "bond_locked")) {
+    return '<span class="badge warn" title="该榜成员没有冻结的持仓风险结论，不能读成已通过持仓硬门">无结论</span>';
+  }
   return '<span class="muted">—</span>';
 }
 
@@ -2428,10 +2471,11 @@ async function loadTracker() {
 
 async function renderRankings() {
   const boards = [
-    ["bond_stable", "稳健榜"], ["bond_enhanced", "增强榜"], ["bond_long", "长期核心（观察）"],
-    ["bond_core", "核心精选（50）"],
-    ["bond_core10", "收益精选（10）"], ["bond_rookie", "新锐榜（1–3 年）"],
-    ["bond_watch", "观察榜"], ["bond_locked", "持有期受限"],
+    ["bond_stable", "稳健榜（候选对比）"], ["bond_enhanced", "增强榜（候选对比 + 动态研究）"],
+    ["bond_long", "长期核心（筛选视角）"],
+    ["bond_core", "核心精选（筛选视角）"],
+    ["bond_core10", "收益精选（组合工具）"], ["bond_rookie", "新锐榜（短历史 1–3 年）"],
+    ["bond_watch", "观察榜（实际状态）"], ["bond_locked", "持有期受限（实际状态）"],
     ["bond_enhanced_watch", "增强观察池（研究）"],
   ];
   const styleOpts = (LABELS.styles || []).filter((s) => s.code !== "unknown");
@@ -2481,6 +2525,7 @@ async function renderRankings() {
           }).join("") +
       '</select>' +
     '</div>' +
+    '<div id="board-view-note"></div>' +
     '<div id="rank-layers"></div>' +
     '<div id="rank-status-row" class="rank-status">' +
       '<span class="muted small" id="rank-meta"></span>' +
@@ -2522,6 +2567,54 @@ async function renderRankings() {
   renderCompareBar();
   await loadRankings();
   await loadRankingChanges();
+}
+
+/* Stage 6.38：榜入口语义 + 实际状态说明；核心/长期按筛选视角解释数量，
+   收益精选按组合工具显示分散条件，观察/受限/新锐显示冻结持仓状态统计。 */
+async function renderBoardViewNote() {
+  const box = document.getElementById("board-view-note");
+  if (!box) return;
+  const cat = (state.boardCatalog || {})[state.board] || {};
+  const meta = state.__rankMeta || {};
+  const parts = [];
+  if (cat.view_label) parts.push("<b>" + esc(cat.view_label) + "</b>");
+  if (cat.view_note) parts.push(esc(cat.view_note));
+  if ((state.board === "bond_core" || state.board === "bond_long") && meta.total != null) {
+    const cap = cat.cap == null ? null : Number(cat.cap);
+    parts.push("当前合格候选 <b>" + fmtInt(meta.total) + "</b> 只" +
+      (cap && meta.total < cap ? "（未凑满 " + fmtInt(cap) + " 名额：筛选结果不足，不放宽门槛）" : ""));
+  }
+  if (state.board === "bond_watch" || state.board === "bond_locked" || state.board === "bond_rookie") {
+    const hs = meta.holdings_summary || {};
+    parts.push("冻结持仓状态：已证超限 <b>" + fmtInt(hs.violation || 0) + "</b>、持仓待核 <b>" +
+      fmtInt(hs.unknown || 0) + "</b>、有限披露 " + fmtInt(hs.limited || 0) +
+      "、无冻结结论 " + fmtInt(hs.no_conclusion || 0) +
+      "（已证超限单独标红，不混入可投列表）");
+  }
+  box.innerHTML = parts.length
+    ? '<div class="notice ' + (state.board === "bond_core10" ? "warn" : "") + '" style="margin:8px 0">' + parts.join(" · ") + "</div>"
+    : "";
+  if (state.board === "bond_core10") {
+    try {
+      const res = await api("/portfolio/diagnostics?board=bond_core10");
+      const pf = (res.data || {}).portfolio || {};
+      const requested = pf.requested != null ? Number(pf.requested) : Number(meta.total || 0);
+      let txt = "";
+      if (requested < 2 || pf.effective_bets == null) {
+        txt = "当前仅 " + fmtInt(requested) + " 只合格成员，无法形成独立家族分散组合：" +
+          "暂无满足约束的分散组合（不表述为分散榜）。" + (pf.note ? " " + pf.note : "");
+      } else if (pf.status === "downgraded" || (pf.target != null && Number(pf.effective_bets) < Number(pf.target))) {
+        txt = "当前组合有效独立 bet " + fmtNum(pf.effective_bets, 2) + "（目标 " + fmtNum(pf.target, 2) +
+          "），分散度不足：不表述为已满足分散约束。";
+      } else {
+        txt = "组合有效独立 bet " + fmtNum(pf.effective_bets, 2) +
+          (pf.target == null ? "" : "（目标 " + fmtNum(pf.target, 2) + "）") + "。";
+      }
+      box.innerHTML += '<div class="notice warn" style="margin:0 0 8px"><b>组合工具状态</b>：' + esc(txt) + "</div>";
+    } catch (e) {
+      box.innerHTML += '<div class="notice warn" style="margin:0 0 8px"><b>组合工具状态</b>：暂无可用分散度证据，不表述为分散榜。</div>';
+    }
+  }
 }
 
 /* Stage 6.28 / 6.29：榜单变化中心 —— 谁进来了、谁退出、为什么；支持筛选与直达操作。 */
@@ -2653,7 +2746,8 @@ function decorateRankTable(body) {
 function layerHint(k) {
   return ({ formal: "正式榜单成员（严格通过全部门）",
     qualified: "通过全部门且已去重/公司上限后未受展示名额截断的全部候选（含正式入选）",
-    research: "通过业绩/风险评价的研究候选（含合格与持仓待核，非正式推荐）",
+    research: "正式核验候选与持仓待核候选同屏比较（非正式推荐）",
+    dynamic: "增强债动态研究：同风格单一综合分 + 动态中位线；不改变正式榜",
     pending: "已通过评价与风险门，仅因持仓证据不足无法证明风险约束满足（不占正式榜位）",
     violation: "已证实超过持仓风险约束的基金（不进入正式榜）",
     near: "距当前门槛恰好差一项的基金（研究观察，未入选）" })[k] || "";
@@ -2670,16 +2764,31 @@ function layerNote(k, d) {
   if (k === "qualified") return d && d.quota_mode === "independent"
     ? "含正式入选；其余为合格未展示，未进入正式榜"
     : "含正式入选；其余受当前发布版本的双榜比例配额限制未展示";
-  if (k === "research") return "研究候选只读展示，不改变正式榜成员";
-  if (k === "pending") return "不占正式榜位、不代表推荐；仅展示证据不足项目";
+  if (k === "research") return "正式 " + fmtInt(fold.formal_families) + " 家族 + 待核 " +
+    fmtInt(fold.holdings_pending_families) + " 家族同屏比较；待核不改变正式榜成员";
+  if (k === "dynamic") return "研究视图：同风格单一综合分与动态中位线；不改正式榜";
+  if (k === "pending") return fmtInt(fold.holdings_pending) + " 份额 / " +
+    fmtInt(fold.holdings_pending_families) + " 家族；不占正式榜位、不代表推荐";
   if (k === "violation") return "已证实超过持仓风险约束，不进入正式榜";
-  if (k === "near") return "未通过全部门槛，仅作研究观察";
+  if (k === "near") return "单列研究观察，不混入正式/研究候选";
   return "";
 }
 function layerRowReasonKey(r) {
   if ((r.unknown_constraints || []).length) return "unknown:" + r.unknown_constraints.slice().sort().join("+");
   if ((r.violated_constraints || []).length) return "violation:" + r.violated_constraints.slice().sort().join("+");
   return r.reason_code || "";
+}
+/* Stage 6.38：原因筛选按单项包含匹配——选「单一信用发行人集中度」时，
+   同时命中只缺该项和还缺其它项的份额（不再只匹配完整组合字符串）。 */
+function layerRowMatchesReason(r, key) {
+  if (!key || key === "all") return true;
+  if (key.indexOf("unknown:") === 0) {
+    return (r.unknown_constraints || []).indexOf(key.slice(8)) >= 0;
+  }
+  if (key.indexOf("violation:") === 0) {
+    return (r.violated_constraints || []).indexOf(key.slice(10)) >= 0;
+  }
+  return layerRowReasonKey(r) === key;
 }
 function layerConstraintExtra(r) {
   const cs = r.holdings_constraints || [];
@@ -2715,20 +2824,26 @@ function renderRankLayerBar(d) {
   defs.push(["pending", "持仓待核", c.holdings_pending]);
   if ((c.holdings_violation || 0) > 0) defs.push(["violation", "持仓超限", c.holdings_violation]);
   defs.push(["near", "接近门槛", c.near_miss]);
+  if (d.board === "bond_enhanced") defs.push(["dynamic", "动态研究", ""]);
   const f = d.funnel || {};
-  const flow = f.universe == null ? "" :
-    "本榜漏斗：" + fmtInt(f.universe) + " 只 → 基础门通过 " + fmtInt((f.universe || 0) - (f.base_failed || 0)) +
-    " → 进入业绩准入 " + fmtInt(f.admission_reached) + " → 通过 " + fmtInt(f.admission_passed) +
-    " → 全门通过 " + fmtInt(f.qualified) + " → 正式 " + fmtInt(f.formal) +
-    "（待核 " + fmtInt(f.holdings_pending) + "、已证超限 " + fmtInt(f.holdings_violation) +
-    "、经理 " + fmtInt(f.manager_blocked) + "、动态 " + fmtInt(f.dynamic_failed) +
-    "、折叠 " + fmtInt(c.dedupe_excluded) + "）";
+  const narrowBar = isNarrowViewport();
+  const flow = f.universe == null ? "" : (narrowBar
+    ? "漏斗：全量 " + fmtInt(f.universe) + " → 基础通过 " + fmtInt((f.universe || 0) - (f.base_failed || 0)) +
+      " → 准入 " + fmtInt(f.admission_reached) + " → 通过 " + fmtInt(f.admission_passed) +
+      " → 全门 " + fmtInt(f.qualified) + " → 正式 " + fmtInt(f.formal) +
+      "（待核 " + fmtInt(f.holdings_pending) + "、超限 " + fmtInt(f.holdings_violation) + "）"
+    : "本榜漏斗：" + fmtInt(f.universe) + " 只 → 基础门通过 " + fmtInt((f.universe || 0) - (f.base_failed || 0)) +
+      " → 进入业绩准入 " + fmtInt(f.admission_reached) + " → 通过 " + fmtInt(f.admission_passed) +
+      " → 全门通过 " + fmtInt(f.qualified) + " → 正式 " + fmtInt(f.formal) +
+      "（待核 " + fmtInt(f.holdings_pending) + "、已证超限 " + fmtInt(f.holdings_violation) +
+      "、经理 " + fmtInt(f.manager_blocked) + "、动态 " + fmtInt(f.dynamic_failed) +
+      "、折叠 " + fmtInt(c.dedupe_excluded) + "）");
   box.innerHTML = '<div class="toolbar layer-bar" style="gap:6px;flex-wrap:wrap;margin:8px 0">' +
     '<span class="small muted">候选分层</span>' +
     defs.map(function (x) {
       return '<button class="' + (cur === x[0] ? "primary small" : "ghost small") + '" data-layer="' + x[0] +
         '" onclick="setRankLayer(\'' + x[0] + '\')" title="' + esc(layerHint(x[0])) + '">' +
-        esc(x[1]) + ' ' + fmtInt(x[2] || 0) + '</button>';
+        esc(x[1]) + (x[2] === "" ? "" : ' ' + fmtInt(x[2] || 0)) + '</button>';
     }).join("") +
     '<span class="small muted">' + esc(layerNote(cur, d)) + '</span></div>' +
     (flow ? '<div class="small muted" id="rank-funnel" style="margin:0 0 8px;line-height:1.55">' + esc(flow) + '</div>' : "");
@@ -2812,7 +2927,7 @@ function layerViewRows(layer, d, ignoreReason) {
     return true;
   });
   if (!ignoreReason && lf.reason && lf.reason !== "all") {
-    rows = rows.filter(function (r) { return layerRowReasonKey(r) === lf.reason; });
+    rows = rows.filter(function (r) { return layerRowMatchesReason(r, lf.reason); });
   }
   if (state.dedupe) {
     const seen = {};
@@ -2870,13 +2985,31 @@ function renderRankLayer(body, d, layer) {
   const reasonRows = layerViewRows(layer, d, true);
   const reasonOpts = {};
   reasonRows.forEach(function (r) {
-    const k = layerRowReasonKey(r);
-    if (!k) return;
-    if (!reasonOpts[k]) reasonOpts[k] = r.reason_text || k;
+    (r.violated_constraints || []).forEach(function (c) {
+      const k = "violation:" + c;
+      if (!reasonOpts[k]) reasonOpts[k] = { label: "已超限：" + (CONSTRAINT_LABELS[c] || c), count: 0, rank: 0 };
+    });
+    (r.unknown_constraints || []).forEach(function (c) {
+      const k = "unknown:" + c;
+      if (!reasonOpts[k]) reasonOpts[k] = { label: "缺证：" + (CONSTRAINT_LABELS[c] || c), count: 0, rank: 1 };
+    });
+    if (!(r.violated_constraints || []).length && !(r.unknown_constraints || []).length) {
+      const k = r.reason_code || "";
+      if (k && !reasonOpts[k]) reasonOpts[k] = { label: r.reason_text || k, count: 0, rank: 2 };
+    }
   });
-  const reasonSelect = '<select id="lf-reason" aria-label="缺项/原因筛选"><option value="all">缺项 / 原因：全部</option>' +
-    Object.keys(reasonOpts).sort().map(function (k) {
-      return '<option value="' + esc(k) + '"' + ((state.layerFilters || {}).reason === k ? " selected" : "") + '>' + esc(layerReasonOptionLabel(k, reasonOpts[k])) + '</option>';
+  Object.keys(reasonOpts).forEach(function (k) {
+    reasonOpts[k].count = reasonRows.filter(function (r) { return layerRowMatchesReason(r, k); }).length;
+  });
+  const reasonKeys = Object.keys(reasonOpts).sort(function (a, b) {
+    return (reasonOpts[a].rank - reasonOpts[b].rank) ||
+      (reasonOpts[b].count - reasonOpts[a].count) || a.localeCompare(b);
+  });
+  const reasonSelect = '<select id="lf-reason" aria-label="缺项/原因筛选（按单项包含匹配）"><option value="all">缺项 / 原因：全部</option>' +
+    reasonKeys.map(function (k) {
+      const o = reasonOpts[k];
+      return '<option value="' + esc(k) + '"' + ((state.layerFilters || {}).reason === k ? " selected" : "") + '>' +
+        esc(o.label) + '（' + fmtInt(o.count) + '）</option>';
     }).join("") + '</select>';
   const titleMap = { qualified: "全部合格候选", research: "研究候选（非正式推荐）",
     pending: "持仓待核", violation: "持仓超限", near: "接近门槛" };
@@ -2898,6 +3031,22 @@ function renderRankLayer(body, d, layer) {
     .filter(Boolean))).sort().reverse();
   const endTxt = endDates.length ? endDates.slice(0, 2).join(" / ") + (endDates.length > 2 ? " 等" : "")
     : (d.metric_as_of || "—");
+  const useAnnual = state.periodMode === "annual";
+  const retOf = function (r) { return useAnnual ? r.annual_1y_pct : r.ret_1y_pct; };
+  const famSet = {}, famFormal = {}, famPending = {};
+  allRows.forEach(function (r) {
+    const fk = r.family_id || r.fcode;
+    famSet[fk] = true;
+    if (r.state === "formal") famFormal[fk] = true;
+    if (r.state === "holdings_pending" || layer === "pending") famPending[fk] = true;
+  });
+  const famN = Object.keys(famSet).length;
+  let famTxt = " · " + fmtInt(famN) + " 家族";
+  if (layer === "research") {
+    famTxt += "（正式 " + fmtInt(Object.keys(famFormal).length) + " 家族 + 待核 " +
+      fmtInt(Object.keys(famPending).length) + " 家族）";
+  }
+  const runId = d.run_id || "";
   const tr = rows.map(function (r) {
     let stateTxt = "";
     if (layer === "qualified" || layer === "research") {
@@ -2907,6 +3056,9 @@ function renderRankLayer(body, d, layer) {
     } else {
       stateTxt = '<span class="badge ' + (layer === "violation" ? "bad" : "warn") + '">' +
         esc(layer === "pending" ? "持仓待核" : (layer === "violation" ? "持仓超限" : "接近门槛")) + '</span>';
+    }
+    if (r.family_members > 1) {
+      stateTxt += ' <span class="badge mini" title="同家族在本层级的份额数">同家族 ' + esc(String(r.family_members)) + ' 只</span>';
     }
     let costTxt = "";
     if (r.cost_1y_pct != null) {
@@ -2921,36 +3073,38 @@ function renderRankLayer(body, d, layer) {
     const constraintTxt = layerConstraintExtra(r);
     let nearTxt = "";
     if (r.strict_passed != null) {
-      nearTxt = '<div class="small muted">严格七项通过 ' + esc(String(r.strict_passed)) + "/" +
-        esc(String(r.strict_total == null ? 7 : r.strict_total)) + "（要求 " +
-        esc(String(r.strict_required == null ? 5 : r.strict_required)) + "）</div>";
+      const totalTxt = r.strict_total == null ? "—" : String(r.strict_total);
+      const reqTxt = r.strict_required == null ? "—" : String(r.strict_required);
+      nearTxt = '<div class="small muted">严格口径通过 ' + esc(String(r.strict_passed)) + "/" +
+        esc(totalTxt) + "（要求 " + esc(reqTxt) + " 项" +
+        (r.strict_scale_removed ? "；L5 已判规模，等价旧 " + esc(String(r.strict_legacy_min == null ? 5 : r.strict_legacy_min)) + "/" + esc(String(r.strict_legacy_total == null ? 7 : r.strict_legacy_total)) : "") +
+        "）</div>";
     } else if ((r.failed_checks || []).length) {
       nearTxt = '<div class="small muted">未通过项：' + esc(r.failed_checks.join("、")) + '</div>';
     }
     const extra = (r.reason_text ? '<div class="small muted">' + esc(r.reason_text) + '</div>' : '') +
       (constraintTxt ? '<div class="small muted">' + constraintTxt + '</div>' : '') + nearTxt +
       '<div class="small muted">' + esc(r.buyable_label || '') + costTxt + '</div>';
-    const evidenceLink = '<a class="linkbtn small" href="#/fund/' + esc(r.fcode) +
-      '?tab=overview&focus=holdings" onclick="event.stopPropagation()" title="打开持仓风险证据">证据</a>';
+    const evRun = runId ? '&run_id=' + encodeURIComponent(runId) : '';
+    const evidenceLink = '<button class="linkbtn small" onclick="event.stopPropagation();showScreeningEvidence(\'' +
+      esc(r.fcode) + '\',\'' + esc(runId) + '\',' + esc(String(d.generation == null ? "" : d.generation)) +
+      ')" title="打开筛选时冻结证据（门槛与持仓）">证据</button>' +
+      ' <a class="linkbtn small" href="#/fund/' + esc(r.fcode) +
+      '?tab=overview&focus=holdings' + evRun + '" onclick="event.stopPropagation()" title="打开详情并定位持仓风险证据">详情</a>';
     const fextra = (layer === "pending" || layer === "violation" || layer === "research") && r.scope
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
         (r.report_period ? " · " + esc(r.report_period) : "") + '</div>' : '';
-    return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+    return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + evRun + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
       '<div class="mono small muted">' + esc(r.fcode) + '</div></td>' +
       '<td class="lt-style"><span class="badge">' + esc(r.style_label || "") + '</span></td>' +
-      '<td class="lt-ret num ' + trendCls(r.ret_1y_pct) + '" data-label="近1年">' + signPctPoint(r.ret_1y_pct) + '</td>' +
+      '<td class="lt-ret num ' + trendCls(retOf(r)) + '" data-label="' + (useAnnual ? "1年年化" : "近1年") + '">' + signPctPoint(retOf(r)) + '</td>' +
       '<td class="lt-mdd num" data-label="回撤">' + fmtPct(r.mdd_1y) + '</td>' +
       '<td class="lt-status small">' + stateTxt + extra + fextra + '</td>' +
       '<td class="lt-actions nowrap">' + evidenceLink + ' ' + cmpBtn(r.fcode) + ' ' + starBtn(r.fcode) + '</td></tr>';
   }).join("") || '<tr><td colspan="6" class="muted">当前筛选条件下没有这类候选</td></tr>';
-  body.innerHTML = '<div class="card" style="padding:10px 12px"><div class="small muted" style="margin-bottom:6px">' +
-    esc(titleMap[layer] || "") + ' ' + fmtInt(total) + ' 只 · 第 ' +
-    (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
-    ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
-    ' · 排序：' + esc(sortTxt) + ' · 指标截止：' + esc(endTxt) +
-    ' · 候选分层是研究视图，不改变正式榜成员</div>' +
-    '<div class="toolbar" id="layer-filters" style="margin:8px 0;flex-wrap:wrap">' +
+  const narrow = isNarrowViewport();
+  const filterHtml = '<div class="toolbar" id="layer-filters" style="margin:8px 0;flex-wrap:wrap">' +
     '<input id="lf-min-return" type="number" step="0.1" placeholder="近1年收益≥%" value="' + esc((state.layerFilters || {}).minReturn || "") + '" style="width:130px">' +
     '<input id="lf-max-mdd" type="number" step="0.1" placeholder="回撤≤%" value="' + esc((state.layerFilters || {}).maxMdd || "") + '" style="width:105px">' +
     '<input id="lf-max-fee" type="number" step="0.01" placeholder="成本≤%" value="' + esc((state.layerFilters || {}).maxFee || "") + '" style="width:105px">' +
@@ -2959,22 +3113,185 @@ function renderRankLayer(body, d, layer) {
     '<select id="lf-buyable" aria-label="申购状态">' + [["all", "申购状态：全部"], ["buyable", "可申购"], ["limited", "限大额"], ["suspended", "暂停/不可申购"]].map(function (o) { return '<option value="' + o[0] + '"' + ((state.layerFilters || {}).buyable === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>' +
     reasonSelect +
     '<button class="primary" onclick="applyLayerFilters()">应用筛选</button>' +
-    '<button class="ghost" onclick="clearLayerFilters()">清空</button></div>' +
+    '<button class="ghost" onclick="clearLayerFilters()">清空</button></div>';
+  const filterBlock = '<details class="rank-filters layer-filter-details"' + (narrow ? "" : " open") +
+    '><summary>筛选候选（收益 / 回撤 / 成本 / 规模 / 经理任职 / 申购状态 / 缺项原因）</summary>' +
+    filterHtml + '</details>';
+  body.innerHTML = '<div class="card" style="padding:10px 12px"><div class="small muted" style="margin-bottom:6px">' +
+    esc(titleMap[layer] || "") + ' ' + fmtInt(total) + ' 份额' + esc(famTxt) + ' · 第 ' +
+    (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
+    ' · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.nav_as_of || "—") +
+    ' · 排序：' + esc(sortTxt) + ' · 指标截止：' + esc(endTxt) +
+    ' · 候选分层是研究视图，不改变正式榜成员</div>' +
+    filterBlock +
     '<div class="table-wrap layer-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
-    '<th class="num">近1年</th><th class="num">最大回撤</th><th>状态 / 原因</th><th>操作</th></tr></thead><tbody>' +
+    '<th class="num">' + (useAnnual ? "1年年化" : "近1年") + '</th><th class="num">最大回撤</th><th>状态 / 原因</th><th>操作</th></tr></thead><tbody>' +
     tr + '</tbody></table></div></div>';
   const metaEl = document.getElementById("rank-meta");
-  if (metaEl) metaEl.textContent = "共 " + fmtInt(total) + " 条 · 第 " +
+  if (metaEl) metaEl.textContent = "共 " + fmtInt(total) + " 份额 / " + fmtInt(famN) + " 家族 · 第 " +
     (total ? (start + 1) + "–" + Math.min(start + limit, total) + " 条" : "0 条") +
     " · 第 " + (d.generation == null ? "—" : d.generation) + " 版 · 数据日 " + (d.nav_as_of || "—") +
     (d.metric_as_of ? " · 指标日 " + d.metric_as_of : "") +
     " · 排序：" + sortTxt + " · 指标截止：" + endTxt;
 }
 
+function dynamicViewRows(d) {
+  let rows = ((d && d.candidates) || []).slice();
+  const q = String(state.q || "").trim().toLowerCase();
+  if (q) rows = rows.filter(function (r) {
+    return String(r.fcode || "").toLowerCase().indexOf(q) >= 0 ||
+      String(r.name || "").toLowerCase().indexOf(q) >= 0;
+  });
+  if (state.style) rows = rows.filter(function (r) { return r.style_code === state.style; });
+  const stage = state.dynamicStage || "all";
+  if (stage !== "all") rows = rows.filter(function (r) { return (r.stage || "") === stage; });
+  return rows;
+}
+function applyDynamicFilters() {
+  const qEl = document.getElementById("dyn-q");
+  const styleEl = document.getElementById("dyn-style");
+  const stageEl = document.getElementById("dyn-stage");
+  if (qEl) state.q = qEl.value || "";
+  if (styleEl) state.style = styleEl.value || "";
+  if (stageEl) state.dynamicStage = stageEl.value || "all";
+  const mainQ = document.getElementById("q"); if (mainQ) mainQ.value = state.q || "";
+  const mainStyle = document.getElementById("style"); if (mainStyle) mainStyle.value = state.style || "";
+  state.offset = 0;
+  loadRankings();
+}
+function clearDynamicFilters() {
+  state.q = ""; state.style = ""; state.dynamicStage = "all"; state.offset = 0;
+  const mainQ = document.getElementById("q"); if (mainQ) mainQ.value = "";
+  const mainStyle = document.getElementById("style"); if (mainStyle) mainStyle.value = "";
+  loadRankings();
+}
+async function renderDynamicResearch(body, layers) {
+  const runId = (layers && layers.run_id) || "";
+  const cached = state.__dynamic && state.__dynamic.run_id === runId &&
+    state.__dynamic.status === "ok" ? state.__dynamic : null;
+  if (!cached) body.innerHTML = '<div class="card"><p class="loading">正在计算增强债动态研究视图…</p></div>';
+  try {
+    let d = cached;
+    if (!d) {
+      const res = await api("/research/enhanced_dynamic?run_id=" + encodeURIComponent(runId));
+      d = res.data || {};
+      state.__dynamic = d;
+    }
+    if (d.status !== "ok") {
+      body.innerHTML = notice("动态研究暂不可用：" + (d.reason || d.status || "未知原因"), "warn");
+      return;
+    }
+    const c = d.counts || {};
+    const styles = d.styles || {};
+    const allRows = dynamicViewRows(d);
+    const total = allRows.length;
+    const start = Math.max(0, Number(state.offset || 0));
+    const limit = Math.max(1, Number(state.limit || 50));
+    const rows = allRows.slice(start, start + limit);
+    const styleRows = Object.keys(styles).map(function (k) {
+      const s = styles[k] || {};
+      return '<tr><td><span class="badge">' + esc(s.style_label || k) + '</span></td>' +
+        '<td class="num">' + fmtInt(s.shares) + '</td>' +
+        '<td class="num">' + fmtInt(s.effective_families) + '</td>' +
+        '<td class="num">' + (s.threshold == null ? "—" : fmtNum(s.threshold, 2)) + '</td>' +
+        '<td class="num">' + (s.median_net_return_pct == null ? "—" : fmtNum(s.median_net_return_pct, 2) + "%") + '</td>' +
+        '<td class="num">' + fmtInt(s.passed_shares) + ' / ' + fmtInt(s.passed_families) + '</td>' +
+        '<td class="small">' + (s.status === "ok" ? "动态线可用" : esc(s.reason || s.status || "样本不足")) + '</td></tr>';
+    }).join("");
+    const stageCounts = {};
+    (d.candidates || []).forEach(function (r) {
+      const k = r.stage || "unknown";
+      stageCounts[k] = (stageCounts[k] || 0) + 1;
+    });
+    const stageOpts = [["all", "阶段：全部动态过线"]].concat(
+      Object.keys(stageCounts).sort().map(function (k) {
+        return [k, (STAGE_LABELS_CN[k] || k) + "（" + stageCounts[k] + "）"];
+      }));
+    const styleOpts = '<option value="">风格：全部</option>' + Object.keys(styles).map(function (k) {
+      return '<option value="' + esc(k) + '"' + (state.style === k ? " selected" : "") + '>' +
+        esc((styles[k] || {}).style_label || k) + '</option>';
+    }).join("");
+    const tr = rows.map(function (r) {
+      const stage = r.stage || "unknown";
+      const tone = stage === "research_candidate" ? "good" : (stage === "holdings_violation" || stage === "risk_blocked" ? "bad" : "warn");
+      const st = styles[r.style_code] || {};
+      const extra = r.reason ? '<div class="small muted">' + esc(r.reason) + '</div>' : "";
+      const constraints = (r.unknown_constraints || []).length
+        ? '<div class="small muted">缺证：' + esc(r.unknown_constraints.map(function (x) { return CONSTRAINT_LABELS[x] || x; }).join("、")) + "</div>" : "";
+      const violated = (r.violated_constraints || []).length
+        ? '<div class="small muted">已超限：' + esc(r.violated_constraints.map(function (x) { return CONSTRAINT_LABELS[x] || x; }).join("、")) + "</div>" : "";
+      const mgr = (r.manager_reasons || []).length
+        ? '<div class="small muted">经理：' + esc(r.manager_reasons.join("、")) + '</div>' : "";
+      const risk = (r.risk_blocked_flags || []).length
+        ? '<div class="small muted">风险：' + esc(r.risk_blocked_flags.join("、")) + '</div>' : "";
+      const line = '<div class="small muted">综合分 ' + fmtNum(r.composite, 2) + ' / 动态线 ' +
+        fmtNum(r.threshold, 2) + ' · 同类中位费后 ' +
+        (st.median_net_return_pct == null ? "—" : fmtNum(st.median_net_return_pct, 2) + "%") + '</div>';
+      const evRun = '&run_id=' + encodeURIComponent(runId);
+      const on = (state.compareCodes || []).indexOf(r.fcode) >= 0;
+      const cmp = '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="event.stopPropagation();toggleCompare(\'' +
+        esc(r.fcode) + '\')">' + (on ? "已选对比" : "对比") + '</button>';
+      return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + evRun + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+        '<div class="mono small muted">' + esc(r.fcode) + '</div></td>' +
+        '<td class="lt-style"><span class="badge">' + esc(r.style_label || r.style_code || "") + '</span></td>' +
+        '<td class="lt-ret num" data-label="绝对/费后">' + (r.absolute_return_pct == null ? "—" : fmtNum(r.absolute_return_pct, 2) + "%") +
+        '<div class="small muted">费后 ' + (r.net_return_pct == null ? "—" : fmtNum(r.net_return_pct, 2) + "%") + '</div></td>' +
+        '<td class="lt-mdd num" data-label="超额/回撤">' + (r.excess_pct == null ? "—" : (Number(r.excess_pct) >= 0 ? "+" : "") + fmtNum(r.excess_pct, 2) + " pp") +
+        '<div class="small muted">回撤 ' + (r.mdd_pct == null ? "—" : fmtNum(r.mdd_pct, 2) + "%") + '</div></td>' +
+        '<td class="lt-status small"><span class="badge ' + tone + '">' + esc(r.stage_label || stage) + '</span>' +
+        line + extra + mgr + risk + constraints + violated + '</td>' +
+        '<td class="lt-actions nowrap"><button class="linkbtn small" onclick="event.stopPropagation();showScreeningEvidence(\'' +
+        esc(r.fcode) + '\',\'' + esc(runId) + '\',' + esc(String(d.generation == null ? "" : d.generation)) + ')">证据</button>' +
+        ' <a class="linkbtn small" href="#/fund/' + esc(r.fcode) + '?tab=overview&focus=holdings' + evRun + '" onclick="event.stopPropagation()">详情</a> ' +
+        cmp + ' ' + starBtn(r.fcode) + '</td></tr>';
+    }).join("") || '<tr><td colspan="6" class="muted">当前筛选条件下没有动态过线份额</td></tr>';
+    const narrowDyn = isNarrowViewport();
+    body.innerHTML = '<div class="card" style="padding:10px 12px">' +
+      '<div class="notice warn" style="margin-bottom:8px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 = 50% 费后同类收益分位 + 30% 低回撤分位 + 20% 四季度胜率分位；动态线为同风格有效家族代表综合分中位数。' +
+      '费后净收益扣除 1 年持有成本（持续费+1 万档申购费+满 1 年赎回费），缺费不填 0。' +
+      '正式榜、持仓证据与独立风险门不变；过线不等于正式入选。</div>' +
+      '<div class="small muted" style="margin-bottom:8px">本次动态过线 <b>' + fmtInt(c.dynamic_passed_shares) + '</b> 份额 / ' + fmtInt(c.dynamic_passed_families) +
+      ' 家族（研究，不是正式增量）；经理阻断 ' + fmtInt(c.manager_blocked) + '，独立风险阻断 ' + fmtInt(c.risk_blocked) +
+      '，已知持仓超限 ' + fmtInt(c.holdings_violation) + '，持仓待核 ' + fmtInt(c.holdings_pending) +
+      '，动态研究候选 ' + fmtInt(c.research_candidates) + '（另家族折叠 ' + fmtInt(c.family_folded) + '）</div>' +
+      '<details class="inline-help"' + (narrowDyn ? "" : " open") + '><summary>同风格动态线与有效家族（' +
+      esc(String(Object.keys(styles).length)) + ' 个风格）</summary>' +
+      '<div class="table-wrap" id="dyn-style-summary" style="margin-top:6px"><table><thead><tr><th>风格</th><th class="num">份额</th><th class="num">有效家族</th>' +
+      '<th class="num">动态线</th><th class="num">同类费后中位</th><th class="num">过线份额 / 家族</th><th>状态</th></tr></thead><tbody>' +
+      styleRows + '</tbody></table></div></details>' +
+      '<details class="rank-filters"' + (narrowDyn ? "" : " open") + '><summary>筛选动态候选（代码 / 风格 / 阶段）</summary>' +
+      '<div class="toolbar" id="dyn-filters" style="margin:8px 0;flex-wrap:wrap">' +
+      '<input id="dyn-q" type="search" placeholder="代码或名称" value="' + esc(state.q || "") + '" style="width:150px">' +
+      '<select id="dyn-style" aria-label="动态研究风格筛选">' + styleOpts + '</select>' +
+      '<select id="dyn-stage" aria-label="动态研究阶段筛选">' + stageOpts.map(function (o) {
+        return '<option value="' + esc(o[0]) + '"' + ((state.dynamicStage || "all") === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>';
+      }).join("") + '</select>' +
+      '<button class="primary" onclick="applyDynamicFilters()">应用筛选</button>' +
+      '<button class="ghost" onclick="clearDynamicFilters()">清空</button></div></details>' +
+      '<div class="small muted" style="margin-bottom:6px">显示 ' + fmtInt(total) + ' 条 · 第 ' +
+      (total ? (start + 1) + "–" + Math.min(start + limit, total) : "0") +
+      ' 条 · 第 ' + esc(d.generation == null ? "—" : d.generation) + ' 版 · 数据日 ' + esc(d.as_of || "—") +
+      ' · 规则 ' + esc(d.rule_version || d.strategy || "—") + '</div>' +
+      '<div class="table-wrap layer-wrap"><table class="layer-table"><thead><tr><th>基金</th><th>风格</th>' +
+      '<th class="num">绝对 / 费后</th><th class="num">超额 / 回撤</th><th>状态 / 同类线 / 实际风险</th><th>操作</th></tr></thead><tbody>' +
+      tr + '</tbody></table></div></div>';
+    const metaEl = document.getElementById("rank-meta");
+    if (metaEl) metaEl.textContent = "动态研究（RESEARCH_ONLY）· 显示 " + fmtInt(total) + " 条 · 第 " +
+      (total ? (start + 1) + "–" + Math.min(start + limit, total) : "0") + " 条 · 第 " +
+      (d.generation == null ? "—" : d.generation) + " 版 · 数据日 " + (d.as_of || "—");
+  } catch (err) {
+    body.innerHTML = '<p class="err">' + esc(err.message || String(err)) + "</p>";
+  }
+}
+
 async function loadRankings() {
   const body = document.getElementById("rank-body");
   if (!body) return;
-  if (state.board === "bond_enhanced_watch") return loadEnhancedWatch(body);
+  if (state.board === "bond_enhanced_watch") {
+    state.__rankMeta = {};
+    renderBoardViewNote();
+    return loadEnhancedWatch(body);
+  }
   if (state.board === "bond_stable" || state.board === "bond_enhanced") {
     /* 同一榜单在筛选/排序/翻页/切换分层时复用已加载的分层数据，避免每次交互都重新等 API。 */
     const layers = (state.__layers && state.__layers.board === state.board)
@@ -2984,7 +3301,19 @@ async function loadRankings() {
       /* 候选分层视图：折叠变化中心，避免把分层表推到首屏下方 */
       const chBox = document.getElementById("rank-changes");
       if (chBox) chBox.style.display = "none";
+      const lc = layers.counts || {};
+      state.__rankMeta = { board: state.board, run_id: layers.run_id,
+        generation: layers.generation, nav_as_of: layers.nav_as_of,
+        total: state.rankLayer === "research" ? lc.research_candidates : lc.formal,
+        holdings_summary: { violation: lc.holdings_violation || 0, unknown: lc.holdings_pending || 0,
+          limited: 0, qualified: lc.qualified || 0, no_conclusion: 0 } };
+      if (state.rankLayer === "dynamic") {
+        await renderDynamicResearch(body, layers);
+        renderBoardViewNote();
+        return;
+      }
       renderRankLayer(body, layers, state.rankLayer);
+      renderBoardViewNote();
       return;
     }
   } else {
@@ -3004,6 +3333,7 @@ async function loadRankings() {
   try {
     const res = await api("/rankings?" + params.toString());
     const meta = res.meta || {};
+    state.__rankMeta = meta;
     const el = document.getElementById("rank-meta");
     if (el) {
       var bits = [];
@@ -3051,6 +3381,7 @@ async function loadRankings() {
       body.innerHTML += await enhancedExplainer();
     }
     decorateRankTable(body);
+    renderBoardViewNote();
   } catch (err) {
     body.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
   }
@@ -3099,7 +3430,10 @@ async function loadEnhancedWatch(body) {
 function setBoard(board) {
   state.board = board;
   state.offset = 0;
-  state.rankLayer = "formal";
+  state.rankLayer = (board === "bond_stable" || board === "bond_enhanced") ? "research" : "formal";
+  state.__dynamic = null;
+  state.__rankMeta = null;
+  state.dynamicStage = "all";
   try {
     var q = new URLSearchParams((location.hash.split("?")[1] || ""));
     q.set("board", board);
@@ -3204,7 +3538,9 @@ async function loadFund(code) {
     res.data.__ident = await fundIdentLookup(code);
     state.fundCache = res.data;
     try {
-      const dv = await api("/funds/" + encodeURIComponent(code) + "/decision");
+      var decPath = "/funds/" + encodeURIComponent(code) + "/decision";
+      if (state.fundRunId) decPath += "?run_id=" + encodeURIComponent(state.fundRunId);
+      const dv = await api(decPath);
       state.decisionCache = dv.data;
     } catch (e) {
       state.decisionCache = null;   /* 没有决策记录（例如目录里新出现、还没参与筛选） */
@@ -4439,7 +4775,9 @@ async function setDecisionPrev(runId) {
   var code = state.fund;
   if (!code) return;
   try {
-    var res = await api("/funds/" + code + "/decision?prev=" + encodeURIComponent(runId));
+    var prevPath = "/funds/" + code + "/decision?prev=" + encodeURIComponent(runId);
+    if (state.fundRunId) prevPath += "&run_id=" + encodeURIComponent(state.fundRunId);
+    var res = await api(prevPath);
     state.decisionCache = res.data;
     renderFundTab("decision");
   } catch (e) {
@@ -4603,15 +4941,32 @@ function csvEsc(v) {
 }
 function exportRankingsCsv(full) {
   if (state.board === "bond_enhanced_watch") return;
+  if (state.rankLayer === "dynamic" && state.__dynamic && state.__dynamic.candidates) {
+    const d = state.__dynamic;
+    const rows = dynamicViewRows(d);
+    const head = ["代码", "名称", "风格", "近1年绝对%", "费后净收益%", "同类超额pp", "回撤%", "综合分", "动态线", "同类费后中位%", "阶段", "原因", "缺证约束", "已超限约束", "经理原因"];
+    const lines = [head.map(csvEsc).join(",")].concat(rows.map(function (r) {
+      const st = (d.styles || {})[r.style_code] || {};
+      return [r.fcode, r.name, r.style_label, r.absolute_return_pct, r.net_return_pct, r.excess_pct, r.mdd_pct, r.composite, r.threshold, st.median_net_return_pct, r.stage_label || r.stage, r.reason || "", (r.unknown_constraints || []).join("|"), (r.violated_constraints || []).join("|"), (r.manager_reasons || []).join("|")].map(csvEsc).join(",");
+    }));
+    const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fundana-" + state.board + "-dynamic-research.csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return;
+  }
   if (state.rankLayer && state.rankLayer !== "formal" && state.__layers) {
     const rows = layerViewRows(state.rankLayer, state.__layers);
-    const head = ["代码", "名称", "风格", "近1年收益%", "最大回撤%", "状态", "原因", "披露范围", "覆盖率%", "报告期", "申购状态", "1年成本%", "夏普", "规模(亿)", "经理任职天"];
+    const head = ["代码", "名称", "风格", "家族ID", "同家族份额数", "家族代表", "近1年收益%", "1年年化%", "最大回撤%", "状态", "原因", "缺证约束", "已超限约束", "披露范围", "覆盖率%", "报告期", "申购状态", "1年成本%", "夏普", "规模(亿)", "经理任职天"];
     const lines = [head.map(csvEsc).join(",")].concat(rows.map(function (r) {
       const mddPct = (r.mdd_1y == null || Number.isNaN(Number(r.mdd_1y)))
         ? "" : (Number(r.mdd_1y) * 100).toFixed(4);
-      return [r.fcode, r.name, r.style_label, r.ret_1y_pct, mddPct,
-        r.state || state.rankLayer, r.reason_text || "", r.scope || "",
-        r.coverage_pct == null ? "" : r.coverage_pct, r.report_period || "", r.buyable_label || "", r.cost_1y_pct == null ? "" : r.cost_1y_pct, r.sharpe_1y == null ? "" : r.sharpe_1y, r.asset_scale_billion == null ? "" : r.asset_scale_billion, r.manager_tenure_min_days == null ? "" : r.manager_tenure_min_days].map(csvEsc).join(",");
+      return [r.fcode, r.name, r.style_label, r.family_id || "", r.family_members == null ? "" : r.family_members,
+        r.family_representative ? "1" : "", r.ret_1y_pct, r.annual_1y_pct, mddPct,
+        r.state || state.rankLayer, r.reason_text || "", (r.unknown_constraints || []).join("|"), (r.violated_constraints || []).join("|"),
+        r.scope || "", r.coverage_pct == null ? "" : r.coverage_pct, r.report_period || "", r.buyable_label || "",
+        r.cost_1y_pct == null ? "" : r.cost_1y_pct, r.sharpe_1y == null ? "" : r.sharpe_1y,
+        r.asset_scale_billion == null ? "" : r.asset_scale_billion,
+        r.manager_tenure_min_days == null ? "" : r.manager_tenure_min_days].map(csvEsc).join(",");
     }));
     const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

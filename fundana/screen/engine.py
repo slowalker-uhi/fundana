@@ -628,12 +628,22 @@ def _zero_drawdown(cand: Candidate) -> bool:
         return False
 
 
-def fixed_checks(cand: Candidate, scores: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def fixed_checks(cand: Candidate, scores: dict[str, Any],
+                 include_composite: bool = True) -> dict[str, dict[str, Any]]:
+    """L6C 固定质量硬比较。
+
+    Stage 6.38：正式/稳健路径把综合分只比较一次——固定线 62 合并进 L7 动态
+    composite 的实际较严阈值（apply_dynamic 取 max(固定线, 动态线/exit 档)），
+    不再在 L6C 与 L7 重复投票。研究/回放调用方默认保留 include_composite=True，
+    以保持历史口径与旧测试；正式路径显式传 False。
+    """
     annual = _m(cand, 365, "annual_dec")
     # v2：删除 scale 项——规模已由 L5（按成立年限分层 + 短债 1.5 亿）单点决定，
     # 固定线里再来一条 2.0 亿只会让 18 只短债在同一维度被二次淘汰（ADR-052）。
-    checks = {
-        "composite": {"value": scores["composite"], "min": T.FIXED["composite_min"]},
+    checks = {}
+    if include_composite:
+        checks["composite"] = {"value": scores["composite"], "min": T.FIXED["composite_min"]}
+    checks.update({
         "annual_1y": {"value": None if annual is None else annual * 100,
                       "min": T.FIXED["annual_1y_min_pct"]},
         "sharpe": {"value": _ratio_value(cand, 365, "sharpe"),
@@ -646,7 +656,7 @@ def fixed_checks(cand: Candidate, scores: dict[str, Any]) -> dict[str, dict[str,
         "vol": {"value": _m(cand, 365, "vol_dec"), "max": T.FIXED["vol_1y_max_dec"]},
         "fee": {"value": _cost_1y(cand), "max": T.FIXED["fee_max_pct"]},
         "history_3y": history_3y_check(scores),
-    }
+    })
     for name, c in checks.items():
         c["unit"] = _unit(name)
         if c["value"] is None:
@@ -781,8 +791,15 @@ def _holdings_gate(conn, code: str, style: str, as_of: str, risk: dict) -> tuple
     return elig, blocked
 
 
-def enhanced_checks(cand: Candidate, style: str, period_days: int = 365) -> dict[str, dict[str, Any]]:
-    """增强债准入。period_days 默认 365（正式榜口径）；影子榜用 1095 复算同一套阈值。"""
+def enhanced_checks(cand: Candidate, style: str, period_days: int = 365,
+                    include_scale: bool = True) -> dict[str, dict[str, Any]]:
+    """增强债准入。period_days 默认 365（正式榜口径）；影子榜用 1095 复算同一套阈值。
+
+    Stage 6.38：正式 L6E 路径已由 L5 保证增强家族规模 ≥2 亿，scale 票恒过且与
+    相对准入的 ≥1 亿重复；正式路径传 include_scale=False，去掉必过规模票后
+    旧 5/7 等价于余六项过 4（由调用方折算 minimum）。L2/L3 的 quality_of 与
+    研究影子仍保留 7 项旧义，默认 include_scale=True。
+    """
     spec = T.ENHANCED_ADMISSION.get(style)
     if not spec:
         return {}
@@ -794,8 +811,9 @@ def enhanced_checks(cand: Candidate, style: str, period_days: int = 365) -> dict
         "mdd": {"value": _m(cand, period_days, "mdd_dec"), "max": spec["mdd"]},
         "positive": {"value": _m(cand, period_days, "positive_ratio_pct"), "min": spec["positive"]},
         "fee": {"value": _cost_1y(cand), "max": spec["fee"]},
-        "scale": {"value": cand["asset_scale_billion"], "min": spec["scale"]},
     }
+    if include_scale:
+        checks["scale"] = {"value": cand["asset_scale_billion"], "min": spec["scale"]}
     for name, c in checks.items():
         c["unit"] = _unit(name)
         if c["value"] is None:
@@ -811,20 +829,35 @@ def enhanced_checks(cand: Candidate, style: str, period_days: int = 365) -> dict
 
 
 def enhanced_strict_overlay(strict_checks: dict[str, dict[str, Any]],
-                            minimum: int) -> dict[str, Any] | None:
+                            minimum: int, *,
+                            scale_removed: bool = False,
+                            legacy_min: int | None = None,
+                            legacy_total: int | None = None) -> dict[str, Any] | None:
     """严格口径通过项数门槛（ADR-080）。
 
     相对准入（ADR-031）把绝对线换成了同风格分位，单年逆风时可能放进
     绝对指标很弱的基金。历史回测显示，在相对准入之上再要求 7 项严格
     检查至少通过 5 项，可在 2018/2022/2023 改善年化与夏普，其余年份
     基本不变；门槛 6 项会过度集中（2023 只剩 6 只）。minimum=0 表示关闭。
+
+    Stage 6.38：正式路径去掉恒过的 scale 票后共 6 项，minimum 由调用方按
+    “旧 5/7 ⇔ 6 项过 4”折算；overlay 记录 legacy_min/legacy_total 以便页面
+    同时解释新旧口径。历史 run 已冻结的 7 项/5 项证据保持原样不改写。
     """
     if minimum <= 0 or not strict_checks:
         return None
     n = sum(1 for ch in strict_checks.values() if ch.get("pass"))
-    return {"value": n, "min": int(minimum), "pass": n >= minimum,
-            "unit": "count", "window": "strict_7",
-            "reason": None if n >= minimum else "below_min"}
+    out = {"value": n, "min": int(minimum), "pass": n >= minimum,
+           "unit": "count", "window": "strict_6_equiv_7" if scale_removed else "strict_7",
+           "reason": None if n >= minimum else "below_min"}
+    if scale_removed:
+        out["scale_removed_by_l5"] = True
+        out["legacy_min"] = None if legacy_min is None else int(legacy_min)
+        out["legacy_total"] = None if legacy_total is None else int(legacy_total)
+        out["equiv_note"] = ("L5 已要求增强家族规模≥2 亿，去掉恒过 scale 票；"
+                             "旧 %s/7 等价于现 %s/%s"
+                             % (legacy_min, minimum, len(strict_checks)))
+    return out
 
 
 def _floor_peer(style: str) -> dict[str, Any]:
@@ -888,6 +921,7 @@ def enhanced_peer_stats(members: list[Candidate]) -> dict[str, dict[str, Any]]:
             "vol_max": pick_min(floor["vol_max"], q("vol", qs["vol"])),
             "fee_max_pct": pick_min(floor["fee_max_pct"], q("fee", qs["fee"])),
             "scale_min": floor["scale_min"],
+            "vol_max_diagnostic_only": True,
             "formal_score_min": floor["formal_score_min"],
             "annual_window": "1y_3y",
             "annual_window_mix": window_mix,
@@ -897,8 +931,13 @@ def enhanced_peer_stats(members: list[Candidate]) -> dict[str, dict[str, Any]]:
 
 def enhanced_relative_checks(cand: Candidate, style: str, peers: dict[str, Any] | None,
                              formal_score: float | None,
-                             period_days: int = 365) -> dict[str, dict[str, Any]]:
-    """增强债相对准入：同风格分位阈值 + 绝对地板 + 正式分下限（ADR-031）。"""
+                             period_days: int = 365,
+                             include_scale: bool = True) -> dict[str, dict[str, Any]]:
+    """增强债相对准入：同风格分位阈值 + 绝对地板 + 正式分下限（ADR-031）。
+
+    Stage 6.38：正式 L6E 路径传 include_scale=False（L5 已判规模一次）；
+    quality_of（L2/L3 未过 L5）与历史/影子调用保留 scale 票。
+    """
     spec = peers or _floor_peer(style)
     annual, window = blend_annual(cand)
     checks = {
@@ -910,9 +949,10 @@ def enhanced_relative_checks(cand: Candidate, style: str, peers: dict[str, Any] 
         "positive": {"value": _m(cand, period_days, "positive_ratio_pct"),
                      "min": spec["positive_min_pct"]},
         "fee": {"value": _cost_1y(cand), "max": spec["fee_max_pct"]},
-        "scale": {"value": cand["asset_scale_billion"], "min": spec["scale_min"]},
         "formal_score": {"value": formal_score, "min": spec["formal_score_min"]},
     }
+    if include_scale:
+        checks["scale"] = {"value": cand["asset_scale_billion"], "min": spec["scale_min"]}
     for name, c in checks.items():
         c["unit"] = _unit(name)
         if c["value"] is None:
@@ -1137,8 +1177,17 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
         bound = (th or {}).get(key + suffix)
         if bound is None:
             bound = (th or {}).get(key)
+        dynamic_bound = bound
+        if name == "composite" and bound is not None:
+            # Stage 6.38：固定综合分线 62 与动态线/exit 档是同一维度的两条原始
+            # 约束；固定检查已从 fixed_checks 移除，这里取实际较严值，保留
+            # incumbent exit 滞回与“动态分位高于固定线时仍生效”的语义。
+            bound = max(float(bound), float(T.FIXED["composite_min"]))
         c: dict[str, Any] = {"value": values[name], "unit": _unit(name), kind: bound,
                              "band": "exit" if incumbent else "enter"}
+        if name == "composite" and dynamic_bound is not None:
+            c["dynamic_bound"] = dynamic_bound
+            c["fixed_floor"] = T.FIXED["composite_min"]
         if c["value"] is None:
             c["pass"] = False
             c["reason"] = "missing_value"
@@ -1650,7 +1699,7 @@ def quality_of(cand: Candidate, sc: dict[str, Any], dyn: dict[str, Any],
             checks["strict_overlay"] = overlay
         fails = [k for k, v in checks.items() if not v["pass"]]
         return (not fails), {"fixed_or_admission": checks, "dynamic": None}
-    checks = fixed_checks(cand, sc)
+    checks = fixed_checks(cand, sc, include_composite=False)
     fails = [k for k, v in checks.items() if not v["pass"]]
     dyn_checks = apply_dynamic(cand, sc, dyn, incumbent=incumbent)
     ok, dyn_fails, ok_n = dynamic_gate(dyn_checks, gate_rule, gate_k,
@@ -1780,18 +1829,26 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         sc = scores[c["fcode"]]
         style = c["style_code"]
         if style in T.ENHANCED_STYLES:
-            strict = enhanced_checks(c, style)
+            # Stage 6.38：L5 已要求增强家族规模≥2 亿，scale 票恒过且与相对准入
+            # 重复；正式路径去掉该票，旧 5/7 等价于余六项过 4。
+            strict = enhanced_checks(c, style, include_scale=False)
             strict_checks[c["fcode"]] = strict
             checks = enhanced_relative_checks(c, style, enh_peers.get(style),
-                                              sc.get("formal_score"))
+                                              sc.get("formal_score"),
+                                              include_scale=False)
             checks["history_3y"] = history_3y_check(sc)
             checks["scale_pit"] = scale_pit_check(c)
-            overlay = enhanced_strict_overlay(strict, strict_min)
+            strict_effective = max(0, strict_min - 1) if strict_min > 0 else 0
+            overlay = enhanced_strict_overlay(
+                strict, strict_effective, scale_removed=True,
+                legacy_min=strict_min, legacy_total=7)
             if overlay:
                 checks["strict_overlay"] = overlay
             board, path = "bond_enhanced", "enhanced_admission"
         else:
-            checks, board, path = fixed_checks(c, sc), "bond_stable", "fixed_then_dynamic"
+            # Stage 6.38：综合分只比较一次——固定 62 已并入 L7 动态 composite
+            # 的实际较严阈值（apply_dynamic 取 max），L6C 不再重复投票。
+            checks, board, path = fixed_checks(c, sc, include_composite=False), "bond_stable", "fixed_then_dynamic"
             checks["scale_pit"] = scale_pit_check(c)
         fixed_state[c["fcode"]] = (checks, [k for k, v in checks.items() if not v["pass"]], board, path)
     # L6D 单一原因边界缓释（ADR-047）：恰好一项硬比较失败且满足边界条件时放行。

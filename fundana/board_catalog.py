@@ -47,77 +47,77 @@ BOARDS: list[dict[str, Any]] = [
     {
         "board": T.BOARD_CORE,
         "label": "核心榜",
-        "objective": "跨风格精选，单一基金质量优先，作为组合的核心持仓候选",
+        "objective": "跨风格筛选视角：按规则给出核心持仓候选（不是必须凑满 50 只的推荐名单）",
         "risk_position": "中低风险，跨风格分散",
         "horizon_days": 365,
         "pool": "正式候选跨风格精选（target_max）",
         "sort": "rank_score",
         "parent": T.BOARD_STABLE,
         "evidence_level": "LEVEL_1_RESEARCH",
-        "note": "core ⊄ stable：stable 另有 company_cap=2 与家族折叠；"
-                "父子关系是语义上的，不是集合包含",
+        "note": "核心榜是筛选视角：合格候选不足时榜单变短，不放宽门槛；"
+                "core ⊄ stable（stable 另有 company_cap 与家族折叠）",
     },
     {
         "board": T.BOARD_CORE10,
         "label": "核心10",
-        "objective": "在 core 内做相关性去重，给出分散化更好的小组合",
+        "objective": "组合工具：在 core 内做独立家族与相关性去重，只有满足分散条件时才称组合",
         "risk_position": "中低风险，低相关组合",
         "horizon_days": 365,
         "pool": "core 成员（日收益序列完整者）",
         "sort": "rank_score（含相关性剔除）",
         "parent": T.BOARD_CORE,
         "evidence_level": "LEVEL_1_RESEARCH",
-        "note": "组合层分散化与单基金质量是两个目标；有效 bet 数 1.716 只说明"
-                "组合相关性偏高，不构成单只基金质量不足的证据",
+        "note": "组合层分散化与单基金质量是两个目标；不足 2 只独立家族或无法证明"
+                "充分同窗相关时显示“暂无满足约束的分散组合”，不把 1 只基金称为分散榜",
     },
     {
         "board": T.BOARD_LONG,
         "label": "长期榜",
-        "objective": "3 年完整 + 5 年覆盖达标的长期持有候选",
+        "objective": "长期筛选视角：3 年完整 + 5 年覆盖达标的长期持有候选",
         "risk_position": "中低风险，长周期",
         "horizon_days": 1095,
         "pool": "3y 完整、5y 覆盖 >= 阈值者",
         "sort": "long_score",
         "parent": None,
         "evidence_level": "LEVEL_1_RESEARCH",
-        "note": "gen96 为空：1825 窗口此前未进日快照（F-57），已由 0057 修复，"
-                "重算后应恢复",
+        "note": "长期证据不足时只展示合格候选，不凑名额；5 年覆盖/年化缺一不可",
     },
     {
         "board": T.BOARD_WATCH,
         "label": "观察榜",
-        "objective": "质量合格但当期买不到（限购/暂停申购/封闭）",
+        "objective": "实际状态视图：质量合格但当期买不到（限购/暂停申购/封闭）",
         "risk_position": "同稳健榜",
         "horizon_days": None,
         "pool": "L2 质量合格者",
         "sort": "formal_score",
         "parent": None,
         "evidence_level": "LEVEL_1_RESEARCH",
-        "note": "不是推荐榜，用于解释'为什么它没进正式榜'",
+        "note": "不是推荐榜，用于解释'为什么它没进正式榜'；已证持仓超限单独标红，"
+                "不能当作可投候选",
     },
     {
         "board": T.BOARD_LOCKED,
         "label": "受限榜",
-        "objective": "质量合格但持有期受限（定开/持有期债基）",
+        "objective": "实际状态视图：质量合格但持有期受限（定开/持有期债基）",
         "risk_position": "同稳健榜",
         "horizon_days": None,
         "pool": "L3 质量合格者",
         "sort": "formal_score",
         "parent": None,
         "evidence_level": "LEVEL_1_RESEARCH",
-        "note": "持有期来自 fees/model.py holding_days，不由入榜次数推算",
+        "note": "持有期来自 fees/model.py holding_days；按实际状态看，不混入正式可投榜",
     },
     {
         "board": T.BOARD_ROOKIE,
         "label": "新锐榜",
-        "objective": "历史 1–3 年、缺 3 年窗口但短中期表现稳定的新基金",
+        "objective": "短历史视角：历史 1–3 年、缺 3 年窗口但短中期表现稳定的新基金",
         "risk_position": "中低风险，样本较短",
         "horizon_days": 180,
         "pool": "成立 1–3 年且通过短中期门槛者",
         "sort": "rank_score",
         "parent": None,
         "evidence_level": "LEVEL_1_RESEARCH",
-        "note": "短样本，不确定性高，明确标注为观察性质",
+        "note": "短样本不确定性高；无冻结持仓风险结论时明确标注，不能读成已通过持仓硬门",
     },
 ]
 # ── D-118：展示配额口径 ────────────────────────────────────────────
@@ -183,7 +183,59 @@ DEDUPE_POLICIES: dict[str, dict[str, Any]] = {
     T.BOARD_ROOKIE: {"family_cap": T.FAMILY_CAP, "company_cap": T.COMPANY_CAP},
 }
 
-# 把 cap / dedupe 挂到每条契约上（catalog() 返回 dict(row)，API 自动带出）。
+# ── Stage 6.38：各榜的入口语义（不改变成员、排序与历史 API/CSV/深链）──────
+# 用户默认看到的是"这个榜用来做什么"的视图，而不是把每个榜都读成推荐名单。
+BOARD_VIEWS: dict[str, dict[str, str]] = {
+    T.BOARD_STABLE: {
+        "view_mode": "candidate_compare",
+        "view_label": "候选对比视图",
+        "view_note": "默认打开研究候选对比：正式入选、持仓待核与接近门槛分开；"
+                     "待核与研究候选不改变正式榜成员。",
+    },
+    T.BOARD_ENHANCED: {
+        "view_mode": "candidate_compare",
+        "view_label": "候选对比视图（含动态研究）",
+        "view_note": "正式入选、持仓待核、接近门槛分开展示；动态研究视图只读，"
+                     "以同风格单一综合分与动态中位线比较，不改变正式榜。",
+    },
+    T.BOARD_CORE: {
+        "view_mode": "screen_view",
+        "view_label": "筛选视角",
+        "view_note": "从合格池按规则筛出的核心候选；数量不足是筛选结果，"
+                     "不凑满名额、不放宽门槛。",
+    },
+    T.BOARD_CORE10: {
+        "view_mode": "portfolio_tool",
+        "view_label": "组合工具",
+        "view_note": "组合层工具：需独立家族与相关性分散条件；不满足时明确提示，"
+                     "不把 1 只基金或高相关组合表述为分散榜。",
+    },
+    T.BOARD_LONG: {
+        "view_mode": "screen_view",
+        "view_label": "筛选视角（长期）",
+        "view_note": "按 3/5 年覆盖与长期指标筛出的候选；数量少说明长期证据不足，"
+                     "不是名额未满。",
+    },
+    T.BOARD_WATCH: {
+        "view_mode": "status_view",
+        "view_label": "实际状态视图",
+        "view_note": "质量合格但当期买不到（限购/暂停/封闭）；按实际状态查看，"
+                     "已证持仓超限单独标红，不混入可投列表。",
+    },
+    T.BOARD_LOCKED: {
+        "view_mode": "status_view",
+        "view_label": "实际状态视图（持有期）",
+        "view_note": "定开/持有期受限，按实际持有期状态查看；不混入正式可投榜。",
+    },
+    T.BOARD_ROOKIE: {
+        "view_mode": "short_history_view",
+        "view_label": "短历史视图",
+        "view_note": "成立 1–3 年、缺 3 年窗口；短样本不确定性高，"
+                     "无冻结持仓风险结论时明确标注。",
+    },
+}
+
+# 把 cap / dedupe / view 挂到每条契约上（catalog() 返回 dict(row)，API 自动带出）。
 # 只增键，不删不改既有键，保持 API 输出结构兼容。
 _MISSING = [r["board"] for r in BOARDS
             if r["board"] not in DISPLAY_CAPS or r["board"] not in DEDUPE_POLICIES]
@@ -192,6 +244,7 @@ if _MISSING:  # 新增榜时必须同时声明配额口径，否则在这里炸�
 for _row in BOARDS:
     _row["cap"] = DISPLAY_CAPS[_row["board"]]
     _row["dedupe"] = dict(DEDUPE_POLICIES[_row["board"]])
+    _row.update(BOARD_VIEWS.get(_row["board"], {}))
 
 
 def display_cap(board: str) -> int:
@@ -202,6 +255,11 @@ def display_cap(board: str) -> int:
 def dedupe_policy(board: str) -> dict[str, Any]:
     """该榜的去重口径（副本，调用方可随意修改）；未知榜返回空口径。"""
     return dict(DEDUPE_POLICIES.get(board, NO_DEDUPE))
+
+
+def view_meta(board: str | None) -> dict[str, str]:
+    """该榜的入口语义（view_mode/view_label/view_note）；未知榜返回空 dict。"""
+    return dict(BOARD_VIEWS.get(str(board or ""), {}))
 
 
 def caps() -> dict[str, int]:

@@ -346,6 +346,8 @@ class Handler(BaseHTTPRequestHandler):
             self._diagnostic(path.split("/api/v1/diagnostics/", 1)[1], qs)
         elif path == "/api/v1/research/enhanced_watch":
             self._enhanced_watch(qs)
+        elif path == "/api/v1/research/enhanced_dynamic":
+            self._enhanced_dynamic(qs)
         elif path == "/api/v1/research/enhanced_shadow":
             self._enhanced_shadow(qs)
         elif path == "/api/v1/research/shadow_rank":
@@ -528,7 +530,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             limit = int((qs.get("limit") or ["500"])[0])
             source = (qs.get("source") or ["frozen"])[0].strip().lower() or "frozen"
-            data = holdings_review.pending(conn, run_id, limit=limit, source=source)
+            reason = (qs.get("reason") or [None])[0]
+            board = (qs.get("board") or [None])[0]
+            data = holdings_review.pending(conn, run_id, limit=limit, source=source,
+                                           reason=reason, board=board)
         except ValueError as exc:
             self._json(400, False, error={"code": "bad_holdings_review",
                                           "message": str(exc)})
@@ -773,6 +778,25 @@ class Handler(BaseHTTPRequestHandler):
             self._json(code, False, error={"code": "diagnostic_unavailable", "message": str(exc)})
             return
         self._json(200, True, data)
+
+    def _enhanced_dynamic(self, qs) -> None:
+        """Stage 6.38 research-only enhanced dynamic admission (read-only)."""
+        from ..screen import dynamic_enhanced
+        run_id = (qs.get("run_id") or [None])[0]
+        if (qs.get("refresh") or [""])[0] in ("1", "true", "yes"):
+            dynamic_enhanced.clear_cache()
+        conn = db.connect(self.cfg)
+        data = dynamic_enhanced.compute(conn, run_id)
+        if data.get("status") == "unknown_run":
+            self._json(404, False, error={"code": "unknown_run", "message": run_id})
+            return
+        if data.get("status") == "no_publication":
+            self._json(200, True, data, meta={"research_only": True, "read_only": True})
+            return
+        self._json(200, True, data,
+                   meta={"research_only": True, "read_only": True,
+                         "source": "screen_run_input+fund_nav_daily+risk_gate",
+                         "strategy": data.get("strategy")})
 
     def _enhanced_watch(self, qs) -> None:
         """增强债观察池：只读 diagnostics/enhanced_near_miss.csv，research_only，不进正式榜。
@@ -1311,6 +1335,13 @@ class Handler(BaseHTTPRequestHandler):
             item["risk_flags"] = [str(f.get("code")) for f in
                                   ((item["risk"] or {}).get("flags") or [])
                                   if f.get("status") in ("block", "watch")]
+            hel = ((item["risk"] or {}).get("holdings_eligibility") or {})
+            item["holdings_state"] = hel.get("state")
+            item["holdings_label"] = hel.get("label")
+            item["holdings_qualified"] = hel.get("qualified")
+            item["unknown_constraints"] = hel.get("unknown_constraints") or []
+            item["violated_constraints"] = hel.get("violated_constraints") or []
+            item["limited_constraints"] = hel.get("limited_constraints") or []
             # 3/5 年证据：有效年数缺失时用 n_obs/252 兜底；覆盖率只表示窗口覆盖，
             # 不表示数据质量；<90% 不冒充完整窗口，前端/客户看到 is_full=False。
             for prefix, target in (("3y", 3.0), ("5y", 5.0)):
@@ -1334,6 +1365,20 @@ class Handler(BaseHTTPRequestHandler):
             metric_as_of=metric_as_of)
         # 快照回放之后排序：排序键取页面真正展示的值（与 SQL 同一白名单/NULLS LAST）。
         out = sorting.sort_rows(out, spec)
+        holdings_summary = {"violation": 0, "unknown": 0, "limited": 0,
+                            "qualified": 0, "no_conclusion": 0}
+        for _r in out:
+            _hs = _r.get("holdings_state")
+            if _hs == "holdings_violation":
+                holdings_summary["violation"] += 1
+            elif _hs == "holdings_unknown":
+                holdings_summary["unknown"] += 1
+            elif _hs == "holdings_limited":
+                holdings_summary["limited"] += 1
+            elif _hs in ("holdings_qualified", "holdings_ok"):
+                holdings_summary["qualified"] += 1
+            else:
+                holdings_summary["no_conclusion"] += 1
         if fmt == "csv":
             out = out[:limit]
             view = (qs.get("view") or ["core"])[0].strip().lower()
@@ -1353,6 +1398,7 @@ class Handler(BaseHTTPRequestHandler):
                         % fname})
             return
         out = out[offset:offset + limit]
+        from .. import board_catalog as board_catalog_mod
         self._json(200, True, out,
                    meta={"run_id": run["run_id"], "board": board,
                          "board_label": labels_mod.label_board(board), "total": total,
@@ -1360,6 +1406,8 @@ class Handler(BaseHTTPRequestHandler):
                          "nav_as_of": nav_as_of, "metric_as_of": metric_as_of,
                          "generation": run["generation"],
                          "published_at": run["published_at"],
+                         "holdings_summary": holdings_summary,
+                         "board_view": board_catalog_mod.view_meta(board),
                          # freshness_status 仍指"发布时点是否及时"，保留旧键名兼容；
                          # 当前时效另给 freshness_current，不再混为一谈。
                          "freshness_status": fresh.get("status"),

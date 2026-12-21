@@ -86,9 +86,12 @@ def board_layers(conn, board: str, contract: str) -> dict:
     styles = FORMAL_BOARDS[board]
     out = {"board": board, "board_label": labels_mod.label_board(board),
            "generation": None, "run_id": None, "nav_as_of": None, "metric_as_of": None,
-           "counts": {"formal": 0, "qualified": 0, "qualified_hidden": 0, "dedupe_excluded": 0,
-                      "holdings_pending": 0, "holdings_violation": 0, "near_miss": 0,
-                      "research_candidates": 0},
+           "counts": {"formal": 0, "formal_families": 0, "qualified": 0,
+                      "qualified_families": 0, "qualified_hidden": 0,
+                      "dedupe_excluded": 0, "holdings_pending": 0,
+                      "holdings_pending_families": 0, "holdings_violation": 0,
+                      "near_miss": 0, "research_candidates": 0,
+                      "research_families": 0},
            "formal": [], "qualified": [], "qualified_hidden": [], "dedupe_excluded": [],
            "holdings_pending": [], "holdings_violation": [], "near_miss": [],
            "research_candidates": [], "funnel": {},
@@ -125,7 +128,14 @@ def board_layers(conn, board: str, contract: str) -> dict:
     out.update({"generation": pub["generation"], "run_id": run_id,
                 "nav_as_of": pub["nav_as_of"], "metric_as_of": pub["metric_as_of"],
                 "publication_id": pub["publication_id"],
-                "quota_mode": quota_mode, "cap": cap})
+                "quota_mode": quota_mode, "cap": cap,
+                "evidence_scope": {
+                    "run_id": run_id, "publication_id": pub["publication_id"],
+                    "generation": pub["generation"],
+                    "nav_as_of": pub["nav_as_of"], "metric_as_of": pub["metric_as_of"],
+                    "source": "committed_publication + frozen screen_decision/risk_json",
+                    "holdings_basis": "frozen_decision", "read_only": True,
+                    "research_only": False}}) 
     picks = {}
     for r in conn.execute(
             "SELECT p.fcode, p.rank, p.formal_score, f.name FROM screen_pick p"
@@ -225,7 +235,7 @@ def board_layers(conn, board: str, contract: str) -> dict:
                   "holdings_constraints", "constraint_evidence", "reason_codes",
                   "failed_checks", "report_period", "scope", "coverage_pct",
                   "representative_fcode", "representative_name", "representative_rank",
-                  "company_representatives")
+                  "company_representatives", "family_members", "family_representative")
     def _row_base(r):
         return {k: r.get(k) for k in _item_keys}
     for r in rows:
@@ -475,12 +485,23 @@ def board_layers(conn, board: str, contract: str) -> dict:
                 if k == "strict_overlay":
                     ov = checks.get(k) or {}
                     strict = th.get("enhanced_strict") or {}
+                    strict_total = len(strict) if isinstance(strict, dict) and strict else None
                     extra = {
                         "strict_passed": ov.get("value"),
                         "strict_required": ov.get("min"),
-                        "strict_total": len(strict) if isinstance(strict, dict) else None,
+                        "strict_total": strict_total,
+                        "strict_scale_removed": bool(ov.get("scale_removed_by_l5")),
+                        "strict_legacy_min": ov.get("legacy_min"),
+                        "strict_legacy_total": ov.get("legacy_total"),
                     }
-                    txt = "严格七项仅通过 %s 项（要求 %s 项）" % (ov.get("value"), ov.get("min"))
+                    if ov.get("scale_removed_by_l5"):
+                        txt = ("严格口径通过 %s/%s 项（要求 %s 项；L5 已判规模，"
+                               "等价旧 %s/%s）"
+                               % (ov.get("value"), strict_total or "—", ov.get("min"),
+                                  ov.get("legacy_min"), ov.get("legacy_total")))
+                    else:
+                        txt = ("严格口径通过 %s/%s 项（要求 %s 项）"
+                               % (ov.get("value"), strict_total or 7, ov.get("min")))
                 else:
                     txt = _ENH_CHECK_CN.get(k, k)
                 item = {"reason_code": k, "reason_text": txt, **extra}
@@ -498,7 +519,9 @@ def board_layers(conn, board: str, contract: str) -> dict:
                           "layer_reached": layer, "state": "near_miss",
                           "failed_checks": _failed,
                           **{k: v for k, v in item.items()
-                             if k in ("strict_passed", "strict_required", "strict_total")}})
+                             if k in ("strict_passed", "strict_required", "strict_total",
+                                      "strict_scale_removed", "strict_legacy_min",
+                                      "strict_legacy_total")}})
     near_rows.sort(key=lambda x: (-(x.get("ret_1y_pct") or -999), x["fcode"]))
     out["near_miss"] = near_rows
 
@@ -512,11 +535,30 @@ def board_layers(conn, board: str, contract: str) -> dict:
         research.append({**item, "research_only": True})
     out["research_candidates"] = research
 
-    out["counts"] = {"formal": len(formal_rows), "qualified": len(out["qualified"]),
+    def _family_count(items):
+        return len({(x.get("family_id") or x["fcode"]) for x in items})
+
+    # Stage 6.38：给待核/研究候选标注同家族份额数与代表（展示层信息，不改判定）。
+    for bucket in (pending_rows, research):
+        groups = {}
+        for x in bucket:
+            groups.setdefault(x.get("family_id") or x["fcode"], []).append(x)
+        for fam, group in groups.items():
+            rep = min(group, key=lambda y: (
+                float(y.get("cost_1y_pct")) if y.get("cost_1y_pct") is not None else 1e9,
+                str(y.get("fcode"))))
+            for y in group:
+                y["family_members"] = len(group)
+                y["family_representative"] = (y is rep)
+    out["counts"] = {"formal": len(formal_rows), "formal_families": _family_count(formal_rows),
+                     "qualified": len(out["qualified"]),
+                     "qualified_families": _family_count(out["qualified"]),
                      "qualified_hidden": len(hidden_rows),
                      "dedupe_excluded": len(dedupe_rows),
                      "holdings_pending": len(pending_rows),
+                     "holdings_pending_families": _family_count(pending_rows),
                      "holdings_violation": len(violation_rows),
                      "near_miss": len(near_rows),
-                     "research_candidates": len(research)}
+                     "research_candidates": len(research),
+                     "research_families": _family_count(research)}
     return out

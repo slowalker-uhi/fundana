@@ -1,0 +1,2003 @@
+{
+  "scope": "Gen116 formal 14 + enhanced pending + boundary; acc_nav vs growth_pct compound",
+  "as_of": "2026-12-18",
+  "funds": 32,
+  "summary": {
+    "windows_compared": 93,
+    "changed_verdict": 2,
+    "new_missing_growth": 0,
+    "max_abs_diff_bp": 2.039999999999999
+  },
+  "rows": [
+    {
+      "fcode": "010803",
+      "name": "天弘庆享债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "formal_bond_enhanced",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.42,
+          "new_pct": -0.44,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.44,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.92,
+          "new_pct": -1.04,
+          "start": "2025-07-07",
+          "end": "2025-09-29",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.04,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "003167",
+      "name": "前海开源鼎瑞债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "formal_bond_enhanced",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -2.04,
+          "new_pct": -2.24,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -2.24,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.37,
+          "new_pct": -0.37,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.37,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.19,
+          "new_pct": -0.19,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.19,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -4.49,
+          "new_pct": -4.47,
+          "start": "2022-01-20",
+          "end": "2022-04-25",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -4.47,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "472007",
+      "name": "汇添富利率债",
+      "style_code": "bond_rate",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.17,
+          "new_pct": -0.19,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.19,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": 0.13,
+          "new_pct": 0.13,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -2.5,
+          "changed": false,
+          "new_detail": {
+            "pct": 0.13,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.18,
+          "new_pct": -0.2,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.2,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "009615",
+      "name": "南方中债0-2年国开行债券指数A",
+      "style_code": "bond_index",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": 0.09,
+          "new_pct": 0.1,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": 0.1,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.31,
+          "new_pct": -0.35,
+          "start": "2025-07-04",
+          "end": "2025-09-26",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.35,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "008875",
+      "name": "国寿安保尊恒利率债债券A",
+      "style_code": "bond_rate",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.41,
+          "new_pct": -0.42,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.42,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.71,
+          "new_pct": -0.75,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.75,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "003039",
+      "name": "广发集富纯债A",
+      "style_code": "bond_pure",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.3,
+          "new_pct": -0.39,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.39,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.93,
+          "new_pct": -1.13,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -2.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.13,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.52,
+          "new_pct": -0.69,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.69,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "020060",
+      "name": "鹏扬淳旭债券A",
+      "style_code": "bond_pure",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.72,
+          "new_pct": -0.76,
+          "start": "2025-07-07",
+          "end": "2025-09-29",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.76,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "009593",
+      "name": "国泰中债1-3年国开债A",
+      "style_code": "bond_index",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.03,
+          "new_pct": -0.03,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.03,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.37,
+          "new_pct": -0.4,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.4,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "018138",
+      "name": "景顺长城中债0-3年政策性金融债指数C",
+      "style_code": "bond_index",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.63,
+          "new_pct": -0.64,
+          "start": "2024-12-16",
+          "end": "2025-03-19",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.64,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "008761",
+      "name": "南方骏元中短期利率债债券A",
+      "style_code": "bond_rate",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.1,
+          "new_pct": -0.11,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.11,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.36,
+          "new_pct": -1.36,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -2.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.36,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.44,
+          "new_pct": -0.48,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.48,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "011880",
+      "name": "国泰中债1-5年政金债A",
+      "style_code": "bond_index",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.31,
+          "new_pct": -0.31,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.31,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.6,
+          "new_pct": -0.61,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.61,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "006645",
+      "name": "银华安丰中短期政策性金融债债券A",
+      "style_code": "bond_rate",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.17,
+          "new_pct": -0.17,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.17,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.33,
+          "new_pct": -1.37,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -2.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.37,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.64,
+          "new_pct": -0.73,
+          "start": "2025-07-07",
+          "end": "2025-09-29",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.73,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "009219",
+      "name": "大成彭博农发行债券1-3年指数A",
+      "style_code": "bond_index",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": 0.02,
+          "new_pct": 0.02,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": 0.02,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.36,
+          "new_pct": -0.39,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.39,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "006934",
+      "name": "平安3-5年期政策性金融债债券A",
+      "style_code": "bond_rate",
+      "group": "formal_bond_stable",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.3,
+          "new_pct": -0.33,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.33,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -2.51,
+          "new_pct": -2.56,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "watch",
+          "new_verdict": "watch",
+          "block": -4.0,
+          "watch": -2.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -2.56,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.77,
+          "new_pct": -0.87,
+          "start": "2025-07-07",
+          "end": "2025-09-29",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.87,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "000186",
+      "name": "华泰柏瑞季季红债券A",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -1.09,
+          "new_pct": -1.52,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.52,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.27,
+          "new_pct": -1.69,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.69,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.42,
+          "new_pct": -0.5,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.5,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -1.31,
+          "new_pct": -1.86,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.86,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "002632",
+      "name": "鑫元双债增强债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.39,
+          "new_pct": -0.44,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.44,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.27,
+          "new_pct": -1.36,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.36,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.59,
+          "new_pct": -0.59,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.59,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -0.65,
+          "new_pct": -0.75,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.75,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "003192",
+      "name": "创金合信尊丰纯债A",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.72,
+          "new_pct": -0.77,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.77,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.38,
+          "new_pct": -1.48,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.48,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.11,
+          "new_pct": -0.11,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.11,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -0.99,
+          "new_pct": -1.08,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.08,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "005138",
+      "name": "前海开源弘丰债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.18,
+          "new_pct": -0.27,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.27,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.57,
+          "new_pct": -0.57,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.57,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -4.18,
+          "new_pct": -6.17,
+          "start": "2022-01-21",
+          "end": "2022-04-26",
+          "old_verdict": "ok",
+          "new_verdict": "watch",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": true,
+          "new_detail": {
+            "pct": -6.17,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "005139",
+      "name": "前海开源弘丰债券C",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.23,
+          "new_pct": -0.31,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.31,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.64,
+          "new_pct": -0.64,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.64,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -4.23,
+          "new_pct": -6.27,
+          "start": "2022-01-21",
+          "end": "2022-04-26",
+          "old_verdict": "ok",
+          "new_verdict": "watch",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": true,
+          "new_detail": {
+            "pct": -6.27,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "006207",
+      "name": "泰康裕泰债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -1.33,
+          "new_pct": -1.32,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.32,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": 1.27,
+          "new_pct": 1.27,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": 1.27,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -5.25,
+          "new_pct": -5.2,
+          "start": "2021-12-31",
+          "end": "2022-04-06",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -5.2,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "006208",
+      "name": "泰康裕泰债券C",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -1.35,
+          "new_pct": -1.34,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.34,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": 1.26,
+          "new_pct": 1.26,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": 1.26,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -5.28,
+          "new_pct": -5.25,
+          "start": "2021-12-31",
+          "end": "2022-04-06",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -5.25,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "006896",
+      "name": "新华聚利债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.22,
+          "new_pct": -0.23,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.23,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.68,
+          "new_pct": -0.68,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.68,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -2.85,
+          "new_pct": -2.85,
+          "start": "2022-01-04",
+          "end": "2022-04-07",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -2.85,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "014712",
+      "name": "恒生前海恒裕债券A",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -1.51,
+          "new_pct": -1.56,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.56,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -1.83,
+          "new_pct": -1.89,
+          "start": "2022-09-14",
+          "end": "2022-12-14",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.89,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "015500",
+      "name": "山证资管裕辰债券发起式",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.26,
+          "new_pct": -0.26,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.26,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.4,
+          "new_pct": -0.4,
+          "start": "2022-09-14",
+          "end": "2022-12-14",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.4,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "020002",
+      "name": "国泰金龙债券A",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.76,
+          "new_pct": -1.28,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.28,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.05,
+          "new_pct": -1.84,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.84,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.28,
+          "new_pct": -0.47,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.47,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -1.91,
+          "new_pct": -3.31,
+          "start": "2022-01-20",
+          "end": "2022-04-25",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -3.31,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "020012",
+      "name": "国泰金龙债券C",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.78,
+          "new_pct": -1.4,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.4,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.07,
+          "new_pct": -1.94,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.94,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.28,
+          "new_pct": -0.47,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.47,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -1.84,
+          "new_pct": -3.29,
+          "start": "2022-01-20",
+          "end": "2022-04-25",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -3.29,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "206015",
+      "name": "鹏华纯债债券D",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.06,
+          "new_pct": -0.08,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.08,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.16,
+          "new_pct": -1.62,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.62,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -2.39,
+          "new_pct": -3.15,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -3.15,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -0.24,
+          "new_pct": -0.31,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.31,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "519162",
+      "name": "新华增怡债券A",
+      "style_code": "bond_secondary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -2.84,
+          "new_pct": -3.29,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -3.29,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.12,
+          "new_pct": -0.15,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.15,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.53,
+          "new_pct": -0.53,
+          "start": "2016-12-01",
+          "end": "2016-12-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.53,
+            "used_days": 21,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -6.34,
+          "new_pct": -7.37,
+          "start": "2023-11-13",
+          "end": "2024-02-05",
+          "old_verdict": "watch",
+          "new_verdict": "watch",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -7.37,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "519188",
+      "name": "万家信用恒利债券A",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": 0.05,
+          "new_pct": 0.02,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": 0.02,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.23,
+          "new_pct": -0.28,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.28,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.83,
+          "new_pct": -0.83,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.83,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -0.34,
+          "new_pct": -0.49,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.49,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "519189",
+      "name": "万家信用恒利债券C",
+      "style_code": "bond_primary_enhanced",
+      "group": "enhanced_pending",
+      "windows": {
+        "2022_q4": {
+          "old_pct": 0.0,
+          "new_pct": 0.01,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.5,
+          "changed": false,
+          "new_detail": {
+            "pct": 0.01,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -0.3,
+          "new_pct": -0.35,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.35,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.87,
+          "new_pct": -0.87,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -6.0,
+          "watch": -4.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.87,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -0.42,
+          "new_pct": -0.57,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -8.0,
+          "watch": -6.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.57,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "002807",
+      "name": "融通通安债券",
+      "style_code": "bond_pure",
+      "group": "boundary",
+      "windows": {
+        "2022_q4": {
+          "old_pct": -0.71,
+          "new_pct": -0.81,
+          "start": "2022-11-01",
+          "end": "2022-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -3.0,
+          "watch": -2.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.81,
+            "used_days": 44,
+            "missing_days": 0
+          }
+        },
+        "2020_h1": {
+          "old_pct": -1.26,
+          "new_pct": -1.44,
+          "start": "2020-04-30",
+          "end": "2020-06-30",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -2.5,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.44,
+            "used_days": 38,
+            "missing_days": 0
+          }
+        },
+        "2016_q4": {
+          "old_pct": -0.2,
+          "new_pct": -0.2,
+          "start": "2016-12-01",
+          "end": "2016-12-31",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -5.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.2,
+            "used_days": 22,
+            "missing_days": 0
+          }
+        },
+        "worst60_5y": {
+          "old_pct": -1.03,
+          "new_pct": -1.22,
+          "start": "2022-09-13",
+          "end": "2022-12-13",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -1.22,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    },
+    {
+      "fcode": "017509",
+      "name": "红土创新丰睿中短债A",
+      "style_code": "bond_short",
+      "group": "boundary",
+      "windows": {
+        "2022_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2020_h1": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "2016_q4": {
+          "old_pct": null,
+          "new_pct": null,
+          "old_verdict": "not_applicable",
+          "new_verdict": "not_applicable",
+          "changed": false
+        },
+        "worst60_5y": {
+          "old_pct": -0.09,
+          "new_pct": -0.11,
+          "start": "2024-12-27",
+          "end": "2025-04-01",
+          "old_verdict": "ok",
+          "new_verdict": "ok",
+          "block": -4.0,
+          "watch": -3.0,
+          "changed": false,
+          "new_detail": {
+            "pct": -0.11,
+            "used_days": 60,
+            "missing_days": 0
+          }
+        }
+      }
+    }
+  ],
+  "note": "只读影子验算；不改 risk_gate 正式阈值，缺 growth_pct 不填 0。"
+}
