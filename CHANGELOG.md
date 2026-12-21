@@ -21,9 +21,9 @@ Stage 6.38：增强榜单一动态业绩门研究（RESEARCH_ONLY）、等价清
 - **榜单行持仓状态**：`/rankings` 与 CSV 增加 `holdings_state/holdings_label/unknown_constraints/violated_constraints`，观察榜已证超限不再被读成可投候选。
 
 ### 验证
-- 本地全量待填；镜像全量待填；`tests/test_stage638.py` 15 项。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,271 tests OK（skipped=13，312.443s）**；最终镜像 `fundana:1.8.6`（image `sha256:e1c839a11bb7cc0e7a0e6b4c611e1878947d7ee98c662464e707c3049f0a223b`，GIT_SHA `18e5ff4`）内全量 → **2,244 tests OK（skipped=13，289.532s）**；`tests/test_stage638.py` 15 项。
 - 基线回放：Gen112/115/116 冻结输入逐份额/逐家族回放，旧/新等价清理差异 0；Gen116 增强 894→26→18→2、仅去严格叠加诊断 55 份额/41 家族；动态研究回放 428 过线份额/229 家族/6 研究候选（RESEARCH_ONLY，不是正式增量）。
-- 生产验收与交付待填。
+- 生产验收：**36/36 checks**、14 张 1440/390 截图、0 pageerror；`verify --db` 170 文件 `ok=true`；CI `50715774546` success，artifact `browser-artifacts` 655,704 字节 `sha256:a82c9222…`；tag `v1.8.6` peeled `18e5ff4`，Release pre-release；详见 `audit/deliverables/stage638/`。
 
 ## [1.8.5] - 2026-12-20
 

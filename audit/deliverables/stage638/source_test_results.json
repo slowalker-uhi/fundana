@@ -1,0 +1,160 @@
+{
+  "stage": "6.38",
+  "version": "1.8.6",
+  "deployment_commit": "18e5ff4c69511f6665245dd0413009bdc223d3e7",
+  "image": "fundana:1.8.6",
+  "image_sha256": "sha256:e1c839a11bb7cc0e7a0e6b4c611e1878947d7ee98c662464e707c3049f0a223b",
+  "local_full": {
+    "tests": 2271,
+    "seconds": 312.443,
+    "skipped": 13,
+    "ok": true
+  },
+  "image_full": {
+    "tests": 2244,
+    "seconds": 289.532,
+    "skipped": 13,
+    "ok": true
+  },
+  "stage638_tests": {
+    "file": "tests/test_stage638.py",
+    "tests": 15,
+    "ok": true
+  },
+  "production_verify_db": {
+    "generation": 116,
+    "files_checked": 170,
+    "ok": true
+  },
+  "ui_acceptance": {
+    "script": "audit/2026-12-api-audit/stage638/capture_stage638.cjs",
+    "generation": 116,
+    "checks": 36,
+    "passed": 36,
+    "failed": 0,
+    "screenshots": 14,
+    "page_errors": 0,
+    "output_dir": "audit/ui/stage638/deployed"
+  },
+  "ci": {
+    "run_id": 50715774546,
+    "head_sha": "18e5ff4c69511f6665245dd0413009bdc223d3e7",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 655704,
+    "artifact_digest": "sha256:a82c9222f904d5b15a01df2664492aac391285230ab9a4de6509fef34357ce93"
+  },
+  "baseline_replay": {
+    "summary": {
+      "all_old_vs_new_identical": true,
+      "gen116_no_overlay_diag": 55
+    },
+    "generations": [
+      {
+        "generation": 112,
+        "enhanced": {
+          "mother_shares": 894,
+          "old_pass_shares": 25,
+          "new_pass_shares": 25,
+          "frozen_pass_shares": 25,
+          "no_overlay_diag_shares": 61,
+          "no_overlay_diag_families": 46
+        },
+        "stable": {
+          "mother_shares": 2194,
+          "old_pass_shares": 149,
+          "new_pass_shares": 149,
+          "frozen_pass_shares": 149
+        },
+        "quality_l2_l3": 1772
+      },
+      {
+        "generation": 115,
+        "enhanced": {
+          "mother_shares": 894,
+          "old_pass_shares": 26,
+          "new_pass_shares": 26,
+          "frozen_pass_shares": 26,
+          "no_overlay_diag_shares": 55,
+          "no_overlay_diag_families": 41
+        },
+        "stable": {
+          "mother_shares": 2195,
+          "old_pass_shares": 142,
+          "new_pass_shares": 142,
+          "frozen_pass_shares": 142
+        },
+        "quality_l2_l3": 1774
+      },
+      {
+        "generation": 116,
+        "enhanced": {
+          "mother_shares": 894,
+          "old_pass_shares": 26,
+          "new_pass_shares": 26,
+          "frozen_pass_shares": 26,
+          "no_overlay_diag_shares": 55,
+          "no_overlay_diag_families": 41
+        },
+        "stable": {
+          "mother_shares": 2194,
+          "old_pass_shares": 142,
+          "new_pass_shares": 142,
+          "frozen_pass_shares": 142
+        },
+        "quality_l2_l3": 1774
+      }
+    ]
+  },
+  "dynamic_replay": {
+    "validation": {
+      "formal_switch": false,
+      "status": "RESEARCH_ONLY",
+      "note": "未满足当前契约成熟前瞻/Rank IC 95% CI 下界>0/DSR≥0.95，动态结果仅用于研究与对比，不写 publication/screen_decision"
+    },
+    "gen116_counts": {
+      "investable_shares": 894,
+      "base_gate_excluded_enhanced_shares": 2027,
+      "effective_families": 455,
+      "dynamic_passed_shares": 428,
+      "dynamic_passed_families": 229,
+      "manager_blocked": 129,
+      "risk_blocked": 19,
+      "holdings_violation": 0,
+      "holdings_pending": 272,
+      "downstream_qualified": 0,
+      "research_candidates": 6,
+      "family_folded": 2,
+      "risk_error": 0
+    }
+  },
+  "pressure_replay": {
+    "funds": 32,
+    "summary": {
+      "windows_compared": 93,
+      "changed_verdict": 2,
+      "new_missing_growth": 0,
+      "max_abs_diff_bp": 2.039999999999999
+    },
+    "note": "只读影子验算；不改 risk_gate 正式阈值，缺 growth_pct 不填 0。"
+  },
+  "backup": {
+    "new_protected_created": false,
+    "reason": "no production data writes in this round (no migration/rescreen/publish)",
+    "existing_daily_gen116": {
+      "path": "backups/20261221T074025-daily",
+      "valid": true,
+      "includes_raw": true,
+      "protected": false,
+      "total_bytes": 12732635564,
+      "generation": 116
+    },
+    "existing_protected_gen114": {
+      "path": "backups/20261220T163758-pre-1.8.5",
+      "valid": true,
+      "protected": true,
+      "includes_raw": true,
+      "generation": 114
+    }
+  }
+}

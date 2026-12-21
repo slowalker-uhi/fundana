@@ -1,0 +1,445 @@
+{
+  "stage": "6.38",
+  "version": "1.8.6",
+  "deployment_commit": "18e5ff4c69511f6665245dd0413009bdc223d3e7",
+  "image": "fundana:1.8.6",
+  "image_sha256": "sha256:e1c839a11bb7cc0e7a0e6b4c611e1878947d7ee98c662464e707c3049f0a223b",
+  "tag": "v1.8.6",
+  "tag_peeled": "18e5ff4c69511f6665245dd0413009bdc223d3e7",
+  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.6",
+  "release_prerelease": true,
+  "remote_main": "18e5ff4c69511f6665245dd0413009bdc223d3e7",
+  "ci": {
+    "run_id": 50715774546,
+    "head_sha": "18e5ff4c69511f6665245dd0413009bdc223d3e7",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 655704,
+    "artifact_digest": "sha256:a82c9222f904d5b15a01df2664492aac391285230ab9a4de6509fef34357ce93"
+  },
+  "tests": {
+    "local_full": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2271,
+      "seconds": 312.443,
+      "skipped": 13,
+      "ok": true
+    },
+    "image_full": {
+      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.6 -B -X utf8 -m unittest discover -s tests -t .",
+      "tests": 2244,
+      "seconds": 289.532,
+      "skipped": 13,
+      "ok": true
+    },
+    "stage638": {
+      "file": "tests/test_stage638.py",
+      "tests": 15,
+      "ok": true
+    }
+  },
+  "publication": {
+    "generation": 116,
+    "publication_id": "fa59b529443947e28d271e803f12b2cf",
+    "run_id": "20261221T073840-screen-16f92e",
+    "context_id": "ac1ab4b40a477a04e13d1216fb1bbed9",
+    "nav_as_of": "2026-12-18",
+    "metric_as_of": "2026-12-18",
+    "unchanged_in_this_round": true,
+    "boards": {
+      "bond_stable": 12,
+      "bond_enhanced": 2,
+      "bond_core": 3,
+      "bond_core10": 1,
+      "bond_long": 1,
+      "bond_watch": 88,
+      "bond_locked": 9,
+      "bond_rookie": 30
+    }
+  },
+  "layers": {
+    "enhanced": {
+      "counts": {
+        "formal": 2,
+        "formal_families": 2,
+        "qualified": 2,
+        "qualified_families": 2,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 0,
+        "holdings_pending": 16,
+        "holdings_pending_families": 12,
+        "holdings_violation": 0,
+        "near_miss": 49,
+        "research_candidates": 18,
+        "research_families": 14
+      },
+      "funnel": {
+        "universe": 2921,
+        "base_failed": 2027,
+        "base_layers": {
+          "L1": 816,
+          "L2": 200,
+          "L3": 261,
+          "L4": 1,
+          "L5": 703,
+          "L5.5": 46
+        },
+        "admission_reached": 894,
+        "admission_failed": 868,
+        "admission_passed": 26,
+        "dynamic_failed": 0,
+        "manager_blocked": 8,
+        "holdings_pending": 16,
+        "risk_blocked": 0,
+        "holdings_violation": 0,
+        "risk_blocked_other": 0,
+        "qualified": 2,
+        "formal": 2,
+        "stage_counts": {
+          "L1": 816,
+          "L2": 200,
+          "L3": 261,
+          "L4": 1,
+          "L5": 703,
+          "L5.5": 46,
+          "L6E": 868,
+          "L8": 8,
+          "L8H": 16,
+          "L9": 2
+        }
+      }
+    },
+    "stable": {
+      "counts": {
+        "formal": 12,
+        "formal_families": 12,
+        "qualified": 12,
+        "qualified_families": 12,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 4,
+        "holdings_pending": 91,
+        "holdings_pending_families": 65,
+        "holdings_violation": 2,
+        "near_miss": 480,
+        "research_candidates": 103,
+        "research_families": 77
+      },
+      "funnel": {
+        "universe": 5827,
+        "base_failed": 3633,
+        "base_layers": {
+          "L1": 1012,
+          "L2": 1141,
+          "L3": 172,
+          "L4": 10,
+          "L5": 1290,
+          "L5.5": 8
+        },
+        "admission_reached": 2194,
+        "admission_failed": 2033,
+        "admission_passed": 161,
+        "dynamic_failed": 19,
+        "manager_blocked": 33,
+        "holdings_pending": 91,
+        "risk_blocked": 1,
+        "holdings_violation": 2,
+        "risk_blocked_other": 0,
+        "qualified": 16,
+        "formal": 12,
+        "stage_counts": {
+          "L1": 1012,
+          "L2": 1141,
+          "L3": 172,
+          "L4": 10,
+          "L5": 1290,
+          "L5.5": 8,
+          "L6C": 2033,
+          "L7": 19,
+          "L8": 33,
+          "L8H": 92,
+          "L8R": 1,
+          "L9": 16
+        }
+      }
+    }
+  },
+  "review": {
+    "enhanced_total": 16,
+    "enhanced_credit_issuer": 15,
+    "enhanced_credit_before_reason": 16,
+    "enhanced_credit_by_constraint": {
+      "convertible": 2,
+      "credit_issuer": 15,
+      "top10": 1
+    },
+    "decision_006207_run_id": "20261221T073840-screen-16f92e"
+  },
+  "dynamic_research": {
+    "research_only": true,
+    "strategy": "enhanced_dynamic_v1",
+    "counts": {
+      "investable_shares": 894,
+      "base_gate_excluded_enhanced_shares": 2027,
+      "effective_families": 455,
+      "dynamic_passed_shares": 428,
+      "dynamic_passed_families": 229,
+      "manager_blocked": 129,
+      "risk_blocked": 19,
+      "holdings_violation": 0,
+      "holdings_pending": 272,
+      "downstream_qualified": 0,
+      "research_candidates": 6,
+      "family_folded": 2,
+      "risk_error": 0
+    },
+    "styles": {
+      "bond_convertible": {
+        "status": "ok",
+        "shares": 309,
+        "families": 163,
+        "effective_families": 160,
+        "threshold": 51.8438,
+        "median_net_return_pct": -1.2961,
+        "passed_shares": 154,
+        "passed_families": 81
+      },
+      "bond_secondary_enhanced": {
+        "status": "ok",
+        "shares": 466,
+        "families": 235,
+        "effective_families": 232,
+        "threshold": 51.6164,
+        "median_net_return_pct": -0.2696,
+        "passed_shares": 227,
+        "passed_families": 116
+      },
+      "bond_primary_enhanced": {
+        "status": "ok",
+        "shares": 119,
+        "families": 72,
+        "effective_families": 63,
+        "threshold": 50.4762,
+        "median_net_return_pct": 1.7105,
+        "passed_shares": 47,
+        "passed_families": 32
+      }
+    },
+    "research_candidates": [
+      "003167",
+      "010803",
+      "016670",
+      "024095",
+      "290009",
+      "530009"
+    ]
+  },
+  "acceptance": {
+    "script": "audit/2026-12-api-audit/stage638/capture_stage638.cjs",
+    "generation": 116,
+    "checks": 36,
+    "passed": 36,
+    "failed": 0,
+    "screenshots": 14,
+    "page_errors": 0,
+    "output_dir": "audit/ui/stage638/deployed"
+  },
+  "baseline_replay": {
+    "summary": {
+      "all_old_vs_new_identical": true,
+      "gen116_no_overlay_diag": 55
+    },
+    "generations": [
+      {
+        "generation": 112,
+        "enhanced": {
+          "mother_shares": 894,
+          "old_pass_shares": 25,
+          "new_pass_shares": 25,
+          "frozen_pass_shares": 25,
+          "no_overlay_diag_shares": 61,
+          "no_overlay_diag_families": 46
+        },
+        "stable": {
+          "mother_shares": 2194,
+          "old_pass_shares": 149,
+          "new_pass_shares": 149,
+          "frozen_pass_shares": 149
+        },
+        "quality_l2_l3": 1772
+      },
+      {
+        "generation": 115,
+        "enhanced": {
+          "mother_shares": 894,
+          "old_pass_shares": 26,
+          "new_pass_shares": 26,
+          "frozen_pass_shares": 26,
+          "no_overlay_diag_shares": 55,
+          "no_overlay_diag_families": 41
+        },
+        "stable": {
+          "mother_shares": 2195,
+          "old_pass_shares": 142,
+          "new_pass_shares": 142,
+          "frozen_pass_shares": 142
+        },
+        "quality_l2_l3": 1774
+      },
+      {
+        "generation": 116,
+        "enhanced": {
+          "mother_shares": 894,
+          "old_pass_shares": 26,
+          "new_pass_shares": 26,
+          "frozen_pass_shares": 26,
+          "no_overlay_diag_shares": 55,
+          "no_overlay_diag_families": 41
+        },
+        "stable": {
+          "mother_shares": 2194,
+          "old_pass_shares": 142,
+          "new_pass_shares": 142,
+          "frozen_pass_shares": 142
+        },
+        "quality_l2_l3": 1774
+      }
+    ]
+  },
+  "dynamic_replay": {
+    "validation": {
+      "formal_switch": false,
+      "status": "RESEARCH_ONLY",
+      "note": "未满足当前契约成熟前瞻/Rank IC 95% CI 下界>0/DSR≥0.95，动态结果仅用于研究与对比，不写 publication/screen_decision"
+    },
+    "generations": [
+      {
+        "generation": 112,
+        "counts": {
+          "investable_shares": 894,
+          "base_gate_excluded_enhanced_shares": 2025,
+          "effective_families": 455,
+          "dynamic_passed_shares": 427,
+          "dynamic_passed_families": 233,
+          "manager_blocked": 128,
+          "risk_blocked": 18,
+          "holdings_violation": 0,
+          "holdings_pending": 272,
+          "downstream_qualified": 0,
+          "research_candidates": 6,
+          "family_folded": 3,
+          "risk_error": 0
+        },
+        "new_stage_counts": {
+          "below_dynamic_line": 440,
+          "family_folded": 3,
+          "holdings_pending": 272,
+          "manager_blocked": 128,
+          "missing_fee": 27,
+          "research_candidate": 6,
+          "risk_blocked": 18,
+          "unknown": 2025
+        }
+      },
+      {
+        "generation": 115,
+        "counts": {
+          "investable_shares": 894,
+          "base_gate_excluded_enhanced_shares": 2027,
+          "effective_families": 455,
+          "dynamic_passed_shares": 428,
+          "dynamic_passed_families": 229,
+          "manager_blocked": 129,
+          "risk_blocked": 19,
+          "holdings_violation": 0,
+          "holdings_pending": 272,
+          "downstream_qualified": 0,
+          "research_candidates": 6,
+          "family_folded": 2,
+          "risk_error": 0
+        },
+        "new_stage_counts": {
+          "below_dynamic_line": 439,
+          "family_folded": 2,
+          "holdings_pending": 272,
+          "manager_blocked": 129,
+          "missing_fee": 27,
+          "research_candidate": 6,
+          "risk_blocked": 19,
+          "unknown": 2027
+        }
+      },
+      {
+        "generation": 116,
+        "counts": {
+          "investable_shares": 894,
+          "base_gate_excluded_enhanced_shares": 2027,
+          "effective_families": 455,
+          "dynamic_passed_shares": 428,
+          "dynamic_passed_families": 229,
+          "manager_blocked": 129,
+          "risk_blocked": 19,
+          "holdings_violation": 0,
+          "holdings_pending": 272,
+          "downstream_qualified": 0,
+          "research_candidates": 6,
+          "family_folded": 2,
+          "risk_error": 0
+        },
+        "new_stage_counts": {
+          "below_dynamic_line": 439,
+          "family_folded": 2,
+          "holdings_pending": 272,
+          "manager_blocked": 129,
+          "missing_fee": 27,
+          "research_candidate": 6,
+          "risk_blocked": 19,
+          "unknown": 2027
+        }
+      }
+    ]
+  },
+  "pressure_replay": {
+    "funds": 32,
+    "summary": {
+      "windows_compared": 93,
+      "changed_verdict": 2,
+      "new_missing_growth": 0,
+      "max_abs_diff_bp": 2.039999999999999
+    },
+    "note": "只读影子验算；不改 risk_gate 正式阈值，缺 growth_pct 不填 0。"
+  },
+  "verify_db": {
+    "generation": 116,
+    "files_checked": 170,
+    "ok": true
+  },
+  "backup": {
+    "new_protected_created": false,
+    "reason": "no production data writes in this round (no migration/rescreen/publish)",
+    "existing_daily_gen116": {
+      "path": "backups/20261221T074025-daily",
+      "valid": true,
+      "includes_raw": true,
+      "protected": false,
+      "total_bytes": 12732635564,
+      "generation": 116
+    },
+    "existing_protected_gen114": {
+      "path": "backups/20261220T163758-pre-1.8.5",
+      "valid": true,
+      "protected": true,
+      "includes_raw": true,
+      "generation": 114
+    }
+  },
+  "pending": [
+    "P1-B out-of-sample/forward validation; formal switch stays RESEARCH_ONLY",
+    "12 enhanced pending families issuer/top10 evidence",
+    "strict PIT per-field shadow validation",
+    "pressure reinvestment extended shadow validation",
+    "2027 official trading calendar",
+    "natural scheduler 3/3 disclosure days (0/3; next window 2026-12-21 22:50)",
+    "Windows backup.restore reports colon filename",
+    "Q1/Q2 raw_missing=10 and earlier-quarter inspection"
+  ]
+}
