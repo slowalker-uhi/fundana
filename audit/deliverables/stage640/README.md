@@ -13,14 +13,14 @@
 
 | 文件 | 说明 | 字节 | sha256 |
 |---|---|---:|---|
-| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 24237 | `b621cb327d3ce077298f000429f2c2aea9b78f5a92fa3ecad27d76dd3b3f4a03` |
-| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 11607 | `49771cade26ee6797fb28164899919bdad56581cae70fdb31cf81deabbf1ddc5` |
-| `next_phase_plan.md` | Stage 6.41 下一步计划 | 5505 | `b2f2c3e3fca8280e3897d13db623be4beb5f87e3205449ce5d7f9f22ce87b0e8` |
-| `production_acceptance_log.md` | Gen120 生产验收与补证日志 | 12397 | `cf858ca8d47dd4483622ddbe3837d9bf9e75d250bd6e92e7cbeee4f28da4c6ba` |
-| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 50922 | `37db7e37d880d85abf610bff3ba3d6ec6aa8a8013d2b1ca6700e4f019658e9d0` |
-| `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 5571 | `7634db120a279b03ec76e175d4ec5a5305c12a67c8c419b660d5f48e79a2f393` |
+| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 24509 | `a94ec6841c26efd3e938ff218498f352540cce66d0f1fd45d2110e7e79bff602` |
+| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 12059 | `e9d81c1fdbd3926e3fc025a795134c398a8105b4a6ecbec2b850091c0eac9822` |
+| `next_phase_plan.md` | Stage 6.41 下一步计划 | 5629 | `33f3b6ead32e736d2d7928ccaac6425740f7fab48d30484713dd4b34a0428bd0` |
+| `production_acceptance_log.md` | Gen120 生产验收与补证日志 | 13090 | `70ee0bb5e0acd630d7cf051aff2739c605840f3f854eb1be45993efdc94c8598` |
+| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 51805 | `cf6cf94cb611d57dbae90eb01a61636bc477ce558b91224a265129eb82de6c48` |
+| `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 5571 | `b3c06da4883fc1dd367437b9a7c55d86fcd93c0d30458f0667b624e2b6812154` |
 | `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 988261 | `ccddaf4854086017b0b89f3c55c9cadae1c0c586a425553af874563c863d5c9f` |
-| `code_review_stage640.zip` | dc705e7..c120fb8 源码 diff、部署文件与补证脚本 | 5251852 | `a613cf36ee5d2ed60f60360dfe836a8c26f38c49d0cfb635d8343e344868270d` |
+| `code_review_stage640.zip` | dc705e7..c120fb8 源码 diff、部署文件与补证脚本 | 5260427 | `d64d4ca5a461624695b9f0f267ba6e65c68be7da666df12dcef5e59d3da42301` |
 
 ## 关键结论
 

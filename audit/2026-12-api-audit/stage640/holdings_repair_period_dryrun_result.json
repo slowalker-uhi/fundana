@@ -1,0 +1,346 @@
+[
+  {
+    "period": "2016Q1",
+    "keys": 699,
+    "mismatched": 250,
+    "raw_missing": 0,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2016Q2",
+    "keys": 748,
+    "mismatched": 250,
+    "raw_missing": 0,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2016Q3",
+    "keys": 830,
+    "mismatched": 290,
+    "raw_missing": 0,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2016Q4",
+    "keys": 946,
+    "mismatched": 379,
+    "raw_missing": 0,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2017Q1",
+    "keys": 1144,
+    "mismatched": 577,
+    "raw_missing": 0,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2017Q2",
+    "keys": 1256,
+    "mismatched": 609,
+    "raw_missing": 2,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2017Q3",
+    "keys": 1321,
+    "mismatched": 569,
+    "raw_missing": 3,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2017Q4",
+    "keys": 1389,
+    "mismatched": 590,
+    "raw_missing": 3,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2018Q1",
+    "keys": 1456,
+    "mismatched": 581,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2018Q2",
+    "keys": 1544,
+    "mismatched": 493,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2018Q3",
+    "keys": 1647,
+    "mismatched": 465,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2018Q4",
+    "keys": 1772,
+    "mismatched": 532,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2019Q1",
+    "keys": 1973,
+    "mismatched": 564,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2019Q2",
+    "keys": 2117,
+    "mismatched": 625,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2019Q3",
+    "keys": 2264,
+    "mismatched": 686,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2019Q4",
+    "keys": 2456,
+    "mismatched": 760,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2020Q1",
+    "keys": 2671,
+    "mismatched": 776,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2020Q2",
+    "keys": 2857,
+    "mismatched": 836,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2020Q3",
+    "keys": 3034,
+    "mismatched": 873,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2020Q4",
+    "keys": 3197,
+    "mismatched": 881,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2021Q1",
+    "keys": 3315,
+    "mismatched": 978,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2021Q2",
+    "keys": 3406,
+    "mismatched": 1138,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2021Q3",
+    "keys": 3578,
+    "mismatched": 1183,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2021Q4",
+    "keys": 3746,
+    "mismatched": 1360,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2022Q1",
+    "keys": 3966,
+    "mismatched": 1561,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2022Q2",
+    "keys": 4126,
+    "mismatched": 1704,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2022Q3",
+    "keys": 4345,
+    "mismatched": 1853,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2022Q4",
+    "keys": 4573,
+    "mismatched": 1861,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2023Q1",
+    "keys": 4834,
+    "mismatched": 2096,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2023Q2",
+    "keys": 4983,
+    "mismatched": 2177,
+    "raw_missing": 4,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2023Q3",
+    "keys": 5175,
+    "mismatched": 2288,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2023Q4",
+    "keys": 5420,
+    "mismatched": 2314,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2024Q1",
+    "keys": 5742,
+    "mismatched": 2355,
+    "raw_missing": 6,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2024Q2",
+    "keys": 5998,
+    "mismatched": 2366,
+    "raw_missing": 6,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2024Q3",
+    "keys": 6310,
+    "mismatched": 2362,
+    "raw_missing": 6,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2024Q4",
+    "keys": 6552,
+    "mismatched": 2457,
+    "raw_missing": 6,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2025Q1",
+    "keys": 6771,
+    "mismatched": 2512,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2025Q2",
+    "keys": 6965,
+    "mismatched": 2249,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2025Q3",
+    "keys": 7215,
+    "mismatched": 2257,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2025Q4",
+    "keys": 7436,
+    "mismatched": 2221,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2026Q1",
+    "keys": 7557,
+    "mismatched": 0,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2026Q2",
+    "keys": 7718,
+    "mismatched": 0,
+    "raw_missing": 5,
+    "unresolved": 0,
+    "errors": 0
+  },
+  {
+    "period": "2026Q3",
+    "keys": 7897,
+    "mismatched": 0,
+    "raw_missing": 20,
+    "unresolved": 0,
+    "errors": 0
+  }
+]

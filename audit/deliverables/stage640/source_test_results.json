@@ -188,8 +188,8 @@
   "holdings_period_consistency": {
     "stage": "6.40",
     "periods": 43,
-    "canonical_rows": 1836665,
-    "src_rows": 1836665,
+    "canonical_rows": 1836664,
+    "src_rows": 1836664,
     "mismatch_periods": [],
     "mismatch_n": 0,
     "note": "canonical fund_holding_bond ? src_zqcc_holding ??????? pct_nav ?????43 ???????????? SHA ?????????????"

@@ -1323,10 +1323,23 @@
           "result": "audit/2026-12-api-audit/stage640/holdings_period_consistency.json",
           "periods": 43,
           "mismatch_n": 0,
-          "canonical_rows": 1836665
+          "canonical_rows": 1836664
         },
-        "historical_repair": "run 20261217T141123-holdings-repair-edf08e: keys 15275, unresolved 0, errors 0, raw_missing 10 (alternate valid raw existed for every key; skipped versions no longer referenced)",
-        "note": "当前 Q1/Q2 与全部 43 个报告期 fund_holding_bond raw_sha256 均可解析，fund_holding_quarantine 0；43 期 canonical/src 行数与 pct_nav 合计全部一致；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决；更早季度逐键 SHA 修复尚未重跑。"
+        "per_key_repair": {
+          "dry_run_mismatched": 50878,
+          "actual_repaired_canonical": 50781,
+          "actual_repaired_src": 1,
+          "remaining_mismatched": 97,
+          "remaining_reason": "raw chosen period contains duplicate bond_code rows (UNIQUE constraint); 97 keys rolled back for manual dedupe rule",
+          "raw_missing_versions": 180,
+          "unresolved": 0,
+          "errors": 97,
+          "backup": "backups/stage640-holdings-pre-repair-20261222T220522/holdings_pre_repair.sqlite",
+          "actual_result": "audit/2026-12-api-audit/stage640/holdings_repair_all_actual_result.json",
+          "postcheck_result": "audit/2026-12-api-audit/stage640/holdings_repair_postcheck_result.json"
+        },
+        "historical_repair": "run 20261217T141123-holdings-repair-edf08e: keys 15275, unresolved 0, errors 0, raw_missing 10 (Q1/Q2); 2026-12-22 all-period actual repair: 162,949 keys, 50,781 canonical replaced, 97 duplicate-bond-code keys remain, 180 raw_missing versions with alternate valid raw, unresolved 0",
+        "note": "当前 Q1/Q2 与全部 43 个报告期 fund_holding_bond raw_sha256 均可解析，fund_holding_quarantine 0；43 期 canonical/src 行数与 pct_nav 合计全部一致；更早季度逐键修复已执行，2026Q1/Q2/Q3 原本 mismatched=0，历史期 50,781 键已修正，剩 97 键因 raw 重复 bond_code 待定去重规则。"
       },
       "pit_provenance": {
         "status": "evidence_delivered",
@@ -1430,8 +1443,8 @@
     "holdings_period_consistency": {
       "stage": "6.40",
       "periods": 43,
-      "canonical_rows": 1836665,
-      "src_rows": 1836665,
+      "canonical_rows": 1836664,
+      "src_rows": 1836664,
       "mismatch_periods": [],
       "mismatch_n": 0,
       "note": "canonical fund_holding_bond ? src_zqcc_holding ??????? pct_nav ?????43 ???????????? SHA ?????????????"
