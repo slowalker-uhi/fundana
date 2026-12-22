@@ -3054,7 +3054,7 @@ def _persist(conn, cfg, run_id: str, decisions: dict[str, dict[str, Any]],
          T.SCREEN_CONTRACT, len(cands),
          base_pass,
          l9_pass, l9_pass, published, trim_json,
-         len(picks[T.BOARD_LOCKED]), "done", now, business_date, batch_id, diff_path,
+         len(picks.get(T.BOARD_LOCKED, [])), "done", now, business_date, batch_id, diff_path,
          nav_as_of, metric_as_of,
          json.dumps(fresh, ensure_ascii=False, default=str) if fresh else None))
     pit.record_inputs(conn, run_id, as_of, cands, decisions, pcts=pcts, pcts_all=pcts_all)
