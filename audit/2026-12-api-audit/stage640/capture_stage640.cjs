@@ -12,7 +12,7 @@ async function api(p, u) {
   return j || { error: r.status() };
 }
 function chk(name, pass, detail) {
-  checks.push({ check: name, pass: !!pass, detail: String(detail == null ? '' : detail).slice(0, 1800) });
+  checks.push({ check: name, pass: !!pass, detail: String(typeof detail === 'object' && detail !== null ? JSON.stringify(detail) : (detail == null ? '' : detail)).slice(0, 1800) });
 }
 async function shot(p, file, meta) {
   const abs = path.join(OUT, file); await p.screenshot({ path: abs, fullPage: false });
@@ -95,8 +95,9 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   // 排序：回撤小到大
   await p.selectOption('#perf-sort', 'mdd:asc');
   await sleep(300);
-  const mddVals = await p.locator('.perf-row').evaluateAll(els => els.slice(0, 8).map(e => e.innerText));
-  chk('sort_controls_work', mddVals.length > 0 && mddVals[0].includes('三年最大回撤'), {sample: mddVals[0]});
+  const mddAttrs = await p.locator('.perf-row').evaluateAll(els => els.slice(0, 8).map(e => Number(e.dataset.mdd)));
+  const mddSorted = mddAttrs.length > 0 && mddAttrs.every((v, i) => i === 0 || !isFinite(v) || !isFinite(mddAttrs[i-1]) || mddAttrs[i-1] <= v + 1e-9);
+  chk('sort_controls_work', mddSorted, {mdd: mddAttrs});
   await p.selectOption('#perf-sort', 'annual:desc');
   await sleep(300);
 

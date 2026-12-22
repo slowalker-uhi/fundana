@@ -67,11 +67,21 @@
 }
 @media(max-width:760px){
   .perf-page{padding-bottom:24px}
-  .perf-top{display:block}
-  .perf-top h1{font-size:24px}
-  .perf-version{align-items:flex-start;margin-top:8px;white-space:normal}
-  .perf-stats{grid-template-columns:repeat(2,1fr)}
+  .perf-top{display:block;margin:4px 0 8px}
+  .perf-top h1{font-size:24px;margin:2px 0}
+  .perf-top .sub{font-size:12px;line-height:1.5}
+  .perf-version{align-items:flex-start;margin-top:4px;white-space:normal}
+  .perf-stats{grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
+  .perf-stats>div{padding:6px 5px;border-radius:7px}
+  .perf-stats b{font-size:16px}
+  .perf-stats span{font-size:10px}
+  .perf-rule{padding:6px 9px;margin:5px 0 7px}
+  .perf-rule summary{font-size:12px}
   .perf-cats{display:none}
+  .perf-toolbar-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:12px}
+  .perf-toolbar-wrap summary{cursor:pointer;color:#334155;font-weight:600}
+  .perf-toolbar-wrap .perf-toolbar{border:0;padding:7px 0 0;margin:0;box-shadow:none}
+  .perf-list-head{margin:5px 0 4px;font-size:11px}
   .perf-toolbar{gap:8px;padding:9px}
   .perf-search{flex:1 1 100%}
   .perf-search input{width:100%;box-sizing:border-box}

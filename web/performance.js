@@ -90,7 +90,9 @@
   }
   function rowHtml(r, i) {
     var checked = S.compare.indexOf(r.fcode) >= 0;
-    return '<article class="perf-row" data-code="' + esc(r.fcode) + '">' +
+    return '<article class="perf-row" data-code="' + esc(r.fcode) +
+        '" data-mdd="' + esc(r.mdd_3y_pct == null ? "" : r.mdd_3y_pct) +
+        '" data-annual="' + esc(r.annual_3y_pct == null ? "" : r.annual_3y_pct) + '">' +
       '<div class="perf-c-rank"><span class="lbl">同类</span><b>' + esc(r.category_rank || "—") +
         '</b><small>/' + esc(r.category_n || "—") + '</small></div>' +
       '<div class="perf-c-name"><a href="' + esc("#/fund/" + r.fcode + "?run_id=" + (S.data.run_id || "")) +
@@ -116,6 +118,24 @@
   function renderMain($main) {
     if (!S.data) return;
     var d = S.data, c = d.counts || {};
+    var narrow = window.innerWidth <= 760;
+    var toolbarHtml =
+        '<div class="perf-toolbar">' +
+          '<label class="perf-search"><span>搜索</span><input id="perf-q" type="search" value="' + esc(S.q) +
+            '" placeholder="基金代码或名称" aria-label="搜索基金代码或名称"></label>' +
+          '<label><span>类型</span><select id="perf-style" aria-label="按类型筛选"><option value="">全部类型</option>' +
+            optionList(d.categories, S.style) + '</select></label>' +
+          '<label><span>排序</span><select id="perf-sort" aria-label="排序">' +
+            '<option value="annual:desc"' + (S.sort === "annual" && S.order === "desc" ? " selected" : "") + '>三年年化 高→低</option>' +
+            '<option value="mdd:asc"' + (S.sort === "mdd" && S.order === "asc" ? " selected" : "") + '>三年最大回撤 小→大</option>' +
+            '<option value="one_year:desc"' + (S.sort === "one_year" && S.order === "desc" ? " selected" : "") + '>近一年 高→低</option>' +
+          '</select></label>' +
+          '<button id="perf-csv" type="button" class="btn-sm">导出当前名单 CSV</button>' +
+          '<button id="perf-clear" type="button" class="btn-sm">清空条件</button>' +
+          '<span id="perf-cmp" class="perf-cmp"></span>' +
+        '</div>';
+    if (narrow) toolbarHtml = '<details class="perf-toolbar-wrap"><summary>搜索、类型筛选与导出</summary>' +
+      toolbarHtml + '</details>';
     $main.innerHTML =
       '<div class="perf-page">' +
         '<div class="perf-top">' +
@@ -141,20 +161,7 @@
           '分类来自可核验 API 字段与基金合同基准。证据等级：历史表现观察（非收益预测）。</p>' +
         '</details>' +
         '<div class="perf-cats">' + catTable(d.categories) + '</div>' +
-        '<div class="perf-toolbar">' +
-          '<label class="perf-search"><span>搜索</span><input id="perf-q" type="search" value="' + esc(S.q) +
-            '" placeholder="基金代码或名称" aria-label="搜索基金代码或名称"></label>' +
-          '<label><span>类型</span><select id="perf-style" aria-label="按类型筛选"><option value="">全部类型</option>' +
-            optionList(d.categories, S.style) + '</select></label>' +
-          '<label><span>排序</span><select id="perf-sort" aria-label="排序">' +
-            '<option value="annual:desc"' + (S.sort === "annual" && S.order === "desc" ? " selected" : "") + '>三年年化 高→低</option>' +
-            '<option value="mdd:asc"' + (S.sort === "mdd" && S.order === "asc" ? " selected" : "") + '>三年最大回撤 小→大</option>' +
-            '<option value="one_year:desc"' + (S.sort === "one_year" && S.order === "desc" ? " selected" : "") + '>近一年 高→低</option>' +
-          '</select></label>' +
-          '<button id="perf-csv" type="button" class="btn-sm">导出当前名单 CSV</button>' +
-          '<button id="perf-clear" type="button" class="btn-sm">清空条件</button>' +
-          '<span id="perf-cmp" class="perf-cmp"></span>' +
-        '</div>' +
+        toolbarHtml +
         '<div id="perf-result" aria-live="polite"></div>' +
         '<div id="perf-modal" class="perf-modal" hidden></div>' +
       '</div>';
