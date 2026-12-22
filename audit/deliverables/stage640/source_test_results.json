@@ -1,0 +1,58 @@
+{
+  "stage": "6.40",
+  "version": "1.8.8",
+  "local_full": {
+    "command": "python -m unittest discover -s tests -t .",
+    "tests": 2284,
+    "skipped": 13,
+    "seconds": 300.424,
+    "ok": true
+  },
+  "image_full": {
+    "image": "fundana:1.8.8",
+    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.8 -B -X utf8 -m unittest discover -s tests -t .",
+    "tests": 2257,
+    "skipped": 13,
+    "seconds": 315.291,
+    "ok": true
+  },
+  "stage640_tests": {
+    "file": "tests/test_stage640.py",
+    "tests": 6,
+    "ok": true
+  },
+  "ui_acceptance": {
+    "checks_passed": 18,
+    "checks_total": 18,
+    "screenshots": 5,
+    "page_errors": 0
+  },
+  "verify_db": {
+    "files_checked": 739,
+    "ok": true
+  },
+  "ci": {
+    "run_id": 51053756085,
+    "head_sha": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 655431,
+    "artifact_digest": "sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909"
+  },
+  "recovery_point": {
+    "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
+    "point_id": "04bf943dde1c32b284cbcaae18345965",
+    "bytes": 13103531075,
+    "elapsed_s": 2703.6,
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "generation_at_backup": 118
+  },
+  "counts": {
+    "universe": 8748,
+    "eligible_representatives": 2157,
+    "selected": 711,
+    "categories": 8
+  }
+}

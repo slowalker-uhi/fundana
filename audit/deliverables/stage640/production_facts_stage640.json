@@ -1,0 +1,213 @@
+{
+  "stage": "6.40",
+  "version": "1.8.8",
+  "deployment_commit": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+  "image": "fundana:1.8.8",
+  "image_sha256": "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a",
+  "tag": "v1.8.8",
+  "tag_peeled": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.8",
+  "release_prerelease": true,
+  "ci": {
+    "run_id": 51053756085,
+    "head_sha": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 655431,
+    "artifact_digest": "sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909"
+  },
+  "recovery_point": {
+    "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
+    "point_id": "04bf943dde1c32b284cbcaae18345965",
+    "bytes": 13103531075,
+    "elapsed_s": 2703.6,
+    "valid": true,
+    "protected": true,
+    "includes_raw": true,
+    "generation_at_backup": 118
+  },
+  "tests": {
+    "local_full": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2284,
+      "skipped": 13,
+      "seconds": 300.424,
+      "ok": true
+    },
+    "image_full": {
+      "image": "fundana:1.8.8",
+      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.8 -B -X utf8 -m unittest discover -s tests -t .",
+      "tests": 2257,
+      "skipped": 13,
+      "seconds": 315.291,
+      "ok": true
+    },
+    "stage640": {
+      "file": "tests/test_stage640.py",
+      "tests": 6,
+      "ok": true
+    }
+  },
+  "production": {
+    "generation": 120,
+    "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+    "run_id": "20261222T200052-screen-3eedde",
+    "context_id": "6383ec7ea2a24c40bc4a9563b19b0a5d",
+    "business_date": "2026-12-21",
+    "nav_as_of": "2026-12-21",
+    "metric_as_of": "2026-12-21",
+    "screen_contract": "screen-bond-v13-performance-2026.12.22",
+    "strategy": "performance_v1",
+    "evidence_level": "LEVEL_1_RESEARCH",
+    "basis": "historical_performance_only",
+    "predictive_validation": false,
+    "counts": {
+      "universe": 8748,
+      "eligible_representatives": 2157,
+      "selected": 711,
+      "categories": 8
+    },
+    "categories": [
+      {
+        "style_code": "bond_convertible",
+        "label": "可转债",
+        "selected": 59,
+        "n": 204,
+        "median_annual_3y_pct": 3.5594,
+        "mdd_cap_pct": 13.91
+      },
+      {
+        "style_code": "bond_credit",
+        "label": "信用债",
+        "selected": 28,
+        "n": 95,
+        "median_annual_3y_pct": 3.0743,
+        "mdd_cap_pct": 1.838
+      },
+      {
+        "style_code": "bond_index",
+        "label": "指数债",
+        "selected": 74,
+        "n": 221,
+        "median_annual_3y_pct": 2.6445,
+        "mdd_cap_pct": 1.383
+      },
+      {
+        "style_code": "bond_primary_enhanced",
+        "label": "一级债基（增强）",
+        "selected": 33,
+        "n": 92,
+        "median_annual_3y_pct": 2.7627,
+        "mdd_cap_pct": 1.66
+      },
+      {
+        "style_code": "bond_pure",
+        "label": "纯债（综合）",
+        "selected": 266,
+        "n": 827,
+        "median_annual_3y_pct": 2.8608,
+        "mdd_cap_pct": 1.382
+      },
+      {
+        "style_code": "bond_rate",
+        "label": "利率债",
+        "selected": 29,
+        "n": 75,
+        "median_annual_3y_pct": 3.1677,
+        "mdd_cap_pct": 2.301
+      },
+      {
+        "style_code": "bond_secondary_enhanced",
+        "label": "二级债基（增强）",
+        "selected": 115,
+        "n": 324,
+        "median_annual_3y_pct": 3.4732,
+        "mdd_cap_pct": 6.635
+      },
+      {
+        "style_code": "bond_short",
+        "label": "中短债",
+        "selected": 107,
+        "n": 319,
+        "median_annual_3y_pct": 2.173,
+        "mdd_cap_pct": 0.579
+      }
+    ],
+    "boards": {
+      "bond_stable": 711,
+      "bond_enhanced": 0,
+      "bond_core": 0,
+      "bond_core10": 0,
+      "bond_long": 0,
+      "bond_watch": 0,
+      "bond_locked": 0,
+      "bond_rookie": 0
+    },
+    "selection_rule": "三年年化>0 且 >= 同类中位数 且 三年最大回撤 <= 本类冻结上限(2025-12-31 p75)",
+    "representative_rule": "同基金仅保留一个非机构、费用证据可核验、持续费更低的代表份额（最后按代码），不按收益选份额",
+    "excluded_reasons": {
+      "performance_no_3y_metric": 3663,
+      "performance_family_representative_only": 1893,
+      "performance_not_open_end": 1341,
+      "performance_annual_below_median": 1076,
+      "performance_mdd_above_cap": 634,
+      "performance_institution_share": 582,
+      "performance_exchange_traded": 301,
+      "performance_metric_end_mismatch": 148,
+      "performance_metric_flags": 114,
+      "performance_annual_non_positive": 32,
+      "performance_window_incomplete": 9
+    },
+    "supersedes_generation": 119,
+    "supersedes_publication_id": "00c05ec3783f4aee985c0695a2603b71",
+    "supersedes_note": "Gen119 的三个累计收益字段误做了小数转百分点乘 100；Gen120 修正为百分比原值并向前替代，历史行不改写。",
+    "UI": {
+      "checks_passed": 18,
+      "checks_total": 18,
+      "screenshots": 5,
+      "page_errors": 0
+    },
+    "verify_db": {
+      "files_checked": 739,
+      "ok": true
+    },
+    "gate": {
+      "status": "warning",
+      "blocks": [],
+      "warnings": [
+        "validation_cross_source",
+        "valuation_unavailable",
+        "stale_publication",
+        "board_drift",
+        "dsr_skill"
+      ]
+    },
+    "historical_gen118": {
+      "generation": 118,
+      "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+      "string_contract": "screen-bond-v12.1-2026.12.15",
+      "history_immutable": true
+    }
+  },
+  "ui": {
+    "checks_file": "audit/ui/stage640/deployed/checks.json",
+    "facts_file": "audit/ui/stage640/deployed/facts.json",
+    "screenshots": [
+      "performance-ranking-1440.png",
+      "performance-ranking-390.png",
+      "performance-filter-1440.png",
+      "performance-detail-1440.png",
+      "fund-detail-1440.png"
+    ],
+    "csv": "audit/ui/stage640/deployed/performance-ranking.csv"
+  },
+  "pending": [
+    "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
+    "增强研究 12 个待核家族发行人/前十持仓补证",
+    "严格 PIT 逐字段全库影子验算",
+    "压力事件复投扩展与 2027 官方交易日历",
+    "自然调度连续 3 个应披露日（当前历史仍 1/3）",
+    "Windows backup.restore reports 冒号文件名",
+    "Q1/Q2 raw_missing=10 与更早季度巡检"
+  ]
+}
