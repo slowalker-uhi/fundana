@@ -17,9 +17,9 @@ Stage 6.39：修正增强动态研究费用/收益链/时点与硬门，修复�
 - **证据与深链**：修复基金名/详情链接把 `run_id` 拼在路径导致“未找到基金”；动态研究行新增「研究证据」独立弹窗（费用、收益链、四窗口、硬门），与「正式证据」分开；榜单异步加载加请求序号防止旧响应覆盖计数。
 
 ### 验证
-- 本地/镜像全量待填；`tests/test_stage639.py` 6 项 + `tests/test_stage638.py` 15 项。
+- 本地全量 `python -m unittest discover -s tests -t .` → **2,278 tests OK（skipped=13，322.273s）**；最终镜像 `fundana:1.8.7`（image `sha256:8b23d1c6dd52b81f92a0d4358e046bf6aadbc472bd719a7945a53867e49b83a3`，GIT_SHA `51d462f`）内全量 → **2,251 tests OK（skipped=13，311.595s）**；`tests/test_stage639.py` 6 项 + `tests/test_stage638.py` 15 项。
 - Gen116/117/118 v2 回放：Gen118 动态过线 422 份额/226 家族，硬门后研究候选 4（010803、003167、290009、530009）；016670 绝对回撤阻断、024095 3 年历史阻断；详见 `audit/2026-12-api-audit/stage639/dynamic_replay_v2_result.json`。
-- 生产验收待填。
+- 生产验收：**17/17 checks**、5 张 1440/390 截图、0 pageerror；`verify --db` 170 文件 `ok=true`；CI `50940578887` success，artifact `browser-artifacts` 655,502 字节 `sha256:3ccde23a…`；tag `v1.8.7` peeled `51d462f`，Release pre-release；详见 `audit/deliverables/stage639/`。
 
 ## [1.8.6] - 2026-12-21
 

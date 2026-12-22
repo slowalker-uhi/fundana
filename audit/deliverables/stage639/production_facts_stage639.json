@@ -1,0 +1,325 @@
+{
+  "stage": "6.39",
+  "version": "1.8.7",
+  "deployment_commit": "51d462fc168f981b19dcedad888c77ab3bc771c0",
+  "image": "fundana:1.8.7",
+  "image_sha256": "sha256:8b23d1c6dd52b81f92a0d4358e046bf6aadbc472bd719a7945a53867e49b83a3",
+  "tag": "v1.8.7",
+  "tag_peeled": "51d462fc168f981b19dcedad888c77ab3bc771c0",
+  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.7",
+  "release_prerelease": true,
+  "ci": {
+    "run_id": 50940578887,
+    "head_sha": "51d462fc168f981b19dcedad888c77ab3bc771c0",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 655502,
+    "artifact_digest": "sha256:3ccde23a99d277b72be27c874d265a9ef9cf40fd1185f8919ae668097ec45c9d"
+  },
+  "tests": {
+    "local_full": {
+      "command": "python -m unittest discover -s tests -t .",
+      "tests": 2278,
+      "skipped": 13,
+      "seconds": 322.273,
+      "ok": true
+    },
+    "image_full": {
+      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.7 -B -X utf8 -m unittest discover -s tests -t .",
+      "tests": 2251,
+      "skipped": 13,
+      "seconds": 311.595,
+      "ok": true
+    },
+    "stage639": {
+      "file": "tests/test_stage639.py",
+      "tests": 6,
+      "ok": true
+    },
+    "stage638": {
+      "file": "tests/test_stage638.py",
+      "tests": 15,
+      "ok": true
+    }
+  },
+  "publication": {
+    "generation": 118,
+    "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+    "run_id": "20261222T073841-screen-3be3d1",
+    "context_id": "0acc584eae3df8081083513507e86e42",
+    "nav_as_of": "2026-12-21",
+    "metric_as_of": "2026-12-21",
+    "unchanged_in_this_round": true,
+    "boards": {
+      "bond_stable": 12,
+      "bond_enhanced": 2,
+      "bond_core": 3,
+      "bond_core10": 1,
+      "bond_long": 1,
+      "bond_watch": 87,
+      "bond_locked": 9,
+      "bond_rookie": 30
+    }
+  },
+  "layers": {
+    "enhanced": {
+      "counts": {
+        "formal": 2,
+        "formal_families": 2,
+        "qualified": 2,
+        "qualified_families": 2,
+        "qualified_hidden": 0,
+        "dedupe_excluded": 0,
+        "holdings_pending": 15,
+        "holdings_pending_families": 12,
+        "holdings_violation": 0,
+        "near_miss": 42,
+        "research_candidates": 17,
+        "research_families": 14
+      },
+      "funnel": {
+        "universe": 2921,
+        "base_failed": 2044,
+        "base_layers": {
+          "L1": 819,
+          "L2": 221,
+          "L3": 261,
+          "L4": 1,
+          "L5": 696,
+          "L5.5": 46
+        },
+        "admission_reached": 877,
+        "admission_failed": 853,
+        "admission_passed": 24,
+        "dynamic_failed": 0,
+        "manager_blocked": 7,
+        "holdings_pending": 15,
+        "risk_blocked": 0,
+        "holdings_violation": 0,
+        "risk_blocked_other": 0,
+        "qualified": 2,
+        "formal": 2,
+        "stage_counts": {
+          "L1": 819,
+          "L2": 221,
+          "L3": 261,
+          "L4": 1,
+          "L5": 696,
+          "L5.5": 46,
+          "L6E": 853,
+          "L8": 7,
+          "L8H": 15,
+          "L9": 2
+        }
+      }
+    }
+  },
+  "dynamic_research": {
+    "strategy": "enhanced_dynamic_v2",
+    "research_only": true,
+    "counts": {
+      "investable_shares": 877,
+      "base_gate_excluded_enhanced_shares": 2044,
+      "effective_families": 451,
+      "dynamic_passed_shares": 422,
+      "dynamic_passed_families": 226,
+      "history_3y_blocked": 87,
+      "scale_pit_blocked": 0,
+      "absolute_mdd_blocked": 55,
+      "manager_blocked": 81,
+      "risk_blocked": 6,
+      "holdings_violation": 0,
+      "holdings_pending": 188,
+      "holdings_no_data": 0,
+      "holdings_violation_overlap_risk_blocked": 0,
+      "downstream_qualified_pre_fold": 5,
+      "research_candidates": 4,
+      "family_folded": 1,
+      "risk_error": 0,
+      "below_dynamic_line": 423,
+      "missing_fee": 27,
+      "missing_window": 5
+    },
+    "styles": {
+      "bond_convertible": {
+        "status": "ok",
+        "shares": 298,
+        "families": 161,
+        "effective_families": 158,
+        "threshold": 54.019,
+        "median_net_return_pct": -0.7516,
+        "passed_shares": 141,
+        "passed_families": 79,
+        "score_status_counts": {
+          "below_dynamic_line": 150,
+          "dynamic_pass": 141,
+          "missing_fee": 6,
+          "missing_window": 1
+        }
+      },
+      "bond_secondary_enhanced": {
+        "status": "ok",
+        "shares": 466,
+        "families": 235,
+        "effective_families": 231,
+        "threshold": 51.5585,
+        "median_net_return_pct": 0.2585,
+        "passed_shares": 235,
+        "passed_families": 116,
+        "score_status_counts": {
+          "below_dynamic_line": 224,
+          "dynamic_pass": 235,
+          "missing_fee": 3,
+          "missing_window": 4
+        }
+      },
+      "bond_primary_enhanced": {
+        "status": "ok",
+        "shares": 113,
+        "families": 71,
+        "effective_families": 62,
+        "threshold": 51.371,
+        "median_net_return_pct": 2.1385,
+        "passed_shares": 46,
+        "passed_families": 31,
+        "score_status_counts": {
+          "below_dynamic_line": 49,
+          "dynamic_pass": 46,
+          "missing_fee": 18
+        }
+      }
+    },
+    "research_candidates": [
+      "010803",
+      "003167",
+      "290009",
+      "530009"
+    ]
+  },
+  "acceptance": {
+    "script": "audit/2026-12-api-audit/stage639/capture_stage639.cjs",
+    "generation": 118,
+    "checks": 17,
+    "passed": 17,
+    "failed": 0,
+    "screenshots": 5,
+    "page_errors": 0,
+    "output_dir": "audit/ui/stage639/deployed"
+  },
+  "replay_v2": {
+    "generations": [
+      {
+        "generation": 116,
+        "counts": {
+          "investable_shares": 894,
+          "base_gate_excluded_enhanced_shares": 2027,
+          "effective_families": 453,
+          "dynamic_passed_shares": 427,
+          "dynamic_passed_families": 227,
+          "history_3y_blocked": 87,
+          "scale_pit_blocked": 0,
+          "absolute_mdd_blocked": 53,
+          "manager_blocked": 87,
+          "risk_blocked": 5,
+          "holdings_violation": 0,
+          "holdings_pending": 190,
+          "holdings_no_data": 0,
+          "holdings_violation_overlap_risk_blocked": 0,
+          "downstream_qualified_pre_fold": 5,
+          "research_candidates": 4,
+          "family_folded": 1,
+          "risk_error": 0,
+          "below_dynamic_line": 433,
+          "missing_fee": 27,
+          "missing_window": 7
+        },
+        "research": [
+          "290009",
+          "010803",
+          "003167",
+          "530009"
+        ]
+      },
+      {
+        "generation": 117,
+        "counts": {
+          "investable_shares": 877,
+          "base_gate_excluded_enhanced_shares": 2044,
+          "effective_families": 451,
+          "dynamic_passed_shares": 422,
+          "dynamic_passed_families": 226,
+          "history_3y_blocked": 87,
+          "scale_pit_blocked": 0,
+          "absolute_mdd_blocked": 55,
+          "manager_blocked": 81,
+          "risk_blocked": 6,
+          "holdings_violation": 0,
+          "holdings_pending": 188,
+          "holdings_no_data": 0,
+          "holdings_violation_overlap_risk_blocked": 0,
+          "downstream_qualified_pre_fold": 5,
+          "research_candidates": 4,
+          "family_folded": 1,
+          "risk_error": 0,
+          "below_dynamic_line": 423,
+          "missing_fee": 27,
+          "missing_window": 5
+        },
+        "research": [
+          "290009",
+          "010803",
+          "003167",
+          "530009"
+        ]
+      },
+      {
+        "generation": 118,
+        "counts": {
+          "investable_shares": 877,
+          "base_gate_excluded_enhanced_shares": 2044,
+          "effective_families": 451,
+          "dynamic_passed_shares": 422,
+          "dynamic_passed_families": 226,
+          "history_3y_blocked": 87,
+          "scale_pit_blocked": 0,
+          "absolute_mdd_blocked": 55,
+          "manager_blocked": 81,
+          "risk_blocked": 6,
+          "holdings_violation": 0,
+          "holdings_pending": 188,
+          "holdings_no_data": 0,
+          "holdings_violation_overlap_risk_blocked": 0,
+          "downstream_qualified_pre_fold": 5,
+          "research_candidates": 4,
+          "family_folded": 1,
+          "risk_error": 0,
+          "below_dynamic_line": 423,
+          "missing_fee": 27,
+          "missing_window": 5
+        },
+        "research": [
+          "290009",
+          "010803",
+          "003167",
+          "530009"
+        ]
+      }
+    ]
+  },
+  "verify_db": {
+    "generation": 118,
+    "files_checked": 170,
+    "ok": true
+  },
+  "pending": [
+    "P1-B out-of-sample/forward validation; formal switch stays RESEARCH_ONLY",
+    "12 enhanced pending families issuer/top10 evidence",
+    "strict PIT per-field shadow validation",
+    "pressure reinvestment extended shadow validation",
+    "2027 official trading calendar",
+    "natural scheduler 3/3 (1/3; next window 2026-12-22 22:50)",
+    "Windows backup.restore reports colon filename",
+    "Gen118 PROTECTED recovery point before next production write",
+    "Q1/Q2 raw_missing=10 and earlier-quarter inspection"
+  ]
+}

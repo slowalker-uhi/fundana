@@ -1,0 +1,154 @@
+{
+  "stage": "6.39",
+  "version": "1.8.7",
+  "deployment_commit": "51d462fc168f981b19dcedad888c77ab3bc771c0",
+  "image": "fundana:1.8.7",
+  "image_sha256": "sha256:8b23d1c6dd52b81f92a0d4358e046bf6aadbc472bd719a7945a53867e49b83a3",
+  "local_full": {
+    "command": "python -m unittest discover -s tests -t .",
+    "tests": 2278,
+    "skipped": 13,
+    "seconds": 322.273,
+    "ok": true
+  },
+  "image_full": {
+    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.7 -B -X utf8 -m unittest discover -s tests -t .",
+    "tests": 2251,
+    "skipped": 13,
+    "seconds": 311.595,
+    "ok": true
+  },
+  "stage639_tests": {
+    "file": "tests/test_stage639.py",
+    "tests": 6,
+    "ok": true
+  },
+  "stage638_tests": {
+    "file": "tests/test_stage638.py",
+    "tests": 15,
+    "ok": true
+  },
+  "production_verify_db": {
+    "generation": 118,
+    "files_checked": 170,
+    "ok": true
+  },
+  "ui_acceptance": {
+    "script": "audit/2026-12-api-audit/stage639/capture_stage639.cjs",
+    "generation": 118,
+    "checks": 17,
+    "passed": 17,
+    "failed": 0,
+    "screenshots": 5,
+    "page_errors": 0,
+    "output_dir": "audit/ui/stage639/deployed"
+  },
+  "ci": {
+    "run_id": 50940578887,
+    "head_sha": "51d462fc168f981b19dcedad888c77ab3bc771c0",
+    "conclusion": "success",
+    "artifact": "browser-artifacts",
+    "artifact_bytes": 655502,
+    "artifact_digest": "sha256:3ccde23a99d277b72be27c874d265a9ef9cf40fd1185f8919ae668097ec45c9d"
+  },
+  "replay_v2": {
+    "generations": [
+      {
+        "generation": 116,
+        "counts": {
+          "investable_shares": 894,
+          "base_gate_excluded_enhanced_shares": 2027,
+          "effective_families": 453,
+          "dynamic_passed_shares": 427,
+          "dynamic_passed_families": 227,
+          "history_3y_blocked": 87,
+          "scale_pit_blocked": 0,
+          "absolute_mdd_blocked": 53,
+          "manager_blocked": 87,
+          "risk_blocked": 5,
+          "holdings_violation": 0,
+          "holdings_pending": 190,
+          "holdings_no_data": 0,
+          "holdings_violation_overlap_risk_blocked": 0,
+          "downstream_qualified_pre_fold": 5,
+          "research_candidates": 4,
+          "family_folded": 1,
+          "risk_error": 0,
+          "below_dynamic_line": 433,
+          "missing_fee": 27,
+          "missing_window": 7
+        },
+        "research": [
+          "290009",
+          "010803",
+          "003167",
+          "530009"
+        ]
+      },
+      {
+        "generation": 117,
+        "counts": {
+          "investable_shares": 877,
+          "base_gate_excluded_enhanced_shares": 2044,
+          "effective_families": 451,
+          "dynamic_passed_shares": 422,
+          "dynamic_passed_families": 226,
+          "history_3y_blocked": 87,
+          "scale_pit_blocked": 0,
+          "absolute_mdd_blocked": 55,
+          "manager_blocked": 81,
+          "risk_blocked": 6,
+          "holdings_violation": 0,
+          "holdings_pending": 188,
+          "holdings_no_data": 0,
+          "holdings_violation_overlap_risk_blocked": 0,
+          "downstream_qualified_pre_fold": 5,
+          "research_candidates": 4,
+          "family_folded": 1,
+          "risk_error": 0,
+          "below_dynamic_line": 423,
+          "missing_fee": 27,
+          "missing_window": 5
+        },
+        "research": [
+          "290009",
+          "010803",
+          "003167",
+          "530009"
+        ]
+      },
+      {
+        "generation": 118,
+        "counts": {
+          "investable_shares": 877,
+          "base_gate_excluded_enhanced_shares": 2044,
+          "effective_families": 451,
+          "dynamic_passed_shares": 422,
+          "dynamic_passed_families": 226,
+          "history_3y_blocked": 87,
+          "scale_pit_blocked": 0,
+          "absolute_mdd_blocked": 55,
+          "manager_blocked": 81,
+          "risk_blocked": 6,
+          "holdings_violation": 0,
+          "holdings_pending": 188,
+          "holdings_no_data": 0,
+          "holdings_violation_overlap_risk_blocked": 0,
+          "downstream_qualified_pre_fold": 5,
+          "research_candidates": 4,
+          "family_folded": 1,
+          "risk_error": 0,
+          "below_dynamic_line": 423,
+          "missing_fee": 27,
+          "missing_window": 5
+        },
+        "research": [
+          "290009",
+          "010803",
+          "003167",
+          "530009"
+        ]
+      }
+    ]
+  }
+}
