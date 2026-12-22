@@ -3,7 +3,7 @@
   "keys": 162949,
   "codes": 7928,
   "scanned": 162949,
-  "mismatched": 97,
+  "mismatched": 0,
   "src_replaced": 0,
   "canonical_replaced": 0,
   "ledger_written": 0,
@@ -11,369 +11,332 @@
   "raw_missing": 180,
   "sha_errors": 0,
   "errors": 0,
-  "samples": [
+  "samples": [],
+  "unresolved_samples": [],
+  "error_samples": [],
+  "duplicate_rows_merged": 827,
+  "duplicate_samples": [
     {
       "fcode": "000028",
       "period": "2019Q2",
-      "src_rows": 14,
-      "raw_rows": 15,
-      "src_sum": 26.44,
-      "raw_sum": 33.76,
-      "canonical_rows": 14,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "fa24a117c4e203e4"
+      "merged_rows": 1,
+      "bond_codes": [
+        "110034",
+        "113011",
+        "113020",
+        "113519",
+        "113525",
+        "120002",
+        "128010",
+        "128016",
+        "132007",
+        "132008",
+        "132011",
+        "132013",
+        "132015",
+        "155036"
+      ]
     },
     {
       "fcode": "000322",
       "period": "2020Q2",
-      "src_rows": 10,
-      "raw_rows": 15,
-      "src_sum": 70.4,
-      "raw_sum": 105.8,
-      "canonical_rows": 10,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "866d3b491642f859"
+      "merged_rows": 5,
+      "bond_codes": [
+        "012000308",
+        "012000713",
+        "012000917",
+        "111909261",
+        "111909312",
+        "111913071",
+        "111914149",
+        "111914216",
+        "111915469",
+        "112021147"
+      ]
     },
     {
       "fcode": "000503",
       "period": "2019Q2",
-      "src_rows": 7,
-      "raw_rows": 10,
-      "src_sum": 67.26,
-      "raw_sum": 89.0,
-      "canonical_rows": 7,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "10caf152973baed0"
+      "merged_rows": 3,
+      "bond_codes": [
+        "018007",
+        "112544",
+        "112566",
+        "122176",
+        "122344",
+        "143194",
+        "150213"
+      ]
     },
     {
       "fcode": "000504",
       "period": "2019Q2",
-      "src_rows": 7,
-      "raw_rows": 10,
-      "src_sum": 67.26,
-      "raw_sum": 89.0,
-      "canonical_rows": 7,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "b7ede0d338784f09"
+      "merged_rows": 3,
+      "bond_codes": [
+        "018007",
+        "112544",
+        "112566",
+        "122176",
+        "122344",
+        "143194",
+        "150213"
+      ]
     },
     {
       "fcode": "000833",
       "period": "2020Q4",
-      "src_rows": 5,
-      "raw_rows": 6,
-      "src_sum": 123.03,
-      "raw_sum": 181.09,
-      "canonical_rows": 5,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "82ee72b4fc7a93c8"
+      "merged_rows": 1,
+      "bond_codes": [
+        "112004060",
+        "112006020",
+        "112009039",
+        "160206",
+        "209950"
+      ]
     },
     {
       "fcode": "000914",
       "period": "2016Q4",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 97.65,
-      "raw_sum": 186.75,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "e70e60b3c4436da0"
+      "merged_rows": 4,
+      "bond_codes": [
+        "011698083",
+        "041651012",
+        "041669010",
+        "122337",
+        "122340",
+        "1480284"
+      ]
     },
     {
       "fcode": "000931",
       "period": "2019Q2",
-      "src_rows": 15,
-      "raw_rows": 23,
-      "src_sum": 83.37,
-      "raw_sum": 108.15,
-      "canonical_rows": 15,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "63f96df05dd3a132"
+      "merged_rows": 8,
+      "bond_codes": [
+        "101900088",
+        "110038",
+        "110049",
+        "110052",
+        "113011",
+        "113013",
+        "113015",
+        "127005",
+        "128024",
+        "128035",
+        "143325",
+        "143712",
+        "155012",
+        "190201",
+        "190203"
+      ]
     },
     {
       "fcode": "001057",
       "period": "2020Q4",
-      "src_rows": 10,
-      "raw_rows": 15,
-      "src_sum": 77.72,
-      "raw_sum": 153.2,
-      "canonical_rows": 10,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "dd297b3b59f553dc"
+      "merged_rows": 5,
+      "bond_codes": [
+        "012003007",
+        "012003255",
+        "012003646",
+        "042000262",
+        "101652021",
+        "101800422",
+        "101800522",
+        "101800526",
+        "160206",
+        "209954"
+      ]
     },
     {
       "fcode": "001058",
       "period": "2020Q4",
-      "src_rows": 10,
-      "raw_rows": 15,
-      "src_sum": 77.72,
-      "raw_sum": 153.2,
-      "canonical_rows": 10,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "34f9fa827c111d62"
+      "merged_rows": 5,
+      "bond_codes": [
+        "012003007",
+        "012003255",
+        "012003646",
+        "042000262",
+        "101652021",
+        "101800422",
+        "101800522",
+        "101800526",
+        "160206",
+        "209954"
+      ]
     },
     {
       "fcode": "002128",
       "period": "2018Q1",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 37.23,
-      "raw_sum": 62.93,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "ec32f90068f09e29"
+      "merged_rows": 4,
+      "bond_codes": [
+        "011800299",
+        "101752030",
+        "101753007",
+        "101756034",
+        "101766009",
+        "111809030"
+      ]
     },
     {
       "fcode": "002279",
       "period": "2019Q4",
-      "src_rows": 5,
-      "raw_rows": 8,
-      "src_sum": 145.08,
-      "raw_sum": 244.3,
-      "canonical_rows": 5,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "9682710dc9b60979"
+      "merged_rows": 3,
+      "bond_codes": [
+        "130222",
+        "160206",
+        "170209",
+        "180208",
+        "190202"
+      ]
     },
     {
       "fcode": "002337",
       "period": "2020Q2",
-      "src_rows": 1,
-      "raw_rows": 2,
-      "src_sum": 82.69,
-      "raw_sum": 165.66,
-      "canonical_rows": 1,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "34f094d31016ba12"
+      "merged_rows": 1,
+      "bond_codes": [
+        "010107"
+      ]
     },
     {
       "fcode": "002338",
       "period": "2020Q1",
-      "src_rows": 10,
-      "raw_rows": 19,
-      "src_sum": 62.73,
-      "raw_sum": 170.11,
-      "canonical_rows": 10,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "d97ae27ba099ca0c"
+      "merged_rows": 9,
+      "bond_codes": [
+        "018007",
+        "091918001",
+        "127012",
+        "1280200",
+        "132004",
+        "132011",
+        "132012",
+        "132015",
+        "1380206",
+        "1480293"
+      ]
     },
     {
       "fcode": "002377",
       "period": "2018Q3",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 20.08,
-      "raw_sum": 37.74,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "0e27f617e0edfdf7"
+      "merged_rows": 4,
+      "bond_codes": [
+        "101553033",
+        "101654080",
+        "101800183",
+        "111894136",
+        "180205",
+        "180312"
+      ]
     },
     {
       "fcode": "002552",
       "period": "2018Q2",
-      "src_rows": 6,
-      "raw_rows": 12,
-      "src_sum": 47.49,
-      "raw_sum": 95.04,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "6e443b10656c5397"
+      "merged_rows": 6,
+      "bond_codes": [
+        "101651003",
+        "110033",
+        "136417",
+        "136436",
+        "136449",
+        "136455"
+      ]
     },
     {
       "fcode": "002603",
       "period": "2020Q4",
-      "src_rows": 5,
-      "raw_rows": 10,
-      "src_sum": 21.19,
-      "raw_sum": 42.44,
-      "canonical_rows": 5,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "d99d8ff71eed0f4b"
+      "merged_rows": 5,
+      "bond_codes": [
+        "102000468",
+        "102000621",
+        "1928034",
+        "2028009",
+        "2028020"
+      ]
     },
     {
       "fcode": "002704",
       "period": "2020Q1",
-      "src_rows": 23,
-      "raw_rows": 34,
-      "src_sum": 71.64,
-      "raw_sum": 126.51,
-      "canonical_rows": 23,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "4131b7ac0ef28977"
+      "merged_rows": 11,
+      "bond_codes": [
+        "018006",
+        "018008",
+        "018012",
+        "110047",
+        "110048",
+        "110051",
+        "110057",
+        "112550",
+        "113012",
+        "113013",
+        "113020",
+        "113024",
+        "113026",
+        "113508",
+        "113516",
+        "113543",
+        "120004",
+        "123030",
+        "127005",
+        "127012",
+        "128063",
+        "136165",
+        "143678"
+      ]
     },
     {
       "fcode": "002705",
       "period": "2020Q1",
-      "src_rows": 23,
-      "raw_rows": 34,
-      "src_sum": 71.64,
-      "raw_sum": 126.51,
-      "canonical_rows": 23,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "960eac3b5c87e42d"
+      "merged_rows": 11,
+      "bond_codes": [
+        "018006",
+        "018008",
+        "018012",
+        "110047",
+        "110048",
+        "110051",
+        "110057",
+        "112550",
+        "113012",
+        "113013",
+        "113020",
+        "113024",
+        "113026",
+        "113508",
+        "113516",
+        "113543",
+        "120004",
+        "123030",
+        "127005",
+        "127012",
+        "128063",
+        "136165",
+        "143678"
+      ]
     },
     {
       "fcode": "002988",
       "period": "2018Q1",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 45.85,
-      "raw_sum": 76.49,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "e344b6166a106c56"
+      "merged_rows": 4,
+      "bond_codes": [
+        "011753065",
+        "011772032",
+        "011800037",
+        "101468005",
+        "101759023",
+        "101782001"
+      ]
     },
     {
       "fcode": "003009",
       "period": "2020Q2",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 46.36,
-      "raw_sum": 80.64,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "cc1e2d558e24d47d"
-    },
-    {
-      "fcode": "003010",
-      "period": "2020Q2",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 46.36,
-      "raw_sum": 80.64,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "e21dc4718d60fa65"
-    },
-    {
-      "fcode": "003123",
-      "period": "2019Q1",
-      "src_rows": 8,
-      "raw_rows": 10,
-      "src_sum": 191.42,
-      "raw_sum": 219.44,
-      "canonical_rows": 8,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "4d096935abf8916d"
-    },
-    {
-      "fcode": "003124",
-      "period": "2019Q1",
-      "src_rows": 8,
-      "raw_rows": 10,
-      "src_sum": 191.42,
-      "raw_sum": 219.44,
-      "canonical_rows": 8,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "4da9588685c15ded"
-    },
-    {
-      "fcode": "003163",
-      "period": "2019Q3",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 37.04,
-      "raw_sum": 61.86,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "be2c5d50d787e6ee"
-    },
-    {
-      "fcode": "003315",
-      "period": "2018Q2",
-      "src_rows": 3,
-      "raw_rows": 6,
-      "src_sum": 98.65,
-      "raw_sum": 204.94,
-      "canonical_rows": 3,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "efb1d694f32c1fa1"
-    },
-    {
-      "fcode": "003471",
-      "period": "2020Q1",
-      "src_rows": 21,
-      "raw_rows": 38,
-      "src_sum": 106.99,
-      "raw_sum": 163.95,
-      "canonical_rows": 21,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "f98d7c766d79a08e"
-    },
-    {
-      "fcode": "003472",
-      "period": "2020Q1",
-      "src_rows": 21,
-      "raw_rows": 38,
-      "src_sum": 106.99,
-      "raw_sum": 163.95,
-      "canonical_rows": 21,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "06614998f3ab3863"
-    },
-    {
-      "fcode": "003520",
-      "period": "2019Q1",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 72.13,
-      "raw_sum": 128.56,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "da0eb902e44fcd32"
-    },
-    {
-      "fcode": "003521",
-      "period": "2019Q1",
-      "src_rows": 6,
-      "raw_rows": 10,
-      "src_sum": 72.13,
-      "raw_sum": 128.56,
-      "canonical_rows": 6,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "bf1ab59e8cf6aa2c"
-    },
-    {
-      "fcode": "003637",
-      "period": "2018Q2",
-      "src_rows": 5,
-      "raw_rows": 10,
-      "src_sum": 96.65,
-      "raw_sum": 195.26,
-      "canonical_rows": 5,
-      "src_changed": true,
-      "canonical_changed": true,
-      "raw_sha256": "5c8c373b5683d38a"
+      "merged_rows": 4,
+      "bond_codes": [
+        "101661031",
+        "101760032",
+        "101801334",
+        "127356",
+        "1580165",
+        "1680494"
+      ]
     }
   ],
-  "unresolved_samples": [],
-  "error_samples": [],
-  "elapsed_s": 48.3
+  "elapsed_s": 56.9
 }

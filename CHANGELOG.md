@@ -14,6 +14,11 @@ Stage 6.40 补丁：历史持仓逐键修复对同报告期重复 `bond_code` �
 - `holdings_repair._merge_duplicate_bonds`：同一报告期同一 `bond_code` 多行时，`pct_nav` 与 `market_value_wan` 分别相加；任意一侧缺失保持 `None`（不填 0）；名称保留首条非空。写入结果带 `duplicate_rows_merged` 与 `duplicate_samples`。
 - 新增 `tests/test_stage640.py::HoldingsRepairDuplicateTest`；修复前剩 97 个重复键，修复后 dry-run 目标为 0。
 
+### Verification
+- `tests/test_stage640.py` 12 项；本地全量 **2,290 tests OK（skipped=13，311.347s）**；镜像 `fundana:1.8.13`（image `sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca`，GIT_SHA `28f43ac`）全量 **2,263 tests OK（skipped=13，347.073s）**。
+- 实际重跑全期修复：97 键/827 重复行聚合修复；累计 canonical 50,878、src 98、ledger 50,878；postcheck `mismatched=0`、`errors=0`、`unresolved=0`、raw_missing 180（均有替代 raw）。
+- 生产 healthz `1.8.13` / 100 表；`verify --db` 739 文件 `ok=true`；CI `51080178742` success；tag `v1.8.13` peeled `28f43ac`。
+
 ## [1.8.12] - 2026-12-22
 
 Stage 6.40 补丁：旧 `run_id` 深链页头与历史决策快照一致（UX-18）。

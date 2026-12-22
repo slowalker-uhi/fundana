@@ -1,8 +1,8 @@
 # Stage 6.40 审计与重构实施报告 — 单一债券基金表现榜与补证闭环
 
-- 当前版本：`1.8.12`；部署镜像 `fundana:1.8.12`，image `sha256:90472a7b79412c51ab437c9db1d02b1e097850221bd5d5daad2c8b5d9a597d72`（GIT_SHA `c120fb8`）
-- 部署提交：`c120fb8d665682a814f0b6c59b4beff936aef600`；tag `v1.8.12` peeled 同提交；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.12>（pre-release）
-- 基线版本：`1.8.11`（`sha256:3fcad3…`，`2b5c5ef`，tag `v1.8.11`）与 `1.8.8`（`sha256:221974…`，`f74e6e1`，tag `v1.8.8`）；1.8.10 cohort 控制组、1.8.11 Windows restore、1.8.12 旧链接历史快照徽章，回滚镜像保留
+- 当前版本：`1.8.13`；部署镜像 `fundana:1.8.13`，image `sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca`（GIT_SHA `28f43ac`）
+- 部署提交：`28f43ac3cfc87f9abe2cc81e114338d1024d5fab`；tag `v1.8.13` peeled 同提交；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.13>（pre-release）
+- 基线版本：`1.8.12`（`sha256:90472a…`，`c120fb8`，tag `v1.8.12`）与 `1.8.8`（`sha256:221974…`，`f74e6e1`，tag `v1.8.8`）；1.8.9 日报、1.8.10 cohort、1.8.11 Windows restore、1.8.12 历史快照、1.8.13 重复键聚合，回滚镜像保留
 - 当前正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21）
 - 恢复点：`backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节，elapsed 2703.6s，recovery_point `04bf943dde1c32b284cbcaae18345965`）
 - 数据迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy
@@ -177,7 +177,7 @@
 - **事件公告可见时间**：16,877 条公司行为中仅 9 条 `em_dividend` CONFIRMED（8 条有 `announced_at`）；15,007 条 `em_pzd` DERIVED_SERIES、1,791 VENDOR_CONSISTENT、49 VENDOR_DECLARED、21 CONFLICT 无公告日期。严格 PIT 只能按 `ex_date/available_at` 截止，不能证明公告当时已可见；这是结构性披露边界。
 - **压力事件复投**：`pressure_replay_stage640_result.json`，Gen118 正式 14 + 增强待核 12 家族 + 边界样本共 31 只、89 个窗口；2 个判定变化：005138/005139 `worst60_5y` 由 ok→watch（−6.17%/−6.27%，watch −6.0、block −8.0），最大差异 2.04bp，缺 growth_pct 0；未改 `risk_gate` 阈值。
 - **Windows `backup.restore` 冒号文件名**：1.8.11 `backup._safe_tar_members` 在 Windows 下把成员名 `:` 换成 `_`；端到端合成备份恢复 `ok=true`、`reports_renamed` 1 条，恢复为 `manual-2026-12-20T18_06_46+08_00.json`（`windows_restore_check.json`）；Linux 生产保持原名。
-- **Q1/Q2 raw_missing 与更早季度逐键修复**：当前 `fund_holding_bond`/`src_zqcc_holding` Q1 86,394 行、Q2 85,531 行 raw_sha256 全部可解析，`fund_holding_quarantine` 0；全部 43 个报告期（2016Q1–2026Q3）raw_sha256 缺失/空值均为 0；43 期 canonical 与 src 行数（1,836,664）及 `pct_nav` 合计一致。全期逐键 dry-run 发现 50,878 键不一致；已执行实际修复（备份 `backups/stage640-holdings-pre-repair-20261222T220522/holdings_pre_repair.sqlite`）：50,781 键 canonical 已修正、src 替换 1 键，剩 **97 键**因 raw 选择期存在重复 `bond_code`（UNIQUE 约束）失败回滚，待去重规则；180 个 raw_missing 版本均有有效替代 raw（unresolved=0）。2026Q1/Q2/Q3 原本 mismatched=0，当前数据未变。
+- **Q1/Q2 raw_missing 与更早季度逐键修复**：当前 `fund_holding_bond`/`src_zqcc_holding` Q1 86,394 行、Q2 85,531 行 raw_sha256 全部可解析，`fund_holding_quarantine` 0；全部 43 个报告期（2016Q1–2026Q3）raw_sha256 缺失/空值均为 0；43 期 canonical 与 src 行数（1,836,664）及 `pct_nav` 合计一致。全期逐键 dry-run 发现 50,878 键不一致；已执行实际修复（备份 `backups/stage640-holdings-pre-repair-20261222T220522/holdings_pre_repair.sqlite`）：50,781 键直接修正、97 键经 827 行重复 `bond_code` 敞口聚合后修正，累计 canonical 50,878、src 98、ledger 50,878；180 个 raw_missing 版本均有有效替代 raw（unresolved=0）；postcheck `mismatched=0`、errors=0。2026Q1/Q2/Q3 原本 mismatched=0，当前数据未变。
 - **2027 官方交易日历（仍阻断）**：国务院 2027 放假通知 2026-11-05 已发布，但上交所休市安排页截至 2026-12-22 最新仍是 2026-09-17 的 2026 年通知、深交所 2027 休市通知同样未发布；`cn_calendar.coverage` 显示 `missing_years=[2027,2028]`、`2027-01-01=unknown`，保持 `calendar_unknown_year` 阻断。
 - **自然调度 3/3（仍待时间）**：scheduler 下一窗口 `2026-12-22T22:50:00+08:00`；最近自然轮 12-22 07:30 success（Gen118），12-21 22:50 controlled_skip；本轮 20:00 为受控重筛不计入自然调度。
 - **1.8.12 旧链接页头**：旧 `run_id` 深链页头显示「增强债榜 #2 + 历史快照」，与决策快照一致；当前 run 仍显示当前发布绑定（UX-18 关闭）。
