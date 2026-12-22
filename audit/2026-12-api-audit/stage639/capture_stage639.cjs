@@ -199,7 +199,8 @@ function csvLines(text) { return text.trim().split(/\r?\n/); }
       lines.length === 5 && lines[0].includes('同类费后中位%') && lines[0].includes('缺证约束'),
       { bytes: csv.bytes, lines: lines.length, header: lines[0].slice(0, 260) });
 
-  // 016670 / 024095 硬门展示
+  // 016670 / 024095 硬门展示（重置阶段筛选为全部）
+  await p.selectOption('#dyn-stage', 'all');
   await p.fill('#dyn-q', '016670');
   await p.click('#dyn-filters button.primary');
   await p.waitForFunction(() => /016670/.test((document.getElementById('rank-body') || {}).innerText || ''), null, { timeout: 8000 });
