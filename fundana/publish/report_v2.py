@@ -773,8 +773,9 @@ def _performance_report(conn, run_id: str, run: dict, boards: dict[str, list[dic
 
 def build(conn, cfg, run_id: str, run: dict, boards: dict[str, list[dict[str, Any]]],
           gate_result: dict[str, Any] | None = None) -> dict[str, Any]:
-    if str(run.get("screen_contract") or "").startswith("screen-bond-v13-performance"):
-        return _performance_report(conn, run_id, run, boards, gate_result)
+    run_dict = dict(run) if not isinstance(run, dict) else run
+    if str(run_dict.get("screen_contract") or "").startswith("screen-bond-v13-performance"):
+        return _performance_report(conn, run_id, run_dict, boards, gate_result)
     stable = boards.get("bond_stable", [])
     enhanced = boards.get("bond_enhanced", [])
     long_rows = boards.get("bond_long", [])
