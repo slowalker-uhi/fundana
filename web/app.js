@@ -2548,16 +2548,26 @@ async function loadTracker() {
 }
 
 async function renderRankings() {
-  if (!window.PerformanceRanking) {
-    await new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = "/performance.js";
-      s.onload = resolve;
-      s.onerror = function () { reject(new Error("表现榜视图脚本加载失败")); };
-      document.head.appendChild(s);
-    });
+  let perfMode = false;
+  try {
+    const curPub = await api("/publications/current");
+    perfMode = !!(curPub && curPub.data &&
+      String(curPub.data.screen_contract || "").startsWith("screen-bond-v13-performance"));
+  } catch (e) {
+    perfMode = false;
   }
-  if (window.PerformanceRanking) return window.PerformanceRanking.render(state, $main);
+  if (perfMode) {
+    if (!window.PerformanceRanking) {
+      await new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "/performance.js";
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error("表现榜视图脚本加载失败")); };
+        document.head.appendChild(s);
+      });
+    }
+    if (window.PerformanceRanking) return window.PerformanceRanking.render(state, $main);
+  }
   const boards = [
     ["bond_stable", "稳健榜（候选对比）"], ["bond_enhanced", "增强榜（候选对比 + 动态研究）"],
     ["bond_long", "长期核心（筛选视角）"],
