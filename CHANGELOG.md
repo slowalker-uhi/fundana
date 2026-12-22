@@ -19,7 +19,7 @@ Stage 6.40：按最新规划把筛选重构为单一债券基金表现榜，去�
 ### Verification
 - `tests/test_stage640.py` 6 项；本地全量 **2,284 tests OK（skipped=13，300.424s）**；最终镜像 `fundana:1.8.8`（image `sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a`，GIT_SHA `f74e6e1`）内全量 **2,257 tests OK（skipped=13，315.291s）**。
 - 生产恢复点 `backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`：valid / PROTECTED / includes_raw，13,103,531,075 字节，recovery_point `04bf943dde1c32b284cbcaae18345965`。
-- 生产发布 **Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21）：可比较代表 2,157，入选 **711**（8 类），无旧候选分层；`verify --db` 739 文件/`ok=true`；17/18/17/18 验收最终 **18/18 checks**、5 张截图、0 pageerror。
+- 生产发布 **Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21）：可比较代表 2,157，入选 **711**（8 类），无旧候选分层；`verify --db` 739 文件/`ok=true`；最终 **18/18 checks**、5 张截图、0 pageerror。
 - CI 部署提交 `f74e6e1` run `51053756085` success；artifact `browser-artifacts` 655,431 字节 `sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909`；tag `v1.8.8` peeled `f74e6e1`，Release pre-release。
 - 交付：`audit/deliverables/stage640/`（报告、闭环矩阵、测试结果、验收日志、截图包、代码审查包、README 索引）。
 
