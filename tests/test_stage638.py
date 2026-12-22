@@ -16,14 +16,31 @@ from fundana.screen import thresholds as T
 
 def _share(code, family, total_return, mdd, cost=0.5, wins=None, fee=True,
            redemption=0.0):
+    net = round(total_return - cost, 4) if fee else None
     return {
         "fcode": code, "name": "样本" + code, "family_id": family,
         "style_code": "bond_secondary_enhanced",
         "manager_tenure_min_days": 1000,
         "asset_scale_billion": 10.0, "share_scale_billion": 5.0,
+        "buyable_state": "confirmed_yes", "purchase_status": "开放申购",
         "_metric": {"365": {"total_return_pct": total_return, "mdd_dec": mdd}},
         "_cost": cost if fee else None,
+        "_total_cost": cost if fee else None,
+        "_transaction_cost": cost if fee else None,
+        "_fee_ok": bool(fee),
+        "_net_return": net,
+        "_return": total_return,
+        "_mdd": mdd * 100.0,
+        "_chain_valid": True,
+        "_chain": {"valid": True, "reason": None, "basis": "unit_nav_total_return",
+                   "n_obs": 240, "events_applied": 0, "start": "2025-12-18",
+                   "end": "2026-12-18", "source": "test"},
+        "_history_3y_ok": True, "_scale_pit_ok": True,
+        "_absolute_mdd_limit": 8.0,
+        "_absolute_mdd_ok": bool(mdd * 100.0 <= 8.0),
+        "_frozen_relative_mdd_pass": True,
         "_fees": {"cost_1y_pct": cost if fee else None,
+                  "transaction_cost_pct": cost if fee else None,
                   "missing": [] if fee else ["redemption_1y_pct"],
                   "recurring_fee_pct": 0.3 if fee else 0.3,
                   "purchase_fee_pct": 0.2 if fee else 0.2,
@@ -166,25 +183,22 @@ class DynamicEnhancedScoringTest(unittest.TestCase):
         self.assertFalse(cands[0].get("family_representative"))
         conn.close()
 
-    def test_window_returns_respect_as_of_and_use_accumulated_nav(self):
-        conn = sqlite3.connect(":memory:")
-        conn.execute("CREATE TABLE fund_nav_daily(fcode TEXT, nav_date TEXT,"
-                     " unit_nav REAL, acc_nav REAL)")
-        # Two points per quarter is enough for the 4 windows; future dates
-        # after as_of must not leak in.
-        pts = [("X", d, u, a) for d, u, a in [
-               ("2025-12-18", 1.0, 1.0), ("2026-03-18", 1.0, 1.1),
-               ("2026-03-19", 1.0, 1.1), ("2026-06-18", 1.0, 1.2),
-               ("2026-06-19", 1.0, 1.2), ("2026-09-18", 1.0, 1.3),
-               ("2026-09-19", 1.0, 1.3), ("2026-12-18", 1.0, 1.4),
-               ("2026-12-19", 1.0, 9.9)]]
-        conn.executemany("INSERT INTO fund_nav_daily VALUES(?,?,?,?)", pts)
-        wins = D._window_returns(conn, "X", "2026-12-18")
+    def test_window_split_uses_four_non_overlapping_buckets(self):
+        from datetime import date, timedelta
+        start = date(2025, 12, 18)
+        end = date(2026, 12, 18)
+        dates, returns = [], []
+        cur = start + timedelta(days=1)
+        while cur <= end:
+            dates.append(cur.isoformat())
+            returns.append(0.001)
+            cur += timedelta(days=1)
+        wins = D._split_window_returns(dates, returns, start, end)
         self.assertIsNotNone(wins)
-        self.assertAlmostEqual(wins[0], 10.0, places=6)
-        self.assertAlmostEqual(wins[1], (1.2 / 1.1 - 1) * 100, places=6)
-        self.assertLess(max(wins), 100.0)   # future 9.9 must not appear
-        conn.close()
+        self.assertEqual(len(wins), 4)
+        self.assertTrue(all(x > 0 for x in wins))
+        # Missing any bucket's observations is not silently filled with zero.
+        self.assertIsNone(D._split_window_returns(dates[:200], returns[:200], start, end))
 
 
 class EngineEquivalenceTest(unittest.TestCase):

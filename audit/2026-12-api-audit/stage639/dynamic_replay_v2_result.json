@@ -1,0 +1,553 @@
+{
+  "scope": "Stage 6.39 enhanced dynamic v2 replay (read-only, RESEARCH_ONLY)",
+  "validation": {
+    "formal_switch": false,
+    "status": "RESEARCH_ONLY"
+  },
+  "generations": [
+    {
+      "generation": 116,
+      "run_id": "20261221T073840-screen-16f92e",
+      "publication_id": "fa59b529443947e28d271e803f12b2cf",
+      "context_id": "ac1ab4b40a477a04e13d1216fb1bbed9",
+      "nav_as_of": "2026-12-18",
+      "metric_as_of": "2026-12-18",
+      "strategy": "enhanced_dynamic_v2",
+      "research_only": true,
+      "counts": {
+        "investable_shares": 894,
+        "base_gate_excluded_enhanced_shares": 2027,
+        "effective_families": 453,
+        "dynamic_passed_shares": 427,
+        "dynamic_passed_families": 227,
+        "history_3y_blocked": 87,
+        "scale_pit_blocked": 0,
+        "absolute_mdd_blocked": 53,
+        "manager_blocked": 87,
+        "risk_blocked": 5,
+        "holdings_violation": 0,
+        "holdings_pending": 190,
+        "holdings_no_data": 0,
+        "holdings_violation_overlap_risk_blocked": 0,
+        "downstream_qualified_pre_fold": 5,
+        "research_candidates": 4,
+        "family_folded": 1,
+        "risk_error": 0,
+        "below_dynamic_line": 433,
+        "missing_fee": 27,
+        "missing_window": 7
+      },
+      "styles": {
+        "bond_convertible": {
+          "status": "ok",
+          "shares": 309,
+          "families": 163,
+          "effective_families": 160,
+          "threshold": 52.2812,
+          "median_net_return_pct": -0.6646,
+          "passed_shares": 150,
+          "passed_families": 80,
+          "score_status_counts": {
+            "below_dynamic_line": 151,
+            "dynamic_pass": 150,
+            "missing_fee": 6,
+            "missing_window": 2
+          }
+        },
+        "bond_secondary_enhanced": {
+          "status": "ok",
+          "shares": 466,
+          "families": 235,
+          "effective_families": 231,
+          "threshold": 51.342,
+          "median_net_return_pct": 0.3488,
+          "passed_shares": 232,
+          "passed_families": 116,
+          "score_status_counts": {
+            "below_dynamic_line": 227,
+            "dynamic_pass": 232,
+            "missing_fee": 3,
+            "missing_window": 4
+          }
+        },
+        "bond_primary_enhanced": {
+          "status": "ok",
+          "shares": 119,
+          "families": 72,
+          "effective_families": 62,
+          "threshold": 53.0645,
+          "median_net_return_pct": 2.2426,
+          "passed_shares": 45,
+          "passed_families": 31,
+          "score_status_counts": {
+            "below_dynamic_line": 55,
+            "dynamic_pass": 45,
+            "missing_fee": 18,
+            "missing_window": 1
+          }
+        }
+      },
+      "stage_counts": {
+        "absolute_mdd_blocked": 53,
+        "family_folded": 1,
+        "history_3y_blocked": 87,
+        "holdings_pending": 190,
+        "manager_blocked": 87,
+        "research_candidate": 4,
+        "risk_blocked": 5
+      },
+      "research_candidates": [
+        {
+          "fcode": "290009",
+          "name": "泰信债券周期回报A",
+          "style_code": "bond_primary_enhanced",
+          "composite": 84.1935,
+          "net_return_pct": 3.3155,
+          "excess_pct": 1.0729,
+          "absolute_return_pct": 3.4499,
+          "mdd_pct": 0.5584,
+          "threshold": 53.0645,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "current_input_recomputed"
+        },
+        {
+          "fcode": "010803",
+          "name": "天弘庆享债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 83.8095,
+          "net_return_pct": 3.1709,
+          "excess_pct": 2.8221,
+          "absolute_return_pct": 3.2328,
+          "mdd_pct": 0.3478,
+          "threshold": 51.342,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "frozen_decision"
+        },
+        {
+          "fcode": "003167",
+          "name": "前海开源鼎瑞债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 81.0389,
+          "net_return_pct": 2.6209,
+          "excess_pct": 2.272,
+          "absolute_return_pct": 2.703,
+          "mdd_pct": 0.5883,
+          "threshold": 51.342,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "frozen_decision"
+        },
+        {
+          "fcode": "530009",
+          "name": "建信收益增强债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 56.6667,
+          "net_return_pct": 1.7797,
+          "excess_pct": 1.4308,
+          "absolute_return_pct": 1.912,
+          "mdd_pct": 6.1594,
+          "threshold": 51.342,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "current_input_recomputed"
+        }
+      ],
+      "formal_picks": {
+        "bond_enhanced": [
+          "010803",
+          "003167"
+        ],
+        "bond_stable": [
+          "472007",
+          "009615",
+          "008875",
+          "003039",
+          "020060",
+          "009593",
+          "018138",
+          "008761",
+          "011880",
+          "006645",
+          "009219",
+          "006934"
+        ]
+      }
+    },
+    {
+      "generation": 117,
+      "run_id": "20261221T231329-screen-f4d4aa",
+      "publication_id": "fa5ebe810fb1472d8949ec636a4fe274",
+      "context_id": "32e538cde453ed8eec470707ff31b61d",
+      "nav_as_of": "2026-12-21",
+      "metric_as_of": "2026-12-21",
+      "strategy": "enhanced_dynamic_v2",
+      "research_only": true,
+      "counts": {
+        "investable_shares": 877,
+        "base_gate_excluded_enhanced_shares": 2044,
+        "effective_families": 451,
+        "dynamic_passed_shares": 422,
+        "dynamic_passed_families": 226,
+        "history_3y_blocked": 87,
+        "scale_pit_blocked": 0,
+        "absolute_mdd_blocked": 55,
+        "manager_blocked": 81,
+        "risk_blocked": 6,
+        "holdings_violation": 0,
+        "holdings_pending": 188,
+        "holdings_no_data": 0,
+        "holdings_violation_overlap_risk_blocked": 0,
+        "downstream_qualified_pre_fold": 5,
+        "research_candidates": 4,
+        "family_folded": 1,
+        "risk_error": 0,
+        "below_dynamic_line": 423,
+        "missing_fee": 27,
+        "missing_window": 5
+      },
+      "styles": {
+        "bond_convertible": {
+          "status": "ok",
+          "shares": 298,
+          "families": 161,
+          "effective_families": 158,
+          "threshold": 54.019,
+          "median_net_return_pct": -0.7516,
+          "passed_shares": 141,
+          "passed_families": 79,
+          "score_status_counts": {
+            "below_dynamic_line": 150,
+            "dynamic_pass": 141,
+            "missing_fee": 6,
+            "missing_window": 1
+          }
+        },
+        "bond_secondary_enhanced": {
+          "status": "ok",
+          "shares": 466,
+          "families": 235,
+          "effective_families": 231,
+          "threshold": 51.5585,
+          "median_net_return_pct": 0.2585,
+          "passed_shares": 235,
+          "passed_families": 116,
+          "score_status_counts": {
+            "below_dynamic_line": 224,
+            "dynamic_pass": 235,
+            "missing_fee": 3,
+            "missing_window": 4
+          }
+        },
+        "bond_primary_enhanced": {
+          "status": "ok",
+          "shares": 113,
+          "families": 71,
+          "effective_families": 62,
+          "threshold": 51.371,
+          "median_net_return_pct": 2.1385,
+          "passed_shares": 46,
+          "passed_families": 31,
+          "score_status_counts": {
+            "below_dynamic_line": 49,
+            "dynamic_pass": 46,
+            "missing_fee": 18
+          }
+        }
+      },
+      "stage_counts": {
+        "absolute_mdd_blocked": 55,
+        "family_folded": 1,
+        "history_3y_blocked": 87,
+        "holdings_pending": 188,
+        "manager_blocked": 81,
+        "research_candidate": 4,
+        "risk_blocked": 6
+      },
+      "research_candidates": [
+        {
+          "fcode": "290009",
+          "name": "泰信债券周期回报A",
+          "style_code": "bond_primary_enhanced",
+          "composite": 84.1935,
+          "net_return_pct": 3.1549,
+          "excess_pct": 1.0164,
+          "absolute_return_pct": 3.2891,
+          "mdd_pct": 0.5584,
+          "threshold": 51.371,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "current_input_recomputed"
+        },
+        {
+          "fcode": "010803",
+          "name": "天弘庆享债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 83.7662,
+          "net_return_pct": 3.0787,
+          "excess_pct": 2.8202,
+          "absolute_return_pct": 3.1405,
+          "mdd_pct": 0.3478,
+          "threshold": 51.5585,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "frozen_decision"
+        },
+        {
+          "fcode": "003167",
+          "name": "前海开源鼎瑞债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 80.9956,
+          "net_return_pct": 2.5721,
+          "excess_pct": 2.3136,
+          "absolute_return_pct": 2.6542,
+          "mdd_pct": 0.5883,
+          "threshold": 51.5585,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "frozen_decision"
+        },
+        {
+          "fcode": "530009",
+          "name": "建信收益增强债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 59.0043,
+          "net_return_pct": 1.9666,
+          "excess_pct": 1.7081,
+          "absolute_return_pct": 2.0992,
+          "mdd_pct": 6.1594,
+          "threshold": 51.5585,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "current_input_recomputed"
+        }
+      ],
+      "formal_picks": {
+        "bond_enhanced": [
+          "010803",
+          "003167"
+        ],
+        "bond_stable": [
+          "472007",
+          "009615",
+          "008875",
+          "003039",
+          "020060",
+          "009593",
+          "018138",
+          "008761",
+          "011880",
+          "006645",
+          "009219",
+          "006934"
+        ]
+      }
+    },
+    {
+      "generation": 118,
+      "run_id": "20261222T073841-screen-3be3d1",
+      "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+      "context_id": "0acc584eae3df8081083513507e86e42",
+      "nav_as_of": "2026-12-21",
+      "metric_as_of": "2026-12-21",
+      "strategy": "enhanced_dynamic_v2",
+      "research_only": true,
+      "counts": {
+        "investable_shares": 877,
+        "base_gate_excluded_enhanced_shares": 2044,
+        "effective_families": 451,
+        "dynamic_passed_shares": 422,
+        "dynamic_passed_families": 226,
+        "history_3y_blocked": 87,
+        "scale_pit_blocked": 0,
+        "absolute_mdd_blocked": 55,
+        "manager_blocked": 81,
+        "risk_blocked": 6,
+        "holdings_violation": 0,
+        "holdings_pending": 188,
+        "holdings_no_data": 0,
+        "holdings_violation_overlap_risk_blocked": 0,
+        "downstream_qualified_pre_fold": 5,
+        "research_candidates": 4,
+        "family_folded": 1,
+        "risk_error": 0,
+        "below_dynamic_line": 423,
+        "missing_fee": 27,
+        "missing_window": 5
+      },
+      "styles": {
+        "bond_convertible": {
+          "status": "ok",
+          "shares": 298,
+          "families": 161,
+          "effective_families": 158,
+          "threshold": 54.019,
+          "median_net_return_pct": -0.7516,
+          "passed_shares": 141,
+          "passed_families": 79,
+          "score_status_counts": {
+            "below_dynamic_line": 150,
+            "dynamic_pass": 141,
+            "missing_fee": 6,
+            "missing_window": 1
+          }
+        },
+        "bond_secondary_enhanced": {
+          "status": "ok",
+          "shares": 466,
+          "families": 235,
+          "effective_families": 231,
+          "threshold": 51.5585,
+          "median_net_return_pct": 0.2585,
+          "passed_shares": 235,
+          "passed_families": 116,
+          "score_status_counts": {
+            "below_dynamic_line": 224,
+            "dynamic_pass": 235,
+            "missing_fee": 3,
+            "missing_window": 4
+          }
+        },
+        "bond_primary_enhanced": {
+          "status": "ok",
+          "shares": 113,
+          "families": 71,
+          "effective_families": 62,
+          "threshold": 51.371,
+          "median_net_return_pct": 2.1385,
+          "passed_shares": 46,
+          "passed_families": 31,
+          "score_status_counts": {
+            "below_dynamic_line": 49,
+            "dynamic_pass": 46,
+            "missing_fee": 18
+          }
+        }
+      },
+      "stage_counts": {
+        "absolute_mdd_blocked": 55,
+        "family_folded": 1,
+        "history_3y_blocked": 87,
+        "holdings_pending": 188,
+        "manager_blocked": 81,
+        "research_candidate": 4,
+        "risk_blocked": 6
+      },
+      "research_candidates": [
+        {
+          "fcode": "290009",
+          "name": "泰信债券周期回报A",
+          "style_code": "bond_primary_enhanced",
+          "composite": 84.1935,
+          "net_return_pct": 3.1549,
+          "excess_pct": 1.0164,
+          "absolute_return_pct": 3.2891,
+          "mdd_pct": 0.5584,
+          "threshold": 51.371,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "current_input_recomputed"
+        },
+        {
+          "fcode": "010803",
+          "name": "天弘庆享债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 83.7662,
+          "net_return_pct": 3.0787,
+          "excess_pct": 2.8202,
+          "absolute_return_pct": 3.1405,
+          "mdd_pct": 0.3478,
+          "threshold": 51.5585,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "frozen_decision"
+        },
+        {
+          "fcode": "003167",
+          "name": "前海开源鼎瑞债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 80.9956,
+          "net_return_pct": 2.5721,
+          "excess_pct": 2.3136,
+          "absolute_return_pct": 2.6542,
+          "mdd_pct": 0.5883,
+          "threshold": 51.5585,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "frozen_decision"
+        },
+        {
+          "fcode": "530009",
+          "name": "建信收益增强债券A",
+          "style_code": "bond_secondary_enhanced",
+          "composite": 59.0043,
+          "net_return_pct": 1.9666,
+          "excess_pct": 1.7081,
+          "absolute_return_pct": 2.0992,
+          "mdd_pct": 6.1594,
+          "threshold": 51.5585,
+          "history_3y_ok": true,
+          "absolute_mdd_ok": true,
+          "manager_blocked": false,
+          "holdings_state": "holdings_limited",
+          "holdings_label": "有限披露，适用约束证据满足（convertible、credit_issuer、top1、top10）",
+          "risk_evidence_source": "current_input_recomputed"
+        }
+      ],
+      "formal_picks": {
+        "bond_enhanced": [
+          "010803",
+          "003167"
+        ],
+        "bond_stable": [
+          "472007",
+          "009615",
+          "008875",
+          "003039",
+          "020060",
+          "009593",
+          "018138",
+          "008761",
+          "011880",
+          "006645",
+          "009219",
+          "006934"
+        ]
+      }
+    }
+  ]
+}

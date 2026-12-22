@@ -169,7 +169,8 @@ def _ratio_scale_at(conn: sqlite3.Connection, fcode: str, ex_date: str) -> bool:
 
 
 def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
-                meta: dict[str, int] | None = None
+                meta: dict[str, int] | None = None,
+                as_of: str | None = None
                 ) -> dict[str, tuple[float, float]]:
     """取区间内可用于收益还原的公司行为：{除息日: (每份现金分红, 份额倍数)}。
 
@@ -208,7 +209,15 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
     _sql = ("SELECT event_type, ex_date, cash_per_unit, split_factor"
             + (", verification_status" if _has_status else "")
             + " FROM fund_corporate_action WHERE fcode=? AND ex_date>=? AND ex_date<=?")
-    for r in conn.execute(_sql, (fcode, start, end)):
+    _params: list[object] = [fcode, start, end]
+    if as_of:
+        avail_cols = [c for c in ("available_at", "announced_at", "observed_at")
+                      if c in _cols]
+        if avail_cols:
+            _avail = "COALESCE(" + ",".join(avail_cols) + ")"
+            _sql += " AND (" + _avail + " IS NULL OR " + _avail + " <= ?)"
+            _params.append(as_of)
+    for r in conn.execute(_sql, _params):
         raw.setdefault(str(r["ex_date"]), []).append(
             (str(r["event_type"]), float(r["cash_per_unit"] or 0.0),
              float(r["split_factor"] or 1.0),

@@ -27,7 +27,7 @@ SOURCE_DAILY = "daily"
 SOURCE_RECOMPUTED = "recomputed"
 SOURCE_NONE = "none"
 
-MODES = ("auto", "snapshot", "recomputed")
+MODES = ("auto", "snapshot", "recomputed", "strict")
 
 
 def _has_table(conn, name: str) -> bool:
@@ -124,8 +124,15 @@ RATIO_EVIDENCE_COLUMNS = ("raw_sharpe", "raw_sortino", "raw_calmar",
                           "sharpe_cap_hit", "sortino_cap_hit", "calmar_cap_hit")
 
 
-def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, Any]]:
-    """读 as_of 当天的真实快照。snapshot 优先于 daily（前者专为 PIT 审计生成）。"""
+def load_as_of(conn, as_of: str, formula_contract: str, *,
+               fill_from_latest: bool = True,
+               decision_at: str | None = None
+               ) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, Any]]:
+    """读 as_of 当天的真实快照。snapshot 优先于 daily（前者专为 PIT 审计生成）。
+
+    Stage 6.39：``fill_from_latest=False`` 时不把最新表补进快照，供严格
+    时点验算使用；``decision_at`` 给出时只接受计算时间不晚于决策时刻的行。
+    """
     as_of = str(as_of)[:10]
     meta = _empty_meta(as_of, "snapshot")
     metrics: dict[str, dict[int, dict[str, Any]]] = {}
@@ -144,7 +151,9 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
             " mdd_dec, sharpe, sortino, calmar_dec, positive_ratio_pct,"
             " non_negative_ratio_pct, flat_ratio_pct, computed_at" + extra +
             " FROM " + SNAPSHOT_TABLE +
-            " WHERE as_of=? AND formula_contract=?", (as_of, formula_contract)).fetchall()
+            " WHERE as_of=? AND formula_contract=?"
+            " AND (? IS NULL OR computed_at IS NULL OR computed_at <= ?)",
+            (as_of, formula_contract, decision_at, decision_at)).fetchall()
         for r in rows:
             d = dict(r)
             metrics.setdefault(d.pop("fcode"), {})[d.pop("period_days")] = d
@@ -162,8 +171,9 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
             "SELECT fcode, period_days, n_obs, years, total_return_pct, annual_dec, vol_dec,"
             " sharpe, sortino, calmar_dec, mdd_dec, non_negative_ratio_pct, fee_pct,"
             " undefined, computed_at" + extra + " FROM " + DAILY_TABLE +
-            " WHERE as_of=? AND formula_contract=? AND COALESCE(undefined,0)=0",
-            (as_of, formula_contract)).fetchall()
+            " WHERE as_of=? AND formula_contract=? AND COALESCE(undefined,0)=0"
+            " AND (? IS NULL OR computed_at IS NULL OR computed_at <= ?)",
+            (as_of, formula_contract, decision_at, decision_at)).fetchall()
         for r in rows:
             d = dict(r)
             metrics.setdefault(d.pop("fcode"), {})[d.pop("period_days")] = d
@@ -181,11 +191,88 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
             meta["daily_undefined_rows"] = 0
     if metrics:
         meta["source"] = SOURCE_SNAPSHOT if meta["snapshot_rows"] else SOURCE_DAILY
-        meta.update(_fill_from_latest(conn, as_of, formula_contract, metrics))
+        if fill_from_latest:
+            meta.update(_fill_from_latest(conn, as_of, formula_contract, metrics))
+        else:
+            meta.update({"filled_rows": 0, "filled_codes": 0, "filled_fields": 0,
+                         "filled_periods": {}, "fill_disabled": True})
         meta["rows"] = sum(len(v) for v in metrics.values())
         meta["codes"] = len(metrics)
         meta["degraded"] = False
         meta["reason"] = "as_of_snapshot" if not meta.get("filled_rows") else "as_of_snapshot_filled"
+    return metrics, meta
+
+
+def strict_resolve(conn, as_of: str, formula_contract: str,
+                   decision_at: str | None = None
+                   ) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, Any]]:
+    """严格时点取数：只接受决策时刻前可见的原始行，补全需可证当时可得。
+
+    与 auto 的区别：
+    * 原始快照行必须 computed_at <= decision_at（未给决策时刻时不做补全）；
+    * 原始日快照的 undefined 行不参与（保留原无效事实）；
+    * 从最新表补周期/字段时，只有 ref.computed_at <= decision_at 才算可证补全，
+      否则计入 posthoc_unavailable_rows，绝不冒充当时可见。
+    """
+    metrics, meta = load_as_of(conn, as_of, formula_contract,
+                               fill_from_latest=False, decision_at=decision_at)
+    meta = dict(meta)
+    meta["mode"] = "strict"
+    meta["strict_decision_at"] = decision_at
+    meta["original_rows"] = sum(len(v) for v in metrics.values())
+    meta["original_codes"] = len(metrics)
+    meta["filled_rows"] = 0
+    meta["filled_codes"] = 0
+    meta["filled_fields"] = 0
+    meta["filled_periods"] = {}
+    meta["posthoc_unavailable_rows"] = 0
+    meta["posthoc_unavailable_fields"] = 0
+    meta["proven_fill_fields"] = 0
+    if not metrics:
+        meta["reason"] = "no_snapshot" if decision_at is not None else "no_snapshot"
+        return metrics, meta
+    latest, _rows, _codes = _latest_index(conn, as_of, formula_contract)
+
+    def _available(ref: dict[str, Any]) -> bool:
+        if decision_at is None:
+            return False
+        ct = ref.get("computed_at")
+        return bool(ct) and str(ct)[:19] <= str(decision_at)[:19]
+
+    filled_codes: set[str] = set()
+    for code, periods in metrics.items():
+        src = latest.get(code)
+        if not src:
+            continue
+        for period, row in list(periods.items()):
+            ref = src.get(period)
+            if ref is None:
+                continue
+            for field in FILL_FIELDS:
+                if row.get(field) is None and ref.get(field) is not None:
+                    if _available(ref):
+                        row[field] = ref[field]
+                        meta["filled_fields"] += 1
+                        meta["proven_fill_fields"] += 1
+                        meta["filled_rows"] += 1
+                        filled_codes.add(code)
+                    else:
+                        meta["posthoc_unavailable_fields"] += 1
+        for period, ref in src.items():
+            if period not in periods:
+                if _available(ref):
+                    periods[period] = dict(ref)
+                    meta["filled_rows"] += 1
+                    meta["filled_periods"][str(period)] = \
+                        meta["filled_periods"].get(str(period), 0) + 1
+                    filled_codes.add(code)
+                else:
+                    meta["posthoc_unavailable_rows"] += 1
+    meta["filled_codes"] = len(filled_codes)
+    meta["rows"] = sum(len(v) for v in metrics.values())
+    meta["codes"] = len(metrics)
+    meta["reason"] = ("strict_as_of" if not meta["filled_rows"]
+                      else "strict_as_of_proven_fill")
     return metrics, meta
 
 
@@ -204,17 +291,21 @@ def load_latest(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict
     return metrics, meta
 
 
-def resolve(conn, as_of: str, formula_contract: str, *, mode: str = "auto"
+def resolve(conn, as_of: str, formula_contract: str, *, mode: str = "auto",
+            decision_at: str | None = None
             ) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, Any]]:
     """按 mode 取指标。
 
     auto       —— 有 as_of 快照就用快照，没有才降级到最新一期（degraded=True）
     snapshot   —— 只认快照；没有就返回空集 + reason=no_snapshot（调用方按阻断处理）
     recomputed —— 强制用最新一期（仅限"当前交易日"这类确实没有快照的场景）
+    strict     —— 决策时刻前可见的严格时点路径；不把事后补全冒充当时事实
     """
     mode = (mode or "auto").lower()
     if mode not in MODES:
         raise ValueError("pit_mode_invalid: %s" % mode)
+    if mode == "strict":
+        return strict_resolve(conn, as_of, formula_contract, decision_at=decision_at)
     if mode == "recomputed":
         return load_latest(conn, as_of, formula_contract)
     metrics, meta = load_as_of(conn, as_of, formula_contract)

@@ -1,27 +1,21 @@
-"""Stage 6.38 research-only enhanced-bond dynamic admission.
+"""Stage 6.39 research-only enhanced-bond dynamic admission (v2).
 
-This module does not write the database or change a publication.  It evaluates
-the frozen inputs of one screen run with a single within-style composite and a
-dynamic median line, then replays the existing manager/holdings/risk gates so
-the result can be compared with the formal rule set.
+Fixes the Stage 6.38 v1 research defects without touching formal boards:
+* one economic return chain (metrics.window/totalreturn) drives 365d return,
+  same-window drawdown and the four non-overlapping 90d windows;
+* net return uses the real 1万元/365日 cash-flow fee model
+  (fees.model.net_return_decimal); recurring management/custody/sales fees are
+  already accrued in NAV and are NOT subtracted a second time;
+* event visibility is bounded by the run's as_of date (available_at);
+* frozen inputs are used for the performance score, original 3-year history,
+  scale source, manager tenure and (when present) frozen risk/holdings facts;
+  current-input recomputation is explicitly labelled when frozen facts are
+  unavailable;
+* hard gates are independent of the performance score: original history_3y,
+  scale_pit, enhanced absolute MDD caps (8%/8%/5%), manager, risk and
+  holdings eligibility (including holdings_no_data / holdings_violation).
 
-Research contract (v1):
-  composite = 50% family percentile of net 365d return
-            + 30% family percentile of low drawdown
-            + 20% family percentile of 4 non-overlapping 90d win-rate
-  threshold = median composite of one cost-cheapest valid share per family
-  pass      = composite >= threshold, with >= 30 effective families in style.
-
-Net return = frozen 365d total return (economic NAV return chain) minus the
-1-year holding cost at the 10k CNY / 1-year scenario: recurring fee + effective
-purchase fee from the frozen snapshot + redemption fee at 365 days.  Missing
-fees (including unknown redemption) are never treated as zero.
-
-Stability windows use accumulated NAV return (falling back to unit NAV) over
-four consecutive 90-day windows, because the four windows are not four actual
-round trips and must not charge purchase fees four times.  The absolute risk,
-manager, holdings and buyability gates remain separate; a dynamic pass is never
-a formal pick.
+The strategy remains RESEARCH_ONLY; a dynamic pass is never a formal pick.
 """
 from __future__ import annotations
 
@@ -35,27 +29,45 @@ from typing import Any
 from . import engine as screen_engine
 from . import thresholds as T
 from .. import db, risk_gate
+from ..fees.model import net_return_decimal
+from ..metrics import contract as contract_mod
+from ..metrics import engine as metrics_engine
+from ..metrics import totalreturn
+from ..metrics import window as window_mod
 
-STRATEGY = "enhanced_dynamic_v1"
+STRATEGY = "enhanced_dynamic_v2"
 WEIGHTS = {"excess": 0.50, "drawdown": 0.30, "stability": 0.20}
 MIN_FAMILIES = 30
 THRESHOLD_QUANTILE = 0.50
 WINDOWS = 4
 WINDOW_DAYS = 365
-COST_SCENARIO = "10000 CNY / 1 year (recurring + effective purchase + redemption_1y)"
+COST_SCENARIO = "10000 CNY / 1 year (effective purchase fee + redemption_1y; recurring fees already in NAV)"
+ABSOLUTE_MDD_LIMIT_PCT = {
+    "bond_primary_enhanced": 8.0,
+    "bond_secondary_enhanced": 8.0,
+    "bond_convertible": 5.0,
+}
 
 STAGE_LABELS = {
+    "below_dynamic_line": "未过同风格动态线",
+    "missing_metric": "缺收益/风险证据",
+    "missing_fee": "缺费用证据",
+    "missing_window": "缺有效经济收益窗口",
+    "history_3y_blocked": "原3年历史门阻断",
+    "scale_pit_blocked": "规模时点证据阻断",
+    "absolute_mdd_blocked": "绝对回撤上限阻断",
     "manager_blocked": "经理门阻断",
     "risk_blocked": "独立风险门阻断",
     "holdings_violation": "已知持仓超限",
     "holdings_pending": "持仓待核",
-    "downstream_qualified": "全门通过（待家族折叠）",
+    "holdings_no_data": "无持仓数据",
+    "downstream_qualified": "硬门通过（待家族折叠）",
     "research_candidate": "动态研究候选（家族代表）",
     "family_folded": "同家族折叠",
     "risk_error": "风险复核异常",
 }
 
-_CACHE: dict[str, dict[str, Any]] = {}
+_CACHE: dict[tuple, dict[str, Any]] = {}
 
 
 def _j(raw, default):
@@ -79,10 +91,10 @@ def _pct_rank(values: list[float], value: float) -> float | None:
 
 
 def _fee_breakdown(row: dict[str, Any]) -> dict[str, Any]:
-    """1-year cost at the 10k scenario from the frozen fee snapshot.
+    """Frozen fee snapshot -> 1-year holding cost and net-return inputs.
 
-    Missing recurring / purchase / redemption facts are kept as missing; zero is
-    a valid fee and is never confused with an unknown one.
+    recurring_fee_pct is shown for total-cost comparison but is already accrued
+    in NAV and is not subtracted from net return.  Missing fees are never zero.
     """
     rec = row.get("recurring_fee_pct")
     if row.get("purchase_fee_pct") is not None:
@@ -103,19 +115,24 @@ def _fee_breakdown(row: dict[str, Any]) -> dict[str, Any]:
     if red is None:
         missing.append("redemption_1y_pct")
     total = None
+    transaction = None
     if not missing:
         try:
             total = round(float(rec) + float(sub) + float(red), 4)
+            transaction = round(float(sub) + float(red), 4)
         except (TypeError, ValueError):
-            total = None
+            total = transaction = None
     return {
         "recurring_fee_pct": None if rec is None else round(float(rec), 4),
+        "recurring_fee_note": "已在每日净值中计提，不重复从净收益扣除",
         "purchase_fee_pct": None if sub is None else round(float(sub), 4),
         "purchase_fee_source": sub_source,
         "redemption_1y_pct": None if red is None else round(float(red), 4),
+        "transaction_cost_pct": transaction,
         "cost_1y_pct": total,
         "missing": missing,
         "scenario": COST_SCENARIO,
+        "formula": "net=(1+R_nav)*(1-redemption)/(1+purchase)-1",
     }
 
 
@@ -123,50 +140,117 @@ def _cost_1y(row: dict[str, Any]) -> float | None:
     return _fee_breakdown(row).get("cost_1y_pct")
 
 
-def _window_returns(conn, code: str, as_of: str) -> list[float] | None:
-    """Four consecutive calendar windows over the last 365 days (NAV return)."""
-    try:
-        end = date.fromisoformat(str(as_of)[:10])
-    except (TypeError, ValueError):
+def _split_window_returns(dates: list[str], returns: list[float],
+                          start: date, end: date) -> list[float] | None:
+    """Split an economic daily-return series into 4 non-overlapping windows."""
+    if len(dates) != len(returns) or len(returns) < WINDOWS * 2:
         return None
-    start = end - timedelta(days=WINDOW_DAYS)
-    rows = conn.execute(
-        "SELECT nav_date, unit_nav, acc_nav FROM fund_nav_daily"
-        " WHERE fcode=? AND nav_date>=? AND nav_date<=? AND unit_nav IS NOT NULL"
-        " ORDER BY nav_date", (code, start.isoformat(), end.isoformat())).fetchall()
-    if len(rows) < WINDOWS * 2:
-        return None
-    navs = []
-    for r in rows:
-        try:
-            unit = float(r[1])
-            acc = float(r[2]) if r[2] is not None else None
-        except (TypeError, ValueError):
-            continue
-        nav = acc if (acc is not None and acc > 0) else unit
-        if nav is not None and nav > 0:
-            navs.append((str(r[0])[:10], nav))
-    if len(navs) < WINDOWS * 2:
-        return None
-    out = []
+    out: list[float] = []
     for k in range(WINDOWS):
         left = start + timedelta(days=(WINDOW_DAYS * k) // WINDOWS)
         right = start + timedelta(days=(WINDOW_DAYS * (k + 1)) // WINDOWS)
-        lo = next((v for d, v in navs if d >= left.isoformat()), None)
-        hi = next((v for d, v in reversed(navs) if d <= right.isoformat()), None)
-        if lo is None or hi is None or lo <= 0:
+        lo = left.isoformat()
+        hi = right.isoformat()
+        vals = [float(r) for d, r in zip(dates, returns) if lo < str(d)[:10] <= hi]
+        if len(vals) < 2:
             return None
-        out.append((hi / lo - 1.0) * 100.0)
+        wealth = 1.0
+        for r in vals:
+            wealth *= 1.0 + float(r)
+        out.append((wealth - 1.0) * 100.0)
     return out
+
+
+def _economic_chain(conn, code: str, as_of: str, formula_contract: str | None
+                    ) -> dict[str, Any]:
+    """One event-aware economic chain for 365d return, MDD and four windows."""
+    try:
+        end = date.fromisoformat(str(as_of)[:10])
+    except (TypeError, ValueError):
+        return {"valid": False, "reason": "invalid_as_of"}
+    start = end - timedelta(days=WINDOW_DAYS)
+    try:
+        series = metrics_engine.load_series(conn, code, end.isoformat())
+    except Exception as exc:                                 # noqa: BLE001
+        return {"valid": False, "reason": "series_error:%s" % type(exc).__name__}
+    if not series:
+        return {"valid": False, "reason": "no_series"}
+    event_error = None
+    events: dict[str, tuple[float, float]] = {}
+    try:
+        events = totalreturn.load_events(conn, code, series[0].nav_date,
+                                         end.isoformat(), as_of=end.isoformat())
+    except Exception as exc:                                 # noqa: BLE001
+        event_error = "%s: %s" % (type(exc).__name__, str(exc)[:100])
+    try:
+        win = window_mod.build_window(
+            series, WINDOW_DAYS, end.isoformat(), coverage_grace_days=7,
+            max_gap_days=14)
+        precision = (not formula_contract
+                     or formula_contract in contract_mod.PRECISION_RETURN_CONTRACTS)
+        returns, basis, _proxy = window_mod.resolve_returns(
+            win, win.anchor_row, events, precision=precision)
+    except Exception as exc:                                 # noqa: BLE001
+        return {"valid": False, "reason": "window_error:%s" % type(exc).__name__}
+    fatal = [r for r in (win.reasons or []) if r.startswith(
+        ("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded"))]
+    unconfirmed = int(getattr(win, "unconfirmed_steps", 0) or 0)
+    rejected = bool(getattr(win, "distribution_model_rejected", False))
+    if not returns or fatal or event_error or unconfirmed or rejected:
+        reasons = list(fatal)
+        if not returns:
+            reasons.append("no_returns")
+        if event_error:
+            reasons.append("events_unavailable")
+        if unconfirmed:
+            reasons.append("unconfirmed_steps:%d" % unconfirmed)
+        if rejected:
+            reasons.append("distribution_model_rejected")
+        return {"valid": False, "reason": ",".join(reasons[:4]),
+                "reasons": reasons, "basis": basis}
+    dates = [str(d)[:10] for d in (win.return_dates or [])]
+    if len(dates) != len(returns):
+        return {"valid": False, "reason": "return_dates_mismatch"}
+    wealth = 1.0
+    peak = 1.0
+    mdd = 0.0
+    for r in returns:
+        wealth *= 1.0 + float(r)
+        peak = max(peak, wealth)
+        if peak > 0:
+            mdd = min(mdd, wealth / peak - 1.0)
+    total_return = (wealth - 1.0) * 100.0
+    windows = _split_window_returns(dates, returns, start, end)
+    return {
+        "valid": windows is not None,
+        "reason": None if windows is not None else "subwindow_insufficient",
+        "return_pct": round(total_return, 6),
+        "mdd_pct": round(abs(mdd) * 100.0, 6),
+        "windows": [round(float(x), 6) for x in windows] if windows else None,
+        "basis": basis,
+        "n_obs": len(returns),
+        "event_error": event_error,
+        "events_applied": int(getattr(win, "events_applied", 0) or 0),
+        "unconfirmed_steps": unconfirmed,
+        "distribution_inferred_rows": int(getattr(win, "distribution_inferred_rows", 0) or 0),
+        "win_reasons": list(win.reasons or []),
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "source": "metrics.window+totalreturn (as_of bounded, available_at events)",
+    }
 
 
 def _family_key(row: dict[str, Any]) -> str:
     return str(row.get("family_id") or row["fcode"])
 
 
-def _load_rows(conn, run_id: str) -> list[dict[str, Any]]:
+def _load_rows(conn, run_id: str, as_of: str, formula_contract: str | None
+               ) -> list[dict[str, Any]]:
     rows = conn.execute(
-        "SELECT i.*, f.name FROM screen_run_input i JOIN fund f ON f.fcode=i.fcode"
+        "SELECT i.*, f.name, d.thresholds_json, d.reason_codes_json, d.risk_json,"
+        " d.layer_reached AS frozen_layer, d.passed AS frozen_passed"
+        " FROM screen_run_input i JOIN fund f ON f.fcode=i.fcode"
+        " LEFT JOIN screen_decision d ON d.run_id=i.run_id AND d.fcode=i.fcode"
         " WHERE i.run_id=? AND i.percentile_pool='investable'"
         " AND i.style_code IN (?,?,?) ORDER BY i.style_code, i.fcode",
         (run_id, *T.ENHANCED_STYLES)).fetchall()
@@ -175,25 +259,67 @@ def _load_rows(conn, run_id: str) -> list[dict[str, Any]]:
         d = dict(r)
         d["_metric"] = _j(d.get("metric_json"), {})
         d["_fees"] = _fee_breakdown(d)
-        d["_cost"] = d["_fees"].get("cost_1y_pct")
-        d["_windows"] = _window_returns(conn, d["fcode"], d.get("as_of"))
+        d["_fee_ok"] = not d["_fees"].get("missing")
+        d["_total_cost"] = d["_fees"].get("cost_1y_pct")
+        d["_transaction_cost"] = d["_fees"].get("transaction_cost_pct")
+        chain = _economic_chain(conn, d["fcode"], as_of, formula_contract)
+        d["_chain"] = chain
+        d["_chain_valid"] = bool(chain.get("valid"))
+        frozen = (d["_metric"].get("365") or {})
+        d["_frozen_return"] = frozen.get("total_return_pct")
+        d["_frozen_mdd"] = (None if frozen.get("mdd_dec") is None
+                            else float(frozen["mdd_dec"]) * 100.0)
+        d["_return"] = chain.get("return_pct") if d["_chain_valid"] else None
+        d["_mdd"] = chain.get("mdd_pct") if d["_chain_valid"] else None
+        d["_windows"] = chain.get("windows") if d["_chain_valid"] else None
+        if d["_chain_valid"] and d["_fee_ok"] and d["_return"] is not None:
+            try:
+                d["_net_return"] = round(100.0 * net_return_decimal(
+                    float(d["_return"]),
+                    float(d["_fees"]["purchase_fee_pct"]),
+                    float(d["_fees"]["redemption_1y_pct"])), 6)
+            except (TypeError, ValueError):
+                d["_net_return"] = None
+        else:
+            d["_net_return"] = None
+        th = _j(d.get("thresholds_json"), {})
+        fx = (th.get("fixed_or_admission") or {}) if isinstance(th, dict) else {}
+        hist = fx.get("history_3y")
+        cov = _j(d.get("coverage_json"), {})
+        d["_history_3y_ok"] = bool(
+            hist.get("pass") if isinstance(hist, dict)
+            else cov.get("is_full_3y"))
+        sp = fx.get("scale_pit")
+        d["_scale_pit_ok"] = bool(
+            sp.get("pass") if isinstance(sp, dict)
+            else (d.get("scale_source") == "scale_history_asof"))
+        d["_absolute_mdd_limit"] = ABSOLUTE_MDD_LIMIT_PCT.get(d["style_code"], 8.0)
+        d["_absolute_mdd_ok"] = bool(
+            d["_mdd"] is not None and d["_mdd"] <= d["_absolute_mdd_limit"] + 1e-9)
+        d["_frozen_relative_mdd_pass"] = (
+            fx.get("mdd", {}).get("pass") if isinstance(fx.get("mdd"), dict) else None)
         out.append(d)
     return out
 
 
 def _representatives(shares: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One cost-cheapest valid share per family (ties by fcode)."""
+    """One valid, cost-cheapest share per family (ties by fcode)."""
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for s in shares:
-        m = (s["_metric"].get("365") or {})
-        if m.get("total_return_pct") is None or m.get("mdd_dec") is None:
+        if not s.get("_chain_valid") or not s.get("_fee_ok"):
             continue
-        if s["_cost"] is None or s["_windows"] is None:
+        if s.get("_return") is None or s.get("_mdd") is None or s.get("_windows") is None:
+            continue
+        if s.get("_net_return") is None or s.get("_total_cost") is None:
+            continue
+        if s.get("buyable_state") not in (None, "confirmed_yes"):
+            continue
+        if "暂停" in str(s.get("purchase_status") or ""):
             continue
         groups[_family_key(s)].append(s)
     reps = []
     for fam, members in groups.items():
-        reps.append(min(members, key=lambda s: (float(s["_cost"]), str(s["fcode"]))))
+        reps.append(min(members, key=lambda s: (float(s["_total_cost"]), str(s["fcode"]))))
     return sorted(reps, key=lambda s: str(s["fcode"]))
 
 
@@ -220,14 +346,12 @@ def _score_style(shares: list[dict[str, Any]], style: str, conn=None) -> dict[st
     rep_win = []
     window_medians: dict[str, float | None] = {}
     rep_metrics: dict[str, dict[str, Any]] = {}
-    # Window medians must be computed from the same family representatives.
     for k in range(WINDOWS):
         vals = [s["_windows"][k] for s in reps if s["_windows"] and s["_windows"][k] is not None]
         window_medians[str(k)] = statistics.median(vals) if vals else None
     for s in reps:
-        m = s["_metric"].get("365") or {}
-        net = float(m["total_return_pct"]) - float(s["_cost"])
-        mdd = float(m["mdd_dec"]) * 100.0
+        net = float(s["_net_return"])
+        mdd = float(s["_mdd"])
         wins = 0
         valid = True
         for k in range(WINDOWS):
@@ -252,7 +376,6 @@ def _score_style(shares: list[dict[str, Any]], style: str, conn=None) -> dict[st
     out["window_medians_pct"] = {
         k: (None if v is None else round(float(v), 4))
         for k, v in window_medians.items()}
-    # Score the family representatives first to determine the dynamic line.
     rep_scores = []
     rep_comp: dict[str, float] = {}
     for s in reps:
@@ -278,11 +401,9 @@ def _score_style(shares: list[dict[str, Any]], style: str, conn=None) -> dict[st
     out["threshold_tie_count"] = len(tied)
     out["threshold_tied_codes"] = tied
     out["representative_codes"] = [str(s["fcode"]) for s in reps]
-    # Score every share against the same family-representative distribution.
     candidates = []
     status_counts: Counter[str] = Counter()
     for s in shares:
-        m = s["_metric"].get("365") or {}
         code = str(s["fcode"])
         fees = s.get("_fees") or {}
         base = {
@@ -293,23 +414,47 @@ def _score_style(shares: list[dict[str, Any]], style: str, conn=None) -> dict[st
             "asset_scale_billion": s.get("asset_scale_billion"),
             "share_scale_billion": s.get("share_scale_billion"),
             "manager_tenure_min_days": s.get("manager_tenure_min_days"),
-            "cost_1y_pct": s["_cost"],
+            "purchase_status": s.get("purchase_status"),
+            "buyable_state": s.get("buyable_state"),
+            "cost_1y_pct": s.get("_total_cost"),
+            "transaction_cost_pct": s.get("_transaction_cost"),
             "fee_evidence": fees,
-            "absolute_return_pct": (None if m.get("total_return_pct") is None
-                                    else round(float(m["total_return_pct"]), 4)),
-            "mdd_pct": (None if m.get("mdd_dec") is None else round(float(m["mdd_dec"]) * 100, 4)),
+            "absolute_return_pct": (None if s.get("_return") is None
+                                    else round(float(s["_return"]), 4)),
+            "frozen_return_pct": (None if s.get("_frozen_return") is None
+                                  else round(float(s["_frozen_return"]), 4)),
+            "mdd_pct": (None if s.get("_mdd") is None else round(float(s["_mdd"]), 4)),
+            "frozen_mdd_pct": (None if s.get("_frozen_mdd") is None
+                               else round(float(s["_frozen_mdd"]), 4)),
             "threshold": threshold,
             "threshold_tie_count": len(tied),
             "research_only": True,
+            "history_3y_ok": bool(s.get("_history_3y_ok")),
+            "scale_pit_ok": bool(s.get("_scale_pit_ok")),
+            "absolute_mdd_limit_pct": s.get("_absolute_mdd_limit"),
+            "absolute_mdd_ok": bool(s.get("_absolute_mdd_ok")),
+            "frozen_relative_mdd_pass": s.get("_frozen_relative_mdd_pass"),
+            "window_evidence": {
+                "valid": bool(s.get("_chain_valid")),
+                "reason": (s.get("_chain") or {}).get("reason"),
+                "basis": (s.get("_chain") or {}).get("basis"),
+                "n_obs": (s.get("_chain") or {}).get("n_obs"),
+                "events_applied": (s.get("_chain") or {}).get("events_applied"),
+                "start": (s.get("_chain") or {}).get("start"),
+                "end": (s.get("_chain") or {}).get("end"),
+                "source": (s.get("_chain") or {}).get("source"),
+            },
         }
-        if m.get("total_return_pct") is None or m.get("mdd_dec") is None:
-            status_counts["missing_metric"] += 1
-            base.update({"status": "missing_metric", "reason": "缺 365 日收益或回撤",
+        if (not s.get("_chain_valid") or s.get("_windows") is None
+                or s.get("_return") is None or s.get("_mdd") is None):
+            status_counts["missing_window"] += 1
+            base.update({"status": "missing_window",
+                         "reason": "有效经济收益窗口不可用：" + str((s.get("_chain") or {}).get("reason") or "unknown"),
                          "composite": None, "excess_pct": None, "stability": None,
                          "dynamic_passed": False})
             candidates.append(base)
             continue
-        if s["_cost"] is None:
+        if not s.get("_fee_ok") or s.get("_net_return") is None:
             status_counts["missing_fee"] += 1
             base.update({"status": "missing_fee",
                          "reason": "缺 1 年费用证据：" + "、".join(fees.get("missing") or []),
@@ -317,16 +462,9 @@ def _score_style(shares: list[dict[str, Any]], style: str, conn=None) -> dict[st
                          "dynamic_passed": False})
             candidates.append(base)
             continue
-        if s["_windows"] is None:
-            status_counts["missing_window"] += 1
-            base.update({"status": "missing_window", "reason": "缺过去一年四个季度净值窗口",
-                         "composite": None, "excess_pct": None, "stability": None,
-                         "dynamic_passed": False})
-            candidates.append(base)
-            continue
-        net = float(m["total_return_pct"]) - float(s["_cost"])
+        net = float(s["_net_return"])
         excess = net - med_net
-        mdd = float(m["mdd_dec"]) * 100.0
+        mdd = float(s["_mdd"])
         wins = 0
         valid = True
         for k in range(WINDOWS):
@@ -366,63 +504,147 @@ def _score_style(shares: list[dict[str, Any]], style: str, conn=None) -> dict[st
     return out
 
 
-def _classify_downstream(risk_blocked: bool, holdings_state: str | None) -> tuple[str, str]:
-    """Map risk/holdings facts to the single research stage label."""
-    if risk_blocked:
-        return "risk_blocked", STAGE_LABELS["risk_blocked"]
+def _frozen_manager(row: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]]:
+    """Manager gate from frozen tenure + frozen reason evidence (no current profile)."""
+    reasons = _j(row.get("reason_codes_json"), [])
+    career = None
+    for reason in reasons:
+        if isinstance(reason, str) and reason.startswith("manager_career_below_"):
+            try:
+                career = int(reason.rsplit(":", 1)[1].rstrip("d"))
+            except (ValueError, IndexError):
+                career = None
+    blocked, why = screen_engine.manager_gate(
+        {"manager_tenure_min_days": row.get("manager_tenure_min_days"),
+         "manager_career_min_days": career},
+        T.MANAGER_CAREER_MIN_DAYS, T.MANAGER_CAREER_REQUIRE_KNOWN,
+        T.MANAGER_TENURE_MIN_DAYS, T.MANAGER_TENURE_REQUIRE_KNOWN)
+    return bool(blocked), why, {
+        "career_min_days": career,
+        "career_source": "frozen_reason" if career is not None else "unavailable_frozen",
+        "tenure_min_days": row.get("manager_tenure_min_days"),
+    }
+
+
+def _risk_facts(conn, c: dict[str, Any], as_of: str) -> dict[str, Any]:
+    """Use frozen risk/holdings facts when present; otherwise mark recomputation."""
+    row = c.get("_row") or {}
+    risk = _j(row.get("risk_json"), {})
+    if isinstance(risk, dict) and risk.get("holdings_eligibility"):
+        return {"risk": risk, "source": "frozen_decision"}
+    try:
+        risk = risk_gate.assess(conn, c["fcode"], c["style_code"], as_of,
+                                name=c.get("name"))
+        elig, _hold = screen_engine._holdings_gate(
+            conn, c["fcode"], c["style_code"], as_of, risk)
+        risk = dict(risk)
+        risk["holdings_eligibility"] = elig
+        return {"risk": risk, "source": "current_input_recomputed"}
+    except Exception as exc:                                 # noqa: BLE001
+        return {"risk": None, "source": "error",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+
+
+def _classify_downstream(risk_blocked: bool, holdings_state: str | None,
+                         qualified: bool | None = None) -> tuple[str, str]:
+    """Map risk/holdings facts to a single research stage label.
+
+    Holdings violation is always explicit; holdings_no_data is not qualified.
+    """
     if holdings_state == "holdings_violation":
         return "holdings_violation", STAGE_LABELS["holdings_violation"]
+    if risk_blocked:
+        return "risk_blocked", STAGE_LABELS["risk_blocked"]
+    if holdings_state == "holdings_no_data":
+        return "holdings_no_data", STAGE_LABELS["holdings_no_data"]
     if holdings_state == "holdings_unknown":
+        return "holdings_pending", STAGE_LABELS["holdings_pending"]
+    if qualified is False:
         return "holdings_pending", STAGE_LABELS["holdings_pending"]
     return "downstream_qualified", STAGE_LABELS["downstream_qualified"]
 
 
 def _replay_downstream(conn, candidates: list[dict[str, Any]], as_of: str) -> None:
-    """Replay existing manager/holdings/risk gates for dynamic-pass shares."""
+    """Apply independent hard gates after the dynamic performance line."""
     for c in candidates:
         if not c.get("dynamic_passed"):
+            c.setdefault("hard_gate_blocked", False)
+            c.setdefault("stage", c.get("status") or "below_dynamic_line")
+            c.setdefault("stage_label", STAGE_LABELS.get(c["stage"], c["stage"]))
             continue
-        code = c["fcode"]
-        style = c["style_code"]
-        tenure = c.get("manager_tenure_min_days")
-        career = None
-        try:
-            pr = conn.execute("SELECT manager_career_min_days FROM fund_profile WHERE fcode=?",
-                              (code,)).fetchone()
-            career = pr[0] if pr else None
-        except Exception:                                    # noqa: BLE001
-            career = None
-        mgr_blocked, mgr_reasons = screen_engine.manager_gate(
-            {"manager_tenure_min_days": tenure, "manager_career_min_days": career},
-            T.MANAGER_CAREER_MIN_DAYS, T.MANAGER_CAREER_REQUIRE_KNOWN,
-            T.MANAGER_TENURE_MIN_DAYS, T.MANAGER_TENURE_REQUIRE_KNOWN)
+        c["hard_gate_blocked"] = False
+        c["hard_gate_reasons"] = []
+        if not c.get("history_3y_ok", True):
+            c["hard_gate_blocked"] = True
+            c["hard_gate_reasons"].append("history_3y")
+            c.update({"stage": "history_3y_blocked",
+                      "stage_label": STAGE_LABELS["history_3y_blocked"]})
+            continue
+        if not c.get("scale_pit_ok", True):
+            c["hard_gate_blocked"] = True
+            c["hard_gate_reasons"].append("scale_pit")
+            c.update({"stage": "scale_pit_blocked",
+                      "stage_label": STAGE_LABELS["scale_pit_blocked"]})
+            continue
+        if not c.get("absolute_mdd_ok", True):
+            c["hard_gate_blocked"] = True
+            c["hard_gate_reasons"].append("absolute_mdd")
+            c.update({"stage": "absolute_mdd_blocked",
+                      "stage_label": STAGE_LABELS["absolute_mdd_blocked"]})
+            continue
+        row = c.get("_row") or {}
+        mgr_blocked, mgr_reasons, mgr_meta = _frozen_manager(row)
         c["manager_blocked"] = bool(mgr_blocked)
         c["manager_reasons"] = mgr_reasons
+        c["manager_evidence"] = mgr_meta
         if mgr_blocked:
-            c.update({"stage": "manager_blocked", "stage_label": STAGE_LABELS["manager_blocked"]})
+            c["hard_gate_blocked"] = True
+            c["hard_gate_reasons"].append("manager")
+            c.update({"stage": "manager_blocked",
+                      "stage_label": STAGE_LABELS["manager_blocked"]})
             continue
-        try:
-            risk = risk_gate.assess(conn, code, style, as_of, name=c.get("name"))
-            elig, hold_block = screen_engine._holdings_gate(conn, code, style, as_of, risk)
-        except Exception as exc:                             # noqa: BLE001
+        facts = _risk_facts(conn, c, as_of)
+        c["risk_evidence_source"] = facts.get("source")
+        risk = facts.get("risk")
+        if risk is None:
+            c["hard_gate_blocked"] = True
+            c["hard_gate_reasons"].append("risk_error")
             c.update({"stage": "risk_error", "stage_label": STAGE_LABELS["risk_error"],
-                      "reason": "%s: %s" % (type(exc).__name__, str(exc)[:120])})
+                      "reason": facts.get("error") or "risk unavailable"})
             continue
-        hs = str(elig.get("state") or "")
+        hel = risk.get("holdings_eligibility") or {}
+        summary = risk.get("summary") or {}
+        hs = str(hel.get("state") or "")
+        viol = list(hel.get("violated_constraints") or summary.get("holdings_violated_constraints") or [])
+        unk = list(hel.get("unknown_constraints") or summary.get("holdings_unknown_constraints") or [])
+        limited = list(hel.get("limited_constraints") or summary.get("holdings_limited_constraints") or [])
+        qualified = hel.get("qualified")
+        risk_blocked = bool(summary.get("blocked"))
         c["holdings_state"] = hs
-        c["holdings_label"] = elig.get("label")
-        c["unknown_constraints"] = elig.get("unknown_constraints") or []
-        c["violated_constraints"] = elig.get("violated_constraints") or []
-        c["limited_constraints"] = elig.get("limited_constraints") or []
-        c["holdings_constraints"] = elig.get("constraints") or []
-        c["risk_blocked"] = bool((risk.get("summary") or {}).get("blocked"))
-        c["risk_blocked_flags"] = list((risk.get("summary") or {}).get("blocked_flags") or [])
-        c["risk_status"] = (risk.get("summary") or {}).get("status")
-        c["report_period"] = elig.get("report_period")
-        c["scope"] = elig.get("holdings_scope")
-        c["coverage_pct"] = elig.get("holdings_coverage_pct")
-        stage, label = _classify_downstream(c["risk_blocked"], hs)
-        c.update({"stage": stage, "stage_label": label})
+        c["holdings_label"] = hel.get("label")
+        c["holdings_qualified"] = qualified
+        c["unknown_constraints"] = unk
+        c["violated_constraints"] = viol
+        c["limited_constraints"] = limited
+        c["holdings_constraints"] = hel.get("constraints") or []
+        c["risk_blocked"] = risk_blocked
+        c["risk_blocked_flags"] = list(summary.get("blocked_flags") or [])
+        c["risk_status"] = summary.get("status")
+        c["risk_holdings_overlap_violation"] = bool(risk_blocked and (viol or hs == "holdings_violation"))
+        c["report_period"] = hel.get("report_period")
+        c["scope"] = hel.get("holdings_scope")
+        c["coverage_pct"] = hel.get("holdings_coverage_pct")
+        if viol or hs == "holdings_violation":
+            c["hard_gate_blocked"] = True
+            c["hard_gate_reasons"].append("holdings_violation")
+            c.update({"stage": "holdings_violation",
+                      "stage_label": STAGE_LABELS["holdings_violation"]})
+        else:
+            stage, label = _classify_downstream(risk_blocked, hs, qualified)
+            c.update({"stage": stage, "stage_label": label})
+            if stage != "downstream_qualified":
+                c["hard_gate_blocked"] = True
+                c["hard_gate_reasons"].append(stage)
 
 
 def _fold_qualified(candidates: list[dict[str, Any]]) -> None:
@@ -453,17 +675,19 @@ def compute(conn, run_id: str | None = None) -> dict[str, Any]:
         if row is None:
             return {"research_only": True, "status": "no_publication", "run_id": None}
         run_id = row[0]
-    if run_id in _CACHE:
-        return _CACHE[run_id]
     run = conn.execute(
         "SELECT r.run_id, r.nav_as_of, r.metric_as_of, r.formula_contract,"
-        " r.screen_contract, p.generation"
+        " r.screen_contract, r.created_at, p.generation"
         " FROM screen_run r LEFT JOIN publication p ON p.run_id=r.run_id"
         " WHERE r.run_id=?", (run_id,)).fetchone()
     if run is None:
         return {"research_only": True, "status": "unknown_run", "run_id": run_id}
     as_of = str(run["metric_as_of"] or run["nav_as_of"] or "")[:10]
-    rows = _load_rows(conn, run_id)
+    key = (run_id, STRATEGY, as_of, run["formula_contract"], run["screen_contract"],
+           json.dumps(WEIGHTS, sort_keys=True))
+    if key in _CACHE:
+        return _CACHE[key]
+    rows = _load_rows(conn, run_id, as_of, run["formula_contract"])
     by_style: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in rows:
         by_style[str(r.get("style_code") or "")].append(r)
@@ -479,11 +703,18 @@ def compute(conn, run_id: str | None = None) -> dict[str, Any]:
                              "score_status_counts": {}}
             continue
         res = _score_style(shares, style, conn)
-        passed = [c for c in res.pop("candidates", []) if c.get("dynamic_passed")]
+        passed = []
+        for c in res.pop("candidates", []):
+            if c.get("dynamic_passed"):
+                c["_row"] = next((s for s in shares if str(s["fcode"]) == c["fcode"]), {})
+                passed.append(c)
         styles[style] = res
         all_candidates.extend(passed)
     _replay_downstream(conn, all_candidates, as_of)
+    pre_fold_qualified = sum(1 for c in all_candidates if c.get("stage") == "downstream_qualified")
     _fold_qualified(all_candidates)
+    for c in all_candidates:
+        c.pop("_row", None)
     stage_counts = Counter()
     for c in all_candidates:
         stage_counts[str(c.get("stage") or "unknown")] += 1
@@ -499,21 +730,33 @@ def compute(conn, run_id: str | None = None) -> dict[str, Any]:
             (run_id, *T.ENHANCED_STYLES)).fetchone()[0]
     except Exception:                                        # noqa: BLE001
         excluded_base = 0
-    # Keep the public payload bounded: dynamic-pass shares are the useful
-    # research cohort; the style counts explain the full investable universe.
+    overlap = sum(1 for c in all_candidates
+                  if c.get("risk_holdings_overlap_violation"))
     payload = {
         "research_only": True, "status": "ok", "strategy": STRATEGY,
         "rule_version": STRATEGY, "computed_at": db.now_iso(),
         "run_id": run_id, "generation": run["generation"], "as_of": as_of,
         "formula_contract": run["formula_contract"],
         "screen_contract": run["screen_contract"],
-        "params": {"weights": dict(WEIGHTS), "threshold_quantile": THRESHOLD_QUANTILE,
-                   "min_families": MIN_FAMILIES, "windows": WINDOWS,
-                   "window_days": WINDOW_DAYS, "cost_scenario": COST_SCENARIO,
-                   "net_return": ("frozen 365d total_return_pct minus frozen 1y "
-                                  "recurring + effective purchase + redemption_1y"),
-                   "stability": ("4 consecutive 90d accumulated-NAV windows vs "
-                                 "same-style effective-family median")},
+        "context": {
+            "run_id": run_id, "generation": run["generation"],
+            "as_of": as_of, "run_created_at": run["created_at"],
+            "formula_contract": run["formula_contract"],
+            "screen_contract": run["screen_contract"],
+            "strategy": STRATEGY,
+            "input_source": "screen_run_input + metrics.window/totalreturn (as_of bounded) + frozen decision facts",
+            "pit_status": "research_as_of_bounded; strict per-field replay separate",
+        },
+        "params": {
+            "weights": dict(WEIGHTS), "threshold_quantile": THRESHOLD_QUANTILE,
+            "min_families": MIN_FAMILIES, "windows": WINDOWS,
+            "window_days": WINDOW_DAYS, "cost_scenario": COST_SCENARIO,
+            "net_return": "100*net_return_decimal(365d economic NAV return, purchase_fee_pct, redemption_1y_pct); recurring fees already in NAV",
+            "stability": "4 consecutive 90d subwindows of the same economic daily-return chain vs same-style family median",
+            "hard_gates": ["history_3y", "scale_pit", "absolute_mdd", "manager",
+                           "risk", "holdings"],
+            "absolute_mdd_limits_pct": dict(ABSOLUTE_MDD_LIMIT_PCT),
+        },
         "styles": styles,
         "counts": {
             "investable_shares": len(rows),
@@ -521,18 +764,29 @@ def compute(conn, run_id: str | None = None) -> dict[str, Any]:
             "effective_families": sum(s.get("effective_families", 0) for s in styles.values()),
             "dynamic_passed_shares": len(all_candidates),
             "dynamic_passed_families": len({c["family_id"] for c in all_candidates}),
+            "history_3y_blocked": stage_counts["history_3y_blocked"],
+            "scale_pit_blocked": stage_counts["scale_pit_blocked"],
+            "absolute_mdd_blocked": stage_counts["absolute_mdd_blocked"],
             "manager_blocked": stage_counts["manager_blocked"],
             "risk_blocked": stage_counts["risk_blocked"],
             "holdings_violation": stage_counts["holdings_violation"],
             "holdings_pending": stage_counts["holdings_pending"],
-            "downstream_qualified": stage_counts["downstream_qualified"],
+            "holdings_no_data": stage_counts["holdings_no_data"],
+            "holdings_violation_overlap_risk_blocked": overlap,
+            "downstream_qualified_pre_fold": pre_fold_qualified,
             "research_candidates": stage_counts["research_candidate"],
             "family_folded": stage_counts["family_folded"],
             "risk_error": stage_counts["risk_error"],
+            "below_dynamic_line": sum(s.get("score_status_counts", {}).get("below_dynamic_line", 0)
+                                      for s in styles.values()),
+            "missing_fee": sum(s.get("score_status_counts", {}).get("missing_fee", 0)
+                               for s in styles.values()),
+            "missing_window": sum(s.get("score_status_counts", {}).get("missing_window", 0)
+                                  for s in styles.values()),
         },
         "candidates": all_candidates,
     }
-    _CACHE[run_id] = payload
+    _CACHE[key] = payload
     return payload
 
 

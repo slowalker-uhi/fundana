@@ -44,6 +44,7 @@ const state = {
   layerFilters: {},
   boardCatalog: {},
   dynamicStage: "all",
+  loadSeq: 0,
 };
 
 /* ── 工具 ───────────────────────────────────────────── */
@@ -591,9 +592,14 @@ var CONSTRAINT_VERDICTS = {
   unknown: "证据不足", known_violation: "已知超限", not_applicable: "不适用",
 };
 var STAGE_LABELS_CN = {
+  below_dynamic_line: "未过同风格动态线", missing_metric: "缺收益/风险证据",
+  missing_fee: "缺费用证据", missing_window: "缺有效收益窗口",
+  history_3y_blocked: "原3年历史门阻断", scale_pit_blocked: "规模时点证据阻断",
+  absolute_mdd_blocked: "绝对回撤上限阻断",
   manager_blocked: "经理门阻断", risk_blocked: "独立风险门阻断",
   holdings_violation: "已知持仓超限", holdings_pending: "持仓待核",
-  downstream_qualified: "全门通过（待家族折叠）", research_candidate: "动态研究候选（家族代表）",
+  holdings_no_data: "无持仓数据", downstream_qualified: "硬门通过（待家族折叠）",
+  research_candidate: "动态研究候选（家族代表）",
   family_folded: "同家族折叠", risk_error: "风险复核异常",
 };
 function screeningEvidenceHtml(dec, generation) {
@@ -662,6 +668,77 @@ async function showScreeningEvidence(fcode, runId, generation) {
     el.querySelector(".modal-card").innerHTML = '<div class="modal-head"><b>' + esc(fcode) +
       " · 证据加载失败</b></div><p class='err'>" + esc(err.message || String(err)) + "</p>";
   }
+}
+
+/* Stage 6.39：动态研究证据卡与正式冻结证据分开；直接展示研究快照的分项、
+   动态线、费用/收益链证据和实际硬门结论，不再借用正式筛选卡。 */
+function dynamicEvidenceHtml(r, d) {
+  const fees = r.fee_evidence || {};
+  const stage = r.stage || "unknown";
+  const tone = stage === "research_candidate" ? "good" : (stage === "holdings_violation" || stage === "risk_blocked" ? "bad" : "warn");
+  const win = r.window_evidence || {};
+  const windows = (r.window_returns_pct || []).map(function (x, i) {
+    return "Q" + (i + 1) + " " + fmtNum(x, 2) + "%";
+  }).join(" / ") || "—";
+  const constraints = (r.holdings_constraints || []).map(function (c) {
+    return esc((CONSTRAINT_LABELS[c.name] || c.name) + "：已知 " +
+      (c.known_lb == null ? "—" : fmtNum(c.known_lb, 2) + "%") + " / 上界 " +
+      (c.upper_bound == null ? "—" : fmtNum(c.upper_bound, 2) + "%") + " / 限 " +
+      (c.limit == null ? "—" : fmtNum(c.limit, 2) + "%"));
+  }).join("<br>") || "—";
+  const riskLine = r.risk_blocked ? ("独立风险门阻断：" + esc((r.risk_blocked_flags || []).join("、") || "—")) :
+    ("风险状态：" + esc(r.risk_status || "—"));
+  return '<div class="modal-head"><b>' + esc(r.name || r.fcode) + " · 动态研究证据</b>" +
+    '<span class="muted small">' + esc(r.fcode) + " · 第 " + esc(d.generation == null ? "—" : d.generation) +
+    " 版 · run " + esc(d.run_id || "—") + '</span></div>' +
+    '<div class="notice warn" style="margin:8px 0"><b>RESEARCH_ONLY</b>：动态研究快照，不改正式榜；过业绩线不等于全门合格。</div>' +
+    '<div class="kv"><div><span>动态结论</span><b><span class="badge ' + tone + '">' + esc(r.stage_label || stage) + '</span></b></div>' +
+    '<div><span>综合分 / 动态线</span><b>' + fmtNum(r.composite, 2) + ' / ' + fmtNum(r.threshold, 2) + '</b></div>' +
+    '<div><span>绝对 / 费后 / 同类超额</span><b>' + fmtNum(r.absolute_return_pct, 2) + '% / ' +
+      fmtNum(r.net_return_pct, 2) + '% / ' + (r.excess_pct == null ? "—" : (Number(r.excess_pct) >= 0 ? "+" : "") + fmtNum(r.excess_pct, 2) + " pp") + '</b></div>' +
+    '<div><span>同窗回撤 / 绝对上限</span><b>' + fmtNum(r.mdd_pct, 2) + '% / ≤' + fmtNum(r.absolute_mdd_limit_pct, 1) + '%</b></div>' +
+    '<div><span>四段窗口收益</span><b>' + esc(windows) + '</b></div>' +
+    '<div><span>收益链</span><b>' + esc(win.basis || "—") + ' · n=' + esc(String(win.n_obs == null ? "—" : win.n_obs)) + ' · 事件 ' + esc(String(win.events_applied == null ? "—" : win.events_applied)) + '</b></div></div>' +
+    '<h3 style="margin:12px 0 4px">费用与净收益</h3><p class="small">' +
+      '申购费(1万档) ' + fmtNum(fees.purchase_fee_pct, 2) + '% · 满1年赎回费 ' + fmtNum(fees.redemption_1y_pct, 2) + '% · 交易成本 ' +
+      fmtNum(fees.transaction_cost_pct, 2) + '%<br>持续费 ' + fmtNum(fees.recurring_fee_pct, 2) +
+      '%（' + esc(fees.recurring_fee_note || "已在净值中计提") + '）<br>公式：' + esc(fees.formula || "—") + '</p>' +
+    '<h3 style="margin:12px 0 4px">硬门与证据</h3><div class="small">' +
+      '原3年历史门：' + (r.history_3y_ok ? "通过" : "未通过/不足") + ' · 规模时点：' + (r.scale_pit_ok ? "通过" : "阻断") +
+      ' · 绝对回撤：' + (r.absolute_mdd_ok ? "通过" : "超限") + '<br>' +
+      '经理门：' + (r.manager_blocked ? "阻断 " + esc((r.manager_reasons || []).join("、")) : "通过/未阻断") + '<br>' +
+      esc(riskLine) + '<br>持仓结论：' + esc(r.holdings_label || r.holdings_state || "未评估") +
+      ' · 证据来源：' + esc(r.risk_evidence_source || "—") + '<br>' +
+      '缺证约束：' + esc((r.unknown_constraints || []).map(function (x) { return CONSTRAINT_LABELS[x] || x; }).join("、") || "—") + '<br>' +
+      '已超限约束：' + esc((r.violated_constraints || []).map(function (x) { return CONSTRAINT_LABELS[x] || x; }).join("、") || "—") +
+      '<div style="margin-top:4px">' + constraints + '</div></div>' +
+    '<p class="muted small" style="margin-top:10px">动态证据来自研究快照（' + esc(d.strategy || d.rule_version || "—") +
+      '，数据日 ' + esc(d.as_of || "—") + '）；正式冻结证据请点「正式证据」。' +
+      ' <a href="#/fund/' + esc(r.fcode) + (d.run_id ? '?run_id=' + encodeURIComponent(d.run_id) : '') + '" onclick="this.closest(\'.modal\').remove()">打开基金详情 →</a></p>';
+}
+async function showDynamicEvidence(fcode, runId) {
+  var old = document.querySelector(".modal[data-dynamic-evidence]");
+  if (old) old.remove();
+  var d = state.__dynamic;
+  if (!d || d.run_id !== runId) {
+    try {
+      var res = await api("/research/enhanced_dynamic?run_id=" + encodeURIComponent(runId));
+      d = res.data || {};
+      state.__dynamic = d;
+    } catch (err) {
+      d = null;
+    }
+  }
+  var row = d && (d.candidates || []).find(function (x) { return x.fcode === fcode; });
+  var el = document.createElement("div");
+  el.className = "modal"; el.dataset.dynamicEvidence = "1";
+  el.addEventListener("click", function () { el.remove(); });
+  el.innerHTML = '<div class="modal-card" style="max-width:860px;max-height:88vh;overflow:auto">' +
+    (row ? dynamicEvidenceHtml(row, d) :
+      '<div class="modal-head"><b>' + esc(fcode) + ' · 动态证据不可用</b></div><p class="muted">未找到该份额的动态研究快照。</p>') +
+    '</div>';
+  el.querySelector(".modal-card").addEventListener("click", function (e) { e.stopPropagation(); });
+  document.body.appendChild(el);
 }
 
 function labelOf(group, code, fallback) {
@@ -3092,6 +3169,7 @@ function renderRankLayer(body, d, layer) {
       (constraintTxt ? '<div class="small muted">' + constraintTxt + '</div>' : '') + nearTxt +
       '<div class="small muted">' + esc(r.buyable_label || '') + costTxt + '</div>';
     const evRun = runId ? '&run_id=' + encodeURIComponent(runId) : '';
+    const fundQuery = runId ? '?run_id=' + encodeURIComponent(runId) : '';
     const evidenceLink = '<button class="linkbtn small" onclick="event.stopPropagation();showScreeningEvidence(\'' +
       esc(r.fcode) + '\',\'' + esc(runId) + '\',' + esc(String(d.generation == null ? "" : d.generation)) +
       ')" title="打开筛选时冻结证据（门槛与持仓）">证据</button>' +
@@ -3101,7 +3179,7 @@ function renderRankLayer(body, d, layer) {
       ? '<div class="small muted">披露范围 ' + esc(r.scope) +
         (r.coverage_pct == null ? "" : " · 有效覆盖 " + fmtNum(r.coverage_pct, 1) + "%") +
         (r.report_period ? " · " + esc(r.report_period) : "") + '</div>' : '';
-    return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + evRun + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+    return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + fundQuery + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
       '<div class="mono small muted">' + esc(r.fcode) + '</div></td>' +
       '<td class="lt-style"><span class="badge">' + esc(r.style_label || "") + '</span></td>' +
       '<td class="lt-ret num ' + trendCls(retOf(r)) + '" data-label="' + (useAnnual ? "1年年化" : "近1年") + '">' + signPctPoint(retOf(r)) + '</td>' +
@@ -3238,10 +3316,11 @@ async function renderDynamicResearch(body, layers) {
         fmtNum(r.threshold, 2) + ' · 同类中位费后 ' +
         (st.median_net_return_pct == null ? "—" : fmtNum(st.median_net_return_pct, 2) + "%") + '</div>';
       const evRun = '&run_id=' + encodeURIComponent(runId);
+      const fundQuery = runId ? '?run_id=' + encodeURIComponent(runId) : '';
       const on = (state.compareCodes || []).indexOf(r.fcode) >= 0;
       const cmp = '<button class="' + (on ? "primary small" : "ghost small") + '" onclick="event.stopPropagation();toggleCompare(\'' +
         esc(r.fcode) + '\')">' + (on ? "已选对比" : "对比") + '</button>';
-      return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + evRun + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
+      return '<tr><td class="lt-fund"><a href="#/fund/' + esc(r.fcode) + fundQuery + '"><b>' + esc(r.name || r.fcode) + '</b></a>' +
         '<div class="mono small muted">' + esc(r.fcode) + '</div></td>' +
         '<td class="lt-style"><span class="badge">' + esc(r.style_label || r.style_code || "") + '</span></td>' +
         '<td class="lt-ret num" data-label="绝对/费后">' + (r.absolute_return_pct == null ? "—" : fmtNum(r.absolute_return_pct, 2) + "%") +
@@ -3250,8 +3329,10 @@ async function renderDynamicResearch(body, layers) {
         '<div class="small muted">回撤 ' + (r.mdd_pct == null ? "—" : fmtNum(r.mdd_pct, 2) + "%") + '</div></td>' +
         '<td class="lt-status small"><span class="badge ' + tone + '">' + esc(r.stage_label || stage) + '</span>' +
         line + extra + mgr + risk + constraints + violated + '</td>' +
-        '<td class="lt-actions nowrap"><button class="linkbtn small" onclick="event.stopPropagation();showScreeningEvidence(\'' +
-        esc(r.fcode) + '\',\'' + esc(runId) + '\',' + esc(String(d.generation == null ? "" : d.generation)) + ')">证据</button>' +
+        '<td class="lt-actions nowrap"><button class="linkbtn small" onclick="event.stopPropagation();showDynamicEvidence(\'' +
+        esc(r.fcode) + '\',\'' + esc(runId) + '\')" title="打开动态研究快照证据">研究证据</button>' +
+        ' <button class="linkbtn small" onclick="event.stopPropagation();showScreeningEvidence(\'' +
+        esc(r.fcode) + '\',\'' + esc(runId) + '\',' + esc(String(d.generation == null ? "" : d.generation)) + ')" title="打开正式冻结筛选证据">正式证据</button>' +
         ' <a class="linkbtn small" href="#/fund/' + esc(r.fcode) + '?tab=overview&focus=holdings' + evRun + '" onclick="event.stopPropagation()">详情</a> ' +
         cmp + ' ' + starBtn(r.fcode) + '</td></tr>';
     }).join("") || '<tr><td colspan="6" class="muted">当前筛选条件下没有动态过线份额</td></tr>';
@@ -3259,11 +3340,14 @@ async function renderDynamicResearch(body, layers) {
     const noticeHtml = narrowDyn
       ? '<div class="notice warn" style="margin-bottom:6px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 + 动态中位线；不改正式榜，过线不等于正式入选。</div>'
       : '<div class="notice warn" style="margin-bottom:8px"><b>增强债动态研究视图（RESEARCH_ONLY）</b>：同风格单一综合分 = 50% 费后同类收益分位 + 30% 低回撤分位 + 20% 四季度胜率分位；动态线为同风格有效家族代表综合分中位数。' +
-        '费后净收益扣除 1 年持有成本（持续费+1 万档申购费+满 1 年赎回费），缺费不填 0。' +
-        '正式榜、持仓证据与独立风险门不变；过线不等于正式入选。</div>';
+        '费后净收益使用真实 1 万元/365 日申购赎回现金流口径；持续费已在净值中计提、不重复扣。' +
+        '原 3 年历史、绝对回撤上限、经理、独立风险与持仓证据为独立硬门；过线不等于正式入选。</div>';
     const countsHtml = '<div class="small muted" style="margin-bottom:8px">本次动态过线 <b>' + fmtInt(c.dynamic_passed_shares) + '</b> 份额 / ' + fmtInt(c.dynamic_passed_families) +
-      ' 家族（研究，不是正式增量）；经理阻断 ' + fmtInt(c.manager_blocked) + '，独立风险阻断 ' + fmtInt(c.risk_blocked) +
-      '，已知持仓超限 ' + fmtInt(c.holdings_violation) + '，持仓待核 ' + fmtInt(c.holdings_pending) +
+      ' 家族（仅业绩线，研究，不是正式增量）；原3年历史阻断 ' + fmtInt(c.history_3y_blocked) +
+      '，绝对回撤上限阻断 ' + fmtInt(c.absolute_mdd_blocked) + '，经理阻断 ' + fmtInt(c.manager_blocked) +
+      '，独立风险阻断 ' + fmtInt(c.risk_blocked) + '，已知持仓超限 ' + fmtInt(c.holdings_violation) +
+      '，持仓待核 ' + fmtInt(c.holdings_pending) + '，无持仓数据 ' + fmtInt(c.holdings_no_data) +
+      '，硬门通过（折叠前） ' + fmtInt(c.downstream_qualified_pre_fold) +
       '，动态研究候选 ' + fmtInt(c.research_candidates) + '（另家族折叠 ' + fmtInt(c.family_folded) + '）</div>';
     const styleDetails = '<details class="inline-help"' + (narrowDyn ? "" : " open") + '><summary>同风格动态线与有效家族（' +
       esc(String(Object.keys(styles).length)) + ' 个风格）</summary>' +
@@ -3301,6 +3385,7 @@ async function renderDynamicResearch(body, layers) {
 async function loadRankings() {
   const body = document.getElementById("rank-body");
   if (!body) return;
+  const seq = (state.loadSeq = (state.loadSeq || 0) + 1);
   if (state.board === "bond_enhanced_watch") {
     state.__rankMeta = {};
     renderBoardViewNote();
@@ -3310,6 +3395,7 @@ async function loadRankings() {
     /* 同一榜单在筛选/排序/翻页/切换分层时复用已加载的分层数据，避免每次交互都重新等 API。 */
     const layers = (state.__layers && state.__layers.board === state.board)
       ? state.__layers : await loadRankLayerBar();
+    if (seq !== state.loadSeq) return;
     if (layers) renderRankLayerBar(layers);
     if (layers && state.rankLayer && state.rankLayer !== "formal") {
       /* 候选分层视图：折叠变化中心，避免把分层表推到首屏下方 */
@@ -3323,6 +3409,7 @@ async function loadRankings() {
           limited: 0, qualified: lc.qualified || 0, no_conclusion: 0 } };
       if (state.rankLayer === "dynamic") {
         await renderDynamicResearch(body, layers);
+        if (seq !== state.loadSeq) return;
         renderBoardViewNote();
         return;
       }
@@ -3346,6 +3433,7 @@ async function loadRankings() {
   if (state.dedupe) params.set("dedupe", "family");
   try {
     const res = await api("/rankings?" + params.toString());
+    if (seq !== state.loadSeq) return;
     const meta = res.meta || {};
     state.__rankMeta = meta;
     const el = document.getElementById("rank-meta");
