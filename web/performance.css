@@ -71,7 +71,7 @@
   .perf-top h1{font-size:24px}
   .perf-version{align-items:flex-start;margin-top:8px;white-space:normal}
   .perf-stats{grid-template-columns:repeat(2,1fr)}
-  .perf-cats{grid-template-columns:repeat(2,1fr)}
+  .perf-cats{display:none}
   .perf-toolbar{gap:8px;padding:9px}
   .perf-search{flex:1 1 100%}
   .perf-search input{width:100%;box-sizing:border-box}
