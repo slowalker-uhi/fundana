@@ -6,6 +6,14 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.11] - 2026-12-22
+
+Stage 6.40 补丁：Windows `backup.restore` 安全处理 reports 中带冒号的 manual 日报文件名。
+
+### Fixed
+- `backup._safe_tar_members`：在 Windows（`os.name == "nt"`）解包 reports 时把成员名中的 `:` 换成 `_`，只改成员名、不改内容；返回 `reports_renamed` 映射留痕。Linux 生产解包保持原名不变。
+- 新增 `tests/test_stage640.py::BackupWindowsRestoreTest`，覆盖带冒号 manual 日报 tar 的安全改名与解包。
+
 ## [1.8.10] - 2026-12-22
 
 Stage 6.40 补丁：表现规则 forward cohort 支持控制组；建立 Gen120 固定前瞻 cohort。

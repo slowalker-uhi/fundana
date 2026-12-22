@@ -1,12 +1,14 @@
 """Stage 6.40：单一历史表现名单规则测试。"""
 from __future__ import annotations
 
+import io
 import sqlite3
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
 
-from fundana import db, forward
+from fundana import backup, db, forward
 from fundana.screen import performance as P
 
 
@@ -249,6 +251,33 @@ class PerformanceForwardCohortTest(unittest.TestCase):
         self.assertNotIn(("X2", "control_style"), roles)
         self.assertNotIn(("X1", "control_risk"), roles)
         self.assertNotIn(("X2", "control_risk"), roles)
+
+
+class BackupWindowsRestoreTest(unittest.TestCase):
+    """Windows 恢复 reports 时，带冒号的 manual 日报文件名必须被安全改名。"""
+
+    def test_colon_names_are_sanitized_only_when_requested(self):
+        buf = io.BytesIO()
+        name = "reports/daily/runs/manual-2026-12-20T18:06:46+08:00.json"
+        with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+            data = b'{"ok": true}'
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+        buf.seek(0)
+        with tarfile.open(fileobj=buf, mode="r:gz") as tf:
+            same, renamed = backup._safe_tar_members(tf, sanitize_windows=False)
+            self.assertEqual(renamed, [])
+            self.assertEqual(same[0].name, name)
+        buf.seek(0)
+        with tarfile.open(fileobj=buf, mode="r:gz") as tf:
+            members, renamed = backup._safe_tar_members(tf, sanitize_windows=True)
+            self.assertEqual(len(renamed), 1)
+            self.assertNotIn(":", members[0].name)
+            self.assertIn("manual-2026-12-20T18_06_46+08_00.json", members[0].name)
+            with tempfile.TemporaryDirectory() as d:
+                tf.extractall(d, members=members)
+                self.assertTrue((Path(d) / members[0].name).is_file())
 
 
 if __name__ == "__main__":

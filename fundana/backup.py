@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -671,6 +672,26 @@ def verify(path) -> dict[str, Any]:
 
 
 # ── 恢复 ────────────────────────────────────────────────────────────────
+def _safe_tar_members(tf, *, sanitize_windows: bool = False):
+    """返回可解包的成员；Windows 下把文件名中的非法字符（主要是 ':') 换成 '_'。
+
+    生产 reports 里有 manual-2026-12-20T18:06:46+08:00.json 这类带冒号的运行报告，
+    Linux 备份后在 Windows 恢复会因文件名非法直接失败。这里只改成员名、不改内容；
+    返回 (members, renamed) 供恢复结果留痕。
+    """
+    members = []
+    renamed = []
+    for m in tf.getmembers():
+        if sanitize_windows and ":" in m.name:
+            new = copy.copy(m)
+            new.name = "/".join(part.replace(":", "_") for part in m.name.split("/"))
+            if new.name != m.name:
+                renamed.append({"from": m.name, "to": new.name})
+            m = new
+        members.append(m)
+    return members, renamed
+
+
 def restore(path, target_dir, *, overwrite: bool = False) -> dict[str, Any]:
     """把备份解到隔离目录并复验；返回耗时与恢复点数据日期。
 
@@ -695,13 +716,16 @@ def restore(path, target_dir, *, overwrite: bool = False) -> dict[str, Any]:
 
     reports_dir = target_dir / "reports"
     reports_problems: list[str] = []
+    reports_renamed: list[dict[str, str]] = []
     if (path / REPORTS_TAR).is_file():
         try:
             with tarfile.open(path / REPORTS_TAR, "r:gz") as tf:
+                members, reports_renamed = _safe_tar_members(
+                    tf, sanitize_windows=(os.name == "nt"))
                 try:
-                    tf.extractall(target_dir, filter="data")
+                    tf.extractall(target_dir, members=members, filter="data")
                 except TypeError:                        # Python < 3.12 无 filter 参数
-                    tf.extractall(target_dir)
+                    tf.extractall(target_dir, members=members)
         except (tarfile.TarError, OSError) as exc:
             # 归档里有绝对符号链接/坏成员时 tarfile 会抛，之前直接冒泡成 traceback，
             # 恢复停在"库已复制、产物没解"，看起来像成功了一半。
@@ -777,6 +801,7 @@ def restore(path, target_dir, *, overwrite: bool = False) -> dict[str, Any]:
                                "reports_generation": rgen,
                                "reports_consistent": _same_gen(rgen, gen) if rgen is not None else None},
             "report_files": files, "raw_files": raw_files, "raw_bytes": raw_bytes,
+            "reports_renamed": reports_renamed,
             "startable": not problems}
 
 
