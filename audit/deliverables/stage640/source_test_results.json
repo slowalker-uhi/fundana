@@ -176,14 +176,57 @@
       "fund_share_class": {
         "n": 9268,
         "has_timestamp": false
+      },
+      "src_jbgk_profile": {
+        "n": 11571,
+        "mn": "2026-10-31T12:25:04+08:00",
+        "mx": "2026-12-14T03:26:10+08:00",
+        "nulls": 0,
+        "before_1218": 11571,
+        "before_1221": 11571
       }
     },
     "decision_times": {
+      "gen112": "2026-12-17T23:00:07+08:00",
       "gen116": "2026-12-21T07:38:58+08:00",
       "gen118": "2026-12-22T07:38:58+08:00",
       "gen120": "2026-12-22T20:00:56+08:00"
     },
-    "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen116/118/120 ???????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family/identity ??? current_only?"
+    "fee_pit_readings": {
+      "gen112": {
+        "as_of": "2026-12-17T23:00:07+08:00",
+        "observed_codes": 10423,
+        "profile_covered_match": 8843,
+        "profile_value_diff": 0,
+        "observed_no_profile": 1580,
+        "diff_samples": []
+      },
+      "gen116": {
+        "as_of": "2026-12-21T07:38:58+08:00",
+        "observed_codes": 10423,
+        "profile_covered_match": 8843,
+        "profile_value_diff": 0,
+        "observed_no_profile": 1580,
+        "diff_samples": []
+      },
+      "gen118": {
+        "as_of": "2026-12-22T07:38:58+08:00",
+        "observed_codes": 10423,
+        "profile_covered_match": 8843,
+        "profile_value_diff": 0,
+        "observed_no_profile": 1580,
+        "diff_samples": []
+      },
+      "gen120": {
+        "as_of": "2026-12-22T20:00:56+08:00",
+        "observed_codes": 10423,
+        "profile_covered_match": 8843,
+        "profile_value_diff": 0,
+        "observed_no_profile": 1580,
+        "diff_samples": []
+      }
+    },
+    "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen112/116/118/120 ???src_jbgk_profile ?? observed_at <= 2026-12-14 ???????????????????????? fee_pit_readings??????? fund_profile ????????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family/identity ??? current_only?"
   },
   "holdings_period_consistency": {
     "stage": "6.40",

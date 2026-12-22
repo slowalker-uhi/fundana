@@ -1347,7 +1347,37 @@
       "pit_provenance": {
         "status": "evidence_delivered",
         "result": "audit/2026-12-api-audit/stage640/pit_provenance_result.json",
-        "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen116/118/120 决策；无历史版本表，只能证明当前快照观察时间早于决策；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后；fund_share_class 无时间戳，family/identity 仍 current_only。"
+        "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 另有 11,571 行 observed_at <= 2026-12-14 的原始概况快照（10,423 只，逐只取决策前最新观察），其中 8,843 只与 fund_profile 重合且三项费率逐项一致（0 差异），可作为费率字段决策前观察证据；余 425 只 fund_profile 无 jbgk 观察；无逐日历史版本表，不能证明期间未变更；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后；fund_share_class 无时间戳，family/identity 仍 current_only。",
+        "fee_pit_readings": {
+          "gen112": {
+            "as_of": "2026-12-17T23:00:07+08:00",
+            "observed_codes": 10423,
+            "profile_covered_match": 8843,
+            "profile_value_diff": 0,
+            "observed_no_profile": 1580
+          },
+          "gen116": {
+            "as_of": "2026-12-21T07:38:58+08:00",
+            "observed_codes": 10423,
+            "profile_covered_match": 8843,
+            "profile_value_diff": 0,
+            "observed_no_profile": 1580
+          },
+          "gen118": {
+            "as_of": "2026-12-22T07:38:58+08:00",
+            "observed_codes": 10423,
+            "profile_covered_match": 8843,
+            "profile_value_diff": 0,
+            "observed_no_profile": 1580
+          },
+          "gen120": {
+            "as_of": "2026-12-22T20:00:56+08:00",
+            "observed_codes": 10423,
+            "profile_covered_match": 8843,
+            "profile_value_diff": 0,
+            "observed_no_profile": 1580
+          }
+        }
       },
       "pit_field_shadow": {
         "status": "evidence_delivered",
@@ -1434,14 +1464,57 @@
         "fund_share_class": {
           "n": 9268,
           "has_timestamp": false
+        },
+        "src_jbgk_profile": {
+          "n": 11571,
+          "mn": "2026-10-31T12:25:04+08:00",
+          "mx": "2026-12-14T03:26:10+08:00",
+          "nulls": 0,
+          "before_1218": 11571,
+          "before_1221": 11571
         }
       },
       "decision_times": {
+        "gen112": "2026-12-17T23:00:07+08:00",
         "gen116": "2026-12-21T07:38:58+08:00",
         "gen118": "2026-12-22T07:38:58+08:00",
         "gen120": "2026-12-22T20:00:56+08:00"
       },
-      "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen116/118/120 ???????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family/identity ??? current_only?"
+      "fee_pit_readings": {
+        "gen112": {
+          "as_of": "2026-12-17T23:00:07+08:00",
+          "observed_codes": 10423,
+          "profile_covered_match": 8843,
+          "profile_value_diff": 0,
+          "observed_no_profile": 1580,
+          "diff_samples": []
+        },
+        "gen116": {
+          "as_of": "2026-12-21T07:38:58+08:00",
+          "observed_codes": 10423,
+          "profile_covered_match": 8843,
+          "profile_value_diff": 0,
+          "observed_no_profile": 1580,
+          "diff_samples": []
+        },
+        "gen118": {
+          "as_of": "2026-12-22T07:38:58+08:00",
+          "observed_codes": 10423,
+          "profile_covered_match": 8843,
+          "profile_value_diff": 0,
+          "observed_no_profile": 1580,
+          "diff_samples": []
+        },
+        "gen120": {
+          "as_of": "2026-12-22T20:00:56+08:00",
+          "observed_codes": 10423,
+          "profile_covered_match": 8843,
+          "profile_value_diff": 0,
+          "observed_no_profile": 1580,
+          "diff_samples": []
+        }
+      },
+      "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen112/116/118/120 ???src_jbgk_profile ?? observed_at <= 2026-12-14 ???????????????????????? fee_pit_readings??????? fund_profile ????????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family/identity ??? current_only?"
     },
     "holdings_period_consistency": {
       "stage": "6.40",
