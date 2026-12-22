@@ -1,25 +1,25 @@
 {
   "stage": "6.40",
-  "version": "1.8.9",
+  "version": "1.8.11",
   "local_full": {
     "command": "python -m unittest discover -s tests -t .",
-    "tests": 2286,
+    "tests": 2288,
     "skipped": 13,
-    "seconds": 301.47,
+    "seconds": 324.63,
     "ok": true,
-    "source": "local full test output 2026-12-22 21:09 +08:00"
+    "source": "local full test output 2026-12-22 21:32 +08:00"
   },
   "image_full": {
-    "image": "fundana:1.8.9",
-    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.9 -B -X utf8 -m unittest discover -s tests -t .",
-    "tests": 2259,
+    "image": "fundana:1.8.11",
+    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.11 -B -X utf8 -m unittest discover -s tests -t .",
+    "tests": 2261,
     "skipped": 13,
-    "seconds": 293.318,
+    "seconds": 320.565,
     "ok": true
   },
   "stage640_tests": {
     "file": "tests/test_stage640.py",
-    "tests": 8,
+    "tests": 10,
     "ok": true
   },
   "ui_acceptance": {
@@ -33,13 +33,13 @@
     "ok": true
   },
   "ci": {
-    "run_id": 51062845071,
-    "head_sha": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
+    "run_id": 51068441091,
+    "head_sha": "2b5c5efec3d7b3218cb615be2001f64e005f608d",
     "conclusion": "success",
     "artifact": "browser-artifacts",
-    "artifact_bytes": 655572,
-    "artifact_digest": "sha256:bf0cff02683a74f227855608640e3618b84de00100dc9eff0031e54f006ce1b1",
-    "note": "中间提交 23fe1c7 因版本号未同步 CI failure、6ef2005 cancelled；失败记录保留"
+    "artifact_bytes": 655951,
+    "artifact_digest": "sha256:1efe2a3a3eed96098a258ded178a2aa16ea1c653b23a0c1f3b1c0e602aa2bf22",
+    "note": "中间提交 23fe1c7 CI failure、6ef2005 cancelled；失败记录保留；1.8.10/1.8.11 各自 CI success"
   },
   "recovery_point": {
     "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
@@ -56,6 +56,23 @@
     "eligible_representatives": 2157,
     "selected": 711,
     "categories": 8
+  },
+  "forward_cohort": {
+    "cohort_id": "20261222T200052-screen-3eedde",
+    "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+    "business_date": "2026-12-21",
+    "is_revision": 1,
+    "revision_of": "20261221T231329-screen-f4d4aa",
+    "created_at": "2026-12-22T21:21:07+08:00",
+    "members": {
+      "formal": 711,
+      "control_style": 1446,
+      "control_risk": 2133,
+      "total": 4290
+    },
+    "source": "live",
+    "observations": {},
+    "note": "1.8.10 补齐表现规则控制组；同日修订 cohort 保留并可由 daily 继续评估，不计入独立成熟样本。"
   },
   "frozen_replay": {
     "gen118_matches_gen120_production": true,
@@ -90,5 +107,34 @@
     },
     "announced_present": 8,
     "gen118_120_mismatch": 0
+  },
+  "pending_families": {
+    "families": 12,
+    "unknown": 12
+  },
+  "stress_replay": {
+    "funds": 31,
+    "summary": {
+      "windows_compared": 89,
+      "changed_verdict": 2,
+      "new_missing_growth": 0,
+      "max_abs_diff_bp": 2.039999999999999
+    }
+  },
+  "windows_restore": {
+    "ok": true,
+    "problems": [],
+    "reports_renamed": [
+      {
+        "from": "reports/daily/runs/manual-2026-12-20T18:06:46+08:00.json",
+        "to": "reports/daily/runs/manual-2026-12-20T18_06_46+08_00.json"
+      }
+    ],
+    "report_files": 2,
+    "restored_files": [
+      "reports/daily/runs/manual-2026-12-20T18_06_46+08_00.json",
+      "reports/latest.json",
+      "var/db/fundana.db"
+    ]
   }
 }

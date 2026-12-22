@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "problems": [],
+  "reports_renamed": [
+    {
+      "from": "reports/daily/runs/manual-2026-12-20T18:06:46+08:00.json",
+      "to": "reports/daily/runs/manual-2026-12-20T18_06_46+08_00.json"
+    }
+  ],
+  "report_files": 2,
+  "restored_files": [
+    "reports/daily/runs/manual-2026-12-20T18_06_46+08_00.json",
+    "reports/latest.json",
+    "var/db/fundana.db"
+  ]
+}

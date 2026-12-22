@@ -14,6 +14,11 @@ Stage 6.40 补丁：Windows `backup.restore` 安全处理 reports 中带冒号�
 - `backup._safe_tar_members`：在 Windows（`os.name == "nt"`）解包 reports 时把成员名中的 `:` 换成 `_`，只改成员名、不改内容；返回 `reports_renamed` 映射留痕。Linux 生产解包保持原名不变。
 - 新增 `tests/test_stage640.py::BackupWindowsRestoreTest`，覆盖带冒号 manual 日报 tar 的安全改名与解包。
 
+### Verification
+- `tests/test_stage640.py` 10 项；本地全量 **2,288 tests OK（skipped=13，324.629s）**；镜像 `fundana:1.8.11`（image `sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501`，GIT_SHA `2b5c5ef`）全量 **2,261 tests OK（skipped=13，320.565s）**。
+- Windows restore 端到端：合成备份 `restore ok=true`、`reports_renamed` 1 条，`manual-2026-12-20T18:06:46+08:00.json` 恢复为 `manual-2026-12-20T18_06_46+08_00.json`（`windows_restore_check.json`）。
+- 生产 healthz `1.8.11` / 100 表；CI `51068441091` success；tag `v1.8.11` peeled `2b5c5ef`，Release pre-release。
+
 ## [1.8.10] - 2026-12-22
 
 Stage 6.40 补丁：表现规则 forward cohort 支持控制组；建立 Gen120 固定前瞻 cohort。
@@ -23,8 +28,8 @@ Stage 6.40 补丁：表现规则 forward cohort 支持控制组；建立 Gen120 
 - 新增 `tests/test_stage640.py::PerformanceForwardCohortTest`：正式名单 2、控制组 2、预排除 2 的隔离用例。
 
 ### Verification
-- `tests/test_stage640.py` 9 项；本地/镜像全量见 `source_test_results.json`。
-- 生产 Gen120 固定 cohort：`20261222T200052-screen-3eedde`，正式 711、控制组 1,446、control_risk 邻居另计；同日修订 `is_revision=1`，指向首个 2026-12-21 cohort。
+- `tests/test_stage640.py` 9 项；镜像 `fundana:1.8.10`（image `sha256:bd46adcc2bd587503fb648139ff6df86ea64af44f924228b00d7b335a1a7b81f`，GIT_SHA `ee164dd`）全量 **2,260 tests OK（skipped=13，293.230s）**。
+- 生产 Gen120 固定 cohort：`20261222T200052-screen-3eedde`，正式 711、control_style 1,446、control_risk 2,133（合计 4,290）；同日修订 `is_revision=1`，指向 Gen117 `20261221T231329-screen-f4d4aa`；CI `51066664179` success。
 
 ## [1.8.9] - 2026-12-22
 

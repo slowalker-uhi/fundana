@@ -1,0 +1,574 @@
+{
+  "stage": "6.40",
+  "scope": "field-level PIT shadow for Gen116/118/120",
+  "runs": [
+    {
+      "generation": 116,
+      "run_id": "20261221T073840-screen-16f92e",
+      "nav_as_of": "2026-12-18",
+      "inputs": 8748,
+      "fields": {
+        "style_code": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "buyable_state": {
+          "match": 8719,
+          "mismatch": 22,
+          "asof_missing": 0,
+          "input_missing": 7,
+          "samples": [
+            [
+              "011944",
+              "confirmed_no",
+              "confirmed_yes"
+            ],
+            [
+              "016614",
+              "confirmed_no",
+              "confirmed_yes"
+            ],
+            [
+              "027944",
+              "confirmed_yes",
+              "confirmed_no"
+            ],
+            [
+              "027945",
+              "confirmed_yes",
+              "confirmed_no"
+            ],
+            [
+              "030029",
+              "confirmed_yes",
+              "unknown"
+            ]
+          ]
+        },
+        "purchase_status": {
+          "match": 8707,
+          "mismatch": 41,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": [
+            [
+              "011944",
+              "暂停申购",
+              "开放申购"
+            ],
+            [
+              "016614",
+              "暂停申购",
+              "开放申购"
+            ],
+            [
+              "019668",
+              "限大额",
+              "开放申购"
+            ],
+            [
+              "019669",
+              "限大额",
+              "开放申购"
+            ],
+            [
+              "020372",
+              "开放申购",
+              "限大额"
+            ]
+          ]
+        },
+        "asset_scale_billion": {
+          "match": 8469,
+          "mismatch": 0,
+          "asof_missing": 279,
+          "input_missing": 0,
+          "samples": [
+            [
+              "000108",
+              48.91,
+              null
+            ],
+            [
+              "000140",
+              131.92,
+              null
+            ],
+            [
+              "000160",
+              20.76,
+              null
+            ],
+            [
+              "000470",
+              62.26,
+              null
+            ],
+            [
+              "000582",
+              210.72,
+              null
+            ]
+          ]
+        },
+        "share_scale_billion": {
+          "match": 8709,
+          "mismatch": 0,
+          "asof_missing": 39,
+          "input_missing": 0,
+          "samples": [
+            [
+              "000108",
+              14.71,
+              null
+            ],
+            [
+              "000140",
+              8.69,
+              null
+            ],
+            [
+              "000160",
+              10.26,
+              null
+            ],
+            [
+              "000470",
+              31.13,
+              null
+            ],
+            [
+              "000582",
+              78.65,
+              null
+            ]
+          ]
+        },
+        "manager_tenure_min_days": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "recurring_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "max_sub_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "max_red_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "family_id": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "identity_status": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "estab_date": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        }
+      },
+      "metric_flags": {
+        "asof_rows": 0,
+        "inputs_with_flags": 584
+      },
+      "provenance": {
+        "asof_history": [
+          "style_code(fund_style_history)",
+          "buyable_state/purchase_status(fund_buyable_daily)",
+          "asset_scale/share_scale(fund_scale_history+45d lag)",
+          "manager_tenure_min_days(fund_manager_tenure)"
+        ],
+        "current_only": [
+          "recurring_fee_pct",
+          "max_sub_fee_pct",
+          "max_red_fee_pct(fund_profile)",
+          "family_id(fund_share_class)",
+          "identity_status/estab_date(fund)"
+        ],
+        "not_compared": [
+          "nav_points/freshness_days/gap_max_days(fund_coverage current)",
+          "risk_json/holdings evidence (frozen screen_decision)",
+          "metric values (strict_pit_shadow)"
+        ]
+      }
+    },
+    {
+      "generation": 118,
+      "run_id": "20261222T073841-screen-3be3d1",
+      "nav_as_of": "2026-12-21",
+      "inputs": 8748,
+      "fields": {
+        "style_code": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "buyable_state": {
+          "match": 8741,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 7,
+          "samples": []
+        },
+        "purchase_status": {
+          "match": 8746,
+          "mismatch": 2,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": [
+            [
+              "027928",
+              "暂停申购",
+              "认购期"
+            ],
+            [
+              "027929",
+              "暂停申购",
+              "认购期"
+            ]
+          ]
+        },
+        "asset_scale_billion": {
+          "match": 8467,
+          "mismatch": 0,
+          "asof_missing": 281,
+          "input_missing": 0,
+          "samples": [
+            [
+              "000108",
+              48.91,
+              null
+            ],
+            [
+              "000140",
+              131.92,
+              null
+            ],
+            [
+              "000160",
+              20.76,
+              null
+            ],
+            [
+              "000470",
+              62.26,
+              null
+            ],
+            [
+              "000582",
+              210.72,
+              null
+            ]
+          ]
+        },
+        "share_scale_billion": {
+          "match": 8709,
+          "mismatch": 0,
+          "asof_missing": 39,
+          "input_missing": 0,
+          "samples": [
+            [
+              "000108",
+              14.71,
+              null
+            ],
+            [
+              "000140",
+              8.69,
+              null
+            ],
+            [
+              "000160",
+              10.26,
+              null
+            ],
+            [
+              "000470",
+              31.13,
+              null
+            ],
+            [
+              "000582",
+              78.65,
+              null
+            ]
+          ]
+        },
+        "manager_tenure_min_days": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "recurring_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "max_sub_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "max_red_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "family_id": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "identity_status": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "estab_date": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        }
+      },
+      "metric_flags": {
+        "asof_rows": 0,
+        "inputs_with_flags": 589
+      },
+      "provenance": {
+        "asof_history": [
+          "style_code(fund_style_history)",
+          "buyable_state/purchase_status(fund_buyable_daily)",
+          "asset_scale/share_scale(fund_scale_history+45d lag)",
+          "manager_tenure_min_days(fund_manager_tenure)"
+        ],
+        "current_only": [
+          "recurring_fee_pct",
+          "max_sub_fee_pct",
+          "max_red_fee_pct(fund_profile)",
+          "family_id(fund_share_class)",
+          "identity_status/estab_date(fund)"
+        ],
+        "not_compared": [
+          "nav_points/freshness_days/gap_max_days(fund_coverage current)",
+          "risk_json/holdings evidence (frozen screen_decision)",
+          "metric values (strict_pit_shadow)"
+        ]
+      }
+    },
+    {
+      "generation": 120,
+      "run_id": "20261222T200052-screen-3eedde",
+      "nav_as_of": "2026-12-21",
+      "inputs": 8748,
+      "fields": {
+        "style_code": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "buyable_state": {
+          "match": 8741,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 7,
+          "samples": []
+        },
+        "purchase_status": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "asset_scale_billion": {
+          "match": 8467,
+          "mismatch": 0,
+          "asof_missing": 281,
+          "input_missing": 0,
+          "samples": [
+            [
+              "000108",
+              48.91,
+              null
+            ],
+            [
+              "000140",
+              131.92,
+              null
+            ],
+            [
+              "000160",
+              20.76,
+              null
+            ],
+            [
+              "000470",
+              62.26,
+              null
+            ],
+            [
+              "000582",
+              210.72,
+              null
+            ]
+          ]
+        },
+        "share_scale_billion": {
+          "match": 8709,
+          "mismatch": 0,
+          "asof_missing": 39,
+          "input_missing": 0,
+          "samples": [
+            [
+              "000108",
+              14.71,
+              null
+            ],
+            [
+              "000140",
+              8.69,
+              null
+            ],
+            [
+              "000160",
+              10.26,
+              null
+            ],
+            [
+              "000470",
+              31.13,
+              null
+            ],
+            [
+              "000582",
+              78.65,
+              null
+            ]
+          ]
+        },
+        "manager_tenure_min_days": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "recurring_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "max_sub_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "max_red_fee_pct": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "family_id": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "identity_status": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        },
+        "estab_date": {
+          "match": 8748,
+          "mismatch": 0,
+          "asof_missing": 0,
+          "input_missing": 0,
+          "samples": []
+        }
+      },
+      "metric_flags": {
+        "asof_rows": 0,
+        "inputs_with_flags": 589
+      },
+      "provenance": {
+        "asof_history": [
+          "style_code(fund_style_history)",
+          "buyable_state/purchase_status(fund_buyable_daily)",
+          "asset_scale/share_scale(fund_scale_history+45d lag)",
+          "manager_tenure_min_days(fund_manager_tenure)"
+        ],
+        "current_only": [
+          "recurring_fee_pct",
+          "max_sub_fee_pct",
+          "max_red_fee_pct(fund_profile)",
+          "family_id(fund_share_class)",
+          "identity_status/estab_date(fund)"
+        ],
+        "not_compared": [
+          "nav_points/freshness_days/gap_max_days(fund_coverage current)",
+          "risk_json/holdings evidence (frozen screen_decision)",
+          "metric values (strict_pit_shadow)"
+        ]
+      }
+    }
+  ],
+  "note": "?????????????????????/??/???? current_only?????????????????? strict_pit_shadow?"
+}

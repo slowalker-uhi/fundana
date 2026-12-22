@@ -1,0 +1,1968 @@
+{
+  "stage": "6.40",
+  "run_id": "20261222T073841-screen-3be3d1",
+  "board": "bond_enhanced",
+  "families": 12,
+  "family_codes": [
+    "519188",
+    "003192",
+    "005138",
+    "000186",
+    "020002",
+    "015500",
+    "014712",
+    "519162",
+    "006896",
+    "006207",
+    "002632",
+    "206015"
+  ],
+  "unknown_families": [
+    "519188",
+    "003192",
+    "005138",
+    "000186",
+    "020002",
+    "015500",
+    "014712",
+    "519162",
+    "006896",
+    "006207",
+    "002632",
+    "206015"
+  ],
+  "note": "?????12 ????? holdings_unknown?006896 credit_issuer limited_pass ? top10 unknown?????? 5.5 ??????????????/?????????",
+  "items": [
+    {
+      "family": "万家基金::万家信用恒利债券",
+      "codes": [
+        "519188"
+      ],
+      "representative": "519188",
+      "style_code": "bond_primary_enhanced",
+      "name": "万家信用恒利债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610271830975940",
+        "title": "万家信用恒利债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-27",
+        "source": "em_fund_announcement",
+        "raw_sha256": "b5a54fa8051f15e17ee6497459694003e71bc8b7d8cd12fdf7ffda3a2f027b34",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 96.03,
+        "bond_total_pct": 111.98,
+        "page_count": 3
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "2228017",
+          "bond_name": "22邮储银行二级01",
+          "pct_nav": 6.72,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2228041",
+          "bond_name": "22农业银行二级01",
+          "pct_nav": 5.7,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2600002",
+          "bond_name": "26超长特别国债02",
+          "pct_nav": 5.61,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "092280080",
+          "bond_name": "22光大银行二级资本债01A",
+          "pct_nav": 4.63,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "092280069",
+          "bond_name": "22华夏银行二级资本债01",
+          "pct_nav": 4.14,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 85.18,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 96.03,
+          "unknown_mass": 85.18,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 85.18,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 6.72,
+          "upper_bound": 6.72,
+          "unknown_mass": 85.18,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 26.8,
+          "upper_bound": 47.5,
+          "unknown_mass": 85.18,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "创金合信基金::创金合信尊丰纯债",
+      "codes": [
+        "003192"
+      ],
+      "representative": "003192",
+      "style_code": "bond_primary_enhanced",
+      "name": "创金合信尊丰纯债A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610261830904931",
+        "title": "创金合信尊丰纯债债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-26",
+        "source": "em_fund_announcement",
+        "raw_sha256": "fb67f591e7739197522f573a6d068bd135251326571c1b5f3b22fc0968ab9aaf",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 86.22,
+        "bond_total_pct": 99.62,
+        "page_count": 3
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "212400004",
+          "bond_name": "24光大银行小微债",
+          "pct_nav": 5.92,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2420018",
+          "bond_name": "24北京银行03",
+          "pct_nav": 4.73,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2420013",
+          "bond_name": "24北京银行01",
+          "pct_nav": 4.16,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "102681850",
+          "bond_name": "26深圳高速MTN001",
+          "pct_nav": 3.52,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "220203",
+          "bond_name": "22国开03",
+          "pct_nav": 2.98,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 93.12,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 86.22,
+          "unknown_mass": 93.12,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 93.12,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 5.92,
+          "upper_bound": 5.92,
+          "unknown_mass": 93.12,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 21.31,
+          "upper_bound": 36.21,
+          "unknown_mass": 93.12,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "前海开源基金::前海开源弘丰债券",
+      "codes": [
+        "005138",
+        "005139"
+      ],
+      "representative": "005138",
+      "style_code": "bond_secondary_enhanced",
+      "name": "前海开源弘丰债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610211830736687",
+        "title": "前海开源弘丰债券型发起式证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-21",
+        "source": "em_fund_announcement",
+        "raw_sha256": "4fa7c3aa8f734c27ef84e75d25aefde359d80b687dc5aa4341618881b1f66879",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 56.0,
+        "bond_total_pct": 81.98,
+        "page_count": 5
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "220205",
+          "bond_name": "22国开05",
+          "pct_nav": 2.85,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "09260401",
+          "bond_name": "26农发清发01",
+          "pct_nav": 2.62,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "250202",
+          "bond_name": "25国开02",
+          "pct_nav": 2.62,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "240313",
+          "bond_name": "24进出13",
+          "pct_nav": 2.45,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "019775",
+          "bond_name": "25特国01",
+          "pct_nav": 2.44,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 71.44,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 56.0,
+          "unknown_mass": 71.44,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 71.44,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 2.85,
+          "upper_bound": 2.85,
+          "unknown_mass": 71.44,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 12.98,
+          "upper_bound": 25.18,
+          "unknown_mass": 71.44,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "华泰柏瑞基金::华泰柏瑞季季红债券",
+      "codes": [
+        "000186"
+      ],
+      "representative": "000186",
+      "style_code": "bond_primary_enhanced",
+      "name": "华泰柏瑞季季红债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610271830960950",
+        "title": "华泰柏瑞季季红债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-27",
+        "source": "em_fund_announcement",
+        "raw_sha256": "a761b44a5af87cc76ae4ae2835e1cd72c7484714ea5eeda41700fb9aa94ac544",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 83.64,
+        "bond_total_pct": 106.09,
+        "page_count": 3
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "2500006",
+          "bond_name": "25超长特别国债06",
+          "pct_nav": 5.38,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "250215",
+          "bond_name": "25国开15",
+          "pct_nav": 4.13,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2600004",
+          "bond_name": "26超长特别国债04",
+          "pct_nav": 3.4,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "220203",
+          "bond_name": "22国开03",
+          "pct_nav": 2.95,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "170405",
+          "bond_name": "17农发05",
+          "pct_nav": 2.56,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 87.67,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 83.64,
+          "unknown_mass": 87.67,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 87.67,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 5.38,
+          "upper_bound": 5.38,
+          "unknown_mass": 87.67,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 18.42,
+          "upper_bound": 31.22,
+          "unknown_mass": 87.67,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "国泰基金::国泰金龙债券",
+      "codes": [
+        "020002",
+        "020012"
+      ],
+      "representative": "020002",
+      "style_code": "bond_primary_enhanced",
+      "name": "国泰金龙债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "partial_deep",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610271830985065",
+        "title": "国泰金龙债券证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-27",
+        "source": "em_fund_announcement",
+        "raw_sha256": "e92990603f3f8e4ec8860e86d8b3c5eae0aac54746b92fbc8bdd6b5736c223f9",
+        "complete": 1,
+        "convertible_pct": 2.02,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 80.97,
+        "bond_total_pct": 96.74,
+        "page_count": 4
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "2128036",
+          "bond_name": "21平安银行二级",
+          "pct_nav": 4.45,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2228017",
+          "bond_name": "22邮储银行二级01",
+          "pct_nav": 3.84,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "112602142",
+          "bond_name": "26工商银行CD142",
+          "pct_nav": 3.69,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "260304",
+          "bond_name": "26进出04",
+          "pct_nav": 2.25,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "230023",
+          "bond_name": "23附息国债23",
+          "pct_nav": 2.24,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "113042",
+          "bond_name": "上银转债",
+          "pct_nav": 0.46,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "113056",
+          "bond_name": "重银转债",
+          "pct_nav": 0.16,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "123176",
+          "bond_name": "精测转2",
+          "pct_nav": 0.14,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118022",
+          "bond_name": "锂科转债",
+          "pct_nav": 0.13,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "127050",
+          "bond_name": "麒麟转债",
+          "pct_nav": 0.09,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "110075",
+          "bond_name": "南航转债",
+          "pct_nav": 0.08,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118050",
+          "bond_name": "航宇转债",
+          "pct_nav": 0.06,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118030",
+          "bond_name": "睿创转债",
+          "pct_nav": 0.05,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "127070",
+          "bond_name": "大中转债",
+          "pct_nav": 0.05,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "128135",
+          "bond_name": "洽洽转债",
+          "pct_nav": 0.05,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "113605",
+          "bond_name": "大参转债",
+          "pct_nav": 0.04,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118066",
+          "bond_name": "统联转债",
+          "pct_nav": 0.03,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "127064",
+          "bond_name": "杭氧转债",
+          "pct_nav": 0.03,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "113616",
+          "bond_name": "韦尔转债",
+          "pct_nav": 0.02,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118042",
+          "bond_name": "奥维转债",
+          "pct_nav": 0.02,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118067",
+          "bond_name": "上26转债",
+          "pct_nav": 0.02,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "127085",
+          "bond_name": "韵达转债",
+          "pct_nav": 0.02,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "118005",
+          "bond_name": "天奈转债",
+          "pct_nav": 0.01,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "132026",
+          "bond_name": "G三峡EB2",
+          "pct_nav": 0.01,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 2.02,
+          "upper_bound": 2.02,
+          "unknown_mass": 82.5,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 80.97,
+          "unknown_mass": 82.5,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 82.5,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 4.45,
+          "upper_bound": 4.45,
+          "unknown_mass": 82.5,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 17.45,
+          "upper_bound": 28.65,
+          "unknown_mass": 82.5,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "山证(上海)资管::山证资管裕辰债券发起式",
+      "codes": [
+        "015500"
+      ],
+      "representative": "015500",
+      "style_code": "bond_primary_enhanced",
+      "name": "山证资管裕辰债券发起式",
+      "pending_reasons": [
+        "holdings_unknown:convertible",
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610261830920902",
+        "title": "山证资管裕辰债券型发起式证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-26",
+        "source": "em_fund_announcement",
+        "raw_sha256": null,
+        "complete": 0,
+        "convertible_pct": null,
+        "convertible_disclosed": 0,
+        "non_rate_upper_pct": null,
+        "bond_total_pct": null,
+        "page_count": 0
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "250203",
+          "bond_name": "25国开03",
+          "pct_nav": 7.88,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2600002",
+          "bond_name": "26超长特别国债02",
+          "pct_nav": 6.62,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2500006",
+          "bond_name": "25超长特别国债06",
+          "pct_nav": 5.56,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "240203",
+          "bond_name": "24国开03",
+          "pct_nav": 3.59,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "240208",
+          "bond_name": "24国开08",
+          "pct_nav": 3.52,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 78.01,
+          "unknown_mass": 78.01,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": null
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 78.01,
+          "unknown_mass": 78.01,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": null
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 78.01,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 7.88,
+          "upper_bound": 7.88,
+          "unknown_mass": 78.01,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 27.17,
+          "upper_bound": 44.77,
+          "unknown_mass": 78.01,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "convertible",
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "恒生前海基金::恒生前海恒裕债券",
+      "codes": [
+        "014712"
+      ],
+      "representative": "014712",
+      "style_code": "bond_primary_enhanced",
+      "name": "恒生前海恒裕债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610261830907054",
+        "title": "恒生前海恒裕债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-26",
+        "source": "em_fund_announcement",
+        "raw_sha256": "951addb355eaa404354d17b2a8778ecfb3401744c853384c797c7af6107df182",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 110.66,
+        "bond_total_pct": 121.6,
+        "page_count": 3
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "2605634",
+          "bond_name": "26内蒙古债14",
+          "pct_nav": 17.42,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "240513",
+          "bond_name": "24华福G2",
+          "pct_nav": 6.48,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "240830",
+          "bond_name": "24中化T2",
+          "pct_nav": 6.41,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "271148",
+          "bond_name": "24川桥01",
+          "pct_nav": 6.39,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "524313",
+          "bond_name": "25一创06",
+          "pct_nav": 6.32,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 121.6,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 110.66,
+          "unknown_mass": 121.6,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 121.6,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 17.42,
+          "upper_bound": 17.42,
+          "unknown_mass": 121.6,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 43.02,
+          "upper_bound": 74.62,
+          "unknown_mass": 121.6,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "新华基金::新华增怡债券",
+      "codes": [
+        "519162"
+      ],
+      "representative": "519162",
+      "style_code": "bond_secondary_enhanced",
+      "name": "新华增怡债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top10",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610271831000920",
+        "title": "新华增怡债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-27",
+        "source": "em_fund_announcement",
+        "raw_sha256": "49041ca2b964854d5e890bf3c01a0ad1fb8689dd313ae343e368af69d8eb70df",
+        "complete": 1,
+        "convertible_pct": 1.92,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 73.35,
+        "bond_total_pct": 81.36,
+        "page_count": 4
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "019835",
+          "bond_name": "26国债09",
+          "pct_nav": 4.62,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "019827",
+          "bond_name": "26国债01",
+          "pct_nav": 1.81,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "245663",
+          "bond_name": "26方正G9",
+          "pct_nav": 1.8,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "242580002",
+          "bond_name": "25邮储永续债01BC",
+          "pct_nav": 1.53,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "242480086",
+          "bond_name": "24中行永续债02BC",
+          "pct_nav": 1.34,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "123107",
+          "bond_name": "温氏转债",
+          "pct_nav": 0.88,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "113052",
+          "bond_name": "兴业转债",
+          "pct_nav": 0.86,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "127084",
+          "bond_name": "柳工转2",
+          "pct_nav": 0.19,
+          "bond_class": "convertible",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 1.92,
+          "upper_bound": 1.92,
+          "unknown_mass": 70.13,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 73.35,
+          "unknown_mass": 70.13,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 70.13,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 4.62,
+          "upper_bound": 4.62,
+          "unknown_mass": 70.13,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 13.03,
+          "upper_bound": 13.41,
+          "unknown_mass": 70.13,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "新华基金::新华聚利债券",
+      "codes": [
+        "006896"
+      ],
+      "representative": "006896",
+      "style_code": "bond_secondary_enhanced",
+      "name": "新华聚利债券A",
+      "pending_reasons": [
+        "holdings_unknown:top10"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610271831000938",
+        "title": "新华聚利债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-27",
+        "source": "em_fund_announcement",
+        "raw_sha256": "a7d464ef7592a5d7d7daccaa90b761f4bfe79d1516e87c583e3675741bdd43b2",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 33.64,
+        "bond_total_pct": 109.41,
+        "page_count": 4
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "250208",
+          "bond_name": "25国开08",
+          "pct_nav": 25.36,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "240430",
+          "bond_name": "24农发30",
+          "pct_nav": 14.4,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2371308",
+          "bond_name": "23贵州债30",
+          "pct_nav": 10.18,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "260405",
+          "bond_name": "26农发05",
+          "pct_nav": 9.37,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "112617077",
+          "bond_name": "26光大银行CD077",
+          "pct_nav": 9.2,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 60.28,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 33.64,
+          "unknown_mass": 60.28,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 60.28,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 25.36,
+          "upper_bound": 25.36,
+          "unknown_mass": 60.28,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "unknown",
+          "known_lb": 68.51,
+          "upper_bound": 109.41,
+          "unknown_mass": 60.28,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "top10"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "泰康基金::泰康裕泰债券",
+      "codes": [
+        "006207",
+        "006208"
+      ],
+      "representative": "006207",
+      "style_code": "bond_secondary_enhanced",
+      "name": "泰康裕泰债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610231830819206",
+        "title": "泰康裕泰债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-23",
+        "source": "em_fund_announcement",
+        "raw_sha256": "102b4eaf5710397b840600e0ed938d79ed7f23a8cb7f6606a8df5ceb34347948",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 45.29,
+        "bond_total_pct": 86.52,
+        "page_count": 5
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "230203",
+          "bond_name": "23国开03",
+          "pct_nav": 6.16,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2128032",
+          "bond_name": "21兴业银行二级01",
+          "pct_nav": 5.67,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2600006",
+          "bond_name": "26超长特别国债06",
+          "pct_nav": 5.53,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "09250412",
+          "bond_name": "25农发清发12",
+          "pct_nav": 4.07,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "230208",
+          "bond_name": "23国开08",
+          "pct_nav": 3.9,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 61.19,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 45.29,
+          "unknown_mass": 61.19,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 61.19,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 6.16,
+          "upper_bound": 6.16,
+          "unknown_mass": 61.19,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 25.33,
+          "upper_bound": 44.83,
+          "unknown_mass": 61.19,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "鑫元基金::鑫元双债增强债券",
+      "codes": [
+        "002632"
+      ],
+      "representative": "002632",
+      "style_code": "bond_secondary_enhanced",
+      "name": "鑫元双债增强债券A",
+      "pending_reasons": [
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610271830989754",
+        "title": "鑫元双债增强债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-27",
+        "source": "em_fund_announcement",
+        "raw_sha256": "9c041473449451e091bf044b5c8899f42e3ebe4367b16a097caa6e0da651739c",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 113.74,
+        "bond_total_pct": 126.02,
+        "page_count": 3
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "232680003",
+          "bond_name": "26中行二级资本债01BC",
+          "pct_nav": 9.04,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "242680005",
+          "bond_name": "26兴业银行永续债01BC",
+          "pct_nav": 9.03,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "2605958",
+          "bond_name": "26广东债39",
+          "pct_nav": 8.95,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "243275",
+          "bond_name": "25中化T1",
+          "pct_nav": 7.95,
+          "bond_class": "other",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "312610007",
+          "bond_name": "26农行TLAC非资本债02B(BC)",
+          "pct_nav": 6.02,
+          "bond_class": "credit",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "limited_pass",
+          "known_lb": 0.0,
+          "upper_bound": 0.0,
+          "unknown_mass": 101.93,
+          "basis": "holdings_partial",
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 113.74,
+          "unknown_mass": 101.93,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": "fund_report_evidence"
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 101.93,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 9.04,
+          "upper_bound": 9.04,
+          "unknown_mass": 101.93,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 40.99,
+          "upper_bound": 71.09,
+          "unknown_mass": 101.93,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    },
+    {
+      "family": "鹏华基金::鹏华纯债债券",
+      "codes": [
+        "206015"
+      ],
+      "representative": "206015",
+      "style_code": "bond_primary_enhanced",
+      "name": "鹏华纯债债券D",
+      "pending_reasons": [
+        "holdings_unknown:convertible",
+        "holdings_unknown:credit_issuer"
+      ],
+      "state": "holdings_unknown",
+      "report_period": "2026Q3",
+      "scope": "top5",
+      "report_evidence": {
+        "report_period": "2026Q3",
+        "announcement_id": "AN202610261830902583",
+        "title": "鹏华纯债债券型证券投资基金2026年第3季度报告",
+        "publish_date": "2026-10-26",
+        "source": "em_fund_announcement",
+        "raw_sha256": null,
+        "complete": 0,
+        "convertible_pct": null,
+        "convertible_disclosed": 0,
+        "non_rate_upper_pct": null,
+        "bond_total_pct": null,
+        "page_count": 0
+      },
+      "top_holdings_2026Q3": [
+        {
+          "bond_code": "190205",
+          "bond_name": "19国开05",
+          "pct_nav": 7.2,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "250423",
+          "bond_name": "25农发23",
+          "pct_nav": 6.76,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "230315",
+          "bond_name": "23进出15",
+          "pct_nav": 4.59,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "230415",
+          "bond_name": "23农发15",
+          "pct_nav": 4.59,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        },
+        {
+          "bond_code": "210215",
+          "bond_name": "21国开15",
+          "pct_nav": 2.41,
+          "bond_class": "rate",
+          "identity_state": null,
+          "issuer": null,
+          "issuer_type": null,
+          "bond_type": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "convertible",
+          "limit": 40.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 66.86,
+          "unknown_mass": 66.86,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": null
+        },
+        {
+          "name": "credit_issuer",
+          "limit": 35.0,
+          "verdict": "unknown",
+          "known_lb": 0.0,
+          "upper_bound": 66.86,
+          "unknown_mass": 66.86,
+          "basis": "holdings_partial",
+          "reason": "unknown_mass_may_exceed_limit",
+          "evidence_source": null
+        },
+        {
+          "name": "credit_top3",
+          "limit": null,
+          "verdict": "not_applicable",
+          "known_lb": null,
+          "upper_bound": null,
+          "unknown_mass": 66.86,
+          "basis": "holdings_partial",
+          "reason": "not_applicable_for_style",
+          "evidence_source": null
+        },
+        {
+          "name": "top1",
+          "limit": 35.0,
+          "verdict": "limited_pass",
+          "known_lb": 7.2,
+          "upper_bound": 7.2,
+          "unknown_mass": 66.86,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        },
+        {
+          "name": "top10",
+          "limit": 95.0,
+          "verdict": "limited_pass",
+          "known_lb": 25.55,
+          "upper_bound": 37.6,
+          "unknown_mass": 66.86,
+          "basis": "holdings_partial",
+          "reason": "limited_disclosure_bound_satisfied",
+          "evidence_source": null
+        }
+      ],
+      "unknown_constraints": [
+        "convertible",
+        "credit_issuer"
+      ],
+      "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
+    }
+  ]
+}

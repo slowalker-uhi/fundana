@@ -1,0 +1,75 @@
+{
+  "stage": "6.40",
+  "generated_at": "2026-12-22T21:25:00+08:00",
+  "calendar_2027": {
+    "status": "blocked_external",
+    "official_years": [2026],
+    "missing_years": [2027, 2028],
+    "first_missing": "2027-01-01",
+    "trading_day_state_2027_01_01": "unknown",
+    "state_council_notice": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+    "state_council_notice_date": "2026-11-05",
+    "sse_closure_list_url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
+    "sse_latest_notice_date": "2026-09-17",
+    "sse_2027_notice_published": false,
+    "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+  },
+  "natural_schedule": {
+    "status": "pending_time",
+    "scheduler_slots": ["07:30", "22:50"],
+    "next_run": "2026-12-22T22:50:00+08:00",
+    "last_slot": "2026-12-22T07:30",
+    "last_outcome": "success",
+    "last_generation": 118,
+    "recent_daily_runs": [
+      {"run_id": "20261222T073000-daily-557c57", "status": "success", "notes": "types=bond force=False trigger=auto", "started_at": "2026-12-22T07:30:00+08:00"},
+      {"run_id": "20261221T230457-daily-188d4d", "status": "success", "notes": "types=bond force=False trigger=auto", "started_at": "2026-12-21T23:04:57+08:00"},
+      {"run_id": "20261221T225000-daily-0269b0", "status": "skipped", "notes": "controlled_skip due_strict_obligation_below_97", "started_at": "2026-12-21T22:50:00+08:00"},
+      {"run_id": "20261221T073000-daily-604ad3", "status": "success", "notes": "types=bond force=False trigger=auto", "started_at": "2026-12-21T07:30:00+08:00"}
+    ],
+    "note": "连续 3 个应披露日自然调度历史仍 1/3；下一窗口 2026-12-22 22:50，本轮 20:00 为受控重筛不计入自然调度。"
+  },
+  "pending_families": {
+    "status": "investigated_still_unknown",
+    "families": 12,
+    "unknown_families": 12,
+    "evidence_file": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
+    "note": "公开季报 5.5 只披露前五大债券与类别合计；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；不放宽、不写超限。"
+  },
+  "q1_q2_raw_missing": {
+    "status": "closed_current_clean",
+    "q1_rows": 86394,
+    "q2_rows": 85531,
+    "q1_missing_raw": 0,
+    "q2_missing_raw": 0,
+    "quarantine_rows": 0,
+    "historical_repair": "run 20261217T141123-holdings-repair-edf08e: keys 15275, unresolved 0, errors 0, raw_missing 10 (alternate valid raw existed for every key; skipped versions no longer referenced)",
+    "note": "当前 Q1/Q2 src/fund_holding_bond 全部 raw_sha256 可解析，fund_holding_quarantine 0；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决。"
+  },
+  "pit_field_shadow": {
+    "status": "evidence_delivered",
+    "result_file": "audit/2026-12-api-audit/stage640/pit_field_shadow_result.json",
+    "note": "style/buyable/scale/tenure 按历史表比对；费率/家族/身份仅当前表，标 current_only；Gen116 buyable_state 22、purchase_status 41 不一致，Gen118 purchase_status 2；asset_scale asof_missing 279/281 回退当前 profile，share_scale 39 回退。"
+  },
+  "stress_replay": {
+    "status": "evidence_delivered",
+    "result_file": "audit/2026-12-api-audit/stage640/pressure_replay_stage640_result.json",
+    "funds": 31,
+    "windows_compared": 89,
+    "changed_verdict": 2,
+    "max_abs_diff_bp": 2.04,
+    "changed": ["005138 worst60_5y ok→watch (-6.17%)", "005139 worst60_5y ok→watch (-6.27%)"],
+    "note": "Gen118 正式 14 + 增强待核 12 家族 + 边界样本；只读影子，不改 risk_gate 阈值。"
+  },
+  "pit_event_visibility": {
+    "status": "structural_boundary",
+    "events_total": 16877,
+    "announced_present": 8,
+    "confirmed_em_dividend": 9,
+    "derived_em_pzd": 15007,
+    "vendor_consistent": 1791,
+    "vendor_declared": 49,
+    "conflict": 21,
+    "note": "仅 9 条 em_dividend CONFIRMED 有公告证据（8 条 announced_at）；其余 16,868 条为派生/供应商一致/声明事件，无公告时间可证；严格 PIT 只能按 ex_date/available_at 截止。"
+  }
+}

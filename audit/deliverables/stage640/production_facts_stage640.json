@@ -1,29 +1,29 @@
 {
   "stage": "6.40",
-  "version": "1.8.9",
-  "deployment_commit": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
-  "image": "fundana:1.8.9",
-  "image_sha256": "sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f",
-  "tag": "v1.8.9",
-  "tag_peeled": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
-  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.9",
+  "version": "1.8.11",
+  "deployment_commit": "2b5c5efec3d7b3218cb615be2001f64e005f608d",
+  "image": "fundana:1.8.11",
+  "image_sha256": "sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501",
+  "tag": "v1.8.11",
+  "tag_peeled": "2b5c5efec3d7b3218cb615be2001f64e005f608d",
+  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.11",
   "release_prerelease": true,
   "baseline": {
-    "version": "1.8.8",
-    "image": "fundana:1.8.8",
-    "image_sha256": "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a",
-    "deployment_commit": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
-    "tag": "v1.8.8",
-    "note": "1.8.9 为日报迁移口径补丁；1.8.8 镜像保留回滚"
+    "version": "1.8.10",
+    "image": "fundana:1.8.10",
+    "image_sha256": "sha256:bd46adcc2bd587503fb648139ff6df86ea64af44f924228b00d7b335a1a7b81f",
+    "deployment_commit": "ee164dd889cbff65c38df701816ff9bcaffcabc8",
+    "tag": "v1.8.10",
+    "note": "1.8.10 表现规则 forward cohort 控制组；1.8.11 Windows restore 冒号文件名补丁；1.8.8/1.8.9/1.8.10 镜像保留回滚"
   },
   "ci": {
-    "run_id": 51062845071,
-    "head_sha": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
+    "run_id": 51068441091,
+    "head_sha": "2b5c5efec3d7b3218cb615be2001f64e005f608d",
     "conclusion": "success",
     "artifact": "browser-artifacts",
-    "artifact_bytes": 655572,
-    "artifact_digest": "sha256:bf0cff02683a74f227855608640e3618b84de00100dc9eff0031e54f006ce1b1",
-    "note": "中间提交 23fe1c7 因版本号未同步 CI failure、6ef2005 cancelled；失败记录保留"
+    "artifact_bytes": 655951,
+    "artifact_digest": "sha256:1efe2a3a3eed96098a258ded178a2aa16ea1c653b23a0c1f3b1c0e602aa2bf22",
+    "note": "中间提交 23fe1c7 CI failure、6ef2005 cancelled；失败记录保留；1.8.10/1.8.11 各自 CI success"
   },
   "recovery_point": {
     "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
@@ -38,23 +38,23 @@
   "tests": {
     "local_full": {
       "command": "python -m unittest discover -s tests -t .",
-      "tests": 2286,
+      "tests": 2288,
       "skipped": 13,
-      "seconds": 301.47,
+      "seconds": 324.63,
       "ok": true,
-      "source": "local full test output 2026-12-22 21:09 +08:00"
+      "source": "local full test output 2026-12-22 21:32 +08:00"
     },
     "image_full": {
-      "image": "fundana:1.8.9",
-      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.9 -B -X utf8 -m unittest discover -s tests -t .",
-      "tests": 2259,
+      "image": "fundana:1.8.11",
+      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.11 -B -X utf8 -m unittest discover -s tests -t .",
+      "tests": 2261,
       "skipped": 13,
-      "seconds": 293.318,
+      "seconds": 320.565,
       "ok": true
     },
     "stage640": {
       "file": "tests/test_stage640.py",
-      "tests": 8,
+      "tests": 10,
       "ok": true
     }
   },
@@ -226,6 +226,28 @@
         120
       ],
       "revision_manifest_sha_ok": true
+    },
+    "forward_cohort": {
+      "cohort_id": "20261222T200052-screen-3eedde",
+      "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+      "business_date": "2026-12-21",
+      "is_revision": 1,
+      "revision_of": "20261221T231329-screen-f4d4aa",
+      "created_at": "2026-12-22T21:21:07+08:00",
+      "members": {
+        "formal": 711,
+        "control_style": 1446,
+        "control_risk": 2133,
+        "total": 4290
+      },
+      "source": "live",
+      "observations": {},
+      "note": "1.8.10 补齐表现规则控制组；同日修订 cohort 保留并可由 daily 继续评估，不计入独立成熟样本。"
+    },
+    "windows_restore": {
+      "status": "fixed_and_verified",
+      "result": "audit/2026-12-api-audit/stage640/windows_restore_check.json",
+      "check": "synthetic backup with manual-2026-12-20T18:06:46+08:00.json; restore ok=true; reports_renamed 1; restored file manual-2026-12-20T18_06_46+08_00.json"
     }
   },
   "evidence": {
@@ -938,6 +960,404 @@
           120
         ]
       }
+    },
+    "pending_families": {
+      "script": "audit/2026-12-api-audit/stage640/pending_families_evidence.py",
+      "result": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
+      "summary": {
+        "families": 12,
+        "unknown_families": 12,
+        "representatives": [
+          "519188",
+          "003192",
+          "005138",
+          "000186",
+          "020002",
+          "015500",
+          "014712",
+          "519162",
+          "006896",
+          "006207",
+          "002632",
+          "206015"
+        ],
+        "note": "?????12 ????? holdings_unknown?006896 credit_issuer limited_pass ? top10 unknown?????? 5.5 ??????????????/?????????"
+      }
+    },
+    "pit_field_shadow": {
+      "script": "audit/2026-12-api-audit/stage640/pit_field_shadow.py",
+      "result": "audit/2026-12-api-audit/stage640/pit_field_shadow_result.json",
+      "summary": [
+        {
+          "generation": 116,
+          "nav_as_of": "2026-12-18",
+          "fields": {
+            "style_code": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "buyable_state": {
+              "match": 8719,
+              "mismatch": 22,
+              "asof_missing": 0,
+              "input_missing": 7
+            },
+            "purchase_status": {
+              "match": 8707,
+              "mismatch": 41,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "asset_scale_billion": {
+              "match": 8469,
+              "mismatch": 0,
+              "asof_missing": 279,
+              "input_missing": 0
+            },
+            "share_scale_billion": {
+              "match": 8709,
+              "mismatch": 0,
+              "asof_missing": 39,
+              "input_missing": 0
+            },
+            "manager_tenure_min_days": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "recurring_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "max_sub_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "max_red_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "family_id": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "identity_status": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "estab_date": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            }
+          }
+        },
+        {
+          "generation": 118,
+          "nav_as_of": "2026-12-21",
+          "fields": {
+            "style_code": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "buyable_state": {
+              "match": 8741,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 7
+            },
+            "purchase_status": {
+              "match": 8746,
+              "mismatch": 2,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "asset_scale_billion": {
+              "match": 8467,
+              "mismatch": 0,
+              "asof_missing": 281,
+              "input_missing": 0
+            },
+            "share_scale_billion": {
+              "match": 8709,
+              "mismatch": 0,
+              "asof_missing": 39,
+              "input_missing": 0
+            },
+            "manager_tenure_min_days": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "recurring_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "max_sub_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "max_red_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "family_id": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "identity_status": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "estab_date": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            }
+          }
+        },
+        {
+          "generation": 120,
+          "nav_as_of": "2026-12-21",
+          "fields": {
+            "style_code": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "buyable_state": {
+              "match": 8741,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 7
+            },
+            "purchase_status": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "asset_scale_billion": {
+              "match": 8467,
+              "mismatch": 0,
+              "asof_missing": 281,
+              "input_missing": 0
+            },
+            "share_scale_billion": {
+              "match": 8709,
+              "mismatch": 0,
+              "asof_missing": 39,
+              "input_missing": 0
+            },
+            "manager_tenure_min_days": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "recurring_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "max_sub_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "max_red_fee_pct": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "family_id": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "identity_status": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            },
+            "estab_date": {
+              "match": 8748,
+              "mismatch": 0,
+              "asof_missing": 0,
+              "input_missing": 0
+            }
+          }
+        }
+      ]
+    },
+    "stress_replay": {
+      "script": "audit/2026-12-api-audit/stage640/pressure_replay_stage640.py",
+      "result": "audit/2026-12-api-audit/stage640/pressure_replay_stage640_result.json",
+      "summary": {
+        "funds": 31,
+        "summary": {
+          "windows_compared": 89,
+          "changed_verdict": 2,
+          "new_missing_growth": 0,
+          "max_abs_diff_bp": 2.039999999999999
+        }
+      }
+    },
+    "open_items": {
+      "stage": "6.40",
+      "generated_at": "2026-12-22T21:25:00+08:00",
+      "calendar_2027": {
+        "status": "blocked_external",
+        "official_years": [
+          2026
+        ],
+        "missing_years": [
+          2027,
+          2028
+        ],
+        "first_missing": "2027-01-01",
+        "trading_day_state_2027_01_01": "unknown",
+        "state_council_notice": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+        "state_council_notice_date": "2026-11-05",
+        "sse_closure_list_url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
+        "sse_latest_notice_date": "2026-09-17",
+        "sse_2027_notice_published": false,
+        "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+      },
+      "natural_schedule": {
+        "status": "pending_time",
+        "scheduler_slots": [
+          "07:30",
+          "22:50"
+        ],
+        "next_run": "2026-12-22T22:50:00+08:00",
+        "last_slot": "2026-12-22T07:30",
+        "last_outcome": "success",
+        "last_generation": 118,
+        "recent_daily_runs": [
+          {
+            "run_id": "20261222T073000-daily-557c57",
+            "status": "success",
+            "notes": "types=bond force=False trigger=auto",
+            "started_at": "2026-12-22T07:30:00+08:00"
+          },
+          {
+            "run_id": "20261221T230457-daily-188d4d",
+            "status": "success",
+            "notes": "types=bond force=False trigger=auto",
+            "started_at": "2026-12-21T23:04:57+08:00"
+          },
+          {
+            "run_id": "20261221T225000-daily-0269b0",
+            "status": "skipped",
+            "notes": "controlled_skip due_strict_obligation_below_97",
+            "started_at": "2026-12-21T22:50:00+08:00"
+          },
+          {
+            "run_id": "20261221T073000-daily-604ad3",
+            "status": "success",
+            "notes": "types=bond force=False trigger=auto",
+            "started_at": "2026-12-21T07:30:00+08:00"
+          }
+        ],
+        "note": "连续 3 个应披露日自然调度历史仍 1/3；下一窗口 2026-12-22 22:50，本轮 20:00 为受控重筛不计入自然调度。"
+      },
+      "pending_families": {
+        "status": "investigated_still_unknown",
+        "families": 12,
+        "unknown_families": 12,
+        "evidence_file": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
+        "note": "公开季报 5.5 只披露前五大债券与类别合计；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；不放宽、不写超限。"
+      },
+      "q1_q2_raw_missing": {
+        "status": "closed_current_clean",
+        "q1_rows": 86394,
+        "q2_rows": 85531,
+        "q1_missing_raw": 0,
+        "q2_missing_raw": 0,
+        "quarantine_rows": 0,
+        "historical_repair": "run 20261217T141123-holdings-repair-edf08e: keys 15275, unresolved 0, errors 0, raw_missing 10 (alternate valid raw existed for every key; skipped versions no longer referenced)",
+        "note": "当前 Q1/Q2 src/fund_holding_bond 全部 raw_sha256 可解析，fund_holding_quarantine 0；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决。"
+      },
+      "pit_field_shadow": {
+        "status": "evidence_delivered",
+        "result_file": "audit/2026-12-api-audit/stage640/pit_field_shadow_result.json",
+        "note": "style/buyable/scale/tenure 按历史表比对；费率/家族/身份仅当前表，标 current_only；Gen116 buyable_state 22、purchase_status 41 不一致，Gen118 purchase_status 2；asset_scale asof_missing 279/281 回退当前 profile，share_scale 39 回退。"
+      },
+      "stress_replay": {
+        "status": "evidence_delivered",
+        "result_file": "audit/2026-12-api-audit/stage640/pressure_replay_stage640_result.json",
+        "funds": 31,
+        "windows_compared": 89,
+        "changed_verdict": 2,
+        "max_abs_diff_bp": 2.04,
+        "changed": [
+          "005138 worst60_5y ok→watch (-6.17%)",
+          "005139 worst60_5y ok→watch (-6.27%)"
+        ],
+        "note": "Gen118 正式 14 + 增强待核 12 家族 + 边界样本；只读影子，不改 risk_gate 阈值。"
+      },
+      "pit_event_visibility": {
+        "status": "structural_boundary",
+        "events_total": 16877,
+        "announced_present": 8,
+        "confirmed_em_dividend": 9,
+        "derived_em_pzd": 15007,
+        "vendor_consistent": 1791,
+        "vendor_declared": 49,
+        "conflict": 21,
+        "note": "仅 9 条 em_dividend CONFIRMED 有公告证据（8 条 announced_at）；其余 16,868 条为派生/供应商一致/声明事件，无公告时间可证；严格 PIT 只能按 ex_date/available_at 截止。"
+      }
+    },
+    "windows_restore": {
+      "ok": true,
+      "problems": [],
+      "reports_renamed": [
+        {
+          "from": "reports/daily/runs/manual-2026-12-20T18:06:46+08:00.json",
+          "to": "reports/daily/runs/manual-2026-12-20T18_06_46+08_00.json"
+        }
+      ],
+      "report_files": 2,
+      "restored_files": [
+        "reports/daily/runs/manual-2026-12-20T18_06_46+08_00.json",
+        "reports/latest.json",
+        "var/db/fundana.db"
+      ]
     }
   },
   "ui": {
@@ -956,13 +1376,11 @@
   },
   "pending": [
     "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
-    "Gen120 固定 forward_cohort 尚未建立（forward.create_cohort 旧 NON_FORMAL_LAYERS 不覆盖表现规则 excluded 对照）",
-    "增强研究 12 个待核家族发行人/前十持仓补证",
-    "严格 PIT 全库逐字段与事件公告可见时间（announced_at 仅 8/16,877 非空）",
-    "压力事件复投扩展与 2027 官方交易日历",
-    "自然调度连续 3 个应披露日（当前历史仍 1/3）",
-    "Windows backup.restore reports 冒号文件名",
-    "Q1/Q2 raw_missing=10 与更早季度巡检",
-    "旧 run_id 深链页头仍显示当前 Gen120 徽章（UX-18）"
+    "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
+    "自然调度连续 3 个应披露日（当前历史仍 1/3；下一窗口 2026-12-22 22:50）",
+    "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，缺发行人级明细，全部维持 holdings_unknown",
+    "严格 PIT 全库逐字段：历史表字段已比对，费率/家族/身份仅当前表（current_only）；事件 announced_at 仅 8/16,877 非空",
+    "旧 run_id 深链页头仍显示当前 Gen120 徽章（UX-18）",
+    "更早季度持仓/报告证据尚未全量重审"
   ]
 }

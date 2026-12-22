@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Stage 6.40 交付物构建（1.8.9 收尾）：事实 JSON、截图包、代码审查包与 README 索引。"""
+"""Stage 6.40 交付物构建（1.8.11 收尾）：事实 JSON、截图包、代码审查包与 README 索引。"""
 from __future__ import annotations
 
 import hashlib
@@ -15,17 +15,17 @@ DELIV = ROOT / "audit" / "deliverables" / "stage640"
 UI = ROOT / "audit" / "ui" / "stage640" / "deployed"
 AUDIT = ROOT / "audit" / "2026-12-api-audit" / "stage640"
 BASE = "dc705e7"
-DEPLOY = "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82"
-IMAGE = "fundana:1.8.9"
-IMAGE_ID = "sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f"
-CI_RUN = 51062845071
-CI_ART_BYTES = 655572
-CI_ART_DIGEST = "sha256:bf0cff02683a74f227855608640e3618b84de00100dc9eff0031e54f006ce1b1"
-TAG = "v1.8.9"
-RELEASE_URL = "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.9"
-BASELINE_IMAGE = "fundana:1.8.8"
-BASELINE_IMAGE_ID = "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a"
-BASELINE_DEPLOY = "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d"
+DEPLOY = "2b5c5efec3d7b3218cb615be2001f64e005f608d"
+IMAGE = "fundana:1.8.11"
+IMAGE_ID = "sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501"
+CI_RUN = 51068441091
+CI_ART_BYTES = 655951
+CI_ART_DIGEST = "sha256:1efe2a3a3eed96098a258ded178a2aa16ea1c653b23a0c1f3b1c0e602aa2bf22"
+TAG = "v1.8.11"
+RELEASE_URL = "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.11"
+BASELINE_IMAGE = "fundana:1.8.10"
+BASELINE_IMAGE_ID = "sha256:bd46adcc2bd587503fb648139ff6df86ea64af44f924228b00d7b335a1a7b81f"
+BASELINE_DEPLOY = "ee164dd889cbff65c38df701816ff9bcaffcabc8"
 
 
 def _git(*args: str) -> str:
@@ -47,13 +47,13 @@ def _zip(zip_path: Path, files: list[Path], base: Path) -> None:
 
 
 def _local_full() -> dict:
-    summary = AUDIT / "local_test_189_summary.json"
+    summary = AUDIT / "local_test_1811_summary.json"
     if summary.is_file():
         return json.loads(summary.read_text(encoding="utf-8"))
-    log = AUDIT / "local_test_189.log"
+    log = AUDIT / "local_test_1811.log"
     if not log.is_file():
         return {"command": "python -m unittest discover -s tests -t .", "ok": None,
-                "note": "local_test_189.log missing"}
+                "note": "local_test_1811.log missing"}
     text = log.read_text(encoding="utf-8", errors="replace")
     m = re.search(r"Ran (\d+) tests in ([\d.]+)s", text)
     ok = "OK (skipped=" in text
@@ -71,6 +71,11 @@ def main() -> None:
     frozen = json.loads((AUDIT / "frozen_replay_result.json").read_text(encoding="utf-8"))
     holdout = json.loads((AUDIT / "holdout_forward_result.json").read_text(encoding="utf-8"))
     pit = json.loads((AUDIT / "strict_pit_shadow_result.json").read_text(encoding="utf-8"))
+    pending_fam = json.loads((AUDIT / "pending_families_evidence.json").read_text(encoding="utf-8"))
+    pit_field = json.loads((AUDIT / "pit_field_shadow_result.json").read_text(encoding="utf-8"))
+    stress = json.loads((AUDIT / "pressure_replay_stage640_result.json").read_text(encoding="utf-8"))
+    open_items = json.loads((AUDIT / "open_items_evidence.json").read_text(encoding="utf-8"))
+    windows = json.loads((AUDIT / "windows_restore_check.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -111,17 +116,17 @@ def main() -> None:
     }
     local_full = _local_full()
     prod_facts = {
-        "stage": "6.40", "version": "1.8.9",
+        "stage": "6.40", "version": "1.8.11",
         "deployment_commit": DEPLOY, "image": IMAGE, "image_sha256": IMAGE_ID,
         "tag": TAG, "tag_peeled": DEPLOY, "release_url": RELEASE_URL,
         "release_prerelease": True,
-        "baseline": {"version": "1.8.8", "image": BASELINE_IMAGE, "image_sha256": BASELINE_IMAGE_ID,
-                     "deployment_commit": BASELINE_DEPLOY, "tag": "v1.8.8",
-                     "note": "1.8.9 为日报迁移口径补丁；1.8.8 镜像保留回滚"},
+        "baseline": {"version": "1.8.10", "image": BASELINE_IMAGE, "image_sha256": BASELINE_IMAGE_ID,
+                     "deployment_commit": BASELINE_DEPLOY, "tag": "v1.8.10",
+                     "note": "1.8.10 表现规则 forward cohort 控制组；1.8.11 Windows restore 冒号文件名补丁；1.8.8/1.8.9/1.8.10 镜像保留回滚"},
         "ci": {"run_id": CI_RUN, "head_sha": DEPLOY, "conclusion": "success",
                "artifact": "browser-artifacts", "artifact_bytes": CI_ART_BYTES,
                "artifact_digest": CI_ART_DIGEST,
-               "note": "中间提交 23fe1c7 因版本号未同步 CI failure、6ef2005 cancelled；失败记录保留"},
+               "note": "中间提交 23fe1c7 CI failure、6ef2005 cancelled；失败记录保留；1.8.10/1.8.11 各自 CI success"},
         "recovery_point": {
             "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
             "point_id": "04bf943dde1c32b284cbcaae18345965", "bytes": 13103531075,
@@ -131,9 +136,9 @@ def main() -> None:
         "tests": {
             "local_full": local_full,
             "image_full": {"image": IMAGE,
-                           "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.9 -B -X utf8 -m unittest discover -s tests -t .",
-                           "tests": 2259, "skipped": 13, "seconds": 293.318, "ok": True},
-            "stage640": {"file": "tests/test_stage640.py", "tests": 8, "ok": True},
+                           "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.11 -B -X utf8 -m unittest discover -s tests -t .",
+                           "tests": 2261, "skipped": 13, "seconds": 320.565, "ok": True},
+            "stage640": {"file": "tests/test_stage640.py", "tests": 10, "ok": True},
         },
         "production": {
             "generation": 120,
@@ -184,6 +189,22 @@ def main() -> None:
                          "rank": 2, "passed": True,
                          "revisions_checked": [112, 115, 116, 118, 119, 120],
                          "revision_manifest_sha_ok": True},
+            "forward_cohort": {
+                "cohort_id": "20261222T200052-screen-3eedde",
+                "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+                "business_date": "2026-12-21", "is_revision": 1,
+                "revision_of": "20261221T231329-screen-f4d4aa",
+                "created_at": "2026-12-22T21:21:07+08:00",
+                "members": {"formal": 711, "control_style": 1446, "control_risk": 2133,
+                            "total": 4290},
+                "source": "live", "observations": {},
+                "note": "1.8.10 补齐表现规则控制组；同日修订 cohort 保留并可由 daily 继续评估，不计入独立成熟样本。",
+            },
+            "windows_restore": {
+                "status": "fixed_and_verified",
+                "result": "audit/2026-12-api-audit/stage640/windows_restore_check.json",
+                "check": "synthetic backup with manual-2026-12-20T18:06:46+08:00.json; restore ok=true; reports_renamed 1; restored file manual-2026-12-20T18_06_46+08_00.json",
+            },
         },
         "evidence": {
             "frozen_replay": {
@@ -210,6 +231,29 @@ def main() -> None:
                 "summary": {"checked": 6, "all_ok": True,
                             "generations": [112, 115, 116, 118, 119, 120]},
             },
+            "pending_families": {
+                "script": "audit/2026-12-api-audit/stage640/pending_families_evidence.py",
+                "result": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
+                "summary": {"families": pending_fam.get("families"),
+                            "unknown_families": len(pending_fam.get("unknown_families") or []),
+                            "representatives": [x.get("representative") for x in pending_fam.get("items", [])],
+                            "note": pending_fam.get("note")},
+            },
+            "pit_field_shadow": {
+                "script": "audit/2026-12-api-audit/stage640/pit_field_shadow.py",
+                "result": "audit/2026-12-api-audit/stage640/pit_field_shadow_result.json",
+                "summary": [{"generation": r.get("generation"), "nav_as_of": r.get("nav_as_of"),
+                             "fields": {k: {kk: vv for kk, vv in v.items() if kk != "samples"}
+                                        for k, v in (r.get("fields") or {}).items()}}
+                            for r in pit_field.get("runs", [])],
+            },
+            "stress_replay": {
+                "script": "audit/2026-12-api-audit/stage640/pressure_replay_stage640.py",
+                "result": "audit/2026-12-api-audit/stage640/pressure_replay_stage640_result.json",
+                "summary": {"funds": stress.get("funds"), "summary": stress.get("summary")},
+            },
+            "open_items": open_items,
+            "windows_restore": windows,
         },
         "ui": {"checks_file": "audit/ui/stage640/deployed/checks.json",
                "facts_file": "audit/ui/stage640/deployed/facts.json",
@@ -217,20 +261,18 @@ def main() -> None:
                "csv": "audit/ui/stage640/deployed/performance-ranking.csv"},
         "pending": [
             "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
-            "Gen120 固定 forward_cohort 尚未建立（forward.create_cohort 旧 NON_FORMAL_LAYERS 不覆盖表现规则 excluded 对照）",
-            "增强研究 12 个待核家族发行人/前十持仓补证",
-            "严格 PIT 全库逐字段与事件公告可见时间（announced_at 仅 8/16,877 非空）",
-            "压力事件复投扩展与 2027 官方交易日历",
-            "自然调度连续 3 个应披露日（当前历史仍 1/3）",
-            "Windows backup.restore reports 冒号文件名",
-            "Q1/Q2 raw_missing=10 与更早季度巡检",
+            "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
+            "自然调度连续 3 个应披露日（当前历史仍 1/3；下一窗口 2026-12-22 22:50）",
+            "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，缺发行人级明细，全部维持 holdings_unknown",
+            "严格 PIT 全库逐字段：历史表字段已比对，费率/家族/身份仅当前表（current_only）；事件 announced_at 仅 8/16,877 非空",
             "旧 run_id 深链页头仍显示当前 Gen120 徽章（UX-18）",
+            "更早季度持仓/报告证据尚未全量重审",
         ],
     }
     _write_lf(DELIV / "production_facts_stage640.json",
               json.dumps(prod_facts, ensure_ascii=False, indent=2))
     src = {
-        "stage": "6.40", "version": "1.8.9",
+        "stage": "6.40", "version": "1.8.11",
         "local_full": local_full,
         "image_full": prod_facts["tests"]["image_full"],
         "stage640_tests": prod_facts["tests"]["stage640"],
@@ -238,6 +280,7 @@ def main() -> None:
         "verify_db": prod_facts["production"]["verify_db"],
         "ci": prod_facts["ci"], "recovery_point": prod_facts["recovery_point"],
         "counts": prod_facts["production"]["counts"],
+        "forward_cohort": prod_facts["production"]["forward_cohort"],
         "frozen_replay": {"gen118_matches_gen120_production": True,
                           "selected_by_generation": {str(g["generation"]): g["counts"]["new_selected"]
                                                      for g in frozen_summary}},
@@ -249,6 +292,10 @@ def main() -> None:
         "strict_pit": {"null_computed_at": pit_summary["null_computed_at"],
                        "announced_present": pit_summary["events"]["ann_present"],
                        "gen118_120_mismatch": 0},
+        "pending_families": {"families": pending_fam.get("families"),
+                             "unknown": len(pending_fam.get("unknown_families") or [])},
+        "stress_replay": {"funds": stress.get("funds"), "summary": stress.get("summary")},
+        "windows_restore": windows,
     }
     _write_lf(DELIV / "source_test_results.json",
               json.dumps(src, ensure_ascii=False, indent=2))
@@ -263,7 +310,7 @@ def main() -> None:
     with zipfile.ZipFile(DELIV / "code_review_stage640.zip", "w",
                          compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("README.txt",
-                    "Stage 6.40 code review package (1.8.9 closeout)\n"
+                    "Stage 6.40 code review package (1.8.11 closeout)\n"
                     f"source base: {BASE}\ndeployment commit: {DEPLOY}\n"
                     f"final image: {IMAGE} {IMAGE_ID}\n"
                     "Covers source diff and files read from final deployment git objects.\n"
@@ -282,7 +329,12 @@ def main() -> None:
                      "holdout_forward.py", "holdout_forward_result.json",
                      "strict_pit_shadow.py", "strict_pit_shadow_result.json",
                      "revision_check.py", "revision_check_result.json",
-                     "local_test_189_summary.json",
+                     "pending_families_evidence.py", "pending_families_evidence.json",
+                     "pit_field_shadow.py", "pit_field_shadow_result.json",
+                     "pressure_replay_stage640.py", "pressure_replay_stage640_result.json",
+                     "open_items_evidence.json", "windows_restore_check.json",
+                     "calendar_probe.py", "create_gen120_forward_cohort.py",
+                     "local_test_189_summary.json", "local_test_1811_summary.json",
                      "capture_stage640.cjs", "generate_gen120_daily_report.py"):
             p = AUDIT / name
             if p.is_file():
@@ -296,18 +348,19 @@ def main() -> None:
         ("production_facts_stage640.json", "Gen120/规则/测试/恢复点/CI/补证事实"),
         ("source_test_results.json", "测试、UI、CI 与回放/前瞻/PIT 摘要"),
         ("ui_screenshots_stage640_deployed.zip", "7 张 1440/390 截图 + checks/facts/index + CSV"),
-        ("code_review_stage640.zip", "dc705e7..da2968b 源码 diff、部署文件与补证脚本"),
+        ("code_review_stage640.zip", "dc705e7..2b5c5ef 源码 diff、部署文件与补证脚本"),
     ]
-    lines = ["# Stage 6.40 交付索引（1.8.9 收尾）", "",
-             "- 版本：`1.8.9`；镜像 `fundana:1.8.9`（image `" + IMAGE_ID + "`，GIT_SHA `da2968b`，tag `v1.8.9`）；基线 1.8.8 保留回滚",
+    lines = ["# Stage 6.40 交付索引（1.8.11 收尾）", "",
+             "- 版本：`1.8.11`；镜像 `fundana:1.8.11`（image `" + IMAGE_ID + "`，GIT_SHA `2b5c5ef`，tag `v1.8.11`）；基线 1.8.10/1.8.8 保留回滚",
              "- 正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21；单一表现榜 **711 只**，无候选分层）",
              "- 迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy",
-             "- 测试：镜像 **2,259 tests OK（skipped=13，293.318s）**；本地全量 " + (
+             "- 测试：镜像 **2,261 tests OK（skipped=13）**；本地全量 " + (
                  "%s tests OK（skipped=%s，%ss）" % (local_full.get("tests"), local_full.get("skipped"), local_full.get("seconds"))
-                 if local_full.get("ok") else "见 source_test_results.json") + "；`tests/test_stage640.py` 8 项",
+                 if local_full.get("ok") else "见 source_test_results.json") + "；`tests/test_stage640.py` 10 项",
              "- 验收：**21/21 checks**、7 张 1440/390 截图、0 pageerror（`audit/ui/stage640/deployed/`）",
              "- 日报：`20261222T200038-daily-19cdfc#r2` 绑定 Gen120，`债券基金表现榜 +705/-8`",
-             "- CI：run `" + str(CI_RUN) + "` success；中间失败记录保留；tag `v1.8.9` peeled `da2968b`",
+             "- Gen120 固定 cohort：`20261222T200052-screen-3eedde`，正式 711 + control_style 1,446 + control_risk 2,133 = 4,290（同日修订）",
+             "- CI：run `" + str(CI_RUN) + "` success；tag `v1.8.11` peeled `2b5c5ef`",
              "", "## 文件清单", "", "| 文件 | 说明 | 字节 | sha256 |", "|---|---|---:|---|"]
     for name, desc in entries:
         p = DELIV / name
@@ -318,7 +371,8 @@ def main() -> None:
               "- 当前数据：可投池 8,748 → 可比较代表 2,157 → 入选 **711**（可转债59 / 信用28 / 指数74 / 一级33 / 纯债266 / 利率29 / 二级115 / 中短债107）。",
               "- 补证：Gen112/115/116/118 冻结回放 714/710/710/711，Gen118 与 Gen120 生产 711 逐只一致；时间留出对照未显示新规则跑赢同类等权或旧正式榜（季度 365 日 −0.776pp、冻结发布 5/10/20 日新−旧正式 −0.077/−0.130/−0.028pp，至 12-21 +0.006pp），不构成预测能力证据。",
               "- Gen120 日报绑定与单一榜单变更行、旧 `run_id` 深链 Gen118 增强榜 #2、旧 revision sha、严格 PIT 边界（`computed_at` 空 0；事件 `announced_at` 仅 8/16,877）均已留证。",
-              "- 未完成保持：P1-B 成熟前瞻、Gen120 forward_cohort、12 待核家族补证、严格 PIT 全库逐字段、事件公告可见时间、压力复投扩展、2027 日历、自然调度 3/3、Windows restore 冒号文件名等；不影响本轮按可核验净值重筛。",
+              "- 追加补证：Gen120 固定 forward cohort（711 正式 + 1,446 控制组 + 2,133 风险邻居）；12 家族逐家族证据（全部维持 unknown）；Gen116/118/120 字段级 PIT 影子；压力复投 31 只/89 窗口（2 只 ok→watch）；Windows restore 冒号文件端到端验证；Q1/Q2 当前 raw_missing=0。",
+              "- 未完成保持：P1-B 成熟前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然调度 3/3（下一窗口 22:50）、12 家族发行人级明细、严格 PIT current-only 字段/事件公告可见时间、UX-18、更早季度巡检。",
               "", "详见 `audit_report.md`、`findings_closure_matrix.md`、`production_acceptance_log.md`、`next_phase_plan.md` 与 `production_facts_stage640.json`。"]
     _write_lf(DELIV / "README.md", "\n".join(lines) + "\n")
     print(json.dumps({"deliverables": [p.name for p in sorted(DELIV.iterdir())],

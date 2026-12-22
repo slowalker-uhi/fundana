@@ -1,12 +1,12 @@
 # Stage 6.40 审计与重构实施报告 — 单一债券基金表现榜与补证闭环
 
-- 当前版本：`1.8.9`；部署镜像 `fundana:1.8.9`，image `sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f`（GIT_SHA `da2968b`）
-- 部署提交：`da2968bbedd338d5c29ebbd6fd70935fb3fd1a82`；tag `v1.8.9` peeled 同提交；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.9>（pre-release）
-- 基线版本：`1.8.8`（`sha256:221974…`，`f74e6e1`，tag `v1.8.8`）；1.8.9 为日报迁移口径补丁，回滚镜像保留
+- 当前版本：`1.8.11`；部署镜像 `fundana:1.8.11`，image `sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501`（GIT_SHA `2b5c5ef`）
+- 部署提交：`2b5c5efec3d7b3218cb615be2001f64e005f608d`；tag `v1.8.11` peeled 同提交；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.11>（pre-release）
+- 基线版本：`1.8.10`（`sha256:bd46ad…`，`ee164dd`，tag `v1.8.10`）与 `1.8.8`（`sha256:221974…`，`f74e6e1`，tag `v1.8.8`）；1.8.10 补 cohort 控制组、1.8.11 补 Windows restore 冒号文件名，回滚镜像保留
 - 当前正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21）
 - 恢复点：`backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节，elapsed 2703.6s，recovery_point `04bf943dde1c32b284cbcaae18345965`）
 - 数据迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy
-- CI：最终提交 `da2968b` run `51062845071` success；中间 `23fe1c7` 因版本号未同步 CI 失败（记录保留）；`6ef2005` CI cancelled
+- CI：最终提交 `2b5c5ef` run `51068441091` success；1.8.10 `ee164dd` run `51066664179` success；中间 `23fe1c7` 因版本号未同步 CI 失败（记录保留）；`6ef2005` CI cancelled
 
 ## 1. 综合审计结论
 
@@ -158,15 +158,28 @@
 **已修复但仅后台/证据可见**
 - 新 `performance_v1` 筛选引擎、冻结分类回撤上限、固定代表份额、单一 board 输出；生产门禁对表现名单跳过旧配额/双榜/持仓规则性检查但保留覆盖/日期/验证/原子发布/恢复点门禁。
 - Gen120 替代 Gen119（累计收益字段单位修正）；历史不改写；恢复点与完整验证包。
-- 修复详情/对比旧标签映射、`screen_run` 摘要、报告分支；1.8.9 修复日报迁移口径。
-- 补证脚本与结果：冻结回放、季度/冻结发布前瞻、严格 PIT、旧 revision 校验。
+- 修复详情/对比旧标签映射、`screen_run` 摘要、报告分支；1.8.9 修复日报迁移口径；1.8.10 补表现规则 forward cohort 控制组；1.8.11 修复 Windows restore 冒号文件名。
+- 补证脚本与结果：冻结回放、季度/冻结发布前瞻、严格 PIT 边界与字段级影子、旧 revision 校验、12 家族证据调查、压力复投、Gen120 固定 cohort。
 
 **未完成或仍有风险**
 - P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）仍未完成；时间留出对照未显示新规则跑赢同类等权或旧正式榜，本榜只是历史表现筛选，不宣称预测能力。
-- 12 个旧增强待核家族补证、严格 PIT 逐字段全库影子、事件公告可见时间、压力复投扩展、2027 官方交易日历、连续 3 个应披露日自然调度（当前历史 1/3）、Windows `backup.restore` 冒号文件名、Q1/Q2 raw_missing=10 等旧遗留不因本轮消失。
-- 旧 `run_id` 深链页头徽章仍显示当前 Gen120 绑定（决策快照为旧版本）；旧八榜在历史迁移日报 r1 中保留，r2 已按单一榜修复。
+- 2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 `calendar_unknown_year` 阻断。
+- 连续 3 个应披露日自然调度历史仍 1/3（下一窗口 2026-12-22 22:50）；12 个旧增强待核家族缺发行人级/完整前十债券证据，维持 `holdings_unknown`；严格 PIT 费率/家族/身份仅当前表，事件 `announced_at` 仅 8/16,877 非空；更早季度未全量重审。
+- 旧 `run_id` 深链页头徽章仍显示当前 Gen120 绑定（决策快照为旧版本，UX-18）；旧八榜在历史迁移日报 r1 中保留，r2 已按单一榜修复。
 - 本次上线采用受控重筛（同一已发布净值日 2026-12-21）而非新交易日数据推进；下一自然交易日仍须按覆盖门禁自然发布。
 - Gen119 → Gen120 的修正过程保留在 publication 历史中；Gen119 原三个累计收益字段有单位错误，当前展示与 API 只读 Gen120。
+
+## 9.1 追加补证（1.8.10 / 1.8.11）
+
+- **Gen120 固定 forward cohort**：`20261222T200052-screen-3eedde`，`publication_id=9cc7f337…`，`business_date=2026-12-21`，`created_at=2026-12-22T21:21:07+08:00`；成员 `formal 711 + control_style 1,446 + control_risk 2,133 = 4,290`；同日修订 `is_revision=1`、`revision_of=20261221T231329-screen-f4d4aa`。`forward.evaluate(due_only=True)` 跳过 4 个未到期 horizon（无后续净值），后续由 daily 继续评估；`/api/v1/forward/cohorts` 已返回该 cohort。
+- **12 个旧增强待核家族补证调查**：`pending_families_evidence.json`；12 家族全部维持 `holdings_unknown`（006896 `credit_issuer` limited_pass，但 `top10` unknown）。公开 2026Q3 季报 5.5 只披露前五大债券与类别合计（`non_rate_upper_pct` 多数 >35%），缺发行人级明细/完整前十债券，无法证明 `credit_issuer <=35%`；按规则保持待核，不写成超限、不补 0。
+- **严格 PIT 字段级影子**：`pit_field_shadow_result.json`。Gen116/118/120 的 `style_code`、`manager_tenure_min_days`、`family_id`、`identity_status`、`estab_date` 全部一致；`buyable_state` Gen116 22 只不一致、Gen118/120 0；`purchase_status` Gen116 41、Gen118 2、Gen120 0；`asset_scale_billion` 分别有 279/281 只 as-of 历史缺失、`share_scale_billion` 39 只缺失，引擎回退当前 profile；费率/家族/身份仅当前表（`current_only`），不冒充当时可见。
+- **事件公告可见时间**：16,877 条公司行为中仅 9 条 `em_dividend` CONFIRMED（8 条有 `announced_at`）；15,007 条 `em_pzd` DERIVED_SERIES、1,791 VENDOR_CONSISTENT、49 VENDOR_DECLARED、21 CONFLICT 无公告日期。严格 PIT 只能按 `ex_date/available_at` 截止，不能证明公告当时已可见；这是结构性披露边界。
+- **压力事件复投**：`pressure_replay_stage640_result.json`，Gen118 正式 14 + 增强待核 12 家族 + 边界样本共 31 只、89 个窗口；2 个判定变化：005138/005139 `worst60_5y` 由 ok→watch（−6.17%/−6.27%，watch −6.0、block −8.0），最大差异 2.04bp，缺 growth_pct 0；未改 `risk_gate` 阈值。
+- **Windows `backup.restore` 冒号文件名**：1.8.11 `backup._safe_tar_members` 在 Windows 下把成员名 `:` 换成 `_`；端到端合成备份恢复 `ok=true`、`reports_renamed` 1 条，恢复为 `manual-2026-12-20T18_06_46+08_00.json`（`windows_restore_check.json`）；Linux 生产保持原名。
+- **Q1/Q2 raw_missing**：当前 `fund_holding_bond`/`src_zqcc_holding` Q1 86,394 行、Q2 85,531 行 raw_sha256 全部可解析，`fund_holding_quarantine` 0；历史 repair 的 10 个缺失版本均为被替代版本、每个键均有有效 raw 解决（unresolved=0）。
+- **2027 官方交易日历（仍阻断）**：国务院 2027 放假通知 2026-11-05 已发布，但上交所休市安排页截至 2026-12-22 最新仍是 2026-09-17 的 2026 年通知，未见 2027 全年休市通知；`cn_calendar.coverage` 显示 `missing_years=[2027,2028]`、`2027-01-01=unknown`，保持 `calendar_unknown_year` 阻断。
+- **自然调度 3/3（仍待时间）**：scheduler 下一窗口 `2026-12-22T22:50:00+08:00`；最近自然轮 12-22 07:30 success（Gen118），12-21 22:50 controlled_skip；本轮 20:00 为受控重筛不计入自然调度。
 
 ## 10. 交付索引
 

@@ -1,9 +1,9 @@
 # Stage 6.40 生产验收日志
 
-- 验收时间：2026-12-22 20:00–21:05 +08:00（1.8.8 部署、Gen120 发布、1.8.9 日报补丁与补证）
-- 当前版本：`1.8.9`；镜像 `fundana:1.8.9` `sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f`
-- 部署提交：`da2968b`；tag `v1.8.9` peeled `da2968b`；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.9>
-- 基线版本：`1.8.8` `sha256:221974…`，部署提交 `f74e6e1`，tag `v1.8.8`；回滚镜像保留
+- 验收时间：2026-12-22 20:00–21:40 +08:00（1.8.8 部署、Gen120 发布、1.8.9 日报补丁、1.8.10 cohort、1.8.11 Windows restore 与补证）
+- 当前版本：`1.8.11`；镜像 `fundana:1.8.11` `sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501`
+- 部署提交：`2b5c5ef`；tag `v1.8.11` peeled `2b5c5ef`；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.11>
+- 基线版本：`1.8.10` `sha256:bd46ad…`（`ee164dd`，cohort 控制组）、`1.8.9` `sha256:9869c0…`（`da2968b`，日报）、`1.8.8` `sha256:221974…`（`f74e6e1`）；回滚镜像保留
 - 当前发布：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`，run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21
 
 ## 1. 准备与恢复点
@@ -23,7 +23,7 @@
 
 ## 3. API 与数据库验收
 
-- `/api/v1/healthz`：`status=ok`、`code_version=1.8.9`、`tables=100`。
+- `/api/v1/healthz`：`status=ok`、`code_version=1.8.11`、`tables=100`。
 - `/api/v1/publications/current`：Gen120、publication_id、run_id、screen_contract=`screen-bond-v13-performance-2026.12.22`、nav/metric 2026-12-21、counts stable 711/其余 0。
 - `/api/v1/performance/ranking`：strategy `performance_v1`；counts universe 8748 / eligible_representatives 2157 / selected 711 / categories 8；8 类中位/回撤上限；首个 000047 三年年化 12.5417%、回撤 9.2454%、三年累计 42.5068%。
 - `/api/v1/performance/fund?code=002807`：selected=true，rank 378，纯债同类 119/827，三年年化 3.2659%，回撤 1.0161%，规则检查三项均 pass。
@@ -56,10 +56,10 @@
 
 ## 6. 回归与 CI
 
-- 最终镜像全量：`Ran 2259 tests in 293.318s` / `OK (skipped=13)`。
-- 本地全量：见 `source_test_results.json`（1.8.9 收尾运行）。
-- `tests/test_stage640.py`：8 项通过（原 6 项规则 + 2 项日报迁移）。
-- CI 最终提交 `da2968b`：run `51062845071` success；中间 `23fe1c7` CI failure（版本号未同步）、`6ef2005` cancelled，记录保留；旧 `f74e6e1` run `51053756085` success。
+- 最终镜像全量：`Ran 2261 tests in 320.565s` / `OK (skipped=13)`（1.8.11；1.8.10 为 2,260 / 293.230s）。
+- 本地全量：见 `source_test_results.json`（1.8.11 收尾运行）。
+- `tests/test_stage640.py`：10 项通过（原 6 项规则 + 2 项日报迁移 + 1 项 cohort 控制组 + 1 项 Windows restore）。
+- CI 最终提交 `2b5c5ef`：run `51068441091` success；1.8.10 `ee164dd` run `51066664179` success；中间 `23fe1c7` CI failure、`6ef2005` cancelled，记录保留；旧 `f74e6e1` run `51053756085` success。
 - 旧 fixture 兼容：CI browser job 成功（旧历史 publication 仍渲染旧视图）。
 
 ## 7. 未完成 / 限制
@@ -68,3 +68,17 @@
 - 12 个旧增强待核家族、严格 PIT 全库逐字段/事件公告可见时间、压力复投扩展、2027 官方日历、自然调度 3/3、Windows `backup.restore` 冒号文件名、Q1/Q2 raw_missing=10 仍在下一阶段。
 - 旧 `run_id` 深链页头仍显示当前 Gen120（UX-18）；旧八榜在历史迁移日报 r1 中保留，r2 已修复。
 - 本次为同一公开净值日的受控重筛与发布，不是新交易日自然调度；下一自然交易日仍按覆盖门禁自动推进。
+
+## 8. 1.8.10 / 1.8.11 追加验收
+
+- **1.8.10（cohort 控制组）**：`forward.create_cohort` 对 `screen-bond-v13-performance*` 取 `passed=0` 且原因仅含表现规则失败项的可比较代表；镜像 `sha256:bd46ad…` 全量 2,260 tests OK（293.230s）；部署提交 `ee164dd`、CI `51066664179` success；生产 healthz `1.8.10`。
+- **Gen120 固定 cohort**：`20261222T200052-screen-3eedde`，formal 711 + control_style 1,446 + control_risk 2,133 = 4,290；`is_revision=1`、`revision_of=20261221T231329-screen-f4d4aa`；`forward.evaluate(due_only=True)` 跳过 4 个未到期 horizon；`/api/v1/forward/cohorts` 返回。
+- **1.8.11（Windows restore）**：`backup._safe_tar_members` Windows 下把 reports 成员名 `:` 换 `_`；镜像 `sha256:3fcad32b…` 全量 2,261 tests OK（320.565s）；部署提交 `2b5c5ef`、CI `51068441091` success；生产 healthz `1.8.11` / 100 表；tag `v1.8.11` peeled `2b5c5ef`；Release pre-release。
+- **Windows restore 端到端**：`windows_restore_check.json`，合成备份含 `manual-2026-12-20T18:06:46+08:00.json`，`restore ok=true`、`reports_renamed` 1 条，恢复为 `manual-2026-12-20T18_06_46+08_00.json`。
+- **12 家族补证调查**：`pending_families_evidence.json`，12 家族全部维持 `holdings_unknown`；006896 credit_issuer limited_pass、top10 unknown；公开 2026Q3 季报 5.5 仅前五大债券/类别合计。
+- **严格 PIT 字段级影子**：`pit_field_shadow_result.json`，Gen116/118/120 历史表字段基本一致；Gen116 buyable 22、purchase 41 不一致，Gen118 purchase 2；asset_scale 279/281、share_scale 39 无 as-of 回退；费率/家族/身份 current_only。
+- **事件公告可见时间**：16,877 条事件仅 9 条 CONFIRMED（8 条 announced_at）；15,007 DERIVED_SERIES、1,791 VENDOR_CONSISTENT、49 VENDOR_DECLARED、21 CONFLICT 无公告日期。
+- **压力复投**：`pressure_replay_stage640_result.json`，31 只 / 89 窗口；005138/005139 worst60_5y ok→watch（−6.17/−6.27%）；最大差异 2.04bp；缺 growth_pct 0。
+- **Q1/Q2 raw_missing**：当前 Q1 86,394 行、Q2 85,531 行 raw_sha256 missing=0，quarantine=0；历史 10 个缺失版本均被替代 raw 解决。
+- **2027 日历 / 自然调度**：沪深交易所 2027 休市通知截至 2026-12-22 未发布（上交所页面最新 2026-09-17 的 2026 通知），保持 `calendar_unknown_year`；下一自然窗口 `2026-12-22T22:50:00+08:00`，历史仍 1/3。
+- **UI 复验（1.8.11）**：`capture_stage640.cjs` **21/21 checks**、7 张截图、0 pageerror（health 1.8.11；日报、旧链接、390 首屏等全过）。
