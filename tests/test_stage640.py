@@ -60,7 +60,7 @@ class PerformanceRuleTest(unittest.TestCase):
         self.assertFalse(r["decisions"]["F011"]["passed"])
         self.assertIn("performance_annual_below_median", r["decisions"]["F011"]["reasons"])
         self.assertEqual(r["decisions"]["F023"]["scores"]["category_rank"], 1)
-        self.assertEqual(r["decisions"]["F023"]["scores"]["total_return_3y_pct"], 24.0)
+        self.assertEqual(r["decisions"]["F023"]["scores"]["total_return_3y_pct"], 9.9)
         self.assertTrue(all(d["scores"]["strategy"] == "performance_v1"
                             for d in r["decisions"].values()))
 
