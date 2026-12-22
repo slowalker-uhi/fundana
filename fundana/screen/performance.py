@@ -109,7 +109,10 @@ def _is_open_end(c: dict[str, Any]) -> tuple[bool, str | None]:
     if lock in ("periodic_open", "closed"):
         return False, "performance_not_open_end"
     ps = str(c.get("purchase_status") or "")
-    if "场内" in ps:
+    name = str(c.get("name") or "").upper()
+    code = str(c.get("fcode") or "")
+    if ("场内" in ps or "ETF" in name or "LOF" in name
+            or code.startswith(("15", "16", "18", "50", "51", "52", "56", "58"))):
         return False, "performance_exchange_traded"
     return True, None
 
