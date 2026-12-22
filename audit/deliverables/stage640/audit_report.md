@@ -177,7 +177,7 @@
 - **事件公告可见时间**：16,877 条公司行为中仅 9 条 `em_dividend` CONFIRMED（8 条有 `announced_at`）；15,007 条 `em_pzd` DERIVED_SERIES、1,791 VENDOR_CONSISTENT、49 VENDOR_DECLARED、21 CONFLICT 无公告日期。严格 PIT 只能按 `ex_date/available_at` 截止，不能证明公告当时已可见；这是结构性披露边界。
 - **压力事件复投**：`pressure_replay_stage640_result.json`，Gen118 正式 14 + 增强待核 12 家族 + 边界样本共 31 只、89 个窗口；2 个判定变化：005138/005139 `worst60_5y` 由 ok→watch（−6.17%/−6.27%，watch −6.0、block −8.0），最大差异 2.04bp，缺 growth_pct 0；未改 `risk_gate` 阈值。
 - **Windows `backup.restore` 冒号文件名**：1.8.11 `backup._safe_tar_members` 在 Windows 下把成员名 `:` 换成 `_`；端到端合成备份恢复 `ok=true`、`reports_renamed` 1 条，恢复为 `manual-2026-12-20T18_06_46+08_00.json`（`windows_restore_check.json`）；Linux 生产保持原名。
-- **Q1/Q2 raw_missing**：当前 `fund_holding_bond`/`src_zqcc_holding` Q1 86,394 行、Q2 85,531 行 raw_sha256 全部可解析，`fund_holding_quarantine` 0；历史 repair 的 10 个缺失版本均为被替代版本、每个键均有有效 raw 解决（unresolved=0）。
+- **Q1/Q2 raw_missing**：当前 `fund_holding_bond`/`src_zqcc_holding` Q1 86,394 行、Q2 85,531 行 raw_sha256 全部可解析，`fund_holding_quarantine` 0；全部 43 个报告期（2016Q1–2026Q3）raw_sha256 缺失/空值均为 0；历史 repair 的 10 个缺失版本均为被替代版本、每个键均有有效 raw 解决（unresolved=0）；更早季度逐键一致性尚未重跑。
 - **2027 官方交易日历（仍阻断）**：国务院 2027 放假通知 2026-11-05 已发布，但上交所休市安排页截至 2026-12-22 最新仍是 2026-09-17 的 2026 年通知，未见 2027 全年休市通知；`cn_calendar.coverage` 显示 `missing_years=[2027,2028]`、`2027-01-01=unknown`，保持 `calendar_unknown_year` 阻断。
 - **自然调度 3/3（仍待时间）**：scheduler 下一窗口 `2026-12-22T22:50:00+08:00`；最近自然轮 12-22 07:30 success（Gen118），12-21 22:50 controlled_skip；本轮 20:00 为受控重筛不计入自然调度。
 

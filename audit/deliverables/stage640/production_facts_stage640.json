@@ -1310,8 +1310,15 @@
         "q1_missing_raw": 0,
         "q2_missing_raw": 0,
         "quarantine_rows": 0,
+        "all_reported_periods": {
+          "periods": 43,
+          "from": "2016Q1",
+          "to": "2026Q3",
+          "missing_raw": 0,
+          "empty_raw": 0
+        },
         "historical_repair": "run 20261217T141123-holdings-repair-edf08e: keys 15275, unresolved 0, errors 0, raw_missing 10 (alternate valid raw existed for every key; skipped versions no longer referenced)",
-        "note": "当前 Q1/Q2 src/fund_holding_bond 全部 raw_sha256 可解析，fund_holding_quarantine 0；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决。"
+        "note": "当前 Q1/Q2 与全部 43 个报告期 fund_holding_bond raw_sha256 均可解析，fund_holding_quarantine 0；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决；更早季度逐键一致性尚未重跑。"
       },
       "pit_field_shadow": {
         "status": "evidence_delivered",
