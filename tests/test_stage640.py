@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fundana import backup, db, forward
+from fundana import backup, db, forward, holdings_repair
 from fundana.screen import performance as P
 
 
@@ -278,6 +278,31 @@ class BackupWindowsRestoreTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 tf.extractall(d, members=members)
                 self.assertTrue((Path(d) / members[0].name).is_file())
+
+
+class HoldingsRepairDuplicateTest(unittest.TestCase):
+    """同报告期同一 bond_code 多行：聚合敞口后写入唯一键。"""
+
+    def test_duplicate_bond_codes_merge_weights_and_values(self):
+        rows = [
+            ("120002", "18中原EB", 7.32, 653.54),
+            ("120002", "18中原EB", 6.84, 739.33),
+            ("155036", "18电投12", 4.52, 403.72),
+        ]
+        merged, dup = holdings_repair._merge_duplicate_bonds(rows)
+        self.assertEqual(dup, 1)
+        self.assertEqual(len(merged), 2)
+        by = {r[0]: r for r in merged}
+        self.assertEqual(by["120002"][2], 14.16)
+        self.assertEqual(by["120002"][3], 1392.87)
+        self.assertEqual(by["155036"][2], 4.52)
+
+    def test_missing_side_is_not_filled_with_zero(self):
+        rows = [("X1", "测试债", 1.0, None), ("X1", "测试债", 2.0, 100.0)]
+        merged, dup = holdings_repair._merge_duplicate_bonds(rows)
+        self.assertEqual(dup, 1)
+        self.assertEqual(merged[0][2], 3.0)
+        self.assertIsNone(merged[0][3])
 
 
 if __name__ == "__main__":

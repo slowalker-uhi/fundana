@@ -6,6 +6,14 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.13] - 2026-12-22
+
+Stage 6.40 补丁：历史持仓逐键修复对同报告期重复 `bond_code` 行做敞口聚合。
+
+### Fixed
+- `holdings_repair._merge_duplicate_bonds`：同一报告期同一 `bond_code` 多行时，`pct_nav` 与 `market_value_wan` 分别相加；任意一侧缺失保持 `None`（不填 0）；名称保留首条非空。写入结果带 `duplicate_rows_merged` 与 `duplicate_samples`。
+- 新增 `tests/test_stage640.py::HoldingsRepairDuplicateTest`；修复前剩 97 个重复键，修复后 dry-run 目标为 0。
+
 ## [1.8.12] - 2026-12-22
 
 Stage 6.40 补丁：旧 `run_id` 深链页头与历史决策快照一致（UX-18）。

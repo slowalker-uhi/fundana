@@ -107,6 +107,38 @@ def _decode_raw(raw: bytes) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
+def _merge_duplicate_bonds(rows: list[tuple]) -> tuple[list[tuple], int]:
+    """同一报告期同一 bond_code 多行时合并敞口。
+
+    raw 供应商响应里同一债券可能拆成两行（如不同市场/账户），而
+    src_zqcc_holding/fund_holding_bond 的主键要求 (code, period, bond_code)
+    唯一。这里只聚合原始行：pct_nav、market_value_wan 逐项相加；任意一侧缺失
+    则合并为 None（不填 0）；名称保留第一条非空。返回 (合并后行, 被合并行数)。
+    """
+    merged: dict[str, list[Any]] = {}
+    dup = 0
+    for r in rows:
+        code = str(r[0] or "")
+        if not code:
+            continue
+        if code not in merged:
+            merged[code] = [code, r[1], r[2], r[3]]
+            continue
+        dup += 1
+        cur = merged[code]
+        for idx in (2, 3):
+            if cur[idx] is None or r[idx] is None:
+                cur[idx] = None
+            else:
+                try:
+                    cur[idx] = round(float(cur[idx]) + float(r[idx]), 6)
+                except (TypeError, ValueError):
+                    cur[idx] = None
+        if not cur[1] and r[1]:
+            cur[1] = r[1]
+    return [tuple(v) for v in merged.values()], dup
+
+
 def _raw_blocks(conn, sha: str, cache: dict) -> dict[str, list[dict[str, Any]]]:
     if sha in cache:
         return cache[sha]
@@ -207,6 +239,7 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
         "canonical_replaced": 0, "ledger_written": 0, "unresolved": 0,
         "raw_missing": 0, "sha_errors": 0, "errors": 0, "samples": [],
         "unresolved_samples": [], "error_samples": [],
+        "duplicate_rows_merged": 0, "duplicate_samples": [],
     }
     for idx, (code, period) in enumerate(keys):
         out["scanned"] += 1
@@ -255,6 +288,14 @@ def repair_from_raw(conn, codes: list[str] | None = None, *,
                    None if r.get("market_value_wan") is None else round(float(r["market_value_wan"]), 6))
                   for r in raw_rows]
         chosen = [r for r in chosen if r[0]]
+        chosen, dup_n = _merge_duplicate_bonds(chosen)
+        if dup_n:
+            out["duplicate_rows_merged"] += dup_n
+            if len(out["duplicate_samples"]) < 20:
+                out["duplicate_samples"].append({
+                    "fcode": code, "period": period, "merged_rows": dup_n,
+                    "bond_codes": sorted({r[0] for r in chosen}),
+                })
         cur_src = [(str(r[0] or ""), str(r[1] or ""),
                     None if r[2] is None else round(float(r[2]), 6),
                     None if r[3] is None else round(float(r[3]), 6))
