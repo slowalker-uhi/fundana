@@ -15,8 +15,8 @@
 | `findings_closure_matrix.md` | 去分层单名单闭环矩阵 | 4114 | `8727fa0d179e4991380bc290b98749eb67ea68baf7034704322bf0528fc6d11e` |
 | `next_phase_plan.md` | Stage 6.41 下一步计划 | 3536 | `d627810b3b2fdfb81327835f1daae82d80f6da59717b9cd598797acab5d5e3fc` |
 | `production_acceptance_log.md` | Gen120 生产验收日志 | 5370 | `7a96f9032b0b92c5205bd6f468dcfb3bf821a38e2a2b87c71f653912ac26041d` |
-| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI 事实 | 6926 | `7f54aef68dfe2ff0b7b129380afe5166487da11ef0095530465b97a628936dbc` |
-| `source_test_results.json` | 测试、UI、CI 与回放摘要 | 1529 | `a3aacf7b8ee61e16a894073c8e65ecb1b9c8d93d393d548e33b002cd649147fc` |
+| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI 事实 | 6714 | `1e5c3be3406472b058c670441ea8b6810e0d1d36c2e60867ec97b10b909f06ae` |
+| `source_test_results.json` | 测试、UI、CI 与回放摘要 | 1472 | `e9f044438a7ea5b390de1e2ecac80c8cc74500218424ea0d022ee85d927893e2` |
 | `ui_screenshots_stage640_deployed.zip` | 5 张 1440/390 截图 + checks/facts/index + CSV | 681760 | `a342da89f352d69a0e89587d9e856967c540eeccd1275eb8f2c554c33a2fa8eb` |
 | `code_review_stage640.zip` | dc705e7..f74e6e1 源码 diff 与部署提交文件 | 443925 | `8224a667fd254ff529699703f189b04ee51be9380c472f9904e05990616536ed` |
 
