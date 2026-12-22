@@ -35,7 +35,7 @@
     "families": 12,
     "unknown_families": 12,
     "evidence_file": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
-    "note": "公开季报 5.5 只披露前五大债券与类别合计；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；不放宽、不写超限。"
+    "note": "公开季报 5.5 只披露前五大债券与类别合计；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
   },
   "q1_q2_raw_missing": {
     "status": "closed_current_clean",

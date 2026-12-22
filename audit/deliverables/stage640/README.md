@@ -13,14 +13,14 @@
 
 | 文件 | 说明 | 字节 | sha256 |
 |---|---|---:|---|
-| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 24539 | `9c15a9e2fef02c8c08a141a227c5bd67eb317357d05ac8ec136b4da489c6a325` |
+| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 24677 | `996b21ceb75b0443e8f8d92f6ba7eaf07ec92bd6ae4afb6a1b026431edd1a047` |
 | `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 12050 | `c263ffaa8d7bd2acacda3d51da83bb776695ff5de54844279975b7077b08251b` |
 | `next_phase_plan.md` | Stage 6.41 下一步计划 | 5633 | `db6dc8c3a1798010a0e97f7446801ed15f05229a000cbc8c110caaec530f3322` |
 | `production_acceptance_log.md` | Gen120 生产验收与补证日志 | 13167 | `da085e8beee43c64050c7eab02bc1ba39e73a5cda157312af4c1cbf006b6e5b7` |
-| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 51861 | `7a0d6b4697cb30a56ca5158891a1d70efb48a0e5b369f021bb45347d9a3556d4` |
+| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 51966 | `b9fad6a1d17ef2162868d4e38af53a6e0800d5f76f875004e79a47038cbe62f0` |
 | `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 5571 | `017c46e98f2d4a603d0f173fd12b009e4e24701b6e5073c29caa700783ec03e9` |
 | `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 952885 | `96e692393ff14b9a103fe093a4bee202b8c91b4926388000e4db44a53433fc64` |
-| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7126028 | `56672a092b73066a9ccb26a4e29aafc59824a7ec92bf4596cbc2581f9109f3ba` |
+| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7126131 | `a5f2b456f4c0e592169d115bc7f7a3d156bab3ee29fa9859d85b7014e6984b95` |
 
 ## 关键结论
 

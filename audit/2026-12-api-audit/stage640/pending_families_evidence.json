@@ -1841,13 +1841,13 @@
         "title": "鹏华纯债债券型证券投资基金2026年第3季度报告",
         "publish_date": "2026-10-26",
         "source": "em_fund_announcement",
-        "raw_sha256": null,
-        "complete": 0,
-        "convertible_pct": null,
-        "convertible_disclosed": 0,
-        "non_rate_upper_pct": null,
-        "bond_total_pct": null,
-        "page_count": 0
+        "raw_sha256": "48e48d378f9c39abaa045d42215eaab7eaa67ac4ec40a4d9f8bb10312d01a176",
+        "complete": 1,
+        "convertible_pct": 0.0,
+        "convertible_disclosed": 1,
+        "non_rate_upper_pct": 50.93,
+        "bond_total_pct": 92.41,
+        "page_count": 4
       },
       "top_holdings_2026Q3": [
         {
@@ -1905,24 +1905,24 @@
         {
           "name": "convertible",
           "limit": 40.0,
-          "verdict": "unknown",
+          "verdict": "limited_pass",
           "known_lb": 0.0,
-          "upper_bound": 66.86,
+          "upper_bound": 0.0,
           "unknown_mass": 66.86,
           "basis": "holdings_partial",
-          "reason": "unknown_mass_may_exceed_limit",
-          "evidence_source": null
+          "reason": "report_allocation_bound_satisfied",
+          "evidence_source": "fund_report_evidence"
         },
         {
           "name": "credit_issuer",
           "limit": 35.0,
           "verdict": "unknown",
           "known_lb": 0.0,
-          "upper_bound": 66.86,
+          "upper_bound": 50.93,
           "unknown_mass": 66.86,
           "basis": "holdings_partial",
           "reason": "unknown_mass_may_exceed_limit",
-          "evidence_source": null
+          "evidence_source": "fund_report_evidence"
         },
         {
           "name": "credit_top3",
@@ -1959,7 +1959,6 @@
         }
       ],
       "unknown_constraints": [
-        "convertible",
         "credit_issuer"
       ],
       "conclusion": "still_unknown: ????????5???/???????????????????????? credit_issuer <=35%?????????????????0?"
