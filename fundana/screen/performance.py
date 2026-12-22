@@ -267,7 +267,8 @@ def evaluate_candidates(conn, cands: list[dict[str, Any]], as_of: str) -> dict[s
                 "annual_3y_pct": _pct(annual),
                 "mdd_3y_pct": _pct(mdd),
                 "annual_1y_pct": _pct((c.get("metrics") or {}).get(365, {}).get("annual_dec")),
-                "total_return_3y_pct": _pct(mv.get("total_return_pct")),
+                "total_return_3y_pct": (None if mv.get("total_return_pct") is None
+                                        else round(float(mv["total_return_pct"]), 4)),
                 "category_code": p["style"],
                 "category_label": labels.label_style(p["style"]),
                 "category_n": st.get("n"),
