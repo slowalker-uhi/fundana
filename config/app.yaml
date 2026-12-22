@@ -117,7 +117,7 @@ rank:
   # 风险分位几乎不区分前瞻收益。默认 false——权重变更必须先在 shadow 跑通再切生产。
   risk_as_cap_only: false
 screen:
-  # Stage 6.40????????????????legacy ????????/??
+  # Stage 6.40: 唯一公开名单（历史表现规则）；legacy 仅保留给历史重放/测试
   strategy: performance_v1
   # 动态分位门槛的应用规则：composite_and_k_of_n（默认，综合分必须过绝对底线 60，
   # 其余 6 项至少 5 项过各自分位）或 all（架构书字面：全部维度都过）。
