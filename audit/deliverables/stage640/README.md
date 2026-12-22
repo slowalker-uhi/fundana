@@ -13,14 +13,14 @@
 
 | 文件 | 说明 | 字节 | sha256 |
 |---|---|---:|---|
-| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 23571 | `1e5fda186cf3543a120b6bb7a4cc21fe042c0f2cbc0272298ffe898e830c9be8` |
-| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 11160 | `bf678430fc236322ae1b8891fa301285c1ab6c76e37ee5e74e97926689dc78c0` |
-| `next_phase_plan.md` | Stage 6.41 下一步计划 | 5412 | `dd818899ffcbfb2fab2c39ad21e17fd309405684cc281ba27d7d627bc43e6dcb` |
+| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 24067 | `7e7b56c6c6418bf9362b4b356dae42b46ade67bda5f13c64aac75b4a40e7f6bc` |
+| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 11453 | `aa4aace8cf42c401f05a11d654ceb41f4572cd08123ff2485f6df9662f290486` |
+| `next_phase_plan.md` | Stage 6.41 下一步计划 | 5544 | `ade4be05cc466c587824b9a75f986930ed7dae6cfb27cc290508a06974362ad2` |
 | `production_acceptance_log.md` | Gen120 生产验收与补证日志 | 11370 | `65b62ef429e32b6f7721b73e4fb314ff082973dfaf7ce09dffcd6e5433fdcae2` |
-| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 48007 | `cd704269215d439c59360f2b8e4f62cf8136b7cf301a761deefef3313e0530ac` |
-| `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 3765 | `52b4273e4210e2d7b6645eb95432f3a8424d3ba0fe595da9e1d34a37b133a327` |
+| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 50773 | `66135e40338528499f6cac99f476edbda5060662ae6898f98450888a516dcee5` |
+| `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 5571 | `909003fb1d9e78eae87655e24e94cbbfd2a57d7160da5dd96792d9459ba2482c` |
 | `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 952024 | `0b931c6dbb8ac1835e4bb5bb2d297af1080b3d3659fbf8607b051e3362e29ee6` |
-| `code_review_stage640.zip` | dc705e7..2b5c5ef 源码 diff、部署文件与补证脚本 | 3453857 | `a63e4897269802c2976f2321bbe954a21c109e35d12036895b1f51396a735e08` |
+| `code_review_stage640.zip` | dc705e7..2b5c5ef 源码 diff、部署文件与补证脚本 | 3457050 | `7bd362d488da7e3f67c9d006b222a6c97537ddc6bb0c5991295d2d78f2805049` |
 
 ## 关键结论
 

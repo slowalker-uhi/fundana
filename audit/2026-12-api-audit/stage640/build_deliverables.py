@@ -76,6 +76,8 @@ def main() -> None:
     stress = json.loads((AUDIT / "pressure_replay_stage640_result.json").read_text(encoding="utf-8"))
     open_items = json.loads((AUDIT / "open_items_evidence.json").read_text(encoding="utf-8"))
     windows = json.loads((AUDIT / "windows_restore_check.json").read_text(encoding="utf-8"))
+    pit_prov = json.loads((AUDIT / "pit_provenance_result.json").read_text(encoding="utf-8"))
+    holdings_period = json.loads((AUDIT / "holdings_period_consistency.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -254,6 +256,8 @@ def main() -> None:
             },
             "open_items": open_items,
             "windows_restore": windows,
+            "pit_provenance": pit_prov,
+            "holdings_period_consistency": holdings_period,
         },
         "ui": {"checks_file": "audit/ui/stage640/deployed/checks.json",
                "facts_file": "audit/ui/stage640/deployed/facts.json",
@@ -296,6 +300,8 @@ def main() -> None:
                              "unknown": len(pending_fam.get("unknown_families") or [])},
         "stress_replay": {"funds": stress.get("funds"), "summary": stress.get("summary")},
         "windows_restore": windows,
+        "pit_provenance": pit_prov,
+        "holdings_period_consistency": holdings_period,
     }
     _write_lf(DELIV / "source_test_results.json",
               json.dumps(src, ensure_ascii=False, indent=2))
@@ -331,6 +337,8 @@ def main() -> None:
                      "revision_check.py", "revision_check_result.json",
                      "pending_families_evidence.py", "pending_families_evidence.json",
                      "pit_field_shadow.py", "pit_field_shadow_result.json",
+                     "pit_provenance.py", "pit_provenance_result.json",
+                     "holdings_period_consistency.py", "holdings_period_consistency.json",
                      "pressure_replay_stage640.py", "pressure_replay_stage640_result.json",
                      "open_items_evidence.json", "windows_restore_check.json",
                      "calendar_probe.py", "create_gen120_forward_cohort.py",

@@ -12,6 +12,7 @@
     "sse_closure_list_url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
     "sse_latest_notice_date": "2026-09-17",
     "sse_2027_notice_published": false,
+    "szse_2027_notice_published": false,
     "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
   },
   "natural_schedule": {
@@ -44,8 +45,15 @@
     "q2_missing_raw": 0,
     "quarantine_rows": 0,
     "all_reported_periods": {"periods": 43, "from": "2016Q1", "to": "2026Q3", "missing_raw": 0, "empty_raw": 0},
+    "period_consistency": {"result": "audit/2026-12-api-audit/stage640/holdings_period_consistency.json",
+                           "periods": 43, "mismatch_n": 0, "canonical_rows": 1836665},
     "historical_repair": "run 20261217T141123-holdings-repair-edf08e: keys 15275, unresolved 0, errors 0, raw_missing 10 (alternate valid raw existed for every key; skipped versions no longer referenced)",
-    "note": "当前 Q1/Q2 与全部 43 个报告期 fund_holding_bond raw_sha256 均可解析，fund_holding_quarantine 0；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决；更早季度逐键一致性尚未重跑。"
+    "note": "当前 Q1/Q2 与全部 43 个报告期 fund_holding_bond raw_sha256 均可解析，fund_holding_quarantine 0；43 期 canonical/src 行数与 pct_nav 合计全部一致；历史 10 个缺失版本为被替代版本，键已由其他有效 raw 解决；更早季度逐键 SHA 修复尚未重跑。"
+  },
+  "pit_provenance": {
+    "status": "evidence_delivered",
+    "result": "audit/2026-12-api-audit/stage640/pit_provenance_result.json",
+    "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen116/118/120 决策；无历史版本表，只能证明当前快照观察时间早于决策；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后；fund_share_class 无时间戳，family/identity 仍 current_only。"
   },
   "pit_field_shadow": {
     "status": "evidence_delivered",
