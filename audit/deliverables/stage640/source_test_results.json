@@ -1,20 +1,20 @@
 {
   "stage": "6.40",
-  "version": "1.8.11",
+  "version": "1.8.12",
   "local_full": {
     "command": "python -m unittest discover -s tests -t .",
     "tests": 2288,
     "skipped": 13,
-    "seconds": 324.63,
+    "seconds": 321.84,
     "ok": true,
-    "source": "local full test output 2026-12-22 21:32 +08:00"
+    "source": "local full test output 2026-12-22 21:54 +08:00"
   },
   "image_full": {
-    "image": "fundana:1.8.11",
-    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.11 -B -X utf8 -m unittest discover -s tests -t .",
+    "image": "fundana:1.8.12",
+    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.12 -B -X utf8 -m unittest discover -s tests -t .",
     "tests": 2261,
     "skipped": 13,
-    "seconds": 320.565,
+    "seconds": 346.831,
     "ok": true
   },
   "stage640_tests": {
@@ -33,12 +33,12 @@
     "ok": true
   },
   "ci": {
-    "run_id": 51068441091,
-    "head_sha": "2b5c5efec3d7b3218cb615be2001f64e005f608d",
+    "run_id": 51073553604,
+    "head_sha": "c120fb8d665682a814f0b6c59b4beff936aef600",
     "conclusion": "success",
     "artifact": "browser-artifacts",
-    "artifact_bytes": 655951,
-    "artifact_digest": "sha256:1efe2a3a3eed96098a258ded178a2aa16ea1c653b23a0c1f3b1c0e602aa2bf22",
+    "artifact_bytes": 655772,
+    "artifact_digest": "sha256:1abdab74edd96049e5ad1496d7728b01b0abe49a5904e1f7b60041891f573f47",
     "note": "中间提交 23fe1c7 CI failure、6ef2005 cancelled；失败记录保留；1.8.10/1.8.11 各自 CI success"
   },
   "recovery_point": {

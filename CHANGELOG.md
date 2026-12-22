@@ -14,6 +14,10 @@ Stage 6.40 补丁：旧 `run_id` 深链页头与历史决策快照一致（UX-18
 - `fundHero`：当 `?run_id=` 指向非当前 publication 的历史 run 且决策快照已加载时，页头徽章显示历史 board/rank（如「增强债榜 #2」）与「历史快照」，不再显示当前 Gen120「未入选正式榜」；当前 run 仍显示当前发布绑定。
 - `capture_stage640.cjs` 旧链接检查增加「增强债榜 #2」与「历史快照」断言。
 
+### Verification
+- `tests/test_stage640.py` 10 项；本地全量 **2,288 tests OK（skipped=13，321.840s）**；镜像 `fundana:1.8.12`（image `sha256:90472a7b79412c51ab437c9db1d02b1e097850221bd5d5daad2c8b5d9a597d72`，GIT_SHA `c120fb8`）全量 **2,261 tests OK（skipped=13，346.831s）**。
+- 生产 UI 21/21 checks：旧链接页头「增强债榜 #2 + 历史快照」通过；healthz `1.8.12`；CI `51073553604` success；tag `v1.8.12`。
+
 ## [1.8.11] - 2026-12-22
 
 Stage 6.40 补丁：Windows `backup.restore` 安全处理 reports 中带冒号的 manual 日报文件名。

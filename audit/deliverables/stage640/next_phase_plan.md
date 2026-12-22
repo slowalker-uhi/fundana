@@ -21,7 +21,7 @@
 9. **旧动态研究/增强待核（调查完成，仍待核）**：12 家族逐家族证据已留档（`pending_families_evidence.json`）；公开 2026Q3 季报 5.5 仅前五大债券/类别合计，缺发行人级明细，12 家族全部维持 `holdings_unknown`（006896 credit_issuer limited_pass 但 top10 unknown）。后续需发行人级/完整前十债券证据，未证前不放宽。
 10. **严格 PIT 字段级边界**：Gen116/118/120 字段级影子已交付（`pit_field_shadow_result.json`、`pit_provenance_result.json`）；历史表字段基本一致，但 Gen116 buyable 22/purchase 41、Gen118 purchase 2 不一致；asset_scale 279/281、share_scale 39 无 as-of 回退；费率 observed_at 全部 ≤12-14 但无版本表，profile/fund 多数 updated_at 12-22 07:38（Gen116 后），family/identity 无时间戳 current_only。后续需历史版本表。
 11. **运维遗留**：2027 官方交易日历（国务院通知已发，但沪深交易所 2027 休市通知截至 2026-12-22 未发布，保持 `calendar_unknown_year` 阻断）；连续 3 个应披露日自然调度（历史 1/3，下一窗口 2026-12-22 22:50）；更早季度逐键 SHA 修复未重跑（当前 43 期 raw 与聚合一致）。Windows restore 冒号文件名、Q1/Q2 当前 raw_missing、压力复投、Gen120 cohort 已关闭。
-12. **旧链接页头 UX（UX-18）**：旧 `run_id` 深链决策快照正确显示旧版本，但页头徽章仍显示当前 Gen120「未入选正式榜」；后续可明确区分“当前发布状态”与“历史快照”。
+12. **旧链接页头 UX（已关闭）**：1.8.12 旧 `run_id` 深链页头显示历史 board/rank 与「历史快照」，与决策快照一致；当前 run 仍显示当前发布绑定。
 
 ## 验收口径
 

@@ -1,12 +1,12 @@
 # Stage 6.40 审计与重构实施报告 — 单一债券基金表现榜与补证闭环
 
-- 当前版本：`1.8.11`；部署镜像 `fundana:1.8.11`，image `sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501`（GIT_SHA `2b5c5ef`）
-- 部署提交：`2b5c5efec3d7b3218cb615be2001f64e005f608d`；tag `v1.8.11` peeled 同提交；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.11>（pre-release）
-- 基线版本：`1.8.10`（`sha256:bd46ad…`，`ee164dd`，tag `v1.8.10`）与 `1.8.8`（`sha256:221974…`，`f74e6e1`，tag `v1.8.8`）；1.8.10 补 cohort 控制组、1.8.11 补 Windows restore 冒号文件名，回滚镜像保留
+- 当前版本：`1.8.12`；部署镜像 `fundana:1.8.12`，image `sha256:90472a7b79412c51ab437c9db1d02b1e097850221bd5d5daad2c8b5d9a597d72`（GIT_SHA `c120fb8`）
+- 部署提交：`c120fb8d665682a814f0b6c59b4beff936aef600`；tag `v1.8.12` peeled 同提交；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.12>（pre-release）
+- 基线版本：`1.8.11`（`sha256:3fcad3…`，`2b5c5ef`，tag `v1.8.11`）与 `1.8.8`（`sha256:221974…`，`f74e6e1`，tag `v1.8.8`）；1.8.10 cohort 控制组、1.8.11 Windows restore、1.8.12 旧链接历史快照徽章，回滚镜像保留
 - 当前正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21）
 - 恢复点：`backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节，elapsed 2703.6s，recovery_point `04bf943dde1c32b284cbcaae18345965`）
 - 数据迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy
-- CI：最终提交 `2b5c5ef` run `51068441091` success；1.8.10 `ee164dd` run `51066664179` success；中间 `23fe1c7` 因版本号未同步 CI 失败（记录保留）；`6ef2005` CI cancelled
+- CI：最终提交 `c120fb8` run `51073553604` success；1.8.11 `2b5c5ef` run `51068441091` success；1.8.10 `ee164dd` run `51066664179` success；中间 `23fe1c7` CI failure 记录保留
 
 ## 1. 综合审计结论
 
@@ -134,7 +134,7 @@
 ### 8.2 旧 publication / 旧链接回看
 
 - 旧 run 深链 `#/fund/003167?run_id=20261222T073841-screen-3be3d1&tab=decision`：API 返回 Gen118、`board=bond_enhanced`、`board_label=增强债榜`、`passed=true`、`rank=2`；页面决策快照显示「增强债榜 #2」与 12-22 07:38 对比轮次。
-- 说明：旧深链的顶部徽章仍按当前 Gen120 显示「未入选正式榜（generation 120）」，决策快照才是冻结版本；这是当前页头与历史 run 的展示边界，记录为后续 UX 项，不影响旧证据读取。
+- 1.8.12 修复：旧深链页头徽章按历史 run 决策快照显示「增强债榜 #2 + 历史快照」，不再显示当前 Gen120「未入选正式榜」；当前 run 仍显示当前发布绑定（UX-18 关闭）。
 - 旧 publication revision 目录 112/115/116/118/119/120 全部存在，`validated.json` 的 sha256 与 `publication.manifest_sha256` 全部一致，`report.json` 均在；`/api/v1/performance/fund?run_id=<legacy>` 返回 404 `performance_not_published`（预期）。
 - `verify --db` 739 文件通过，历史 publication/screen_decision/日报未改写。
 
@@ -180,6 +180,7 @@
 - **Q1/Q2 raw_missing**：当前 `fund_holding_bond`/`src_zqcc_holding` Q1 86,394 行、Q2 85,531 行 raw_sha256 全部可解析，`fund_holding_quarantine` 0；全部 43 个报告期（2016Q1–2026Q3）raw_sha256 缺失/空值均为 0；`holdings_period_consistency.json` 显示 43 期 canonical 与 src 的行数（1,836,665）及 `pct_nav` 合计全部一致；历史 repair 的 10 个缺失版本均为被替代版本、每个键均有有效 raw 解决（unresolved=0）；更早季度逐键 SHA 修复尚未重跑。
 - **2027 官方交易日历（仍阻断）**：国务院 2027 放假通知 2026-11-05 已发布，但上交所休市安排页截至 2026-12-22 最新仍是 2026-09-17 的 2026 年通知、深交所 2027 休市通知同样未发布；`cn_calendar.coverage` 显示 `missing_years=[2027,2028]`、`2027-01-01=unknown`，保持 `calendar_unknown_year` 阻断。
 - **自然调度 3/3（仍待时间）**：scheduler 下一窗口 `2026-12-22T22:50:00+08:00`；最近自然轮 12-22 07:30 success（Gen118），12-21 22:50 controlled_skip；本轮 20:00 为受控重筛不计入自然调度。
+- **1.8.12 旧链接页头**：旧 `run_id` 深链页头显示「增强债榜 #2 + 历史快照」，与决策快照一致；当前 run 仍显示当前发布绑定（UX-18 关闭）。
 
 ## 10. 交付索引
 

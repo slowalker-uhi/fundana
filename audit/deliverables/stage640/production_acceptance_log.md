@@ -1,9 +1,9 @@
 # Stage 6.40 生产验收日志
 
-- 验收时间：2026-12-22 20:00–21:40 +08:00（1.8.8 部署、Gen120 发布、1.8.9 日报补丁、1.8.10 cohort、1.8.11 Windows restore 与补证）
-- 当前版本：`1.8.11`；镜像 `fundana:1.8.11` `sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501`
-- 部署提交：`2b5c5ef`；tag `v1.8.11` peeled `2b5c5ef`；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.11>
-- 基线版本：`1.8.10` `sha256:bd46ad…`（`ee164dd`，cohort 控制组）、`1.8.9` `sha256:9869c0…`（`da2968b`，日报）、`1.8.8` `sha256:221974…`（`f74e6e1`）；回滚镜像保留
+- 验收时间：2026-12-22 20:00–22:00 +08:00（1.8.8 部署、Gen120 发布、1.8.9 日报补丁、1.8.10 cohort、1.8.11 Windows restore、1.8.12 历史快照徽章与补证）
+- 当前版本：`1.8.12`；镜像 `fundana:1.8.12` `sha256:90472a7b79412c51ab437c9db1d02b1e097850221bd5d5daad2c8b5d9a597d72`
+- 部署提交：`c120fb8`；tag `v1.8.12` peeled `c120fb8`；Release <https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.12>
+- 基线版本：`1.8.11` `sha256:3fcad3…`（`2b5c5ef`）、`1.8.10` `sha256:bd46ad…`（`ee164dd`）、`1.8.9` `sha256:9869c0…`（`da2968b`）、`1.8.8` `sha256:221974…`（`f74e6e1`）；回滚镜像保留
 - 当前发布：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`，run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21
 
 ## 1. 准备与恢复点
@@ -23,7 +23,7 @@
 
 ## 3. API 与数据库验收
 
-- `/api/v1/healthz`：`status=ok`、`code_version=1.8.11`、`tables=100`。
+- `/api/v1/healthz`：`status=ok`、`code_version=1.8.12`、`tables=100`。
 - `/api/v1/publications/current`：Gen120、publication_id、run_id、screen_contract=`screen-bond-v13-performance-2026.12.22`、nav/metric 2026-12-21、counts stable 711/其余 0。
 - `/api/v1/performance/ranking`：strategy `performance_v1`；counts universe 8748 / eligible_representatives 2157 / selected 711 / categories 8；8 类中位/回撤上限；首个 000047 三年年化 12.5417%、回撤 9.2454%、三年累计 42.5068%。
 - `/api/v1/performance/fund?code=002807`：selected=true，rank 378，纯债同类 119/827，三年年化 3.2659%，回撤 1.0161%，规则检查三项均 pass。
@@ -82,3 +82,9 @@
 - **Q1/Q2 raw_missing**：当前 Q1 86,394 行、Q2 85,531 行 raw_sha256 missing=0，quarantine=0；历史 10 个缺失版本均被替代 raw 解决。
 - **2027 日历 / 自然调度**：沪深交易所 2027 休市通知截至 2026-12-22 未发布（上交所页面最新 2026-09-17 的 2026 通知），保持 `calendar_unknown_year`；下一自然窗口 `2026-12-22T22:50:00+08:00`，历史仍 1/3。
 - **UI 复验（1.8.11）**：`capture_stage640.cjs` **21/21 checks**、7 张截图、0 pageerror（health 1.8.11；日报、旧链接、390 首屏等全过）。
+
+## 9. 1.8.12 追加验收（UX-18）
+
+- **1.8.12（旧链接历史快照徽章）**：`fundHero` 在 `run_id` 非当前 publication 且决策快照已加载时显示历史 board/rank + 「历史快照」；当前 run 仍显示当前发布绑定。镜像 `sha256:90472a7b…` 全量 **2,261 tests OK（skipped=13，346.831s）**；本地全量 **2,288 tests OK（skipped=13，321.840s）**；部署提交 `c120fb8`、CI `51073553604` success；healthz `1.8.12`；tag `v1.8.12`。
+- **UI 复验**：`capture_stage640.cjs` **21/21 checks**、7 张截图、0 pageerror；旧链接检查断言 `增强债榜 #2` + `历史快照` + `12-22 07:38`；截图 `old-link-decision-1440.png`。
+- **补证补充**：`pit_provenance_result.json`（费率 observed_at ≤12-14、profile/fund 多数 12-22 更新、share_class 无时间戳）；`holdings_period_consistency.json`（43 期 canonical/src 行数 1,836,665 与 pct_nav 合计全部一致）；深交所 2027 休市通知亦未发布。

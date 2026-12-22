@@ -1,0 +1,8 @@
+{
+  "command": "python -m unittest discover -s tests -t .",
+  "tests": 2288,
+  "skipped": 13,
+  "seconds": 321.84,
+  "ok": true,
+  "source": "local full test output 2026-12-22 21:54 +08:00"
+}

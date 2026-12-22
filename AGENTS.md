@@ -82,15 +82,15 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产：`fundana:1.8.11`，image `sha256:3fcad32b21009bfaf621dd3e368ff8ce036b66edee830cd7937345ce699f6501`，部署提交 `2b5c5ef`，tag `v1.8.11`，CI `51068441091` success；api/scheduler healthy，healthz 1.8.11 / 100 表。1.8.10（`ee164dd`，image `bd46ad…`）与 1.8.8 回滚镜像保留。
+- 生产：`fundana:1.8.12`，image `sha256:90472a7b79412c51ab437c9db1d02b1e097850221bd5d5daad2c8b5d9a597d72`，部署提交 `c120fb8`，tag `v1.8.12`，CI `51073553604` success；api/scheduler healthy，healthz 1.8.12 / 100 表。1.8.11（`2b5c5ef`，Windows restore）、1.8.10（`ee164dd`，cohort）与 1.8.8 回滚镜像保留。
 - 唯一正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`，run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21；`screen-bond-v13-performance-2026.12.22`。可比较代表 2,157，**入选 711 只**（8 类：可转债59/信用28/指数74/一级33/纯债266/利率29/二级115/中短债107）；未向用户展示候选分层。旧八榜只在历史 publication 与 legacy 回放中保留。
 - 新规则入口：`GET /api/v1/performance/ranking`、`/api/v1/performance/fund`；页面 `/#/rankings` 单一表现榜，1440/390；`verify --db` 739 文件 `ok=true`；UI **21/21**、7 张截图、0 pageerror。
-- 受控重筛日报：`20261222T200038-daily-19cdfc#r2` 已绑定 Gen120（daily_run_id / screen_run_id / context_id 齐全），正式名单变化 `债券基金表现榜 +705/-8`，不再列旧观察/受限/新锐榜；旧 `run_id` 深链 `#/fund/003167?run_id=20261222T073841-screen-3be3d1&tab=decision` 可回看 Gen118「增强债榜 #2」，旧 publication revision 目录与 manifest sha 全部保留。
+- 受控重筛日报：`20261222T200038-daily-19cdfc#r2` 已绑定 Gen120（daily_run_id / screen_run_id / context_id 齐全），正式名单变化 `债券基金表现榜 +705/-8`，不再列旧观察/受限/新锐榜；旧 `run_id` 深链 `#/fund/003167?run_id=20261222T073841-screen-3be3d1&tab=decision` 可回看 Gen118「增强债榜 #2」，1.8.12 页头同步显示「历史快照」，旧 publication revision 目录与 manifest sha 全部保留。
 - Gen120 固定 forward cohort：`20261222T200052-screen-3eedde`，formal 711 + control_style 1,446 + control_risk 2,133 = 4,290；`is_revision=1`、`revision_of=20261221T231329-screen-f4d4aa`；`/api/v1/forward/cohorts` 返回。
 - 恢复点：`backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节，recovery_point `04bf943dde1c32b284cbcaae18345965`）；1.8.9/1.8.10/1.8.11 为代码补丁，回滚镜像保留。
-- 测试：本地 **2,288 OK（skipped=13，324.629s）**；镜像 `fundana:1.8.11` 全量 **2,261 OK（skipped=13，320.565s）**；`tests/test_stage640.py` 10 项；CI run `51068441091` success，artifact `browser-artifacts` 655,951 字节 `sha256:1efe2a3a…`。
+- 测试：本地 **2,288 OK（skipped=13，321.840s）**；镜像 `fundana:1.8.12` 全量 **2,261 OK（skipped=13，346.831s）**；`tests/test_stage640.py` 10 项；CI run `51073553604` success，artifact `browser-artifacts` 655,772 字节 `sha256:1abdab74…`。
 - 补证（Stage 6.40 收尾，只读）：Gen112/115/116/118 冻结输入回放入选 714/710/710/711；Gen118 回放与 Gen120 生产 711 完全一致；季度快照 365 日新规则未跑赢同类等权（−0.776pp、回撤更低）；21 个冻结发布中 19 个可回放；5/10/20 日新名单收益略低于旧正式榜、回撤更高，至 2026-12-21 基本持平；严格 PIT Gen118/120 复现冻结输入（0 值差），Gen116 2,404 行事后不可补；字段级 PIT 已比对（费率/家族/身份 current_only；Gen116 buyable 22/purchase 41 不一致）；12 家族调查全部维持 holdings_unknown；压力复投 31 只/89 窗口 2 只 ok→watch；Windows restore 冒号文件端到端通过；Q1/Q2 当前 raw_missing=0。
-- 历史与未完成：旧 Gen119（`00c05ec3…`）因隐藏累计收益单位修正被 Gen120 向前替代；历史 Gen118 及以前 publication/screen_decision/日报不变。P1-B 样本外/前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然 3/3（下一窗口 22:50）、12 家族发行人级明细、严格 PIT current_only 字段/事件公告可见时间、UX-18、更早季度巡检继续保留。
+- 历史与未完成：旧 Gen119（`00c05ec3…`）因隐藏累计收益单位修正被 Gen120 向前替代；历史 Gen118 及以前 publication/screen_decision/日报不变。P1-B 样本外/前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然 3/3（下一窗口 22:50）、12 家族发行人级明细、严格 PIT current_only 字段/事件公告可见时间、更早季度逐键 SHA 修复继续保留。
 - 旧口径与数据细节（迁移无新增）：`fundana-risk-2026.12.6`；schema 0083；`/api/v1/publications/current` 与 `verify --db` 一致；CI 仍不做部署。
 
 ## 9. 变更流程
