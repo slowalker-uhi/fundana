@@ -39,7 +39,7 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   const rows = d.rows || [];
   facts.health = health.data; facts.publication = pub.data;
   facts.performance = Object.assign({}, d, {rows: rows.slice(0, 30), rows_total: rows.length});
-  chk('health_1_8_8', health.data && health.data.code_version === '1.8.8',
+  chk('health_1_8_9', health.data && health.data.code_version === '1.8.9',
       health.data && {version: health.data.code_version, tables: health.data.tables});
   chk('publication_performance_contract', pub.data && String(pub.data.screen_contract || '').startsWith('screen-bond-v13-performance'),
       pub.data && {generation: pub.data.generation, run_id: pub.data.run_id,
@@ -142,6 +142,44 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   chk('fund_deeplink_loads', detailBody.includes(rows[0].fcode) && !detailBody.includes('未找到基金'),
       detailBody.slice(0, 300));
   await shot(p, 'fund-detail-1440.png', {viewport: '1440x900', code: rows[0].fcode});
+
+  // Gen120 受控重筛日报贯通（1.8.9：单一表现榜变更行，不再列旧八榜）
+  const daily = await api(p, '/api/v1/report/daily');
+  const dr = (daily.data && daily.data.report) || {};
+  const df = dr.facts || {};
+  chk('daily_report_binds_gen120',
+      String(dr.report_id || '').includes('20261222T200038-daily-19cdfc') &&
+      df.formal_publication && df.formal_publication.generation === 120 &&
+      df.run && df.run.daily_run_id === '20261222T200038-daily-19cdfc' &&
+      df.run.screen_run_id === '20261222T200052-screen-3eedde' &&
+      df.run.context_id === '6383ec7ea2a24c40bc4a9563b19b0a5d' &&
+      (dr.changes || []).some(x => x.includes('债券基金表现榜 +705/-8')) &&
+      !(dr.changes || []).some(x => x.includes('观察') || x.includes('新锐') || x.includes('受限')),
+      {report_id: dr.report_id, changes: dr.changes, run: df.run});
+  await p.goto(BASE + '/#/report', {waitUntil: 'domcontentloaded'});
+  await p.waitForSelector('#daily-report-card', {timeout: 20000}).catch(() => {});
+  await sleep(800);
+  const reportBody = await p.locator('body').innerText();
+  chk('daily_report_ui_single_board',
+      reportBody.includes('20261222T200038-daily-19cdfc') &&
+      reportBody.includes('债券基金表现榜 +705/-8') &&
+      !reportBody.includes('观察 +0/-') && !reportBody.includes('新锐 +0/-'),
+      reportBody.slice(0, 900));
+  await shot(p, 'daily-report-1440.png', {viewport: '1440x900', generation: 120});
+
+  // 旧 run_id 深链冻结版本回看（Gen118 增强榜 #2）
+  await p.goto(BASE + '/#/fund/003167?run_id=20261222T073841-screen-3be3d1&tab=decision',
+               {waitUntil: 'domcontentloaded'});
+  await p.waitForFunction(() => document.body.innerText.includes('增强债榜'), null,
+      {timeout: 20000}).catch(() => {});
+  await sleep(600);
+  const oldLinkBody = await p.locator('body').innerText();
+  chk('old_run_link_frozen_view',
+      oldLinkBody.includes('增强债榜') && oldLinkBody.includes('12-22 07:38') &&
+      oldLinkBody.includes('003167'),
+      oldLinkBody.slice(0, 700));
+  await shot(p, 'old-link-decision-1440.png',
+      {viewport: '1440x900', run_id: '20261222T073841-screen-3be3d1', code: '003167'});
 
   // 390 首屏
   await ctx.close();

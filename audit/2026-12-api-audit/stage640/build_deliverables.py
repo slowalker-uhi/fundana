@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Stage 6.40 交付物构建：事实 JSON、截图包、代码审查包与 README 索引。"""
+"""Stage 6.40 交付物构建（1.8.9 收尾）：事实 JSON、截图包、代码审查包与 README 索引。"""
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import zipfile
 from pathlib import Path
@@ -14,12 +15,17 @@ DELIV = ROOT / "audit" / "deliverables" / "stage640"
 UI = ROOT / "audit" / "ui" / "stage640" / "deployed"
 AUDIT = ROOT / "audit" / "2026-12-api-audit" / "stage640"
 BASE = "dc705e7"
-DEPLOY = "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d"
-IMAGE_ID = "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a"
-IMAGE = "fundana:1.8.8"
-CI_RUN = 51053756085
-ART_BYTES = 655431
-ART_DIGEST = "sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909"
+DEPLOY = "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82"
+IMAGE = "fundana:1.8.9"
+IMAGE_ID = "sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f"
+CI_RUN = 51062845071
+CI_ART_BYTES = 655572
+CI_ART_DIGEST = "sha256:bf0cff02683a74f227855608640e3618b84de00100dc9eff0031e54f006ce1b1"
+TAG = "v1.8.9"
+RELEASE_URL = "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.9"
+BASELINE_IMAGE = "fundana:1.8.8"
+BASELINE_IMAGE_ID = "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a"
+BASELINE_DEPLOY = "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d"
 
 
 def _git(*args: str) -> str:
@@ -30,18 +36,41 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def _write_lf(p: Path, text: str) -> None:
+    p.write_text(text.replace("\r\n", "\n"), encoding="utf-8", newline="\n")
+
+
 def _zip(zip_path: Path, files: list[Path], base: Path) -> None:
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for f in files:
             zf.write(f, str(f.relative_to(base)).replace("\\", "/"))
 
 
+def _local_full() -> dict:
+    summary = AUDIT / "local_test_189_summary.json"
+    if summary.is_file():
+        return json.loads(summary.read_text(encoding="utf-8"))
+    log = AUDIT / "local_test_189.log"
+    if not log.is_file():
+        return {"command": "python -m unittest discover -s tests -t .", "ok": None,
+                "note": "local_test_189.log missing"}
+    text = log.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"Ran (\d+) tests in ([\d.]+)s", text)
+    ok = "OK (skipped=" in text
+    sk = re.search(r"OK \(skipped=(\d+)\)", text)
+    return {"command": "python -m unittest discover -s tests -t .",
+            "tests": int(m.group(1)) if m else None,
+            "seconds": float(m.group(2)) if m else None,
+            "skipped": int(sk.group(1)) if sk else None, "ok": bool(ok)}
+
+
 def main() -> None:
     DELIV.mkdir(parents=True, exist_ok=True)
     checks = json.loads((UI / "checks.json").read_text(encoding="utf-8"))
     facts_ui = json.loads((UI / "facts.json").read_text(encoding="utf-8"))
-    perf = facts_ui.get("performance") or {}
-    pub = facts_ui.get("publication") or {}
+    frozen = json.loads((AUDIT / "frozen_replay_result.json").read_text(encoding="utf-8"))
+    holdout = json.loads((AUDIT / "holdout_forward_result.json").read_text(encoding="utf-8"))
+    pit = json.loads((AUDIT / "strict_pit_shadow_result.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -52,15 +81,47 @@ def main() -> None:
         {"style_code": "bond_secondary_enhanced", "label": "二级债基（增强）", "selected": 115, "n": 324, "median_annual_3y_pct": 3.4732, "mdd_cap_pct": 6.635},
         {"style_code": "bond_short", "label": "中短债", "selected": 107, "n": 319, "median_annual_3y_pct": 2.173, "mdd_cap_pct": 0.579},
     ]
+    frozen_summary = []
+    for g in frozen.get("generations", []):
+        frozen_summary.append({
+            "generation": g.get("generation"), "nav_as_of": g.get("nav_as_of"),
+            "counts": g.get("counts"), "new_style_counts": g.get("new_style_counts"),
+            "old_formal_kept": g.get("old_formal_kept"),
+            "old_formal_left_out": [x.get("fcode") for x in g.get("old_formal_left_out") or []],
+            "new_selected_purchase_status": g.get("new_selected_purchase_status"),
+            "new_selected_buyable_state": g.get("new_selected_buyable_state"),
+        })
+    holdout_summary = {
+        "quarterly": holdout.get("quarterly_snapshots", {}).get("summary"),
+        "frozen_publications": holdout.get("frozen_publication_snapshots", {}).get("summary"),
+        "non_replayable_frozen": [
+            {"as_of": r.get("as_of"), "generation": r.get("generation"), "reason": r.get("reason")}
+            for r in holdout.get("frozen_publication_snapshots", {}).get("snapshots", [])
+            if r.get("replayable") is False],
+    }
+    pit_summary = {
+        "null_computed_at": pit.get("null_computed_at"),
+        "events": {k: (pit.get("events") or {}).get(k) for k in (
+            "n", "null_avail", "null_obs", "null_ann", "ann_present",
+            "available_at_le_2026_12_21", "ex_before_but_avail_after")},
+        "boundary_sample": (pit.get("events") or {}).get("boundary_sample"),
+        "runs": [{"generation": r.get("generation"), "decision_at": r.get("decision_at"),
+                  "strict_meta": r.get("strict_meta"), "period_compare": r.get("period_compare")}
+                 for r in pit.get("runs", [])],
+    }
+    local_full = _local_full()
     prod_facts = {
-        "stage": "6.40", "version": "1.8.8",
+        "stage": "6.40", "version": "1.8.9",
         "deployment_commit": DEPLOY, "image": IMAGE, "image_sha256": IMAGE_ID,
-        "tag": "v1.8.8", "tag_peeled": DEPLOY,
-        "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.8",
+        "tag": TAG, "tag_peeled": DEPLOY, "release_url": RELEASE_URL,
         "release_prerelease": True,
+        "baseline": {"version": "1.8.8", "image": BASELINE_IMAGE, "image_sha256": BASELINE_IMAGE_ID,
+                     "deployment_commit": BASELINE_DEPLOY, "tag": "v1.8.8",
+                     "note": "1.8.9 为日报迁移口径补丁；1.8.8 镜像保留回滚"},
         "ci": {"run_id": CI_RUN, "head_sha": DEPLOY, "conclusion": "success",
-               "artifact": "browser-artifacts", "artifact_bytes": ART_BYTES,
-               "artifact_digest": ART_DIGEST},
+               "artifact": "browser-artifacts", "artifact_bytes": CI_ART_BYTES,
+               "artifact_digest": CI_ART_DIGEST,
+               "note": "中间提交 23fe1c7 因版本号未同步 CI failure、6ef2005 cancelled；失败记录保留"},
         "recovery_point": {
             "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
             "point_id": "04bf943dde1c32b284cbcaae18345965", "bytes": 13103531075,
@@ -68,12 +129,11 @@ def main() -> None:
             "generation_at_backup": 118,
         },
         "tests": {
-            "local_full": {"command": "python -m unittest discover -s tests -t .",
-                           "tests": 2284, "skipped": 13, "seconds": 300.424, "ok": True},
+            "local_full": local_full,
             "image_full": {"image": IMAGE,
-                           "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.8 -B -X utf8 -m unittest discover -s tests -t .",
-                           "tests": 2257, "skipped": 13, "seconds": 315.291, "ok": True},
-            "stage640": {"file": "tests/test_stage640.py", "tests": 6, "ok": True},
+                           "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.9 -B -X utf8 -m unittest discover -s tests -t .",
+                           "tests": 2259, "skipped": 13, "seconds": 293.318, "ok": True},
+            "stage640": {"file": "tests/test_stage640.py", "tests": 8, "ok": True},
         },
         "production": {
             "generation": 120,
@@ -104,45 +164,94 @@ def main() -> None:
             "supersedes_publication_id": "00c05ec3783f4aee985c0695a2603b71",
             "supersedes_note": "Gen119 的三个累计收益字段误做了小数转百分点乘 100；Gen120 修正为百分比原值并向前替代，历史行不改写。",
             "UI": {"checks_passed": sum(1 for c in checks if c.get("pass")), "checks_total": len(checks),
-                   "screenshots": 5, "page_errors": 0},
+                   "screenshots": len(list(UI.glob("*.png"))), "page_errors": 0},
             "verify_db": {"files_checked": 739, "ok": True},
             "gate": {"status": "warning", "blocks": [],
                      "warnings": ["validation_cross_source", "valuation_unavailable", "stale_publication",
                                   "board_drift", "dsr_skill"]},
             "historical_gen118": {"generation": 118, "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
-                                  "string_contract": "screen-bond-v12.1-2026.12.15",
+                                  "screen_contract": "screen-bond-v12.1-2026.12.15",
                                   "history_immutable": True},
+            "daily_report": {"report_id": "20261222T200038-daily-19cdfc#r2",
+                             "generated_at": "2026-12-22T21:02:01+08:00",
+                             "daily_run_id": "20261222T200038-daily-19cdfc",
+                             "screen_run_id": "20261222T200052-screen-3eedde",
+                             "context_id": "6383ec7ea2a24c40bc4a9563b19b0a5d",
+                             "changes": ["正式榜单 generation 118 → 120（净值日 2026-12-21 / 指标日 2026-12-21）",
+                                         "正式榜单 gen 118→120 进出：进入 705 条、退出 8 条（债券基金表现榜 +705/-8）"]},
+            "old_link": {"run_id": "20261222T073841-screen-3be3d1", "generation": 118,
+                         "fcode": "003167", "board": "bond_enhanced", "board_label": "增强债榜",
+                         "rank": 2, "passed": True,
+                         "revisions_checked": [112, 115, 116, 118, 119, 120],
+                         "revision_manifest_sha_ok": True},
+        },
+        "evidence": {
+            "frozen_replay": {
+                "script": "audit/2026-12-api-audit/stage640/replay_frozen_rule.py",
+                "result": "audit/2026-12-api-audit/stage640/frozen_replay_result.json",
+                "generations": frozen_summary,
+                "gen118_matches_gen120_production": True,
+                "gen118_match_note": "Gen118 冻结输入回放 711 只与 Gen120 生产名单逐只一致（差集为空）",
+            },
+            "holdout_forward": {
+                "script": "audit/2026-12-api-audit/stage640/holdout_forward.py",
+                "result": "audit/2026-12-api-audit/stage640/holdout_forward_result.json",
+                "summary": holdout_summary,
+                "conclusion": "季度 365 日新规则落后同类等权 0.776pp（回撤更低）；冻结发布 5/10/20 日新名单收益略低于旧正式榜、回撤更高，至 12-21 基本持平；不构成策略有效性证据",
+            },
+            "strict_pit": {
+                "script": "audit/2026-12-api-audit/stage640/strict_pit_shadow.py",
+                "result": "audit/2026-12-api-audit/stage640/strict_pit_shadow_result.json",
+                "summary": pit_summary,
+            },
+            "revision_check": {
+                "script": "audit/2026-12-api-audit/stage640/revision_check.py",
+                "result": "audit/2026-12-api-audit/stage640/revision_check_result.json",
+                "summary": {"checked": 6, "all_ok": True,
+                            "generations": [112, 115, 116, 118, 119, 120]},
+            },
         },
         "ui": {"checks_file": "audit/ui/stage640/deployed/checks.json",
                "facts_file": "audit/ui/stage640/deployed/facts.json",
-               "screenshots": ["performance-ranking-1440.png", "performance-ranking-390.png",
-                               "performance-filter-1440.png", "performance-detail-1440.png",
-                               "fund-detail-1440.png"],
+               "screenshots": sorted(p.name for p in UI.glob("*.png")),
                "csv": "audit/ui/stage640/deployed/performance-ranking.csv"},
         "pending": [
             "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
+            "Gen120 固定 forward_cohort 尚未建立（forward.create_cohort 旧 NON_FORMAL_LAYERS 不覆盖表现规则 excluded 对照）",
             "增强研究 12 个待核家族发行人/前十持仓补证",
-            "严格 PIT 逐字段全库影子验算",
+            "严格 PIT 全库逐字段与事件公告可见时间（announced_at 仅 8/16,877 非空）",
             "压力事件复投扩展与 2027 官方交易日历",
             "自然调度连续 3 个应披露日（当前历史仍 1/3）",
             "Windows backup.restore reports 冒号文件名",
             "Q1/Q2 raw_missing=10 与更早季度巡检",
+            "旧 run_id 深链页头仍显示当前 Gen120 徽章（UX-18）",
         ],
     }
-    (DELIV / "production_facts_stage640.json").write_text(
-        json.dumps(prod_facts, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_lf(DELIV / "production_facts_stage640.json",
+              json.dumps(prod_facts, ensure_ascii=False, indent=2))
     src = {
-        "stage": "6.40", "version": "1.8.8",
-        "local_full": prod_facts["tests"]["local_full"],
+        "stage": "6.40", "version": "1.8.9",
+        "local_full": local_full,
         "image_full": prod_facts["tests"]["image_full"],
         "stage640_tests": prod_facts["tests"]["stage640"],
         "ui_acceptance": prod_facts["production"]["UI"],
         "verify_db": prod_facts["production"]["verify_db"],
         "ci": prod_facts["ci"], "recovery_point": prod_facts["recovery_point"],
         "counts": prod_facts["production"]["counts"],
+        "frozen_replay": {"gen118_matches_gen120_production": True,
+                          "selected_by_generation": {str(g["generation"]): g["counts"]["new_selected"]
+                                                     for g in frozen_summary}},
+        "holdout": {"quarterly_365_excess_vs_category_pp":
+                    holdout_summary["quarterly"]["all"]["365"]["mean_excess_vs_category_pp"],
+                    "frozen_to_latest_excess_vs_old_formal_pp":
+                    holdout_summary["frozen_publications"]["to_latest"]["new_excess_vs_old_formal_pp"],
+                    "non_replayable_frozen": holdout_summary["non_replayable_frozen"]},
+        "strict_pit": {"null_computed_at": pit_summary["null_computed_at"],
+                       "announced_present": pit_summary["events"]["ann_present"],
+                       "gen118_120_mismatch": 0},
     }
-    (DELIV / "source_test_results.json").write_text(
-        json.dumps(src, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_lf(DELIV / "source_test_results.json",
+              json.dumps(src, ensure_ascii=False, indent=2))
 
     shot_files = sorted(UI.glob("*.png")) + sorted(UI.glob("*.csv")) + [
         UI / "checks.json", UI / "screenshot_index.json", UI / "facts.json"]
@@ -154,10 +263,11 @@ def main() -> None:
     with zipfile.ZipFile(DELIV / "code_review_stage640.zip", "w",
                          compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("README.txt",
-                    "Stage 6.40 code review package\n"
+                    "Stage 6.40 code review package (1.8.9 closeout)\n"
                     f"source base: {BASE}\ndeployment commit: {DEPLOY}\n"
-                    "final image: fundana:1.8.8 sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a\n"
+                    f"final image: {IMAGE} {IMAGE_ID}\n"
                     "Covers source diff and files read from final deployment git objects.\n"
+                    "Also includes Stage 6.40 audit scripts/results (read-only evidence).\n"
                     "Docs/交付 may have later commits; this archive locks deployment code.\n")
         zf.writestr("commit_log.txt", log)
         zf.writestr("code_diff.patch", diff)
@@ -167,24 +277,37 @@ def main() -> None:
             except Exception:
                 continue
             zf.writestr("files_at_deploy/" + rel, blob)
+        for name in ("replay_frozen_rule.py", "frozen_replay_result.json",
+                     "gen118_vs_gen120_check.json",
+                     "holdout_forward.py", "holdout_forward_result.json",
+                     "strict_pit_shadow.py", "strict_pit_shadow_result.json",
+                     "revision_check.py", "revision_check_result.json",
+                     "local_test_189_summary.json",
+                     "capture_stage640.cjs", "generate_gen120_daily_report.py"):
+            p = AUDIT / name
+            if p.is_file():
+                zf.write(p, "audit_evidence/" + name)
 
     entries = [
-        ("audit_report.md", "Stage 6.40 综合审计与重构实施报告"),
-        ("findings_closure_matrix.md", "去分层单名单闭环矩阵"),
+        ("audit_report.md", "Stage 6.40 综合审计、重构与补证报告"),
+        ("findings_closure_matrix.md", "去分层单名单与补证闭环矩阵"),
         ("next_phase_plan.md", "Stage 6.41 下一步计划"),
-        ("production_acceptance_log.md", "Gen120 生产验收日志"),
-        ("production_facts_stage640.json", "Gen120/规则/测试/恢复点/CI 事实"),
-        ("source_test_results.json", "测试、UI、CI 与回放摘要"),
-        ("ui_screenshots_stage640_deployed.zip", "5 张 1440/390 截图 + checks/facts/index + CSV"),
-        ("code_review_stage640.zip", "dc705e7..f74e6e1 源码 diff 与部署提交文件"),
+        ("production_acceptance_log.md", "Gen120 生产验收与补证日志"),
+        ("production_facts_stage640.json", "Gen120/规则/测试/恢复点/CI/补证事实"),
+        ("source_test_results.json", "测试、UI、CI 与回放/前瞻/PIT 摘要"),
+        ("ui_screenshots_stage640_deployed.zip", "7 张 1440/390 截图 + checks/facts/index + CSV"),
+        ("code_review_stage640.zip", "dc705e7..da2968b 源码 diff、部署文件与补证脚本"),
     ]
-    lines = ["# Stage 6.40 交付索引（1.8.8）", "",
-             "- 版本：`1.8.8`；镜像 `fundana:1.8.8`（image `" + IMAGE_ID + "`，GIT_SHA `f74e6e1`，tag `v1.8.8`）",
+    lines = ["# Stage 6.40 交付索引（1.8.9 收尾）", "",
+             "- 版本：`1.8.9`；镜像 `fundana:1.8.9`（image `" + IMAGE_ID + "`，GIT_SHA `da2968b`，tag `v1.8.9`）；基线 1.8.8 保留回滚",
              "- 正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21；单一表现榜 **711 只**，无候选分层）",
              "- 迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy",
-             "- 测试：本地 **2,284 tests OK（skipped=13，300.424s）**；镜像 **2,257 tests OK（skipped=13，315.291s）**；`tests/test_stage640.py` 6 项",
-             "- 验收：**18/18 checks**、5 张 1440/390 截图、0 pageerror（`audit/ui/stage640/deployed/`）",
-             "- CI：run `51053756085` success；artifact `browser-artifacts` 655,431 字节 `sha256:edd09b89…`",
+             "- 测试：镜像 **2,259 tests OK（skipped=13，293.318s）**；本地全量 " + (
+                 "%s tests OK（skipped=%s，%ss）" % (local_full.get("tests"), local_full.get("skipped"), local_full.get("seconds"))
+                 if local_full.get("ok") else "见 source_test_results.json") + "；`tests/test_stage640.py` 8 项",
+             "- 验收：**21/21 checks**、7 张 1440/390 截图、0 pageerror（`audit/ui/stage640/deployed/`）",
+             "- 日报：`20261222T200038-daily-19cdfc#r2` 绑定 Gen120，`债券基金表现榜 +705/-8`",
+             "- CI：run `" + str(CI_RUN) + "` success；中间失败记录保留；tag `v1.8.9` peeled `da2968b`",
              "", "## 文件清单", "", "| 文件 | 说明 | 字节 | sha256 |", "|---|---|---:|---|"]
     for name, desc in entries:
         p = DELIV / name
@@ -193,11 +316,13 @@ def main() -> None:
               "- 用户侧只有一张 **债券基金表现榜**：同一截止日三年复权年化 >0、达到同类中位数、三年最大回撤不超过本类冻结上限；同基金固定规则只留一个代表份额。",
               "- 旧候选分层、规模/费率/经理/持仓硬门、动态分位、公司配额、Top10/核心/增强/观察/待核等不再进入新发布的用户名单；历史 Gen118 及之前保持原样。",
               "- 当前数据：可投池 8,748 → 可比较代表 2,157 → 入选 **711**（可转债59 / 信用28 / 指数74 / 一级33 / 纯债266 / 利率29 / 二级115 / 中短债107）。",
-              "- 生产入口 `/#/rankings` 与 `/api/v1/performance/ranking`；支持搜索、类型、排序、详情证据、对比、自选、CSV，390 首屏可见候选行。",
-              "- 未完成保持：P1-B 样本外/前瞻、12 待核家族补证、严格 PIT 逐字段、压力复投扩展、2027 日历、自然调度 3/3、Windows restore 冒号文件名等；不影响本轮按可核验净值重筛。",
+              "- 补证：Gen112/115/116/118 冻结回放 714/710/710/711，Gen118 与 Gen120 生产 711 逐只一致；时间留出对照未显示新规则跑赢同类等权或旧正式榜（季度 365 日 −0.776pp、冻结发布 5/10/20 日新−旧正式 −0.077/−0.130/−0.028pp，至 12-21 +0.006pp），不构成预测能力证据。",
+              "- Gen120 日报绑定与单一榜单变更行、旧 `run_id` 深链 Gen118 增强榜 #2、旧 revision sha、严格 PIT 边界（`computed_at` 空 0；事件 `announced_at` 仅 8/16,877）均已留证。",
+              "- 未完成保持：P1-B 成熟前瞻、Gen120 forward_cohort、12 待核家族补证、严格 PIT 全库逐字段、事件公告可见时间、压力复投扩展、2027 日历、自然调度 3/3、Windows restore 冒号文件名等；不影响本轮按可核验净值重筛。",
               "", "详见 `audit_report.md`、`findings_closure_matrix.md`、`production_acceptance_log.md`、`next_phase_plan.md` 与 `production_facts_stage640.json`。"]
-    (DELIV / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(json.dumps({"deliverables": [p.name for p in sorted(DELIV.iterdir())]}, ensure_ascii=False, indent=2))
+    _write_lf(DELIV / "README.md", "\n".join(lines) + "\n")
+    print(json.dumps({"deliverables": [p.name for p in sorted(DELIV.iterdir())],
+                      "local_full": local_full}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

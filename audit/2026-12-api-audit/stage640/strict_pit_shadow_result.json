@@ -1,0 +1,373 @@
+{
+  "stage": "6.40",
+  "scope": "strict PIT boundary shadow (read-only)",
+  "null_computed_at": {
+    "fund_metric_daily": 0,
+    "fund_metric_snapshot": 0,
+    "fund_metric": 0
+  },
+  "events": {
+    "n": 16877,
+    "null_avail": 0,
+    "null_obs": 0,
+    "null_ann": 16869,
+    "ann_present": 8,
+    "min_avail": "2004-02-10",
+    "max_avail": "2026-12-21",
+    "min_obs": "2026-12-11",
+    "max_obs": "2026-12-22T07:31:42+08:00",
+    "min_ex": "2004-02-10",
+    "max_ex": "2026-12-21",
+    "ex_date_le_2026_12_21": 16877,
+    "available_at_le_2026_12_21": 16877,
+    "available_at_gt_2026_12_21": 0,
+    "ex_before_but_avail_after": 0,
+    "boundary_sample": {
+      "event": {
+        "event_id": "b37e8d6ac991a5811340",
+        "fcode": "009615",
+        "event_type": "dividend",
+        "ex_date": "2026-12-21",
+        "announced_at": "2026-12-18",
+        "available_at": "2026-12-21",
+        "observed_at": "2026-12-21T23:07:49+08:00"
+      },
+      "load_events_asof_2026_12_18_has_ex_date": false,
+      "load_events_asof_2026_12_21_has_ex_date": true
+    },
+    "announced_present_rows": [
+      {
+        "event_id": "96ca3eb8481af5865f1f",
+        "fcode": "010803",
+        "event_type": "dividend",
+        "ex_date": "2026-06-15",
+        "announced_at": "2026-06-12",
+        "available_at": "2026-06-15",
+        "observed_at": "2026-12-17T14:21:33+08:00"
+      },
+      {
+        "event_id": "0c18c9f626ccd3601fa4",
+        "fcode": "010803",
+        "event_type": "dividend",
+        "ex_date": "2026-09-28",
+        "announced_at": "2026-09-24",
+        "available_at": "2026-09-28",
+        "observed_at": "2026-12-17T14:21:33+08:00"
+      },
+      {
+        "event_id": "24502060b0641c3c6307",
+        "fcode": "019161",
+        "event_type": "dividend",
+        "ex_date": "2026-11-09",
+        "announced_at": "2026-11-05",
+        "available_at": "2026-11-09",
+        "observed_at": "2026-12-17T14:21:33+08:00"
+      },
+      {
+        "event_id": "0ae0b5261c638361a747",
+        "fcode": "003039",
+        "event_type": "dividend",
+        "ex_date": "2026-11-20",
+        "announced_at": "2026-11-19",
+        "available_at": "2026-11-20",
+        "observed_at": "2026-12-17T22:53:13+08:00"
+      },
+      {
+        "event_id": "bf2364341721c95d4334",
+        "fcode": "000402",
+        "event_type": "dividend",
+        "ex_date": "2026-11-27",
+        "announced_at": "2026-11-25",
+        "available_at": "2026-11-27",
+        "observed_at": "2026-12-17T22:53:13+08:00"
+      },
+      {
+        "event_id": "ec4c8251b698ae682398",
+        "fcode": "004322",
+        "event_type": "dividend",
+        "ex_date": "2026-12-03",
+        "announced_at": "2026-12-02",
+        "available_at": "2026-12-03",
+        "observed_at": "2026-12-17T22:53:13+08:00"
+      },
+      {
+        "event_id": "b84caffe35b4c5db0501",
+        "fcode": "003566",
+        "event_type": "dividend",
+        "ex_date": "2026-12-14",
+        "announced_at": "2026-12-10",
+        "available_at": "2026-12-14",
+        "observed_at": "2026-12-17T22:53:13+08:00"
+      },
+      {
+        "event_id": "b37e8d6ac991a5811340",
+        "fcode": "009615",
+        "event_type": "dividend",
+        "ex_date": "2026-12-21",
+        "announced_at": "2026-12-18",
+        "available_at": "2026-12-21",
+        "observed_at": "2026-12-21T23:07:49+08:00"
+      }
+    ],
+    "note": "load_events ?????? COALESCE(available_at, announced_at, observed_at)<=as_of??? 16877 ??? available_at/observed_at ????announced_at ? 8 ????????? available_at ???????????????observed_at ? 2026-12 ????????? PIT ???? ex_date/available_at ????????????????????????????????????????????????????"
+  },
+  "runs": [
+    {
+      "generation": 116,
+      "publication_id": "fa59b529443947e28d271e803f12b2cf",
+      "run_id": "20261221T073840-screen-16f92e",
+      "nav_as_of": "2026-12-18",
+      "metric_as_of": "2026-12-18",
+      "decision_at": "2026-12-21T07:38:58+08:00",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "formula_contract": "fundana-risk-2026.12.6",
+      "strict_meta": {
+        "mode": "strict",
+        "source": "daily",
+        "reason": "strict_as_of",
+        "strict_decision_at": "2026-12-21T07:38:58+08:00",
+        "original_rows": 45484,
+        "original_codes": 8008,
+        "filled_rows": 0,
+        "filled_codes": 0,
+        "filled_fields": 0,
+        "proven_fill_fields": 0,
+        "posthoc_unavailable_rows": 2404,
+        "posthoc_unavailable_fields": 0,
+        "filled_periods": {},
+        "snapshot_rows": 0,
+        "daily_rows": 45484,
+        "daily_total_rows": 59766,
+        "daily_undefined_rows": 14282
+      },
+      "input_codes": 8748,
+      "strict_codes": 8008,
+      "period_compare": {
+        "365": {
+          "input_rows": 7986,
+          "input_defined_rows": 7366,
+          "strict_rows": 7377,
+          "both": 7366,
+          "both_defined": 7366,
+          "mismatch": 0,
+          "only_strict": 11,
+          "only_input": 620,
+          "only_input_defined": 0
+        },
+        "1095": {
+          "input_rows": 7986,
+          "input_defined_rows": 5081,
+          "strict_rows": 5094,
+          "both": 5081,
+          "both_defined": 5081,
+          "mismatch": 0,
+          "only_strict": 13,
+          "only_input": 2905,
+          "only_input_defined": 0
+        }
+      },
+      "missing_codes_sample": [
+        "000108",
+        "000140",
+        "000160",
+        "000470",
+        "000582",
+        "001002",
+        "002343",
+        "003572",
+        "003868",
+        "005471",
+        "005792",
+        "006083",
+        "006326",
+        "006922",
+        "007270",
+        "007488",
+        "007489",
+        "008146",
+        "008147",
+        "012168"
+      ],
+      "missing_codes_n": 762
+    },
+    {
+      "generation": 118,
+      "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+      "run_id": "20261222T073841-screen-3be3d1",
+      "nav_as_of": "2026-12-21",
+      "metric_as_of": "2026-12-21",
+      "decision_at": "2026-12-22T07:38:58+08:00",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "formula_contract": "fundana-risk-2026.12.6",
+      "strict_meta": {
+        "mode": "strict",
+        "source": "daily",
+        "reason": "strict_as_of_proven_fill",
+        "strict_decision_at": "2026-12-22T07:38:58+08:00",
+        "original_rows": 45453,
+        "original_codes": 8006,
+        "filled_rows": 26601,
+        "filled_codes": 8006,
+        "filled_fields": 0,
+        "proven_fill_fields": 0,
+        "posthoc_unavailable_rows": 0,
+        "posthoc_unavailable_fields": 0,
+        "filled_periods": {
+          "7": 8006,
+          "1460": 8006,
+          "1825": 4564,
+          "1095": 2908,
+          "730": 1432,
+          "365": 638,
+          "180": 391,
+          "90": 141,
+          "30": 515
+        },
+        "snapshot_rows": 0,
+        "daily_rows": 45453,
+        "daily_total_rows": 59913,
+        "daily_undefined_rows": 14460
+      },
+      "input_codes": 8748,
+      "strict_codes": 8006,
+      "period_compare": {
+        "365": {
+          "input_rows": 7984,
+          "input_defined_rows": 7357,
+          "strict_rows": 8006,
+          "both": 7984,
+          "both_defined": 7357,
+          "mismatch": 0,
+          "only_strict": 22,
+          "only_input": 0,
+          "only_input_defined": 0
+        },
+        "1095": {
+          "input_rows": 7984,
+          "input_defined_rows": 5085,
+          "strict_rows": 8006,
+          "both": 7984,
+          "both_defined": 5085,
+          "mismatch": 0,
+          "only_strict": 22,
+          "only_input": 0,
+          "only_input_defined": 0
+        }
+      },
+      "missing_codes_sample": [
+        "000108",
+        "000140",
+        "000160",
+        "000470",
+        "000582",
+        "001002",
+        "002343",
+        "003572",
+        "003868",
+        "005471",
+        "005792",
+        "006083",
+        "006326",
+        "006922",
+        "007270",
+        "007488",
+        "007489",
+        "008146",
+        "008147",
+        "012168"
+      ],
+      "missing_codes_n": 764
+    },
+    {
+      "generation": 120,
+      "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+      "run_id": "20261222T200052-screen-3eedde",
+      "nav_as_of": "2026-12-21",
+      "metric_as_of": "2026-12-21",
+      "decision_at": "2026-12-22T20:00:56+08:00",
+      "screen_contract": "screen-bond-v13-performance-2026.12.22",
+      "formula_contract": "fundana-risk-2026.12.6",
+      "strict_meta": {
+        "mode": "strict",
+        "source": "daily",
+        "reason": "strict_as_of_proven_fill",
+        "strict_decision_at": "2026-12-22T20:00:56+08:00",
+        "original_rows": 45453,
+        "original_codes": 8006,
+        "filled_rows": 26601,
+        "filled_codes": 8006,
+        "filled_fields": 0,
+        "proven_fill_fields": 0,
+        "posthoc_unavailable_rows": 0,
+        "posthoc_unavailable_fields": 0,
+        "filled_periods": {
+          "7": 8006,
+          "1460": 8006,
+          "1825": 4564,
+          "1095": 2908,
+          "730": 1432,
+          "365": 638,
+          "180": 391,
+          "90": 141,
+          "30": 515
+        },
+        "snapshot_rows": 0,
+        "daily_rows": 45453,
+        "daily_total_rows": 59913,
+        "daily_undefined_rows": 14460
+      },
+      "input_codes": 8748,
+      "strict_codes": 8006,
+      "period_compare": {
+        "365": {
+          "input_rows": 7984,
+          "input_defined_rows": 7357,
+          "strict_rows": 8006,
+          "both": 7984,
+          "both_defined": 7357,
+          "mismatch": 0,
+          "only_strict": 22,
+          "only_input": 0,
+          "only_input_defined": 0
+        },
+        "1095": {
+          "input_rows": 7984,
+          "input_defined_rows": 5085,
+          "strict_rows": 8006,
+          "both": 7984,
+          "both_defined": 5085,
+          "mismatch": 0,
+          "only_strict": 22,
+          "only_input": 0,
+          "only_input_defined": 0
+        }
+      },
+      "missing_codes_sample": [
+        "000108",
+        "000140",
+        "000160",
+        "000470",
+        "000582",
+        "001002",
+        "002343",
+        "003572",
+        "003868",
+        "005471",
+        "005792",
+        "006083",
+        "006326",
+        "006922",
+        "007270",
+        "007488",
+        "007489",
+        "008146",
+        "008147",
+        "012168"
+      ],
+      "missing_codes_n": 764
+    }
+  ],
+  "validation": {
+    "production_mutated": false
+  }
+}

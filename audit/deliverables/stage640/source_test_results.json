@@ -1,30 +1,31 @@
 {
   "stage": "6.40",
-  "version": "1.8.8",
+  "version": "1.8.9",
   "local_full": {
     "command": "python -m unittest discover -s tests -t .",
-    "tests": 2284,
+    "tests": 2286,
     "skipped": 13,
-    "seconds": 300.424,
-    "ok": true
+    "seconds": 301.47,
+    "ok": true,
+    "source": "local full test output 2026-12-22 21:09 +08:00"
   },
   "image_full": {
-    "image": "fundana:1.8.8",
-    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.8 -B -X utf8 -m unittest discover -s tests -t .",
-    "tests": 2257,
+    "image": "fundana:1.8.9",
+    "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.9 -B -X utf8 -m unittest discover -s tests -t .",
+    "tests": 2259,
     "skipped": 13,
-    "seconds": 315.291,
+    "seconds": 293.318,
     "ok": true
   },
   "stage640_tests": {
     "file": "tests/test_stage640.py",
-    "tests": 6,
+    "tests": 8,
     "ok": true
   },
   "ui_acceptance": {
-    "checks_passed": 18,
-    "checks_total": 18,
-    "screenshots": 5,
+    "checks_passed": 21,
+    "checks_total": 21,
+    "screenshots": 7,
     "page_errors": 0
   },
   "verify_db": {
@@ -32,12 +33,13 @@
     "ok": true
   },
   "ci": {
-    "run_id": 51053756085,
-    "head_sha": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+    "run_id": 51062845071,
+    "head_sha": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
     "conclusion": "success",
     "artifact": "browser-artifacts",
-    "artifact_bytes": 655431,
-    "artifact_digest": "sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909"
+    "artifact_bytes": 655572,
+    "artifact_digest": "sha256:bf0cff02683a74f227855608640e3618b84de00100dc9eff0031e54f006ce1b1",
+    "note": "中间提交 23fe1c7 因版本号未同步 CI failure、6ef2005 cancelled；失败记录保留"
   },
   "recovery_point": {
     "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
@@ -54,5 +56,39 @@
     "eligible_representatives": 2157,
     "selected": 711,
     "categories": 8
+  },
+  "frozen_replay": {
+    "gen118_matches_gen120_production": true,
+    "selected_by_generation": {
+      "112": 714,
+      "115": 710,
+      "116": 710,
+      "118": 711
+    }
+  },
+  "holdout": {
+    "quarterly_365_excess_vs_category_pp": -0.7761,
+    "frozen_to_latest_excess_vs_old_formal_pp": 0.0055,
+    "non_replayable_frozen": [
+      {
+        "as_of": "2026-12-08",
+        "generation": 96,
+        "reason": "frozen_input_metric_missing_end_date"
+      },
+      {
+        "as_of": "2026-12-09",
+        "generation": 97,
+        "reason": "frozen_input_metric_missing_end_date"
+      }
+    ]
+  },
+  "strict_pit": {
+    "null_computed_at": {
+      "fund_metric_daily": 0,
+      "fund_metric_snapshot": 0,
+      "fund_metric": 0
+    },
+    "announced_present": 8,
+    "gen118_120_mismatch": 0
   }
 }

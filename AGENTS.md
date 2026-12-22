@@ -82,12 +82,14 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产：`fundana:1.8.8`，image `sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a`，部署提交 `f74e6e1`，tag `v1.8.8`，CI `51053756085` success；api/scheduler healthy，healthz 1.8.8 / 100 表。
+- 生产：`fundana:1.8.9`，image `sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f`，部署提交 `da2968b`，tag `v1.8.9`，CI `51062845071` success；api/scheduler healthy，healthz 1.8.9 / 100 表。
 - 唯一正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`，run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21；`screen-bond-v13-performance-2026.12.22`。可比较代表 2,157，**入选 711 只**（8 类：可转债59/信用28/指数74/一级33/纯债266/利率29/二级115/中短债107）；未向用户展示候选分层。旧八榜只在历史 publication 与 legacy 回放中保留。
-- 新规则入口：`GET /api/v1/performance/ranking`、`/api/v1/performance/fund`；页面 `/#/rankings` 单一表现榜，1440/390；`verify --db` 739 文件 `ok=true`；UI 18/18、5 张截图、0 pageerror。
-- 恢复点：`backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节，recovery_point `04bf943dde1c32b284cbcaae18345965`）。
-- 测试：本地 2,284 OK（skipped=13，300.424s）；最终镜像 2,257 OK（skipped=13，315.291s）；`tests/test_stage640.py` 6 项；CI artifact `browser-artifacts` 655,431 字节 `sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909`。
-- 历史与未完成：旧 Gen119（`00c05ec3…`）因隐藏累计收益单位修正被 Gen120 向前替代；历史 Gen118 及以前 publication/screen_decision/日报不变。P1-B 样本外/前瞻、增强 12 家族补证、严格 PIT 逐字段、压力复投、2027 日历、自然 3/3、Windows restore 冒号文件名等旧遗留继续保留，不影响本版按公开净值重筛。
+- 新规则入口：`GET /api/v1/performance/ranking`、`/api/v1/performance/fund`；页面 `/#/rankings` 单一表现榜，1440/390；`verify --db` 739 文件 `ok=true`；UI **21/21**、7 张截图、0 pageerror。
+- 受控重筛日报：`20261222T200038-daily-19cdfc#r2` 已绑定 Gen120（daily_run_id / screen_run_id / context_id 齐全），正式名单变化 `债券基金表现榜 +705/-8`，不再列旧观察/受限/新锐榜；旧 `run_id` 深链 `#/fund/003167?run_id=20261222T073841-screen-3be3d1&tab=decision` 可回看 Gen118「增强债榜 #2」，旧 publication revision 目录与 manifest sha 全部保留。
+- 恢复点：`backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节，recovery_point `04bf943dde1c32b284cbcaae18345965`）；1.8.9 为代码补丁，回滚镜像 `fundana:1.8.8` 保留。
+- 测试：本地 **2,286 OK（skipped=13，301.470s）**；镜像 `fundana:1.8.9` 全量 **2,259 OK（skipped=13，293.318s）**；`tests/test_stage640.py` 8 项；CI run `51062845071` success，artifact `browser-artifacts` 655,572 字节 `sha256:bf0cff02…`。
+- 补证（Stage 6.40 收尾，只读）：Gen112/115/116/118 冻结输入回放入选 714/710/710/711；Gen118 回放与 Gen120 生产 711 完全一致；季度快照 90/180/365 日新规则未跑赢同类等权（365 日 −0.776pp、回撤更低），2026-03-31 后样本外留出样本仅 1–2 个快照；21 个冻结发布中 19 个可回放（Gen95/96/97 的 1095 指标缺 end_date），5/10/20 日新名单收益略低于旧正式榜、回撤更高，至 2026-12-21 基本持平；严格 PIT 在 Gen118/120 复现冻结输入（0 值差），Gen116 有 2,404 行因最新表在决策后重算而不能补；事件 announced_at 仅 8/16,877 非空，事件公告可见时间仍是边界。
+- 历史与未完成：旧 Gen119（`00c05ec3…`）因隐藏累计收益单位修正被 Gen120 向前替代；历史 Gen118 及以前 publication/screen_decision/日报不变。P1-B 样本外/前瞻、增强 12 家族补证、严格 PIT 全库逐字段、压力复投、2027 日历、自然 3/3、Windows restore 冒号文件名等旧遗留继续保留，不影响本版按公开净值重筛。
 - 旧口径与数据细节（迁移无新增）：`fundana-risk-2026.12.6`；schema 0083；`/api/v1/publications/current` 与 `verify --db` 一致；CI 仍不做部署。
 
 ## 9. 变更流程

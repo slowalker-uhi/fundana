@@ -1,20 +1,29 @@
 {
   "stage": "6.40",
-  "version": "1.8.8",
-  "deployment_commit": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
-  "image": "fundana:1.8.8",
-  "image_sha256": "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a",
-  "tag": "v1.8.8",
-  "tag_peeled": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
-  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.8",
+  "version": "1.8.9",
+  "deployment_commit": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
+  "image": "fundana:1.8.9",
+  "image_sha256": "sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f",
+  "tag": "v1.8.9",
+  "tag_peeled": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
+  "release_url": "https://github.com/slowalker-uhi/fundana/releases/tag/v1.8.9",
   "release_prerelease": true,
+  "baseline": {
+    "version": "1.8.8",
+    "image": "fundana:1.8.8",
+    "image_sha256": "sha256:221974c7896e623f5b327ba7c370dd57d99e5b5745d483a3f5466fb847ecb16a",
+    "deployment_commit": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+    "tag": "v1.8.8",
+    "note": "1.8.9 为日报迁移口径补丁；1.8.8 镜像保留回滚"
+  },
   "ci": {
-    "run_id": 51053756085,
-    "head_sha": "f74e6e19e64b6cb96deba9c37384ae4ecd457a5d",
+    "run_id": 51062845071,
+    "head_sha": "da2968bbedd338d5c29ebbd6fd70935fb3fd1a82",
     "conclusion": "success",
     "artifact": "browser-artifacts",
-    "artifact_bytes": 655431,
-    "artifact_digest": "sha256:edd09b89158434c9b9919d07ac1fc2924c0c14558d455f9890ade56abf23c909"
+    "artifact_bytes": 655572,
+    "artifact_digest": "sha256:bf0cff02683a74f227855608640e3618b84de00100dc9eff0031e54f006ce1b1",
+    "note": "中间提交 23fe1c7 因版本号未同步 CI failure、6ef2005 cancelled；失败记录保留"
   },
   "recovery_point": {
     "path": "backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8",
@@ -29,22 +38,23 @@
   "tests": {
     "local_full": {
       "command": "python -m unittest discover -s tests -t .",
-      "tests": 2284,
+      "tests": 2286,
       "skipped": 13,
-      "seconds": 300.424,
-      "ok": true
+      "seconds": 301.47,
+      "ok": true,
+      "source": "local full test output 2026-12-22 21:09 +08:00"
     },
     "image_full": {
-      "image": "fundana:1.8.8",
-      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.8 -B -X utf8 -m unittest discover -s tests -t .",
-      "tests": 2257,
+      "image": "fundana:1.8.9",
+      "command": "docker run --rm -e TZ=Asia/Shanghai --entrypoint python -w /app fundana:1.8.9 -B -X utf8 -m unittest discover -s tests -t .",
+      "tests": 2259,
       "skipped": 13,
-      "seconds": 315.291,
+      "seconds": 293.318,
       "ok": true
     },
     "stage640": {
       "file": "tests/test_stage640.py",
-      "tests": 6,
+      "tests": 8,
       "ok": true
     }
   },
@@ -162,9 +172,9 @@
     "supersedes_publication_id": "00c05ec3783f4aee985c0695a2603b71",
     "supersedes_note": "Gen119 的三个累计收益字段误做了小数转百分点乘 100；Gen120 修正为百分比原值并向前替代，历史行不改写。",
     "UI": {
-      "checks_passed": 18,
-      "checks_total": 18,
-      "screenshots": 5,
+      "checks_passed": 21,
+      "checks_total": 21,
+      "screenshots": 7,
       "page_errors": 0
     },
     "verify_db": {
@@ -185,29 +195,774 @@
     "historical_gen118": {
       "generation": 118,
       "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
-      "string_contract": "screen-bond-v12.1-2026.12.15",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
       "history_immutable": true
+    },
+    "daily_report": {
+      "report_id": "20261222T200038-daily-19cdfc#r2",
+      "generated_at": "2026-12-22T21:02:01+08:00",
+      "daily_run_id": "20261222T200038-daily-19cdfc",
+      "screen_run_id": "20261222T200052-screen-3eedde",
+      "context_id": "6383ec7ea2a24c40bc4a9563b19b0a5d",
+      "changes": [
+        "正式榜单 generation 118 → 120（净值日 2026-12-21 / 指标日 2026-12-21）",
+        "正式榜单 gen 118→120 进出：进入 705 条、退出 8 条（债券基金表现榜 +705/-8）"
+      ]
+    },
+    "old_link": {
+      "run_id": "20261222T073841-screen-3be3d1",
+      "generation": 118,
+      "fcode": "003167",
+      "board": "bond_enhanced",
+      "board_label": "增强债榜",
+      "rank": 2,
+      "passed": true,
+      "revisions_checked": [
+        112,
+        115,
+        116,
+        118,
+        119,
+        120
+      ],
+      "revision_manifest_sha_ok": true
+    }
+  },
+  "evidence": {
+    "frozen_replay": {
+      "script": "audit/2026-12-api-audit/stage640/replay_frozen_rule.py",
+      "result": "audit/2026-12-api-audit/stage640/frozen_replay_result.json",
+      "generations": [
+        {
+          "generation": 112,
+          "nav_as_of": "2026-12-17",
+          "counts": {
+            "frozen_inputs": 8734,
+            "old_picks_union": 144,
+            "old_formal": 13,
+            "old_l9_pass": 16,
+            "new_eligible_representatives": 2156,
+            "new_evaluated": 2156,
+            "new_selected": 714,
+            "old_formal_kept": 7,
+            "old_formal_left_out": 6,
+            "old_l9_kept": 8,
+            "old_l9_left_out": 8,
+            "new_selected_from_old_formal": 7,
+            "new_selected_from_old_l9": 8,
+            "new_selected_from_old_union": 20,
+            "new_selected_not_on_any_old_board": 694,
+            "new_selected_lifecycle_events": 0
+          },
+          "new_style_counts": {
+            "bond_pure": 267,
+            "bond_credit": 29,
+            "bond_convertible": 59,
+            "bond_secondary_enhanced": 114,
+            "bond_primary_enhanced": 34,
+            "bond_short": 108,
+            "bond_index": 74,
+            "bond_rate": 29
+          },
+          "old_formal_kept": [
+            "003167",
+            "006645",
+            "006934",
+            "009593",
+            "009615",
+            "011880",
+            "018594"
+          ],
+          "old_formal_left_out": [
+            "008761",
+            "008875",
+            "010803",
+            "018138",
+            "019161",
+            "472007"
+          ],
+          "new_selected_purchase_status": {
+            "开放申购": 466,
+            "限大额": 185,
+            "暂停申购": 63
+          },
+          "new_selected_buyable_state": {
+            "confirmed_yes": 651,
+            "confirmed_no": 63
+          }
+        },
+        {
+          "generation": 115,
+          "nav_as_of": "2026-12-18",
+          "counts": {
+            "frozen_inputs": 8748,
+            "old_picks_union": 142,
+            "old_formal": 14,
+            "old_l9_pass": 18,
+            "new_eligible_representatives": 2156,
+            "new_evaluated": 2156,
+            "new_selected": 710,
+            "old_formal_kept": 6,
+            "old_formal_left_out": 8,
+            "old_l9_kept": 7,
+            "old_l9_left_out": 11,
+            "new_selected_from_old_formal": 6,
+            "new_selected_from_old_l9": 7,
+            "new_selected_from_old_union": 17,
+            "new_selected_not_on_any_old_board": 693,
+            "new_selected_lifecycle_events": 0
+          },
+          "new_style_counts": {
+            "bond_pure": 266,
+            "bond_credit": 29,
+            "bond_convertible": 59,
+            "bond_secondary_enhanced": 115,
+            "bond_primary_enhanced": 32,
+            "bond_short": 107,
+            "bond_index": 74,
+            "bond_rate": 28
+          },
+          "old_formal_kept": [
+            "003039",
+            "006645",
+            "006934",
+            "009219",
+            "009593",
+            "011880"
+          ],
+          "old_formal_left_out": [
+            "003167",
+            "008761",
+            "008875",
+            "009615",
+            "010803",
+            "018138",
+            "020060",
+            "472007"
+          ],
+          "new_selected_purchase_status": {
+            "开放申购": 463,
+            "限大额": 184,
+            "暂停申购": 63
+          },
+          "new_selected_buyable_state": {
+            "confirmed_yes": 647,
+            "confirmed_no": 63
+          }
+        },
+        {
+          "generation": 116,
+          "nav_as_of": "2026-12-18",
+          "counts": {
+            "frozen_inputs": 8748,
+            "old_picks_union": 142,
+            "old_formal": 14,
+            "old_l9_pass": 18,
+            "new_eligible_representatives": 2156,
+            "new_evaluated": 2156,
+            "new_selected": 710,
+            "old_formal_kept": 6,
+            "old_formal_left_out": 8,
+            "old_l9_kept": 7,
+            "old_l9_left_out": 11,
+            "new_selected_from_old_formal": 6,
+            "new_selected_from_old_l9": 7,
+            "new_selected_from_old_union": 17,
+            "new_selected_not_on_any_old_board": 693,
+            "new_selected_lifecycle_events": 0
+          },
+          "new_style_counts": {
+            "bond_pure": 266,
+            "bond_credit": 29,
+            "bond_convertible": 59,
+            "bond_secondary_enhanced": 115,
+            "bond_primary_enhanced": 32,
+            "bond_short": 107,
+            "bond_index": 74,
+            "bond_rate": 28
+          },
+          "old_formal_kept": [
+            "003039",
+            "006645",
+            "006934",
+            "009219",
+            "009593",
+            "011880"
+          ],
+          "old_formal_left_out": [
+            "003167",
+            "008761",
+            "008875",
+            "009615",
+            "010803",
+            "018138",
+            "020060",
+            "472007"
+          ],
+          "new_selected_purchase_status": {
+            "开放申购": 463,
+            "限大额": 184,
+            "暂停申购": 63
+          },
+          "new_selected_buyable_state": {
+            "confirmed_yes": 647,
+            "confirmed_no": 63
+          }
+        },
+        {
+          "generation": 118,
+          "nav_as_of": "2026-12-21",
+          "counts": {
+            "frozen_inputs": 8748,
+            "old_picks_union": 141,
+            "old_formal": 14,
+            "old_l9_pass": 18,
+            "new_eligible_representatives": 2157,
+            "new_evaluated": 2157,
+            "new_selected": 711,
+            "old_formal_kept": 6,
+            "old_formal_left_out": 8,
+            "old_l9_kept": 7,
+            "old_l9_left_out": 11,
+            "new_selected_from_old_formal": 6,
+            "new_selected_from_old_l9": 7,
+            "new_selected_from_old_union": 16,
+            "new_selected_not_on_any_old_board": 695,
+            "new_selected_lifecycle_events": 0
+          },
+          "new_style_counts": {
+            "bond_pure": 266,
+            "bond_credit": 28,
+            "bond_convertible": 59,
+            "bond_secondary_enhanced": 115,
+            "bond_primary_enhanced": 33,
+            "bond_short": 107,
+            "bond_index": 74,
+            "bond_rate": 29
+          },
+          "old_formal_kept": [
+            "003039",
+            "006645",
+            "006934",
+            "009219",
+            "009593",
+            "011880"
+          ],
+          "old_formal_left_out": [
+            "003167",
+            "008761",
+            "008875",
+            "009615",
+            "010803",
+            "018138",
+            "020060",
+            "472007"
+          ],
+          "new_selected_purchase_status": {
+            "开放申购": 462,
+            "限大额": 188,
+            "暂停申购": 61
+          },
+          "new_selected_buyable_state": {
+            "confirmed_yes": 650,
+            "confirmed_no": 61
+          }
+        }
+      ],
+      "gen118_matches_gen120_production": true,
+      "gen118_match_note": "Gen118 冻结输入回放 711 只与 Gen120 生产名单逐只一致（差集为空）"
+    },
+    "holdout_forward": {
+      "script": "audit/2026-12-api-audit/stage640/holdout_forward.py",
+      "result": "audit/2026-12-api-audit/stage640/holdout_forward_result.json",
+      "summary": {
+        "quarterly": {
+          "all": {
+            "snapshots": 12,
+            "90": {
+              "n_snapshots": 11,
+              "selected_mean_return_pct": 0.7547,
+              "selected_median_return_pct": 0.7276,
+              "reps_mean_return_pct": 0.7064,
+              "non_selected_mean_return_pct": 0.688,
+              "category_mean_return_pct": 0.7719,
+              "mean_excess_vs_reps_pp": 0.0483,
+              "mean_excess_vs_category_pp": -0.0172,
+              "selected_mean_mdd_pct": 0.7819,
+              "reps_mean_mdd_pct": 0.9228,
+              "selected_positive_rate": 0.8224,
+              "mean_beat_category_rate": 0.5235,
+              "mean_lifecycle_events_selected": 0.0
+            },
+            "180": {
+              "n_snapshots": 10,
+              "selected_mean_return_pct": 1.7212,
+              "selected_median_return_pct": 1.4848,
+              "reps_mean_return_pct": 1.6628,
+              "non_selected_mean_return_pct": 1.6408,
+              "category_mean_return_pct": 1.8535,
+              "mean_excess_vs_reps_pp": 0.0584,
+              "mean_excess_vs_category_pp": -0.1323,
+              "selected_mean_mdd_pct": 1.0992,
+              "reps_mean_mdd_pct": 1.3096,
+              "selected_positive_rate": 0.9355,
+              "mean_beat_category_rate": 0.4773,
+              "mean_lifecycle_events_selected": 0.0
+            },
+            "365": {
+              "n_snapshots": 8,
+              "selected_mean_return_pct": 3.4735,
+              "selected_median_return_pct": 2.8353,
+              "reps_mean_return_pct": 3.6545,
+              "non_selected_mean_return_pct": 3.7268,
+              "category_mean_return_pct": 4.2496,
+              "mean_excess_vs_reps_pp": -0.181,
+              "mean_excess_vs_category_pp": -0.7761,
+              "selected_mean_mdd_pct": 1.5115,
+              "reps_mean_mdd_pct": 1.7544,
+              "selected_positive_rate": 0.9618,
+              "mean_beat_category_rate": 0.4087,
+              "mean_lifecycle_events_selected": 0.0
+            }
+          },
+          "pre_calibration": {
+            "snapshots": 8,
+            "90": {
+              "n_snapshots": 8,
+              "selected_mean_return_pct": 0.8637,
+              "selected_median_return_pct": 0.7476,
+              "reps_mean_return_pct": 0.7891,
+              "non_selected_mean_return_pct": 0.7595,
+              "category_mean_return_pct": 0.8722,
+              "mean_excess_vs_reps_pp": 0.0746,
+              "mean_excess_vs_category_pp": -0.0085,
+              "selected_mean_mdd_pct": 0.7831,
+              "reps_mean_mdd_pct": 0.9382,
+              "selected_positive_rate": 0.805,
+              "mean_beat_category_rate": 0.5222,
+              "mean_lifecycle_events_selected": 0.0
+            },
+            "180": {
+              "n_snapshots": 8,
+              "selected_mean_return_pct": 1.7973,
+              "selected_median_return_pct": 1.507,
+              "reps_mean_return_pct": 1.7167,
+              "non_selected_mean_return_pct": 1.6849,
+              "category_mean_return_pct": 1.9577,
+              "mean_excess_vs_reps_pp": 0.0806,
+              "mean_excess_vs_category_pp": -0.1604,
+              "selected_mean_mdd_pct": 1.1285,
+              "reps_mean_mdd_pct": 1.343,
+              "selected_positive_rate": 0.9385,
+              "mean_beat_category_rate": 0.4731,
+              "mean_lifecycle_events_selected": 0.0
+            },
+            "365": {
+              "n_snapshots": 8,
+              "selected_mean_return_pct": 3.4735,
+              "selected_median_return_pct": 2.8353,
+              "reps_mean_return_pct": 3.6545,
+              "non_selected_mean_return_pct": 3.7268,
+              "category_mean_return_pct": 4.2496,
+              "mean_excess_vs_reps_pp": -0.181,
+              "mean_excess_vs_category_pp": -0.7761,
+              "selected_mean_mdd_pct": 1.5115,
+              "reps_mean_mdd_pct": 1.7544,
+              "selected_positive_rate": 0.9618,
+              "mean_beat_category_rate": 0.4087,
+              "mean_lifecycle_events_selected": 0.0
+            }
+          },
+          "calibration_boundary": {
+            "snapshots": 1,
+            "90": {
+              "n_snapshots": 1,
+              "selected_mean_return_pct": 0.5565,
+              "selected_median_return_pct": 0.6919,
+              "reps_mean_return_pct": 0.4596,
+              "non_selected_mean_return_pct": 0.4049,
+              "category_mean_return_pct": 0.4856,
+              "mean_excess_vs_reps_pp": 0.0969,
+              "mean_excess_vs_category_pp": 0.0709,
+              "selected_mean_mdd_pct": 0.6822,
+              "reps_mean_mdd_pct": 0.9065,
+              "selected_positive_rate": 0.9048,
+              "mean_beat_category_rate": 0.6018,
+              "mean_lifecycle_events_selected": 0.0
+            },
+            "180": {
+              "n_snapshots": 1,
+              "selected_mean_return_pct": 1.7024,
+              "selected_median_return_pct": 1.5145,
+              "reps_mean_return_pct": 1.7789,
+              "non_selected_mean_return_pct": 1.822,
+              "category_mean_return_pct": 1.7474,
+              "mean_excess_vs_reps_pp": -0.0765,
+              "mean_excess_vs_category_pp": -0.045,
+              "selected_mean_mdd_pct": 0.8594,
+              "reps_mean_mdd_pct": 1.0859,
+              "selected_positive_rate": 0.94,
+              "mean_beat_category_rate": 0.4802,
+              "mean_lifecycle_events_selected": 0.0
+            }
+          },
+          "post_calibration_holdout": {
+            "snapshots": 3,
+            "90": {
+              "n_snapshots": 2,
+              "selected_mean_return_pct": 0.4177,
+              "selected_median_return_pct": 0.6654,
+              "reps_mean_return_pct": 0.4987,
+              "non_selected_mean_return_pct": 0.5436,
+              "category_mean_return_pct": 0.5135,
+              "mean_excess_vs_reps_pp": -0.0811,
+              "mean_excess_vs_category_pp": -0.0958,
+              "selected_mean_mdd_pct": 0.827,
+              "reps_mean_mdd_pct": 0.8695,
+              "selected_positive_rate": 0.8507,
+              "mean_beat_category_rate": 0.4892,
+              "mean_lifecycle_events_selected": 0.0
+            },
+            "180": {
+              "n_snapshots": 1,
+              "selected_mean_return_pct": 1.1308,
+              "selected_median_return_pct": 1.2778,
+              "reps_mean_return_pct": 1.1152,
+              "non_selected_mean_return_pct": 1.1065,
+              "category_mean_return_pct": 1.1264,
+              "mean_excess_vs_reps_pp": 0.0156,
+              "mean_excess_vs_category_pp": 0.0044,
+              "selected_mean_mdd_pct": 1.104,
+              "reps_mean_mdd_pct": 1.2661,
+              "selected_positive_rate": 0.907,
+              "mean_beat_category_rate": 0.5079,
+              "mean_lifecycle_events_selected": 0.0
+            }
+          }
+        },
+        "frozen_publications": {
+          "snapshots": 19,
+          "non_replayable": 2,
+          "5": {
+            "n_snapshots": 14,
+            "new_selected_mean_return_pct": -0.1401,
+            "old_formal_mean_return_pct": -0.0633,
+            "old_l9_mean_return_pct": -0.0595,
+            "reps_mean_return_pct": -0.1782,
+            "category_mean_return_pct": -0.1711,
+            "new_excess_vs_old_formal_pp": -0.0768,
+            "new_excess_vs_category_pp": 0.0309,
+            "new_mean_mdd_pct": 0.2644,
+            "old_formal_mean_mdd_pct": 0.1367,
+            "new_positive_rate": 0.3741,
+            "old_formal_positive_rate": 0.3715,
+            "new_beat_category_rate": 0.5077,
+            "lifecycle_events_new": 0.0,
+            "lifecycle_events_old_formal": 0.0
+          },
+          "10": {
+            "n_snapshots": 11,
+            "new_selected_mean_return_pct": -0.2159,
+            "old_formal_mean_return_pct": -0.0856,
+            "old_l9_mean_return_pct": -0.0834,
+            "reps_mean_return_pct": -0.2759,
+            "category_mean_return_pct": -0.262,
+            "new_excess_vs_old_formal_pp": -0.1303,
+            "new_excess_vs_category_pp": 0.046,
+            "new_mean_mdd_pct": 0.5045,
+            "old_formal_mean_mdd_pct": 0.2443,
+            "new_positive_rate": 0.3501,
+            "old_formal_positive_rate": 0.2902,
+            "new_beat_category_rate": 0.5295,
+            "lifecycle_events_new": 0.0,
+            "lifecycle_events_old_formal": 0.0
+          },
+          "20": {
+            "n_snapshots": 8,
+            "new_selected_mean_return_pct": -0.0515,
+            "old_formal_mean_return_pct": -0.0234,
+            "old_l9_mean_return_pct": -0.0899,
+            "reps_mean_return_pct": -0.0597,
+            "category_mean_return_pct": -0.0513,
+            "new_excess_vs_old_formal_pp": -0.0281,
+            "new_excess_vs_category_pp": -0.0002,
+            "new_mean_mdd_pct": 0.732,
+            "old_formal_mean_mdd_pct": 0.3803,
+            "new_positive_rate": 0.5314,
+            "old_formal_positive_rate": 0.5241,
+            "new_beat_category_rate": 0.5172,
+            "lifecycle_events_new": 0.0,
+            "lifecycle_events_old_formal": 0.0
+          },
+          "to_latest": {
+            "n_snapshots": 19,
+            "new_selected_mean_return_pct": -0.0618,
+            "old_formal_mean_return_pct": -0.0673,
+            "old_l9_mean_return_pct": -0.105,
+            "reps_mean_return_pct": -0.082,
+            "category_mean_return_pct": -0.0736,
+            "new_excess_vs_old_formal_pp": 0.0055,
+            "new_excess_vs_category_pp": 0.0118,
+            "new_mean_mdd_pct": 0.4696,
+            "old_formal_mean_mdd_pct": 0.2585,
+            "new_positive_rate": 0.4071,
+            "old_formal_positive_rate": 0.3458,
+            "new_beat_category_rate": 0.5229,
+            "lifecycle_events_new": 0.0,
+            "lifecycle_events_old_formal": 0.0
+          }
+        },
+        "non_replayable_frozen": [
+          {
+            "as_of": "2026-12-08",
+            "generation": 96,
+            "reason": "frozen_input_metric_missing_end_date"
+          },
+          {
+            "as_of": "2026-12-09",
+            "generation": 97,
+            "reason": "frozen_input_metric_missing_end_date"
+          }
+        ]
+      },
+      "conclusion": "季度 365 日新规则落后同类等权 0.776pp（回撤更低）；冻结发布 5/10/20 日新名单收益略低于旧正式榜、回撤更高，至 12-21 基本持平；不构成策略有效性证据"
+    },
+    "strict_pit": {
+      "script": "audit/2026-12-api-audit/stage640/strict_pit_shadow.py",
+      "result": "audit/2026-12-api-audit/stage640/strict_pit_shadow_result.json",
+      "summary": {
+        "null_computed_at": {
+          "fund_metric_daily": 0,
+          "fund_metric_snapshot": 0,
+          "fund_metric": 0
+        },
+        "events": {
+          "n": 16877,
+          "null_avail": 0,
+          "null_obs": 0,
+          "null_ann": 16869,
+          "ann_present": 8,
+          "available_at_le_2026_12_21": 16877,
+          "ex_before_but_avail_after": 0
+        },
+        "boundary_sample": {
+          "event": {
+            "event_id": "b37e8d6ac991a5811340",
+            "fcode": "009615",
+            "event_type": "dividend",
+            "ex_date": "2026-12-21",
+            "announced_at": "2026-12-18",
+            "available_at": "2026-12-21",
+            "observed_at": "2026-12-21T23:07:49+08:00"
+          },
+          "load_events_asof_2026_12_18_has_ex_date": false,
+          "load_events_asof_2026_12_21_has_ex_date": true
+        },
+        "runs": [
+          {
+            "generation": 116,
+            "decision_at": "2026-12-21T07:38:58+08:00",
+            "strict_meta": {
+              "mode": "strict",
+              "source": "daily",
+              "reason": "strict_as_of",
+              "strict_decision_at": "2026-12-21T07:38:58+08:00",
+              "original_rows": 45484,
+              "original_codes": 8008,
+              "filled_rows": 0,
+              "filled_codes": 0,
+              "filled_fields": 0,
+              "proven_fill_fields": 0,
+              "posthoc_unavailable_rows": 2404,
+              "posthoc_unavailable_fields": 0,
+              "filled_periods": {},
+              "snapshot_rows": 0,
+              "daily_rows": 45484,
+              "daily_total_rows": 59766,
+              "daily_undefined_rows": 14282
+            },
+            "period_compare": {
+              "365": {
+                "input_rows": 7986,
+                "input_defined_rows": 7366,
+                "strict_rows": 7377,
+                "both": 7366,
+                "both_defined": 7366,
+                "mismatch": 0,
+                "only_strict": 11,
+                "only_input": 620,
+                "only_input_defined": 0
+              },
+              "1095": {
+                "input_rows": 7986,
+                "input_defined_rows": 5081,
+                "strict_rows": 5094,
+                "both": 5081,
+                "both_defined": 5081,
+                "mismatch": 0,
+                "only_strict": 13,
+                "only_input": 2905,
+                "only_input_defined": 0
+              }
+            }
+          },
+          {
+            "generation": 118,
+            "decision_at": "2026-12-22T07:38:58+08:00",
+            "strict_meta": {
+              "mode": "strict",
+              "source": "daily",
+              "reason": "strict_as_of_proven_fill",
+              "strict_decision_at": "2026-12-22T07:38:58+08:00",
+              "original_rows": 45453,
+              "original_codes": 8006,
+              "filled_rows": 26601,
+              "filled_codes": 8006,
+              "filled_fields": 0,
+              "proven_fill_fields": 0,
+              "posthoc_unavailable_rows": 0,
+              "posthoc_unavailable_fields": 0,
+              "filled_periods": {
+                "7": 8006,
+                "1460": 8006,
+                "1825": 4564,
+                "1095": 2908,
+                "730": 1432,
+                "365": 638,
+                "180": 391,
+                "90": 141,
+                "30": 515
+              },
+              "snapshot_rows": 0,
+              "daily_rows": 45453,
+              "daily_total_rows": 59913,
+              "daily_undefined_rows": 14460
+            },
+            "period_compare": {
+              "365": {
+                "input_rows": 7984,
+                "input_defined_rows": 7357,
+                "strict_rows": 8006,
+                "both": 7984,
+                "both_defined": 7357,
+                "mismatch": 0,
+                "only_strict": 22,
+                "only_input": 0,
+                "only_input_defined": 0
+              },
+              "1095": {
+                "input_rows": 7984,
+                "input_defined_rows": 5085,
+                "strict_rows": 8006,
+                "both": 7984,
+                "both_defined": 5085,
+                "mismatch": 0,
+                "only_strict": 22,
+                "only_input": 0,
+                "only_input_defined": 0
+              }
+            }
+          },
+          {
+            "generation": 120,
+            "decision_at": "2026-12-22T20:00:56+08:00",
+            "strict_meta": {
+              "mode": "strict",
+              "source": "daily",
+              "reason": "strict_as_of_proven_fill",
+              "strict_decision_at": "2026-12-22T20:00:56+08:00",
+              "original_rows": 45453,
+              "original_codes": 8006,
+              "filled_rows": 26601,
+              "filled_codes": 8006,
+              "filled_fields": 0,
+              "proven_fill_fields": 0,
+              "posthoc_unavailable_rows": 0,
+              "posthoc_unavailable_fields": 0,
+              "filled_periods": {
+                "7": 8006,
+                "1460": 8006,
+                "1825": 4564,
+                "1095": 2908,
+                "730": 1432,
+                "365": 638,
+                "180": 391,
+                "90": 141,
+                "30": 515
+              },
+              "snapshot_rows": 0,
+              "daily_rows": 45453,
+              "daily_total_rows": 59913,
+              "daily_undefined_rows": 14460
+            },
+            "period_compare": {
+              "365": {
+                "input_rows": 7984,
+                "input_defined_rows": 7357,
+                "strict_rows": 8006,
+                "both": 7984,
+                "both_defined": 7357,
+                "mismatch": 0,
+                "only_strict": 22,
+                "only_input": 0,
+                "only_input_defined": 0
+              },
+              "1095": {
+                "input_rows": 7984,
+                "input_defined_rows": 5085,
+                "strict_rows": 8006,
+                "both": 7984,
+                "both_defined": 5085,
+                "mismatch": 0,
+                "only_strict": 22,
+                "only_input": 0,
+                "only_input_defined": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    "revision_check": {
+      "script": "audit/2026-12-api-audit/stage640/revision_check.py",
+      "result": "audit/2026-12-api-audit/stage640/revision_check_result.json",
+      "summary": {
+        "checked": 6,
+        "all_ok": true,
+        "generations": [
+          112,
+          115,
+          116,
+          118,
+          119,
+          120
+        ]
+      }
     }
   },
   "ui": {
     "checks_file": "audit/ui/stage640/deployed/checks.json",
     "facts_file": "audit/ui/stage640/deployed/facts.json",
     "screenshots": [
-      "performance-ranking-1440.png",
-      "performance-ranking-390.png",
-      "performance-filter-1440.png",
+      "daily-report-1440.png",
+      "fund-detail-1440.png",
+      "old-link-decision-1440.png",
       "performance-detail-1440.png",
-      "fund-detail-1440.png"
+      "performance-filter-1440.png",
+      "performance-ranking-1440.png",
+      "performance-ranking-390.png"
     ],
     "csv": "audit/ui/stage640/deployed/performance-ranking.csv"
   },
   "pending": [
     "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
+    "Gen120 固定 forward_cohort 尚未建立（forward.create_cohort 旧 NON_FORMAL_LAYERS 不覆盖表现规则 excluded 对照）",
     "增强研究 12 个待核家族发行人/前十持仓补证",
-    "严格 PIT 逐字段全库影子验算",
+    "严格 PIT 全库逐字段与事件公告可见时间（announced_at 仅 8/16,877 非空）",
     "压力事件复投扩展与 2027 官方交易日历",
     "自然调度连续 3 个应披露日（当前历史仍 1/3）",
     "Windows backup.restore reports 冒号文件名",
-    "Q1/Q2 raw_missing=10 与更早季度巡检"
+    "Q1/Q2 raw_missing=10 与更早季度巡检",
+    "旧 run_id 深链页头仍显示当前 Gen120 徽章（UX-18）"
   ]
 }

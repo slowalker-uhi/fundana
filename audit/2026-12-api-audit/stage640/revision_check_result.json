@@ -1,0 +1,91 @@
+{
+  "stage": "6.40",
+  "checked": 6,
+  "all_ok": true,
+  "generations": [
+    {
+      "generation": 112,
+      "publication_id": "f61a47095355426f8f7cd0cd0263b3f0",
+      "run_id": "20261217T225902-screen-53c1a5",
+      "status": "committed",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "nav_as_of": "2026-12-17",
+      "revision_path": "runs/20261217T225902-screen-53c1a5/revisions/f61a47095355426f8f7cd0cd0263b3f0",
+      "revision_exists": true,
+      "validated_exists": true,
+      "manifest_sha_ok": true,
+      "report_exists": true,
+      "report_run_id": "20261217T225902-screen-53c1a5"
+    },
+    {
+      "generation": 115,
+      "publication_id": "f5583af497eb42e4b492be3292b1a4bb",
+      "run_id": "20261220T180447-screen-00a2a5",
+      "status": "committed",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "nav_as_of": "2026-12-18",
+      "revision_path": "runs/20261220T180447-screen-00a2a5/revisions/f5583af497eb42e4b492be3292b1a4bb",
+      "revision_exists": true,
+      "validated_exists": true,
+      "manifest_sha_ok": true,
+      "report_exists": true,
+      "report_run_id": "20261220T180447-screen-00a2a5"
+    },
+    {
+      "generation": 116,
+      "publication_id": "fa59b529443947e28d271e803f12b2cf",
+      "run_id": "20261221T073840-screen-16f92e",
+      "status": "committed",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "nav_as_of": "2026-12-18",
+      "revision_path": "runs/20261221T073840-screen-16f92e/revisions/fa59b529443947e28d271e803f12b2cf",
+      "revision_exists": true,
+      "validated_exists": true,
+      "manifest_sha_ok": true,
+      "report_exists": true,
+      "report_run_id": "20261221T073840-screen-16f92e"
+    },
+    {
+      "generation": 118,
+      "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+      "run_id": "20261222T073841-screen-3be3d1",
+      "status": "committed",
+      "screen_contract": "screen-bond-v12.1-2026.12.15",
+      "nav_as_of": "2026-12-21",
+      "revision_path": "runs/20261222T073841-screen-3be3d1/revisions/135b8bb6cb7544fdb141cb08da561e41",
+      "revision_exists": true,
+      "validated_exists": true,
+      "manifest_sha_ok": true,
+      "report_exists": true,
+      "report_run_id": "20261222T073841-screen-3be3d1"
+    },
+    {
+      "generation": 119,
+      "publication_id": "00c05ec3783f4aee985c0695a2603b71",
+      "run_id": "20261222T193827-screen-9cdfc6",
+      "status": "committed",
+      "screen_contract": "screen-bond-v13-performance-2026.12.22",
+      "nav_as_of": "2026-12-21",
+      "revision_path": "runs/20261222T193827-screen-9cdfc6/revisions/00c05ec3783f4aee985c0695a2603b71",
+      "revision_exists": true,
+      "validated_exists": true,
+      "manifest_sha_ok": true,
+      "report_exists": true,
+      "report_run_id": "20261222T193827-screen-9cdfc6"
+    },
+    {
+      "generation": 120,
+      "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+      "run_id": "20261222T200052-screen-3eedde",
+      "status": "committed",
+      "screen_contract": "screen-bond-v13-performance-2026.12.22",
+      "nav_as_of": "2026-12-21",
+      "revision_path": "runs/20261222T200052-screen-3eedde/revisions/9cc7f33780c94fe8b3d6c6d234928125",
+      "revision_exists": true,
+      "validated_exists": true,
+      "manifest_sha_ok": true,
+      "report_exists": true,
+      "report_run_id": "20261222T200052-screen-3eedde"
+    }
+  ]
+}

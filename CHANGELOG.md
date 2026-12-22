@@ -15,6 +15,14 @@ Stage 6.40 补丁：受控重筛日报按单一表现榜记录正式成员变化
 - 日报 Markdown 的筛选快照对表现规则只显示「债券基金表现榜=711」，JSON 的 8 榜键保留用于旧契约兼容。
 - 新增 `tests/test_stage640.py` 两个日报迁移用例；受控重筛日报用 `daily_run_id=20261222T200038-daily-19cdfc` 重新生成，绑定 Gen120。
 
+### Verification
+- `tests/test_stage640.py` 8 项；本地全量 **2,286 tests OK（skipped=13，301.470s）**；镜像 `fundana:1.8.9`（image `sha256:9869c007923249db7c5156865174b2370d775b9cb437ebf5512368b33e53461f`，GIT_SHA `da2968b`）全量 **2,259 tests OK（skipped=13，293.318s）**。
+- 生产 healthz `1.8.9` / 100 表；Gen120 仍为 `9cc7f33780c94fe8b3d6c6d234928125` / 711 只；`verify --db` 739 文件 `ok=true`。
+- 生产 UI 验收 **21/21 checks**、7 张 1440/390 截图、0 pageerror：新增 `daily_report_binds_gen120`、`daily_report_ui_single_board`（`债券基金表现榜 +705/-8`，无旧观察/新锐字样）、`old_run_link_frozen_view`（Gen118 增强榜 #2）。
+- 受控重筛日报 `20261222T200038-daily-19cdfc#r2`（2026-12-22 21:02:01 +08:00）已绑定 Gen120，`run.daily_run_id/screen_run_id/context_id` 齐全。
+- CI 最终提交 `da2968b` run `51062845071` success；tag `v1.8.9` peeled `da2968b`，Release pre-release；中间提交 `23fe1c7` 的 CI 因版本号未同步失败（已由后续提交修正，失败记录保留）。
+- 补证：Gen112/115/116/118 冻结输入回放 714/710/710/711，Gen118 回放与 Gen120 生产 711 完全一致；季度快照 365 日新规则未跑赢同类等权（−0.776pp、回撤更低）；21 个冻结发布中 19 个可回放，5/10/20 日新名单收益略低于旧正式榜、回撤更高，至 2026-12-21 基本持平；严格 PIT 在 Gen118/120 复现冻结输入（0 值差），Gen116 有 2,404 行事后不可补；事件 `announced_at` 仅 8/16,877 非空，公告可见时间仍是边界。
+
 ## [1.8.8] - 2026-12-22
 
 Stage 6.40：按最新规划把筛选重构为单一债券基金表现榜，去掉用户侧候选分层与旧规则门槛。
