@@ -2243,23 +2243,47 @@ class Handler(BaseHTTPRequestHandler):
         from ..screen import thresholds as _screen_thr
         _board_order = {b: i for i, b in enumerate(_screen_thr.ALL_BOARDS)}
         picks_rows = []
+        perf_mode = False
         if pub_run:
+            _rc = conn.execute("SELECT screen_contract FROM screen_run WHERE run_id=?",
+                               (pub_run,)).fetchone()
+            perf_mode = bool(_rc and str(_rc[0] or "").startswith("screen-bond-v13-performance"))
             picks_rows = [dict(r) for r in conn.execute(
                 "SELECT board, rank, formal_score, confidence FROM screen_pick"
                 " WHERE fcode=? AND run_id=?", (fcode, pub_run)).fetchall()]
+            if perf_mode and picks_rows:
+                _sr = conn.execute(
+                    "SELECT scores_json FROM screen_decision WHERE fcode=? AND run_id=?",
+                    (fcode, pub_run)).fetchone()
+                try:
+                    _cat_rank = json.loads(_sr[0] or "{}").get("category_rank") if _sr else None
+                except (TypeError, ValueError):
+                    _cat_rank = None
+                for _p in picks_rows:
+                    if _cat_rank is not None and _p.get("board") == "bond_stable":
+                        _p["rank"] = _cat_rank
             picks_rows.sort(key=lambda r: (_board_order.get(r.get("board"), 99),
                                            r.get("rank") if r.get("rank") is not None else 10 ** 9,
                                            str(r.get("board") or "")))
         # 只有 FORMAL_BOARDS 是正式入选；观察/受限/新锐/核心等研究榜位保留在
         # published_boards，但不能被详情或对比当成正式成员。
-        published_boards = [{"board": p["board"],
-                             "board_label": labels_mod.label_board(p["board"]),
+        def _board_label(board):
+            if perf_mode and board == "bond_stable":
+                return "债券基金表现榜"
+            return labels_mod.label_board(board)
+
+        published_boards = [{"board": ("bond_performance" if perf_mode and p["board"] == "bond_stable" else p["board"]),
+                             "board_label": _board_label(p["board"]),
                              "rank": p["rank"], "formal_score": p["formal_score"]}
                             for p in picks_rows]
         formal_rows = [p for p in picks_rows if p.get("board") in set(_screen_thr.FORMAL_BOARDS)]
         pick = formal_rows[0] if formal_rows else None
-        formal_boards = [{"board": p["board"],
-                          "board_label": labels_mod.label_board(p["board"]),
+        if perf_mode and pick is not None:
+            pick = dict(pick)
+            pick["board"] = "bond_performance"
+            pick["board_label"] = "债券基金表现榜"
+        formal_boards = [{"board": ("bond_performance" if perf_mode and p["board"] == "bond_stable" else p["board"]),
+                          "board_label": _board_label(p["board"]),
                           "rank": p["rank"], "formal_score": p["formal_score"]}
                          for p in formal_rows]
         if pub_run:
@@ -2333,7 +2357,8 @@ class Handler(BaseHTTPRequestHandler):
             "confidence": labels_mod.label_confidence(style["confidence"] if style else None),
             "scale_source": labels_mod.label_scale_source(
                 profile["asset_scale_src"] if profile else None),
-            "board": labels_mod.label_board(pick["board"] if pick else None),
+            "board": ("债券基金表现榜" if perf_mode and pick else
+                      labels_mod.label_board(pick["board"] if pick else None)),
             "layer": labels_mod.label_layer(decision["layer_reached"] if decision else None),
             "buyable": labels_mod.label_buyable(buyable["buyable_state"] if buyable else None),
             "reasons": [{"code": r, "label": labels_mod.label_reason(r)} for r in reasons],

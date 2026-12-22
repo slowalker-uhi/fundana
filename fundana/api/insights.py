@@ -653,6 +653,14 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
         series[code] = rebuilt
     cur_pub = pub_row
     pub_run = cur_pub["run_id"] if cur_pub else None
+    _perf_run = False
+    if pub_run:
+        try:
+            _cr = conn.execute("SELECT screen_contract FROM screen_run WHERE run_id=?",
+                               (pub_run,)).fetchone()
+            _perf_run = bool(_cr and str(_cr[0] or "").startswith("screen-bond-v13-performance"))
+        except Exception:                                     # noqa: BLE001
+            _perf_run = False
     for code in codes:
         fund = conn.execute("SELECT fcode, name, type_text, estab_date, company_name"
                             " FROM fund WHERE fcode=?", (code,)).fetchone()
@@ -684,9 +692,15 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
         formal_picks = [p for p in all_picks if p.get("board") in set(_thr.FORMAL_BOARDS)]
         picks = formal_picks
         primary = picks[0] if picks else None
-        formal_boards = [{"board": p["board"], "board_label": label_board(p["board"]),
+
+        def _bl(b):
+            return "债券基金表现榜" if (_perf_run and b == "bond_stable") else label_board(b)
+
+        formal_boards = [{"board": ("bond_performance" if _perf_run and p["board"] == "bond_stable" else p["board"]),
+                          "board_label": _bl(p["board"]),
                           "rank": p["rank"], "formal_score": p["formal_score"]} for p in picks]
-        published_boards = [{"board": p["board"], "board_label": label_board(p["board"]),
+        published_boards = [{"board": ("bond_performance" if _perf_run and p["board"] == "bond_stable" else p["board"]),
+                             "board_label": _bl(p["board"]),
                              "rank": p["rank"], "formal_score": p["formal_score"]}
                             for p in all_picks]
         red_tiers = conn.execute(
@@ -753,11 +767,12 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS, cfg
             "formal": bool(picks),
             "formal_boards": formal_boards,
             "published_boards": published_boards,
-            "board_label": (" / ".join(label_board(p["board"]) for p in picks)
+            "board_label": (" / ".join(_bl(p["board"]) for p in picks)
                             if picks else None),
             "rank": primary["rank"] if primary else None,
             "formal_score": primary["formal_score"] if primary else None,
-            "pick": ({"board": primary["board"], "board_label": label_board(primary["board"]),
+            "pick": ({"board": ("bond_performance" if _perf_run and primary["board"] == "bond_stable" else primary["board"]),
+                      "board_label": _bl(primary["board"]),
                       "rank": primary["rank"], "formal_score": primary["formal_score"]}
                      if primary else None),
             "metrics": dict(metric) if metric else None,

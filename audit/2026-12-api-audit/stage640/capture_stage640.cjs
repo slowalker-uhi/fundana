@@ -135,7 +135,9 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   // 基金深链不出现“未找到基金”
   await p.goto(BASE + '/#/fund/' + rows[0].fcode + '?run_id=' + encodeURIComponent(d.run_id || ''), {waitUntil: 'domcontentloaded'});
   await p.waitForLoadState('networkidle').catch(() => {});
-  await sleep(800);
+  await p.waitForFunction(code => document.body.innerText.includes(code) &&
+      !document.body.innerText.includes('加载中'), rows[0].fcode, {timeout: 20000}).catch(() => {});
+  await sleep(400);
   const detailBody = await p.locator('body').innerText();
   chk('fund_deeplink_loads', detailBody.includes(rows[0].fcode) && !detailBody.includes('未找到基金'),
       detailBody.slice(0, 300));

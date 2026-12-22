@@ -542,12 +542,20 @@ def _view(conn, fcode: str, run_id: str | None = None,
         for k, v in raw_scores.items():
             if isinstance(v, (int, float)):
                 scores[k] = {"key": k, "label": SCORE_LABELS.get(k, "评分项"), "value": v}
+    run_contract_row = conn.execute(
+        "SELECT screen_contract FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
+    perf_mode = bool(run_contract_row and
+                     str(run_contract_row[0] or "").startswith("screen-bond-v13-performance"))
     pick = conn.execute(
         "SELECT board, rank, formal_score FROM screen_pick WHERE run_id=? AND fcode=?"
         # 同一只基金可能同时出现在正式榜与持有期受限榜（例如 180 天持有期但已过基础门禁），
         # 决策快照要挂正式榜的排名，否则页面会把"受限榜第 2 名"当成本轮排名。
         " ORDER BY CASE WHEN board='bond_locked' THEN 1 ELSE 0 END, rank",
         (run_id, fcode)).fetchone()
+    if perf_mode and pick is not None:
+        pick = dict(pick)
+        pick["rank"] = raw_scores.get("category_rank") or pick.get("rank")
+        pick["board"] = "bond_performance"
     data_flags = {}
     if "data_flags_json" in dec.keys() and dec["data_flags_json"]:
         try:
