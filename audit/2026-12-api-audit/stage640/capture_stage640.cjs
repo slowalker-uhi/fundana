@@ -39,7 +39,7 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   const rows = d.rows || [];
   facts.health = health.data; facts.publication = pub.data;
   facts.performance = Object.assign({}, d, {rows: rows.slice(0, 30), rows_total: rows.length});
-  chk('health_1_8_12', health.data && health.data.code_version === '1.8.12',
+  chk('health_1_8_13', health.data && health.data.code_version === '1.8.13',
       health.data && {version: health.data.code_version, tables: health.data.tables});
   chk('publication_performance_contract', pub.data && String(pub.data.screen_contract || '').startsWith('screen-bond-v13-performance'),
       pub.data && {generation: pub.data.generation, run_id: pub.data.run_id,

@@ -19,8 +19,8 @@
 | `production_acceptance_log.md` | Gen120 生产验收与补证日志 | 13167 | `da085e8beee43c64050c7eab02bc1ba39e73a5cda157312af4c1cbf006b6e5b7` |
 | `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 51861 | `7a0d6b4697cb30a56ca5158891a1d70efb48a0e5b369f021bb45347d9a3556d4` |
 | `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 5571 | `017c46e98f2d4a603d0f173fd12b009e4e24701b6e5073c29caa700783ec03e9` |
-| `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 988261 | `ccddaf4854086017b0b89f3c55c9cadae1c0c586a425553af874563c863d5c9f` |
-| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7126028 | `caba223e46d214af476968f9917e08a7a62d878a77b84fdb3dfc297edb6cd2f5` |
+| `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 952885 | `96e692393ff14b9a103fe093a4bee202b8c91b4926388000e4db44a53433fc64` |
+| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7126028 | `56672a092b73066a9ccb26a4e29aafc59824a7ec92bf4596cbc2581f9109f3ba` |
 
 ## 关键结论
 
