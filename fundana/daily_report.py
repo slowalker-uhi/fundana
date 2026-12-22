@@ -29,6 +29,7 @@ from typing import Any
 from . import db
 
 SCHEMA = "daily-data-report-v2"
+PERFORMANCE_CONTRACT_PREFIX = "screen-bond-v13-performance"
 BOARDS = ("bond_stable", "bond_enhanced", "bond_core", "bond_core10",
           "bond_long", "bond_watch", "bond_locked", "bond_rookie")
 BOARD_LABELS = {
@@ -138,14 +139,15 @@ def _screen_of_run(conn, run_id: str | None) -> dict[str, Any] | None:
     try:
         row = conn.execute(
             "SELECT run_id, nav_as_of, metric_as_of, formal_count, locked_count,"
-            " status, created_at FROM screen_run WHERE run_id=?", (str(run_id),)).fetchone()
+            " status, created_at, screen_contract FROM screen_run WHERE run_id=?",
+            (str(run_id),)).fetchone()
     except Exception:                                         # noqa: BLE001
         return None
     if not row:
         return None
     screen = {k: row[k] for k in ("run_id", "nav_as_of", "metric_as_of",
                                   "formal_count", "locked_count", "status",
-                                  "created_at")}
+                                  "created_at", "screen_contract")}
     boards = {b: 0 for b in BOARDS}
     try:
         for r in conn.execute(
@@ -477,9 +479,14 @@ def _md(report: dict[str, Any]) -> str:
     sc = f.get("screen_latest")
     if sc:
         boards = sc.get("boards") or {}
-        lines.append("- run=%s · nav_as_of=%s · metric_as_of=%s · boards=%s" % (
-            sc.get("run_id"), sc.get("nav_as_of"), sc.get("metric_as_of"),
-            json.dumps(boards, ensure_ascii=False)))
+        if str(sc.get("screen_contract") or "").startswith(PERFORMANCE_CONTRACT_PREFIX):
+            lines.append("- run=%s · nav_as_of=%s · metric_as_of=%s · 债券基金表现榜=%s" % (
+                sc.get("run_id"), sc.get("nav_as_of"), sc.get("metric_as_of"),
+                boards.get("bond_stable", 0)))
+        else:
+            lines.append("- run=%s · nav_as_of=%s · metric_as_of=%s · boards=%s" % (
+                sc.get("run_id"), sc.get("nav_as_of"), sc.get("metric_as_of"),
+                json.dumps(boards, ensure_ascii=False)))
     else:
         lines.append("- 本轮未运行筛选（早退或未达执行阶段，沿用正式榜单 generation %s）"
                      % pub.get("generation"))
@@ -498,6 +505,32 @@ def _pub_board_sets(conn, run_id: str | None) -> set[tuple[str, str]] | None:
     return {(str(r[0]), str(r[1])) for r in rows}
 
 
+def _screen_contract(conn, run_id: str | None) -> str:
+    if not run_id:
+        return ""
+    try:
+        row = conn.execute("SELECT screen_contract FROM screen_run WHERE run_id=?",
+                           (str(run_id),)).fetchone()
+        return str(row[0] or "") if row else ""
+    except Exception:                                         # noqa: BLE001
+        return ""
+
+
+def _formal_board_codes(conn, run_id: str | None, contract: str) -> set[str] | None:
+    """正式发布成员：表现规则只有债券基金表现榜；旧规则=稳健+增强。"""
+    if not run_id:
+        return None
+    boards = ("bond_stable",) if str(contract or "").startswith(
+        PERFORMANCE_CONTRACT_PREFIX) else ("bond_stable", "bond_enhanced")
+    try:
+        rows = conn.execute(
+            "SELECT fcode FROM screen_pick WHERE run_id=? AND board IN (%s)"
+            % ",".join("?" * len(boards)), (str(run_id), *boards)).fetchall()
+    except Exception:                                         # noqa: BLE001
+        return None
+    return {str(r[0]) for r in rows}
+
+
 def _board_changes(conn, prev: dict[str, Any], facts: dict[str, Any]) -> list[str]:
     """只有两个真实 committed publication 的正式版本变化才能说榜单进出。"""
     pp = prev.get("facts") or {}
@@ -509,6 +542,21 @@ def _board_changes(conn, prev: dict[str, Any], facts: dict[str, Any]) -> list[st
     p_run, f_run = p_pub.get("run_id"), f_pub.get("run_id")
     if not p_run or not f_run:
         return []
+    p_contract = _screen_contract(conn, p_run)
+    f_contract = _screen_contract(conn, f_run)
+    if (p_contract.startswith(PERFORMANCE_CONTRACT_PREFIX)
+            or f_contract.startswith(PERFORMANCE_CONTRACT_PREFIX)):
+        a = _formal_board_codes(conn, p_run, p_contract)
+        b = _formal_board_codes(conn, f_run, f_contract)
+        if a is None or b is None:
+            return []
+        entered, exited = b - a, a - b
+        if not entered and not exited:
+            return ["正式榜单 gen %s→%s：正式版成员无进出" % (pg, fg)]
+        label = ("债券基金表现榜" if f_contract.startswith(PERFORMANCE_CONTRACT_PREFIX)
+                 else "正式榜单")
+        return ["正式榜单 gen %s→%s 进出：进入 %d 条、退出 %d 条（%s +%d/-%d）" % (
+            pg, fg, len(entered), len(exited), label, len(entered), len(exited))]
     a = _pub_board_sets(conn, p_run)
     b = _pub_board_sets(conn, f_run)
     if a is None or b is None:

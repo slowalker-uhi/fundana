@@ -114,5 +114,59 @@ class PerformanceRuleTest(unittest.TestCase):
         self.assertEqual(r["selected_codes"], set())
 
 
+class DailyReportPerformanceTransitionTest(unittest.TestCase):
+    """Gen118→Gen120 日报不得再把旧观察/受限/新锐榜当作正式榜进出。"""
+
+    def setUp(self):
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("CREATE TABLE screen_run(run_id TEXT, screen_contract TEXT)")
+        self.conn.execute("CREATE TABLE screen_pick(run_id TEXT, board TEXT, fcode TEXT, rank INTEGER)")
+        self.conn.executemany("INSERT INTO screen_run VALUES(?,?)", [
+            ("legacy", "screen-bond-v12.1-2026.12.15"),
+            ("perf", "screen-bond-v13-performance-2026.12.22"),
+        ])
+        self.conn.executemany("INSERT INTO screen_pick VALUES(?,?,?,?)", [
+            ("legacy", "bond_stable", "A", 1),
+            ("legacy", "bond_stable", "B", 2),
+            ("legacy", "bond_enhanced", "C", 1),
+            ("legacy", "bond_watch", "D", 1),
+            ("legacy", "bond_rookie", "E", 1),
+            ("perf", "bond_stable", "A", 1),
+            ("perf", "bond_stable", "B", 2),
+            ("perf", "bond_stable", "F", 3),
+        ])
+
+    def tearDown(self):
+        self.conn.close()
+
+    def _changes(self):
+        from fundana import daily_report
+        prev = {"facts": {"formal_publication": {"generation": 118, "run_id": "legacy"}}}
+        facts = {"formal_publication": {"generation": 120, "run_id": "perf"}}
+        return daily_report._board_changes(self.conn, prev, facts)
+
+    def test_legacy_to_performance_compares_formal_only(self):
+        lines = self._changes()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("进入 1 条、退出 1 条", lines[0])
+        self.assertIn("债券基金表现榜 +1/-1", lines[0])
+        for old in ("观察", "新锐", "增强"):
+            self.assertNotIn(old, lines[0])
+
+    def test_performance_to_performance_uses_single_board(self):
+        from fundana import daily_report
+        self.conn.execute("INSERT INTO screen_run VALUES('perf2','screen-bond-v13-performance-2026.12.23')")
+        self.conn.executemany("INSERT INTO screen_pick VALUES(?,?,?,?)", [
+            ("perf2", "bond_stable", "B", 1),
+            ("perf2", "bond_stable", "G", 2),
+        ])
+        prev = {"facts": {"formal_publication": {"generation": 120, "run_id": "perf"}}}
+        facts = {"formal_publication": {"generation": 121, "run_id": "perf2"}}
+        lines = daily_report._board_changes(self.conn, prev, facts)
+        self.assertIn("进入 1 条、退出 2 条", lines[0])
+        self.assertIn("债券基金表现榜 +1/-2", lines[0])
+
+
 if __name__ == "__main__":
     unittest.main()
