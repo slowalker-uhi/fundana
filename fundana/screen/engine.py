@@ -1722,6 +1722,12 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     as_of 全部取上下文里的同一份值，**不再自行重算有效净值日**；重算结果只作诊断
     （freshness.warnings 里的 as_of_frozen_drift）。
     """
+    cfg_screen = cfg.get("screen", default={}) or {}
+    strategy = str(cfg_screen.get("strategy") or "legacy").lower()
+    if strategy in ("performance_v1", "performance", "v13"):
+        from .performance import run_performance_screen
+        return run_performance_screen(conn, cfg, run_id, business_date, formula_contract,
+                                      batch_id=batch_id, ctx=ctx)
     types = fundtypes.resolve(cfg=cfg)
     # RATIO-02：正式口径 capped；研究影子显式 ratio_basis="raw"（须独立 batch_id）。
     basis = _ratio_basis(ratio_basis)

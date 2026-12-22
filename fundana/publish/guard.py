@@ -133,11 +133,18 @@ def precheck(conn, cfg, run_id: str, as_of: str | None = None) -> dict[str, Any]
     counts = _board_counts(conn, run_id)
     formal_counts = {b: int(counts.get(b, 0) or 0) for b in FORMAL_BOARDS}
     formal_total = sum(formal_counts.values())
+    # Stage 6.40：表现名单允许合法空榜；不得把空结果当计算失败改成旧名单。
+    try:
+        _cr = conn.execute("SELECT screen_contract FROM screen_run WHERE run_id=?",
+                           (run_id,)).fetchone()
+        perf_run = bool(_cr and str(_cr[0] or "").startswith("screen-bond-v13-performance"))
+    except Exception:                                        # noqa: BLE001
+        perf_run = False
     empty = None
     # B2 / F-12：判据是「正式榜为空」，不是「所有榜单都为空」。
     # 旧写法 sum(counts.values())==0 让 bond_watch=100 / bond_locked=12 这类
     # 非正式榜把 formal=0 的系统异常盖住，precheck 直接 ok=True。
-    if formal_total == 0:
+    if formal_total == 0 and not perf_run:
         # P1-02：空榜不是一种故障，而是五类。归因写进 problems 与返回值，
         # 让看门狗/health 能区分"业务上确实没有合格基金"和"上下文/数据坏了"。
         empty = emptycheck.classify(conn, run_id, cfg, formal_only=True)
@@ -145,6 +152,13 @@ def precheck(conn, cfg, run_id: str, as_of: str | None = None) -> dict[str, Any]
                         % (empty.get("class"), empty.get("formal_picks"),
                            empty.get("non_formal_picks"), empty.get("detail") or ""))
     else:
+        # Stage 6.40：表现名单允许空结果（所有候选未达线），不是漏跑。
+        if perf_run and formal_total == 0:
+            warnings.append("performance_empty: 本轮无基金满足表现规则（合法空榜，保留清晰空名单）")
+            return {"ok": not problems, "problems": problems, "warnings": warnings,
+                    "counts": counts, "formal_counts": formal_counts,
+                    "formal_total": 0, "as_of": nav_as_of,
+                    "duplicate_of": None, "run_id": run_id, "empty": empty}
         # 正式榜整体非空，但某个正式榜单独为 0。§七.2：不能一律当合法空榜——
         # 合法空榜 = 候选池被评估过、只是没人过线；计算失败/漏跑 = 连决策都没有。
         # 判据：该榜作用域内的 screen_decision 行数 + 上一份已发布榜单里该榜的只数。

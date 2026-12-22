@@ -100,6 +100,9 @@ def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]
                                                 "bond_long": [],
                                                 "bond_watch": [], "bond_locked": [],
                                                 "bond_rookie": []}
+    _cr = conn.execute("SELECT screen_contract FROM screen_run WHERE run_id=?",
+                       (run_id,)).fetchone()
+    perf_run = bool(_cr and str(_cr[0] or "").startswith("screen-bond-v13-performance"))
     for r in rows:
         sc = json.loads(r["scores_json"] or "{}")
         m1 = metrics.get((r["fcode"], 365), {})
@@ -219,6 +222,28 @@ def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]
         item["caveat"] = explain.as_text(exp["caveat"])
         item["why_selected_items"] = exp["why"]
         item["caveat_items"] = exp["caveat"]
+        if perf_run:
+            annual = sc.get("annual_3y_pct")
+            mdd = sc.get("mdd_3y_pct")
+            item.update({
+                "admission_path": "performance_v13_single_list",
+                "annual_3y_pct": annual,
+                "mdd_3y_pct": mdd,
+                "annual_1y_pct": sc.get("annual_1y_pct"),
+                "total_return_3y_pct": sc.get("total_return_3y_pct"),
+                "category_rank": sc.get("category_rank"),
+                "category_n": sc.get("category_n"),
+                "category_median_annual_3y_pct": sc.get("category_median_annual_3y_pct"),
+                "category_mdd_cap_pct": sc.get("category_mdd_cap_pct"),
+                "why_selected": (
+                    "三年年化 %s%%（同类中位 %s%%），三年最大回撤 %s%%（本类上限 %s%%）；"
+                    "同类名次 %s/%s。"
+                    % (annual, sc.get("category_median_annual_3y_pct"), mdd,
+                       sc.get("category_mdd_cap_pct"), sc.get("category_rank"),
+                       sc.get("category_n"))),
+                "caveat": "按同一截止日的历史表现筛选，不代表未来收益；申赎状态与持有期请查看最新信息。",
+                "why_selected_items": [], "caveat_items": [],
+            })
         sc_cmp = share_class_compare(conn, r["fcode"])
         rec = sc_cmp.get("recommended") or {}
         item["recommended_share_class"] = rec.get("class_letter")

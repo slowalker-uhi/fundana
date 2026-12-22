@@ -700,8 +700,81 @@ def _latest_walkforward(report_root: Path) -> dict[str, Any] | None:
     return data
 
 
+def _performance_report(conn, run_id: str, run: dict, boards: dict[str, list[dict[str, Any]]],
+                        gate_result: dict[str, Any] | None) -> dict[str, Any]:
+    """Stage 6.40：单一表现名单报告。旧八榜章节只保留结构兼容，不再作为业务口径。"""
+    rows = boards.get("bond_stable", [])
+    counts = {b: len(v) for b, v in boards.items() if not str(b).startswith("_")}
+    try:
+        fwd = forward.summary(conn)
+    except Exception:                                        # noqa: BLE001
+        fwd = {"evidence_label": "LEVEL_1_RESEARCH", "cohorts": 0,
+               "matured_formal_observations": 0}
+    gate_result = gate_result or {}
+    n = len(rows)
+    categories: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        categories.setdefault(r.get("style_code") or "unknown", []).append(r)
+
+    def add(sections, sid, title, md):
+        sections.append({"id": sid, "title": title, "markdown": md})
+
+    secs: list[dict[str, Any]] = []
+    add(secs, "conclusion", "1. 结论",
+        "本轮由 **%s** 单一名单发布 **%d 只**基金；只使用同一截止日的三年复权年化收益、"
+        "三年最大回撤和同类中位数/回撤上限。没有候选分层、公司名额、Top10 或正式双榜。" % (run["screen_contract"], n))
+    add(secs, "scope", "2. 数据与范围",
+        "run `%s`；业务日 %s；净值日 %s；指标日 %s；公式契约 %s。\n\n"
+        % (run_id, run.get("business_date"), run.get("nav_as_of"), run.get("metric_as_of"),
+           run.get("formula_contract")))
+    add(secs, "funnel", "3. 计算漏斗",
+        "可投域 %s 份额 → 同类可比较代表 %s → 本次入选 %s。\n\n"
+        % (run.get("universe_count"), run.get("base_pass_count"), n))
+    cat_md = "\n".join("| %s | %d |" % (k, len(v)) for k, v in sorted(categories.items()))
+    add(secs, "long", "4. 分类型入选", "| 类型 | 入选 |\n|---|---:|\n" + (cat_md or "| — | 0 |"))
+    fmt_md = "\n".join(
+        "| %s | %s | %s | %s |" % (r.get("fcode"), r.get("name"),
+                                    _fmt(r.get("annual_3y_pct"), 2, "%"),
+                                    _fmt(r.get("mdd_3y_pct"), 2, "%"))
+        for r in rows[:200])
+    add(secs, "formal", "5. 完整入选名单（本页前 200 行）",
+        "| 代码 | 名称 | 三年年化 | 三年最大回撤 |\n|---|---|---:|---:|\n" + (fmt_md or "| — | — | — | — |"))
+    add(secs, "benchmark", "6. 基准", "本版不把外部指数当作入选硬门；同类型中位数为同类比较参考。")
+    add(secs, "shadow", "7. 研究状态", "历史表现观察，不宣称预测能力；证据等级 %s。" % fwd.get("evidence_label"))
+    add(secs, "portfolio", "8. 组合", "单一正式名单，不另设组合推荐或 Top10。")
+    add(secs, "core10", "9. 旧核心工具", "旧核心/收益精选不再生成。")
+    add(secs, "capacity", "10. 容量", "本版不按规模筛选；规模数据可在详情中单独查看。")
+    add(secs, "fees", "11. 费率", "本版不把一万元成本线作为准入；费用信息可在详情查看。")
+    add(secs, "risk", "12. 风险", "三年最大回撤按本类上限控制；持仓披露不足不再作为准入门槛。")
+    add(secs, "evidence", "13. 证据", "数据优先使用可核验净值与复权事件；完整组合/发行人/评级/精确久期API不可得，不作为本版前提。")
+    add(secs, "method", "14. 方法", "入选=三年年化>0 且 >= 同类中位数 且 三年最大回撤<=本类冻结p75上限；同基金只保留固定规则代表份额。")
+    facts = {
+        "l9_pass": n, "published": n, "folded": 0,
+        "formal_by_board": {"bond_stable": n, "bond_enhanced": 0},
+        "board_counts": counts,
+        "cohorts": fwd.get("cohorts", 0),
+        "matured_formal_observations": fwd.get("matured_formal_observations", 0),
+        "data_asof": _data_asof(conn),
+    }
+    md = ["# 债券基金表现榜报告（Stage 6.40）", "",
+          "run %s · 净值日 %s · 指标日 %s · 契约 %s" %
+          (run_id, run.get("nav_as_of"), run.get("metric_as_of"), run.get("screen_contract")),
+          "", "> 历史表现不代表未来收益。", ""]
+    for s in secs:
+        md += ["## " + s["title"], "", s["markdown"], ""]
+    return {
+        "schema_version": SCHEMA_VERSION, "run_id": run_id, "generated_at": db.now_iso(),
+        "run": {k: run[k] for k in run.keys()},
+        "counts": counts, "facts": facts, "sections": secs,
+        "evidence_level": fwd.get("evidence_label", "LEVEL_1_RESEARCH"),
+        "markdown": "\n".join(md),
+    }
+
+
 def build(conn, cfg, run_id: str, run: dict, boards: dict[str, list[dict[str, Any]]],
           gate_result: dict[str, Any] | None = None) -> dict[str, Any]:
+    if str(run.get("screen_contract") or "").startswith("screen-bond-v13-performance"):
+        return _performance_report(conn, run_id, run, boards, gate_result)
     stable = boards.get("bond_stable", [])
     enhanced = boards.get("bond_enhanced", [])
     long_rows = boards.get("bond_long", [])

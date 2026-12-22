@@ -87,6 +87,7 @@ SCALE_SOURCE_LABELS = {
 
 BOARD_LABELS = {
     "bond_stable": "纯债稳健榜",
+    "bond_performance": "债券基金表现榜",
     "bond_enhanced": "增强债榜",
     "bond_core": "核心精选榜（50 只）",
     "bond_core10": "收益精选榜（10 只）",
@@ -114,6 +115,9 @@ LAYER_LABELS = {
     "L8H": "持仓证据不足",
     "L9": "排序与配额",
     "L10": "双榜",
+    "selected": "入选表现名单",
+    "not_selected": "未达到表现规则",
+    "excluded": "未进入表现比较范围",
 }
 
 BUYABLE_LABELS = {
@@ -167,6 +171,9 @@ CHECK_LABELS = {
     "fee": "持续计提费",
     "min_dimensions": "通过维度数",
     "strict_overlay": "严格口径通过项数",
+    "annual_3y": "三年年化",
+    "annual_3y_positive": "三年年化是否为正",
+    "mdd_3y": "三年最大回撤",
 }
 
 # 单位决定前端怎么格式化：score=0-100 分，pct=百分点，dec=小数比率（乘 100 显示），
@@ -178,12 +185,33 @@ CHECK_UNITS = {
     "mdd": "dec", "vol": "dec",
     "sharpe": "num", "sortino": "num", "calmar": "num",
     "min_dimensions": "count", "strict_overlay": "count",
+    "annual_3y": "pct", "annual_3y_positive": "pct", "mdd_3y": "pct",
 }
 
 CHECK_GROUPS = {
     "fixed_or_admission": "基础门槛（固定线）",
     "dynamic": "动态分位门槛",
     "enhanced_strict": "增强债严格准入（留档口径）",
+    "performance": "三年表现规则（同一截止日）",
+}
+
+PERFORMANCE_REASON_LABELS = {
+    "performance_identity_quarantined": "基金身份隔离，不能进入比较",
+    "performance_no_3y_metric": "没有可用的三年收益/回撤数值",
+    "performance_window_incomplete": "三年窗口有效年数不足 2.9 年",
+    "performance_metric_end_mismatch": "三年指标截止日与筛选日不同",
+    "performance_metric_flags": "净值曲线存在不可比旗标",
+    "performance_return_not_primary": "三年收益不是主口径复权总收益",
+    "performance_return_unconfirmed": "三年收益链存在未确认步骤",
+    "performance_not_open_end": "定开/封闭产品不进入日常开放名单",
+    "performance_exchange_traded": "场内交易产品不进入场外开放名单",
+    "performance_institution_share": "机构专属份额不作为个人代表",
+    "performance_style_unknown": "基金类型无法确认",
+    "performance_category_too_small": "同类可评估样本不足 20 只",
+    "performance_annual_non_positive": "三年年化不为正",
+    "performance_annual_below_median": "三年年化低于同类中位数",
+    "performance_mdd_above_cap": "三年最大回撤超过本类上限",
+    "performance_family_representative_only": "同基金已有固定规则选出的代表份额",
 }
 
 LOCKUP_LABELS = {
@@ -348,6 +376,8 @@ def label_reason(code) -> str:
         return _fallback("reason")
     if text in REASON_LABELS:
         return REASON_LABELS[text]
+    if text in PERFORMANCE_REASON_LABELS:
+        return PERFORMANCE_REASON_LABELS[text]
     if text.startswith("scale_below_"):
         return "规模低于该成熟度要求（%s 亿）" % text[len("scale_below_"):]
     if text.startswith("holding_cost_above_"):

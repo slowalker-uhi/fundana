@@ -1517,6 +1517,20 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
     # 23 统计显著性协议（P2-5）
     checks.append(dsr_skill_check(cfg))
 
+    # Stage 6.40：单一表现名单不适用旧配额/双榜/持仓硬门的规则性检查。
+    try:
+        _cr = conn.execute("SELECT screen_contract FROM screen_run WHERE run_id=?",
+                           (run_id,)).fetchone()
+        _perf = bool(_cr and str(_cr[0] or "").startswith("screen-bond-v13-performance"))
+    except Exception:                                        # noqa: BLE001
+        _perf = False
+    if _perf:
+        _legacy = {"company_cap", "board_ratio", "enhanced_empty", "batch_not_frozen",
+                   "dynamic_boundary", "long_board_5y", "no_formal_members"}
+        for _c in checks:
+            if _c.get("code") in _legacy:
+                _c.update({"severity": "info", "status": "not_applicable",
+                           "detail": "表现名单不适用旧规则检查：" + str(_c.get("detail") or "")})
     blocks = [c for c in checks if c["status"] == "block"]
     warnings = [c for c in checks if c["status"] == "warn"]
     status = "blocked" if blocks else ("warning" if warnings else "pass")

@@ -1,6 +1,6 @@
 app:
   timezone: Asia/Shanghai
-  code_version: "1.8.7"
+  code_version: "1.8.8"
 db:
   path: var/db/fundana.db
   wal: true
@@ -117,6 +117,8 @@ rank:
   # 风险分位几乎不区分前瞻收益。默认 false——权重变更必须先在 shadow 跑通再切生产。
   risk_as_cap_only: false
 screen:
+  # Stage 6.40????????????????legacy ????????/??
+  strategy: performance_v1
   # 动态分位门槛的应用规则：composite_and_k_of_n（默认，综合分必须过绝对底线 60，
   # 其余 6 项至少 5 项过各自分位）或 all（架构书字面：全部维度都过）。
   # v2 起维度为 6 项（annual/sharpe/sortino/calmar/non_negative/fee）；mdd/vol 已删——

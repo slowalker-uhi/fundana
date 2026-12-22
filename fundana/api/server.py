@@ -378,6 +378,10 @@ class Handler(BaseHTTPRequestHandler):
             self._coverage_status()
         elif path == "/api/v1/meta/datasets":
             self._datasets()
+        elif path == "/api/v1/performance/ranking":
+            self._performance_ranking(qs)
+        elif path == "/api/v1/performance/fund":
+            self._performance_fund(qs)
         elif path == "/api/v1/rankings":
             self._rankings(qs)
         elif path == "/api/v1/strategy/evidence":
@@ -1434,6 +1438,206 @@ class Handler(BaseHTTPRequestHandler):
                          "strategy": strategy_evidence.snapshot(
                              conn, formula_contract=contract)})
 
+
+    def _performance_ranking(self, qs) -> None:
+        """Stage 6.40：唯一公开名单（历史表现规则，不展示候选分层）。"""
+        import csv as _csv
+        import io as _io
+        from ..screen import performance as perf
+        conn = db.connect(self.cfg)
+        try:
+            pub = conn.execute(
+                "SELECT p.generation, p.publication_id, p.run_id, p.nav_as_of, p.metric_as_of,"
+                " p.created_at AS published_at, r.business_date, r.screen_contract,"
+                " r.universe_count, r.base_pass_count, r.formal_count,"
+                " r.formula_contract, r.context_id"
+                " FROM publication p JOIN screen_run r ON r.run_id=p.run_id"
+                " WHERE p.status='committed' ORDER BY p.generation DESC LIMIT 1").fetchone()
+            if not pub:
+                self._json(404, False, error={"code": "no_publication"})
+                return
+            run = dict(pub)
+            if str(run.get("screen_contract") or "") != perf.SCREEN_CONTRACT:
+                self._json(404, False, error={
+                    "code": "performance_not_published",
+                    "message": "当前正式发布仍为历史规则版本，表现名单尚未发布"})
+                return
+            run_id = run["run_id"]
+            rows = []
+            for r in conn.execute(
+                "SELECT p.rank, p.fcode, f.name, d.style_code, d.scores_json,"
+                " d.reason_codes_json, i.family_id, i.purchase_status, i.buyable_state,"
+                " i.as_of AS input_as_of"
+                " FROM screen_pick p JOIN fund f ON f.fcode=p.fcode"
+                " JOIN screen_decision d ON d.run_id=p.run_id AND d.fcode=p.fcode"
+                " LEFT JOIN screen_run_input i ON i.run_id=p.run_id AND i.fcode=p.fcode"
+                " WHERE p.run_id=? AND p.board=? ORDER BY p.rank",
+                (run_id, perf.FORMAL_BOARD)).fetchall():
+                sc = json.loads(r["scores_json"] or "{}")
+                ps = str(r["purchase_status"] or "")
+                state = r["buyable_state"]
+                buy = ("限大额" if "限" in ps else
+                       ("暂停申购" if ("暂停" in ps or state == "confirmed_no") else
+                        ("可申购" if state == "confirmed_yes" else "待确认")))
+                item = {
+                    "rank": r["rank"], "fcode": r["fcode"], "name": r["name"],
+                    "style_code": r["style_code"],
+                    "style_label": labels_mod.label_style(r["style_code"]),
+                    "category_rank": sc.get("category_rank"),
+                    "category_n": sc.get("category_n"),
+                    "category_median_annual_3y_pct": sc.get("category_median_annual_3y_pct"),
+                    "category_mdd_cap_pct": sc.get("category_mdd_cap_pct"),
+                    "mdd_calibration_asof": sc.get("mdd_calibration_asof"),
+                    "annual_3y_pct": sc.get("annual_3y_pct"),
+                    "mdd_3y_pct": sc.get("mdd_3y_pct"),
+                    "annual_1y_pct": sc.get("annual_1y_pct"),
+                    "total_return_3y_pct": sc.get("total_return_3y_pct"),
+                    "metric_end_date": (sc.get("coverage") or {}).get("metric_end_date"),
+                    "effective_years_3y": (sc.get("coverage") or {}).get("effective_years_3y"),
+                    "family_id": r["family_id"], "purchase_status": ps,
+                    "buyable_state": state, "buyable_label": buy,
+                    "input_as_of": r["input_as_of"],
+                }
+                q = ((qs.get("q") or [""])[0] or "").strip().lower()
+                style = ((qs.get("style") or [""])[0] or "").strip()
+                if q and q not in item["fcode"].lower() and q not in str(item["name"]).lower():
+                    continue
+                if style and style != item["style_code"]:
+                    continue
+                rows.append(item)
+            fmt = ((qs.get("fmt") or [""])[0] or "").lower()
+            if fmt == "csv":
+                buf = _io.StringIO()
+                buf.write("\ufeff")
+                cols = ["rank", "fcode", "name", "style_label", "category_rank", "annual_3y_pct",
+                        "mdd_3y_pct", "annual_1y_pct", "total_return_3y_pct",
+                        "category_median_annual_3y_pct", "category_mdd_cap_pct",
+                        "metric_end_date", "buyable_label", "family_id"]
+                w = _csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+                w.writeheader()
+                for it in rows:
+                    w.writerow(it)
+                self._send(200, buf.getvalue().encode("utf-8"), "text/csv; charset=utf-8",
+                           {"Content-Disposition": 'attachment; filename="bond_performance_%s.csv"'
+                                                   % run["nav_as_of"]})
+                return
+            # 分类分布与规则来自冻结分数，不重新计算
+            cats: dict[str, dict[str, Any]] = {}
+            for r in conn.execute(
+                "SELECT d.style_code, d.scores_json FROM screen_decision d"
+                " JOIN screen_pick p ON p.run_id=d.run_id AND p.fcode=d.fcode"
+                " WHERE d.run_id=? AND p.board=?", (run_id, perf.FORMAL_BOARD)):
+                sc = json.loads(r["scores_json"] or "{}")
+                style = r["style_code"]
+                ent = cats.setdefault(style, {
+                    "style_code": style, "style_label": labels_mod.label_style(style),
+                    "selected": 0, "n": sc.get("category_n"),
+                    "median_annual_3y_pct": sc.get("category_median_annual_3y_pct"),
+                    "mdd_cap_pct": sc.get("category_mdd_cap_pct")})
+                ent["selected"] += 1
+            total_row = conn.execute(
+                "SELECT COUNT(*) AS n FROM screen_pick WHERE run_id=? AND board=?",
+                (run_id, perf.FORMAL_BOARD)).fetchone()
+            data = {
+                "strategy": perf.STRATEGY, "screen_contract": perf.SCREEN_CONTRACT,
+                "evidence_level": "LEVEL_1_RESEARCH",
+                "basis": "historical_performance_only",
+                "predictive_validation": False,
+                "rule": {
+                    "window": "同一截止日的三年复权总收益与同窗最大回撤",
+                    "select": "三年年化为正、达到同类中位数、三年最大回撤不超过本类冻结上限",
+                    "mdd_caps_pct": {k: round(v * 100, 3) for k, v in perf.MDD_CAP_DEC.items()},
+                    "calibration_asof": perf.CALIBRATION_ASOF,
+                    "category_min_n": perf.MIN_CATEGORY_N,
+                    "company_cap": None, "tiered_candidates": False,
+                },
+                "generation": run["generation"], "publication_id": run["publication_id"],
+                "run_id": run_id, "business_date": run["business_date"],
+                "nav_as_of": run["nav_as_of"], "metric_as_of": run["metric_as_of"],
+                "published_at": run["published_at"],
+                "counts": {"universe": run["universe_count"],
+                           "eligible_representatives": run["base_pass_count"],
+                           "selected": total_row["n"] if total_row else 0,
+                           "categories": len(cats)},
+                "categories": sorted(cats.values(), key=lambda x: x["style_code"]),
+                "rows": rows,
+            }
+            self._json(200, True, data, meta={
+                "total": len(rows), "board": "performance", "source": "committed_publication",
+                "read_only": True})
+        finally:
+            conn.close()
+
+    def _performance_fund(self, qs) -> None:
+        """单只基金在表现规则下的冻结证据；只读。"""
+        from ..screen import performance as perf
+        code = ((qs.get("code") or [""])[0] or "").strip()
+        if not code:
+            self._json(400, False, error={"code": "bad_request", "message": "缺少 code"})
+            return
+        conn = db.connect(self.cfg)
+        try:
+            run_id = ((qs.get("run_id") or [""])[0] or "").strip() or None
+            if not run_id:
+                row = conn.execute(
+                    "SELECT run_id FROM publication WHERE status='committed'"
+                    " ORDER BY generation DESC LIMIT 1").fetchone()
+                run_id = row["run_id"] if row else None
+            if not run_id:
+                self._json(404, False, error={"code": "no_publication"})
+                return
+            run = conn.execute(
+                "SELECT run_id, screen_contract, nav_as_of, metric_as_of, generation"
+                " FROM (SELECT r.*, p.generation AS generation FROM screen_run r"
+                "       JOIN publication p ON p.run_id=r.run_id AND p.status='committed'"
+                "       WHERE r.run_id=? ORDER BY p.generation DESC LIMIT 1)",
+                (run_id,)).fetchone()
+            if not run or run["screen_contract"] != perf.SCREEN_CONTRACT:
+                self._json(404, False, error={"code": "performance_not_published",
+                                               "message": "不是表现规则发布"})
+                return
+            row = conn.execute(
+                "SELECT d.fcode, f.name, d.style_code, d.layer_reached, d.passed,"
+                " d.reason_codes_json, d.scores_json, d.thresholds_json,"
+                " i.purchase_status, i.buyable_state, i.family_id,"
+                " i.as_of AS input_as_of, p.rank"
+                " FROM screen_decision d JOIN fund f ON f.fcode=d.fcode"
+                " LEFT JOIN screen_run_input i ON i.run_id=d.run_id AND i.fcode=d.fcode"
+                " LEFT JOIN screen_pick p ON p.run_id=d.run_id AND p.fcode=d.fcode"
+                "   AND p.board=?"
+                " WHERE d.run_id=? AND d.fcode=?", (perf.FORMAL_BOARD, run_id, code)).fetchone()
+            if not row:
+                self._json(404, False, error={"code": "no_decision",
+                                               "message": "本轮没有该基金的筛选记录"})
+                return
+            sc = json.loads(row["scores_json"] or "{}")
+            try:
+                reasons = json.loads(row["reason_codes_json"] or "[]")
+            except (TypeError, ValueError):
+                reasons = []
+            th = json.loads(row["thresholds_json"] or "{}").get("performance") or {}
+            ps = str(row["purchase_status"] or "")
+            state = row["buyable_state"]
+            buy = ("限大额" if "限" in ps else
+                   ("暂停申购" if ("暂停" in ps or state == "confirmed_no") else
+                    ("可申购" if state == "confirmed_yes" else "待确认")))
+            self._json(200, True, {
+                "fcode": row["fcode"], "name": row["name"], "run_id": run_id,
+                "generation": run["generation"], "nav_as_of": run["nav_as_of"],
+                "metric_as_of": run["metric_as_of"], "strategy": perf.STRATEGY,
+                "selected": bool(row["passed"]), "rank": row["rank"],
+                "style_code": row["style_code"], "style_label": labels_mod.label_style(row["style_code"]),
+                "scores": sc,
+                "reasons": [{"code": c, "label": labels_mod.label_reason(c)}
+                            for c in ([] if row["passed"] else reasons)],
+                "checks": {k: v for k, v in th.items() if k != "_meta"},
+                "rule_meta": th.get("_meta") or {},
+                "purchase_status": ps, "buyable_state": state, "buyable_label": buy,
+                "family_id": row["family_id"], "input_as_of": row["input_as_of"],
+                "link": "#/fund/%s?run_id=%s" % (row["fcode"], run_id),
+            })
+        finally:
+            conn.close()
 
     @staticmethod
     def _attach_buyable(conn, rows) -> None:
