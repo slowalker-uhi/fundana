@@ -3768,8 +3768,19 @@ function fundHero(d) {
   const fb = Array.isArray(d.formal_boards) && d.formal_boards.length
     ? d.formal_boards
     : (d.pick ? [{ board_label: L.board, rank: d.pick.rank }] : []);
+  const hist = !!(state.fundRunId && state.decisionCache
+    && state.decisionCache.run_id === state.fundRunId
+    && (!d.publication_binding || state.fundRunId !== d.publication_binding.run_id));
   let pick;
-  if (!d.publication_binding) {
+  if (hist) {
+    const hd = state.decisionCache || {};
+    if (hd.passed) {
+      pick = '<span class="badge good">' + esc(hd.board_label || hd.board || "历史入选") +
+        (hd.rank == null ? "" : " #" + hd.rank) + '</span><span class="badge">历史快照</span>';
+    } else {
+      pick = '<span class="badge">历史快照 · ' + esc(hd.layer_label || "未入选") + "</span>";
+    }
+  } else if (!d.publication_binding) {
     pick = '<span class="badge">尚未正式发布</span>' +
       (d.research_decision ? '<span class="badge">研究筛选未计入正式榜</span>' : "");
   } else if (fb.length) {

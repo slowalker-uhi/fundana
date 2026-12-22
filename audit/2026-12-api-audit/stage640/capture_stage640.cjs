@@ -39,7 +39,7 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   const rows = d.rows || [];
   facts.health = health.data; facts.publication = pub.data;
   facts.performance = Object.assign({}, d, {rows: rows.slice(0, 30), rows_total: rows.length});
-  chk('health_1_8_11', health.data && health.data.code_version === '1.8.11',
+  chk('health_1_8_12', health.data && health.data.code_version === '1.8.12',
       health.data && {version: health.data.code_version, tables: health.data.tables});
   chk('publication_performance_contract', pub.data && String(pub.data.screen_contract || '').startsWith('screen-bond-v13-performance'),
       pub.data && {generation: pub.data.generation, run_id: pub.data.run_id,
@@ -175,8 +175,8 @@ function csvLines(text) { return text.replace(/^\ufeff/, '').trim().split(/\r?\n
   await sleep(600);
   const oldLinkBody = await p.locator('body').innerText();
   chk('old_run_link_frozen_view',
-      oldLinkBody.includes('增强债榜') && oldLinkBody.includes('12-22 07:38') &&
-      oldLinkBody.includes('003167'),
+      oldLinkBody.includes('增强债榜 #2') && oldLinkBody.includes('历史快照') &&
+      oldLinkBody.includes('12-22 07:38') && oldLinkBody.includes('003167'),
       oldLinkBody.slice(0, 700));
   await shot(p, 'old-link-decision-1440.png',
       {viewport: '1440x900', run_id: '20261222T073841-screen-3be3d1', code: '003167'});

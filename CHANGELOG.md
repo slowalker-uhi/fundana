@@ -6,6 +6,14 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.12] - 2026-12-22
+
+Stage 6.40 补丁：旧 `run_id` 深链页头与历史决策快照一致（UX-18）。
+
+### Fixed
+- `fundHero`：当 `?run_id=` 指向非当前 publication 的历史 run 且决策快照已加载时，页头徽章显示历史 board/rank（如「增强债榜 #2」）与「历史快照」，不再显示当前 Gen120「未入选正式榜」；当前 run 仍显示当前发布绑定。
+- `capture_stage640.cjs` 旧链接检查增加「增强债榜 #2」与「历史快照」断言。
+
 ## [1.8.11] - 2026-12-22
 
 Stage 6.40 补丁：Windows `backup.restore` 安全处理 reports 中带冒号的 manual 日报文件名。
