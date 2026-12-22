@@ -21,8 +21,9 @@ SOURCE_LABELS = {
 }
 
 PROFILE_LABELS = {
-    "bond_v1": "债券型 V1（正式口径）",
+    "bond_v1": "债券型 V1（历史正式口径）",
     "bond_v2": "债券型 V2（影子口径）",
+    "bond_performance_v1": "债券型表现名单 V13（唯一公开名单）",
 }
 
 RUN_MODE_LABELS = {
