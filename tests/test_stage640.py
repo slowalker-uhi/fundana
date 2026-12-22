@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
+from fundana import db, forward
 from fundana.screen import performance as P
 
 
@@ -166,6 +169,86 @@ class DailyReportPerformanceTransitionTest(unittest.TestCase):
         lines = daily_report._board_changes(self.conn, prev, facts)
         self.assertIn("进入 1 条、退出 2 条", lines[0])
         self.assertIn("债券基金表现榜 +1/-2", lines[0])
+
+
+class PerformanceForwardCohortTest(unittest.TestCase):
+    """表现规则 cohort：正式=债券基金表现榜，控制组=仅规则失败的可比较代表。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+
+        class Cfg:
+            def __init__(self, r):
+                self.root = str(r)
+                self.app = {"db": {"busy_timeout_ms": 15000, "wal": False}}
+                self.db_path = r / "t.db"
+                self.raw_dir = r / "raw"
+                self.report_root = r / "reports"
+                self.freeze_dir = r / "freeze"
+                self.code_version = "1.8.10"
+                self.sources = []
+                self.config_hash = "hash-p"
+
+            def get(self, *keys, default=None):
+                return default
+
+        self.cfg = Cfg(root)
+        self.conn = db.connect(self.cfg)
+        db.migrate(self.conn)
+        run = "perf-run"
+        self.conn.execute(
+            "INSERT INTO screen_run(run_id, business_date, nav_as_of, metric_as_of, profile,"
+            " formula_contract, screen_contract, config_hash, code_version, universe_count,"
+            " base_pass_count, context_id, batch_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run, "2026-12-21", "2026-12-21", "2026-12-21", "bond_performance_v1",
+             "fundana-risk-2026.12.6", "screen-bond-v13-performance-2026.12.22",
+             "hash-p", "1.8.10", 6, 4, "ctx-perf", "batch-perf"))
+        self.conn.executemany(
+            "INSERT INTO screen_pick(run_id, board, rank, fcode, formal_score)"
+            " VALUES(?,?,?,?,?)",
+            [(run, "bond_stable", 1, "F1", 80.0), (run, "bond_stable", 2, "F2", 70.0)])
+        self.conn.executemany(
+            "INSERT INTO screen_decision(run_id, fcode, layer_reached, passed,"
+            " reason_codes_json, style_code) VALUES(?,?,?,?,?,?)", [
+                (run, "F1", "selected", 1, "[]", "bond_pure"),
+                (run, "F2", "selected", 1, "[]", "bond_pure"),
+                (run, "C1", "excluded", 0, '["performance_annual_below_median"]', "bond_pure"),
+                (run, "C2", "excluded", 0, '["performance_mdd_above_cap"]', "bond_credit"),
+                (run, "X1", "excluded", 0, '["performance_no_3y_metric"]', "bond_pure"),
+                (run, "X2", "excluded", 0,
+                 '["performance_annual_below_median","performance_not_open_end"]', "bond_pure"),
+            ])
+        self.conn.executemany(
+            "INSERT INTO fund_metric(fcode, period_days, formula_contract, vol_dec, mdd_dec,"
+            " end_date) VALUES(?,365,?,?,?,?)",
+            [(c, "fundana-risk-2026.12.6", 0.8, 1.0, "2026-12-21")
+             for c in ("F1", "F2", "C1", "C2", "X1", "X2")])
+        self.conn.commit()
+
+    def tearDown(self):
+        self.conn.close()
+        self.tmp.cleanup()
+
+    def test_performance_cohort_uses_rule_failed_reps_as_controls(self):
+        out = forward.create_cohort(self.conn, self.cfg, "perf-run",
+                                    business_date="2026-12-21",
+                                    publication_id="pub-perf")
+        self.assertEqual(out["formal"], 2)
+        self.assertEqual(out["control_style"], 2)
+        self.assertEqual(out["control_risk"], 2)
+        rows = self.conn.execute(
+            "SELECT fcode, role, matched_to FROM forward_member"
+            " WHERE cohort_id='perf-run' ORDER BY role, fcode, matched_to").fetchall()
+        roles = [(r[0], r[1]) for r in rows]
+        self.assertIn(("F1", "formal"), roles)
+        self.assertIn(("F2", "formal"), roles)
+        self.assertIn(("C1", "control_style"), roles)
+        self.assertIn(("C2", "control_style"), roles)
+        self.assertNotIn(("X1", "control_style"), roles)
+        self.assertNotIn(("X2", "control_style"), roles)
+        self.assertNotIn(("X1", "control_risk"), roles)
+        self.assertNotIn(("X2", "control_risk"), roles)
 
 
 if __name__ == "__main__":

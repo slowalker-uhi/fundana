@@ -421,11 +421,34 @@ def create_cohort(conn, cfg, run_id: str, business_date: str | None = None,
     formal = [dict(r) for r in picks]
     formal_codes = {r["fcode"] for r in formal}
 
-    ctrl = conn.execute(
-        "SELECT d.fcode, d.style_code FROM screen_decision d"
-        " WHERE d.run_id = ? AND d.passed = 0 AND d.layer_reached IN (?,?,?)",
-        (run_id,) + NON_FORMAL_LAYERS).fetchall()
-    ctrl = [dict(r) for r in ctrl if r["fcode"] not in formal_codes]
+    is_perf = str(run["screen_contract"] or "").startswith(
+        "screen-bond-v13-performance")
+    if is_perf:
+        # 表现规则没有旧 L6C/L7/L8 层级：未入选的可比较代表是 layer_reached='excluded'
+        # 且原因只含表现规则失败项（低于中位/回撤超限/年化为正/同类不足）。
+        # 数据/资格预排除（无 3 年指标、机构份额、定开、场内等）不作为控制组。
+        rule_reasons = {
+            "performance_category_too_small", "performance_annual_non_positive",
+            "performance_annual_below_median", "performance_mdd_above_cap",
+        }
+        ctrl = []
+        for r in conn.execute(
+                "SELECT fcode, style_code, reason_codes_json FROM screen_decision"
+                " WHERE run_id=? AND passed=0", (run_id,)).fetchall():
+            try:
+                reasons = json.loads(r["reason_codes_json"] or "[]")
+            except (TypeError, ValueError):
+                reasons = []
+            if reasons and set(reasons) <= rule_reasons:
+                ctrl.append({"fcode": r["fcode"], "style_code": r["style_code"]})
+    else:
+        ctrl = conn.execute(
+            "SELECT d.fcode, d.style_code FROM screen_decision d"
+            " WHERE d.run_id = ? AND d.passed = 0 AND d.layer_reached IN (?,?,?)",
+            (run_id,) + NON_FORMAL_LAYERS).fetchall()
+        ctrl = [dict(r) for r in ctrl]
+    formal_codes = {r["fcode"] for r in formal}
+    ctrl = [r for r in ctrl if r["fcode"] not in formal_codes]
 
     # 冻结时点的风险画像：只用 cohort 之前已存在的指标行，绝不看未来
     contract = run["formula_contract"]

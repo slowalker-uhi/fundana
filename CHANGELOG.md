@@ -6,6 +6,18 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.10] - 2026-12-22
+
+Stage 6.40 补丁：表现规则 forward cohort 支持控制组；建立 Gen120 固定前瞻 cohort。
+
+### Changed
+- `forward.create_cohort`：当 run 的 `screen_contract` 为 `screen-bond-v13-performance*` 时，控制组取 `screen_decision.passed=0` 且 `reason_codes_json` 只含表现规则失败项（低于中位/回撤超限/年化非正/同类不足）的可比较代表，不再依赖旧 `NON_FORMAL_LAYERS=("L6C","L7","L8")`；无 3 年指标/机构/定开/场内等预排除项不进入控制组。
+- 新增 `tests/test_stage640.py::PerformanceForwardCohortTest`：正式名单 2、控制组 2、预排除 2 的隔离用例。
+
+### Verification
+- `tests/test_stage640.py` 9 项；本地/镜像全量见 `source_test_results.json`。
+- 生产 Gen120 固定 cohort：`20261222T200052-screen-3eedde`，正式 711、控制组 1,446、control_risk 邻居另计；同日修订 `is_revision=1`，指向首个 2026-12-21 cohort。
+
 ## [1.8.9] - 2026-12-22
 
 Stage 6.40 补丁：受控重筛日报按单一表现榜记录正式成员变化，不再把旧观察/受限/新锐榜当作正式榜进出。
