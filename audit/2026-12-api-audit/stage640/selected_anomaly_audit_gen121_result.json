@@ -1,0 +1,103 @@
+{
+  "stage": "6.40",
+  "run_id": "20261222T231153-screen-1e6bb1",
+  "as_of": "2026-12-22",
+  "picks": 714,
+  "missing_metric_1095": 0,
+  "metric_checks": {
+    "n": 714,
+    "annual_min": 0.02169390206833821,
+    "annual_max": 0.12498076703992056,
+    "mdd_min": 0.0008364312267657992,
+    "mdd_max": 0.13823627287853602,
+    "n_obs_min": 705,
+    "n_obs_max": 727,
+    "events_min": 0,
+    "events_max": 12,
+    "annual_le0": 0,
+    "undefined_rows": 0,
+    "non_primary_basis": 0,
+    "non_confirmed_evidence": 0,
+    "unconfirmed_rows": 0,
+    "nav_points_min": 709,
+    "freshness_max": 0,
+    "gap_max_days": 731,
+    "nav_last_min": "2026-12-22",
+    "nav_last_max": "2026-12-22"
+  },
+  "metric_flags_picks": 0,
+  "metric_flag_kinds": {},
+  "style_counts": [
+    {
+      "style_code": "bond_pure",
+      "n": 265
+    },
+    {
+      "style_code": "bond_secondary_enhanced",
+      "n": 117
+    },
+    {
+      "style_code": "bond_short",
+      "n": 108
+    },
+    {
+      "style_code": "bond_index",
+      "n": 74
+    },
+    {
+      "style_code": "bond_convertible",
+      "n": 59
+    },
+    {
+      "style_code": "bond_primary_enhanced",
+      "n": 33
+    },
+    {
+      "style_code": "bond_credit",
+      "n": 30
+    },
+    {
+      "style_code": "bond_rate",
+      "n": 28
+    }
+  ],
+  "family_duplicates": 0,
+  "fcode_duplicates": 0,
+  "buyable": [
+    {
+      "buyable_state": "confirmed_yes",
+      "purchase_status": "开放申购",
+      "n": 467
+    },
+    {
+      "buyable_state": "confirmed_yes",
+      "purchase_status": "限大额",
+      "n": 187
+    },
+    {
+      "buyable_state": "confirmed_no",
+      "purchase_status": "暂停申购",
+      "n": 60
+    }
+  ],
+  "large_nav_gaps": [
+    {
+      "fcode": "000497",
+      "gap_max_days": 731,
+      "max_gap": {
+        "days": 731,
+        "from": "2014-01-17",
+        "to": "2016-01-18"
+      },
+      "in_3y_window": false,
+      "metric": {
+        "start_date": "2023-12-25",
+        "end_date": "2026-12-22",
+        "n_obs": 727,
+        "annual_dec": 0.02948812729514194,
+        "mdd_dec": 0.004108212135029765
+      }
+    }
+  ],
+  "conclusion": "Gen121 ?? 714 ??? 1095 ????undef=0?basis_quality=primary?return_evidence=confirmed?unconfirmed_steps=0?? metric_flags?????>0????/????????? gap>30 ? 000497 ? 2014-01-17?2016-01-18?731 ???? 3 ?????????? 2023-12-25 ?? 3 ????"
+}

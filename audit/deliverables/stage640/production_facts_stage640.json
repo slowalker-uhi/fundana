@@ -1559,7 +1559,52 @@
         "vendor_consistent": 1791,
         "vendor_declared": 49,
         "conflict": 21,
-        "note": "仅 9 条 em_dividend CONFIRMED 有公告证据（8 条 announced_at）；其余 16,868 条为派生/供应商一致/声明事件，无公告时间可证；严格 PIT 只能按 ex_date/available_at 截止。"
+        "note": "仅 9 条 em_dividend CONFIRMED 有公告证据（8 条 announced_at）；其余 16,868 条为派生/供应商一致/声明事件，无公告时间可证；严格 PIT 只能按 ex_date/available_at 截止。当前表状态与 16,977/47 见 external_blocked_rechecks_20261223.json。"
+      },
+      "selected_anomaly_audit_gen121": {
+        "status": "clean",
+        "script": "audit/2026-12-api-audit/stage640/selected_anomaly_audit_gen121.py",
+        "result": "audit/2026-12-api-audit/stage640/selected_anomaly_audit_gen121_result.json",
+        "run_id": "20261222T231153-screen-1e6bb1",
+        "picks": 714,
+        "missing_metric_1095": 0,
+        "metric_checks": {
+          "annual_min": 0.02169390206833821,
+          "annual_max": 0.12498076703992056,
+          "annual_le0": 0,
+          "undefined_rows": 0,
+          "non_primary_basis": 0,
+          "non_confirmed_evidence": 0,
+          "unconfirmed_rows": 0,
+          "n_obs_min": 705,
+          "n_obs_max": 727,
+          "events_min": 0,
+          "events_max": 12,
+          "nav_points_min": 709,
+          "freshness_max": 0,
+          "nav_last_min": "2026-12-22",
+          "nav_last_max": "2026-12-22"
+        },
+        "metric_flags_picks": 0,
+        "family_duplicates": 0,
+        "fcode_duplicates": 0,
+        "buyable": {
+          "confirmed_yes_open": 467,
+          "confirmed_yes_limited": 187,
+          "confirmed_no_suspended": 60
+        },
+        "large_nav_gaps": [
+          {
+            "fcode": "000497",
+            "gap_max_days": 731,
+            "from": "2014-01-17",
+            "to": "2016-01-18",
+            "in_3y_window": false,
+            "metric_start": "2023-12-25",
+            "metric_n_obs": 727
+          }
+        ],
+        "note": "Gen121 入选 714 只 1095 日指标全部 confirmed/primary、年化>0、无 metric_flags、无同族/同代码重复；唯一 gap>30（000497，731 天）在 2014-01-17→2016-01-18，位于 3 年窗口之前，不影响 2023-12-25 起的指标。"
       }
     },
     "windows_restore": {
@@ -2154,6 +2199,109 @@
           "verified_sample": "519188 2026 中期报告/2025 年度报告已在此前成功抓取，仅前五名债券投资明细",
           "evidence": "audit/2026-12-api-audit/stage640/pending_families_midyear_probe_result.json"
         }
+      },
+      "selected_anomaly_audit_gen121": {
+        "stage": "6.40",
+        "run_id": "20261222T231153-screen-1e6bb1",
+        "as_of": "2026-12-22",
+        "picks": 714,
+        "missing_metric_1095": 0,
+        "metric_checks": {
+          "n": 714,
+          "annual_min": 0.02169390206833821,
+          "annual_max": 0.12498076703992056,
+          "mdd_min": 0.0008364312267657992,
+          "mdd_max": 0.13823627287853602,
+          "n_obs_min": 705,
+          "n_obs_max": 727,
+          "events_min": 0,
+          "events_max": 12,
+          "annual_le0": 0,
+          "undefined_rows": 0,
+          "non_primary_basis": 0,
+          "non_confirmed_evidence": 0,
+          "unconfirmed_rows": 0,
+          "nav_points_min": 709,
+          "freshness_max": 0,
+          "gap_max_days": 731,
+          "nav_last_min": "2026-12-22",
+          "nav_last_max": "2026-12-22"
+        },
+        "metric_flags_picks": 0,
+        "metric_flag_kinds": {},
+        "style_counts": [
+          {
+            "style_code": "bond_pure",
+            "n": 265
+          },
+          {
+            "style_code": "bond_secondary_enhanced",
+            "n": 117
+          },
+          {
+            "style_code": "bond_short",
+            "n": 108
+          },
+          {
+            "style_code": "bond_index",
+            "n": 74
+          },
+          {
+            "style_code": "bond_convertible",
+            "n": 59
+          },
+          {
+            "style_code": "bond_primary_enhanced",
+            "n": 33
+          },
+          {
+            "style_code": "bond_credit",
+            "n": 30
+          },
+          {
+            "style_code": "bond_rate",
+            "n": 28
+          }
+        ],
+        "family_duplicates": 0,
+        "fcode_duplicates": 0,
+        "buyable": [
+          {
+            "buyable_state": "confirmed_yes",
+            "purchase_status": "开放申购",
+            "n": 467
+          },
+          {
+            "buyable_state": "confirmed_yes",
+            "purchase_status": "限大额",
+            "n": 187
+          },
+          {
+            "buyable_state": "confirmed_no",
+            "purchase_status": "暂停申购",
+            "n": 60
+          }
+        ],
+        "large_nav_gaps": [
+          {
+            "fcode": "000497",
+            "gap_max_days": 731,
+            "max_gap": {
+              "days": 731,
+              "from": "2014-01-17",
+              "to": "2016-01-18"
+            },
+            "in_3y_window": false,
+            "metric": {
+              "start_date": "2023-12-25",
+              "end_date": "2026-12-22",
+              "n_obs": 727,
+              "annual_dec": 0.02948812729514194,
+              "mdd_dec": 0.004108212135029765
+            }
+          }
+        ],
+        "conclusion": "Gen121 ?? 714 ??? 1095 ????undef=0?basis_quality=primary?return_evidence=confirmed?unconfirmed_steps=0?? metric_flags?????>0????/????????? gap>30 ? 000497 ? 2014-01-17?2016-01-18?731 ???? 3 ?????????? 2023-12-25 ?? 3 ????"
       },
       "files": [
         "natural_2250_verify.py",

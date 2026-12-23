@@ -83,6 +83,7 @@ def main() -> None:
     calendar_recheck = json.loads((AUDIT / "calendar_2027_recheck_result.json").read_text(encoding="utf-8"))
     pending_mid = json.loads((AUDIT / "pending_families_midyear_probe_result.json").read_text(encoding="utf-8"))
     external_recheck = json.loads((AUDIT / "external_blocked_rechecks_20261223.json").read_text(encoding="utf-8"))
+    anomaly = json.loads((AUDIT / "selected_anomaly_audit_gen121_result.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -282,6 +283,7 @@ def main() -> None:
                 "backup_after_daily": natural2250.get("backup_after_daily"),
                 "scheduler_log_evidence": natural2250.get("scheduler_log_evidence"),
                 "external_blocked_rechecks_20261223": external_recheck,
+                "selected_anomaly_audit_gen121": anomaly,
                 "files": ["natural_2250_verify.py", "natural_2250_verify_result.json",
                           "scheduler_heartbeat_after_2250.json", "calendar_2027_recheck.py",
                           "calendar_2027_recheck_result.json", "forward_gen120_evaluate_stdout.txt"],
@@ -413,7 +415,8 @@ def main() -> None:
               "- 用户侧只有一张 **债券基金表现榜**：同一截止日三年复权年化 >0、达到同类中位数、三年最大回撤不超过本类冻结上限；同基金固定规则只留一个代表份额。",
               "- 旧候选分层、规模/费率/经理/持仓硬门、动态分位、公司配额、Top10/核心/增强/观察/待核等不再进入新发布的用户名单；历史 Gen118 及之前保持原样。",
               "- 当前数据（Gen121）：可投池 8,772（context 8,794）→ 入选 **714**（可转债59 / 信用30 / 指数74 / 一级33 / 纯债265 / 利率28 / 二级117 / 中短债108）；Gen120 基线 711 用于补证对照。",
-              "- 自然窗口与 2027 日历复查：2026-12-22 22:50 自然窗口成功（daily 22:50→23:15，post-publish 到 23:38），publish_precheck ok、门禁 blocks=[]，Gen121 committed 714；2027 沪深交易所休市通知 23:08 复查仍未发布，calendar_unknown_year 保持阻断。",
+              "- 自然窗口与 2027 日历复查：2026-12-22 22:50 自然窗口成功（daily 22:50→23:15，post-publish 到 23:38），publish_precheck ok、门禁 blocks=[]，Gen121 committed 714；2027 沪深交易所休市通知 23:08 与 12-23 08:38 复查仍未发布，calendar_unknown_year 保持阻断。",
+              "- Gen121 入选 714 异常复核：1095 指标缺失 0、年化全部 >0、primary/confirmed 714、unconfirmed 0、metric_flags 空、无同族/同代码重复；唯一 gap>30 为 000497 731 天（2014→2016，3 年窗外）。",
               "- 补证：Gen112/115/116/118 冻结回放 714/710/710/711，Gen118 与 Gen120 生产 711 逐只一致；时间留出对照未显示新规则跑赢同类等权或旧正式榜（季度 365 日 −0.776pp、冻结发布 5/10/20 日新−旧正式 −0.077/−0.130/−0.028pp，至 12-21 +0.006pp），不构成预测能力证据。",
               "- Gen120 日报绑定与单一榜单变更行、旧 `run_id` 深链 Gen118 增强榜 #2、旧 revision sha、严格 PIT 边界（`computed_at` 空 0；事件 `announced_at` 仅 8/16,877）均已留证。",
               "- 追加补证：Gen120 固定 forward cohort（711 正式 + 1,446 控制组 + 2,133 风险邻居）；12 家族逐家族证据（全部维持 unknown）；Gen116/118/120 字段级 PIT 影子；压力复投 31 只/89 窗口（2 只 ok→watch）；Windows restore 冒号文件端到端验证；Q1/Q2 当前 raw_missing=0。",
