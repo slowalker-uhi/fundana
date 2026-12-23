@@ -291,10 +291,25 @@
     "note": "Gen121 入选 714 只 1095 日指标全部 confirmed/primary、年化>0、无 metric_flags、无同族/同代码重复；唯一 gap>30（000497，731 天）在 2014-01-17→2016-01-18，位于 3 年窗口之前，不影响 2023-12-25 起的指标。"
   },
   "classification_audit_gen121": {
-    "status": "review_candidates_open",
+    "status": "fix_implemented_not_deployed",
     "script": "audit/2026-12-api-audit/stage640/classification_audit_gen121.py",
     "result": "audit/2026-12-api-audit/stage640/classification_audit_gen121_result.json",
     "benchmark_present": "714/714",
+    "fix": {
+      "classifier_version_old": "style-2026.12.3",
+      "classifier_version_new": "style-2026.12.4",
+      "files": ["fundana/fuse/style.py", "tests/test_stage640.py"],
+      "changes": [
+        "classify_benchmark：显式比例拆分但最大类别权重 <50 时返回 None（不再关键词兜底）；全部 part 未写比例（weight=0）时仍走关键词兜底",
+        "classify：benchmark credit/rate 不再覆盖法律类型 债券型-混合二级（二级债基可含权益/转债）；混合一级仍按 benchmark 覆盖（保留既有测试）"
+      ],
+      "tests": "tests.test_stage640 + test_screen + test_stage633 + test_stage627 + test_fuse + test_release_version：124 tests OK",
+      "impact": "audit/2026-12-api-audit/stage640/style_fix_impact_result.json",
+      "impact_summary": "全库 9,273 只离线模拟：183 只风格变化（credit→secondary 104、convertible→primary 22、rate→secondary 14、convertible→secondary 14、short→primary 8、其他 21）；Gen121 入选 714 中 5 只变化（008936/015239→secondary，018679/018830→secondary，270044→primary）",
+      "deployed": false,
+      "gen121_rewritten": false,
+      "note": "代码与测试已实现但未构建/部署；生产仍 1.8.13 + style-2026.12.3，Gen121 publication 不改写。部署后新分类只在后续 run 生效，旧历史 style 行保留。"
+    },
     "review_candidates": [
       {
         "fcode": "018679",
@@ -324,6 +339,6 @@
         "flag": "rate_with_convertible_benchmark"
       }
     ],
-    "note": "Gen121 入选 714 只合同基准 100% 非空；抽查发现 3 只分类复核候选（2 只法律类型混合二级却归入信用/利率类；1 只基准 45% 企业债+45% 可转债+10% 国债却被 benchmark_rate 归入利率类，疑似权重<50 回退启发式所致）。分类修正属于规则/契约变更，本轮不改写 Gen121 publication，列入 Stage 6.41 分类版本处理。"
+    "note": "Gen121 入选 714 只合同基准 100% 非空；3 只复核候选（018679/018830/270044）已通过 style-2026.12.4 修复代码复核：018679/018830→bond_secondary_enhanced（type_secondary），270044→bond_primary_enhanced（type_primary）。代码+124 项定向测试通过但未部署；生产仍 1.8.13/style-2026.12.3，不改写 Gen121 publication。"
   }
 }

@@ -107,3 +107,11 @@
 - **事件可见时间当前分布**：`external_blocked_rechecks_20261223.json`，`fund_corporate_action` 16,977 条中 `announced_at` 非空 47 条（均为 `em_dividend` CONFIRMED）；其余 14,980 DERIVED_SERIES、1,799 VENDOR_CONSISTENT、59+43 split 派生等无公告日期。Gen120 时点严格 PIT 仍以 8/16,877 为准；新增 39 条仅对之后 cohort 可用。
 - **Gen121 入选异常复核**：`selected_anomaly_audit_gen121_result.json`。714 只 1095 日指标缺失 0、年化 0.0217%–12.498% 全部 >0、`undefined=0`、primary/confirmed 714、`unconfirmed_steps=0`、`metric_flags` 空、`n_obs` 705–727、`events_applied` 0–12、`nav_points`≥709、freshness 0、无同族/同代码重复；唯一 gap>30 为 000497 731 天（2014-01-17→2016-01-18，3 年窗外）；可买：开放 467 / 限大额 187 / 暂停 60。
 - **Gen121 分类/合同基准抽查**：`classification_audit_gen121_result.json`。714 只基准 100% 非空；3 只复核候选：018679（混合二级→credit）、018830（混合二级→rate）、270044（45% 企业债+45% 可转债+10% 国债，权重 45<50 回退后归 rate）；未改写 Gen121，列入 Stage 6.41 分类版本处理（`CLS-30` OPEN）。
+
+## 12. 分类器修复（style-2026.12.4，代码/测试完成，未部署）
+
+- **代码**：`fundana/fuse/style.py` `classify_benchmark` 显式权重无 >=50% 主导类时返回 `None`（不再关键词兜底；全无比例仍关键词兜底）；`classify` 中 benchmark credit/rate 不再覆盖法律类型 `债券型-混合二级`（混合一级仍按 benchmark 覆盖）；`CLASSIFIER_VERSION` 升 `style-2026.12.4`（旧 `style-2026.12.3` 生产历史行保留）。
+- **复核 3 只**：018679 招商安和债券A → `bond_secondary_enhanced`（`type_secondary`）；018830 汇添富稳健回报债券A → `bond_secondary_enhanced`（`type_secondary`）；270044 广发双债添利债券A → `bond_primary_enhanced`（`type_primary`）。
+- **离线影响**：`style_fix_impact_result.json`：全库 9,273 只中 **183** 只风格变化（credit→secondary 104、convertible→primary 22、rate→secondary 14、convertible→secondary 14、short→primary 8、其他 21）；Gen121 入选 714 中 **5** 只变化（008936/015239/018679/018830→secondary，270044→primary）。
+- **测试**：`tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项；定向 `test_stage640 + test_screen + test_stage633 + test_stage627 + test_fuse + test_release_version` = **124 tests OK**。
+- **状态**：未构建/未部署；生产仍 `fundana:1.8.13` + `style-2026.12.3`，Gen121 publication 未改写。

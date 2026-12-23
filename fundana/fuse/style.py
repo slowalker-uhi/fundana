@@ -14,7 +14,7 @@ from typing import Any
 
 from .. import db, disclosure
 
-CLASSIFIER_VERSION = "style-2026.12.3"
+CLASSIFIER_VERSION = "style-2026.12.4"
 
 # P1-4：久期校验阈值（beta_duration 来自 factors 的利率因子回归，1.0 ≈ 与中债
 # 总财富指数同久期）。名称说“短债”但 beta>0.80 视为名实不符；名称含“短”而
@@ -112,7 +112,13 @@ def classify_benchmark(benchmark_text: str | None) -> str | None:
         cat, weight = max(weights.items(), key=lambda kv: kv[1])
         if weight >= 50.0:
             return cat
-    # 无权重或权重不明确时，只在出现强合同词时给标签；综合指数不强行归类。
+        # 有显式比例但无单一类别 >=50%：视为混合基准，返回 None，
+        # 不再用关键词兜底（否则 45% 企业债 + 45% 可转债 + 10% 国债 会因
+        # 命中“国债”被误判为 rate；后续由持仓/法律类型规则决定）。
+        # 全部 part 未写比例（weight=0）时仍走下面的无权重关键词兜底。
+        if weight > 0.0:
+            return None
+    # 无权重（基准文本未写比例）时，只在出现强合同词时给标签；综合指数不强行归类。
     if any(k in text for k in BENCHMARK_SHORT_KEYS):
         return "short"
     if "可转债" in text and "信用债" not in text and "国债" not in text:
@@ -185,8 +191,11 @@ def classify(name: str, type_text: str | None, holdings: list[dict[str, Any]],
         evidence["rule"] = "benchmark_convertible"
         return {"style_code": "bond_convertible", "confidence": "structured_confirmed", "evidence": evidence}
 
-    # 6) 合同基准明确是信用/利率：覆盖“混合一级”等法律类型标签（如 80% 高等级信用债 + 5% 转债）
-    if bench_style in ("credit", "rate"):
+    # 6) 合同基准明确是信用/利率：覆盖“混合一级”等法律类型标签（如 80% 高等级信用债 + 5% 转债）。
+    #    但不覆盖“债券型-混合二级”：二级债基本身可含权益/转债，法律类型优先于信用/利率基准
+    #    （如 018830 混合二级、80% 政金债 + 15% 中证800，不应归入利率类）。
+    is_secondary = ("混合二级" in type_text) or ("二级债" in name)
+    if bench_style in ("credit", "rate") and not is_secondary:
         evidence["rule"] = "benchmark_" + bench_style
         return {"style_code": "bond_" + bench_style, "confidence": "structured_confirmed",
                 "evidence": evidence}

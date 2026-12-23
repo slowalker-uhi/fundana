@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from fundana import backup, db, forward, holdings_repair
+from fundana.fuse import style as style_mod
 from fundana.screen import performance as P
 
 
@@ -303,6 +304,41 @@ class HoldingsRepairDuplicateTest(unittest.TestCase):
         self.assertEqual(dup, 1)
         self.assertEqual(merged[0][2], 3.0)
         self.assertIsNone(merged[0][3])
+
+
+class ClassificationBenchmarkFallbackTest(unittest.TestCase):
+    """style-2026.12.4：显式权重无 >=50% 主导类时不关键词兜底；混合二级不被信用/利率基准覆盖。"""
+
+    def test_mixed_weights_below_50_return_none(self):
+        text = ("中债企业债总全价指数收益率×45%+中信标普可转债指数收益率×45%"
+                "+中债国债总指数收益率×10%")
+        self.assertIsNone(style_mod.classify_benchmark(text))
+        # >=50% 主导类仍照常返回
+        self.assertEqual(style_mod.classify_benchmark(
+            "中债-高等级信用债财富(1-3年)指数收益率*80%+一年期定期存款基准利率*15%"
+            "+中证高等级可转债及可交换债券指数收益率*5%"), "credit")
+
+    def test_270044_falls_back_to_legal_type_primary(self):
+        out = style_mod.classify(
+            "广发双债添利债券A", "债券型-混合一级", [],
+            "中债企业债总全价指数收益率×45%+中信标普可转债指数收益率×45%"
+            "+中债国债总指数收益率×10%")
+        self.assertEqual(out["style_code"], "bond_primary_enhanced")
+        self.assertEqual(out["evidence"]["rule"], "type_primary")
+
+    def test_mixed_secondary_with_credit_or_rate_benchmark_stays_secondary(self):
+        out = style_mod.classify(
+            "汇添富稳健回报债券A", "债券型-混合二级", [],
+            "中债-1-3年政策性金融债财富(总值)指数*80%+中证800指数收益率*15%"
+            "+金融机构人民币活期存款利率(税后)*5%")
+        self.assertEqual(out["style_code"], "bond_secondary_enhanced")
+        self.assertEqual(out["evidence"]["rule"], "type_secondary")
+        out2 = style_mod.classify(
+            "招商安和债券A", "债券型-混合二级", [],
+            "中债-优选投资级信用债全价(1-3年)指数收益率*85%+中证红利低波动指数收益率*7%"
+            "+恒生综合指数收益率*3%+活期存款基准利率*5%")
+        self.assertEqual(out2["style_code"], "bond_secondary_enhanced")
+        self.assertEqual(out2["evidence"]["rule"], "type_secondary")
 
 
 if __name__ == "__main__":
