@@ -65,9 +65,9 @@
 ## 7. 未完成 / 限制
 
 - P1-B 样本外/前瞻、成熟 cohort、IC 95% CI 下界、DSR 未完成；本版不宣称预测能力。时间留出对照未显示新规则跑赢。
-- 12 个旧增强待核家族、严格 PIT 全库逐字段/事件公告可见时间、压力复投扩展、2027 官方日历、自然调度 3/3、Windows `backup.restore` 冒号文件名、Q1/Q2 raw_missing=10 仍在下一阶段。
-- 旧 `run_id` 深链页头仍显示当前 Gen120（UX-18）；旧八榜在历史迁移日报 r1 中保留，r2 已修复。
-- 本次为同一公开净值日的受控重筛与发布，不是新交易日自然调度；下一自然交易日仍按覆盖门禁自动推进。
+- 12 个旧增强待核家族、严格 PIT 全库逐字段/事件公告可见时间、压力复投扩展、2027 官方日历、自然调度 3/3（已 2/3）、更早季度全量复核（已逐键修复）仍保留/部分关闭（见闭环矩阵）。
+- 旧 `run_id` 深链页头历史快照徽章已在 1.8.12 关闭（UX-18）；旧八榜在历史迁移日报 r1 中保留，r2 已修复。
+- 本次 20:00 为同一公开净值日的受控重筛与发布；2026-12-22 22:50 自然窗口已随后成功发布 Gen121（见第 10 节）。
 
 ## 8. 1.8.10 / 1.8.11 追加验收
 
@@ -80,7 +80,7 @@
 - **事件公告可见时间**：16,877 条事件仅 9 条 CONFIRMED（8 条 announced_at）；15,007 DERIVED_SERIES、1,791 VENDOR_CONSISTENT、49 VENDOR_DECLARED、21 CONFLICT 无公告日期。
 - **压力复投**：`pressure_replay_stage640_result.json`，31 只 / 89 窗口；005138/005139 worst60_5y ok→watch（−6.17/−6.27%）；最大差异 2.04bp；缺 growth_pct 0。
 - **Q1/Q2 raw_missing**：当前 Q1 86,394 行、Q2 85,531 行 raw_sha256 missing=0，quarantine=0；历史 10 个缺失版本均被替代 raw 解决。
-- **2027 日历 / 自然调度**：沪深交易所 2027 休市通知截至 2026-12-22 未发布（上交所页面最新 2026-09-17 的 2026 通知），保持 `calendar_unknown_year`；下一自然窗口 `2026-12-22T22:50:00+08:00`，历史仍 1/3。
+- **2027 日历 / 自然调度**：沪深交易所 2027 休市通知截至 2026-12-22 23:08 复查仍未发布（上交所页面最新 2026-09-17 的 2026 通知，无 2027），保持 `calendar_unknown_year`；2026-12-22 22:50 自然窗口成功并发布 Gen121，应披露净值日连续计数 2/3（见第 10 节）。
 - **UI 复验（1.8.11）**：`capture_stage640.cjs` **21/21 checks**、7 张截图、0 pageerror（health 1.8.11；日报、旧链接、390 首屏等全过）。
 
 ## 9. 1.8.12 追加验收（UX-18）
@@ -89,3 +89,13 @@
 - **UI 复验**：`capture_stage640.cjs` **21/21 checks**、7 张截图、0 pageerror；旧链接检查断言 `增强债榜 #2` + `历史快照` + `12-22 07:38`；截图 `old-link-decision-1440.png`。
 - **补证补充**：`pit_provenance_result.json`（费率 observed_at ≤12-14、profile/fund 多数 12-22 更新、share_class 无时间戳）；`holdings_period_consistency.json`（43 期 canonical/src 行数 1,836,664 与 pct_nav 合计全部一致）；深交所 2027 休市通知亦未发布。
 - **更早季度逐键修复**：先备份 5 张表到 `backups/stage640-holdings-pre-repair-20261222T220522/holdings_pre_repair.sqlite`（673,918,976 字节）；dry-run 162,949 键、mismatched 50,878；第一次实际修复 50,781 键，剩 97 键因 raw 重复 `bond_code` 失败；1.8.13 增加 `_merge_duplicate_bonds` 后重跑，97 键/827 重复行聚合修复；累计 canonical 50,878、src 98、ledger 50,878；postcheck `mismatched=0`、`errors=0`、`unresolved=0`、raw_missing 180（均有替代 raw）；2026Q1/Q2/Q3 未变（mismatched 0）。结果：`holdings_repair_duplicates_actual_result.json`、`holdings_repair_postcheck_result.json`。
+
+## 10. 2026-12-22 22:50 自然调度窗口验收
+
+- **自然触发**：scheduler 日志 `触发 22:50 窗口` → `daily start: python -m fundana daily --quiet --source auto`；daily run `20261222T225000-daily-cf6b9b`（mode=daily、notes `types=bond force=False trigger=auto`、code_version 1.8.13），started 22:50:00、finished 23:15:11 status=success（scheduler 记录 `daily done: exit=0 status=ok elapsed=2931.0s`、`本轮结论：success ... pub=published`）；post-publish 阶段至 23:38:50（maintenance / raw_evidence / forward / shadow_rank / shadow_forward / db_optimize 均 ok）。
+- **publication 推进**：screen run `20261222T231153-screen-1e6bb1`（universe 8,772、formal 714）；publish_signature `reason=material_change`；publish_precheck ok（counts bond_stable 714）；publish gate `status=warning`、`blocks=[]`（全部 block 检查 pass；warning：validation_cross_source / valuation_unavailable / stale_publication / dsr_skill）；coverage_policy 严格到期 7,869/8,090=97.27%（线 97%）、全量 7,975/8,794=90.69%（线 88%）；publication_attempt id 25 committed generation 121；**Gen121** `ac35099f4010488eabd319e4cc6b5cfa`，run `20261222T231153-screen-1e6bb1`，nav/metric 2026-12-22，context `701272f456913cee3609318874ab2fdf`，manifest `539476090c59f54253d7f60803e80bd55bc104a4a18c0f778e39985f1bc55f9a`；publish_verify `pointer_kind=symlink`、`problems=[]`。
+- **forward 评估**：自然 daily forward 阶段自动创建 Gen121 cohort `20261222T231153-screen-1e6bb1`（members 4,299、distinct 2,157）并写入 8,628 条 not_ready（30/90/180/365 各 2,157）、matured 0；Gen120 cohort `20261222T200052-screen-3eedde` 因 4 个 horizon 未到期被 `due_only` 跳过（无 obs 行），随后 `fundana forward --cohort 20261222T200052-screen-3eedde` 写入 8,628 条 not_ready、matured 0（`forward_gen120_evaluate_stdout.txt`、`natural_2250_verify_result.json`）。
+- **应披露净值日连续计数**：12-21、12-22 两个应披露净值日已自然成功 → **2/3**；12-23 07:30 自然窗口运行 `20261223T073000-daily-adf1f5`（07:30→07:34:26）但 `nav_date=2026-12-22` 与 `prev_max_nav_date` 相同，`controlled_skip` / `no_new_effective_date`，不计入；scheduler 下一窗口 `2026-12-23T22:50:00+08:00`。
+- **日终备份**：22:50 daily 完成后 scheduler 自动备份 `backups/20261222T233851-daily`（exit 0，00:25:23 完成，recovery point `a0281bc23e55675a8a874e3d6b548aff`，verified，含 raw）。
+- **2027 交易日历复查**：23:08 复查上交所休市列表（无 2027，最新公告日 2026-09-17）、深交所公告页（无 2027）；`calendar_2027_recheck_result.json`；`calendar_unknown_year` 阻断保持。
+- **证据文件**：`audit/2026-12-api-audit/stage640/natural_2250_verify.py`、`natural_2250_verify_result.json`、`scheduler_heartbeat_after_2250.json`、`calendar_2027_recheck.py`、`calendar_2027_recheck_result.json`、`forward_gen120_evaluate_stdout.txt`。

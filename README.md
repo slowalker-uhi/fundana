@@ -18,7 +18,7 @@
 - 页面入口：`/#/rankings`（单一名单，搜索、类型筛选、排序、详情、对比、自选、CSV 导出）
 - API：`GET /api/v1/performance/ranking`、`GET /api/v1/performance/fund?code=<代码>`
 - 规则实现：`fundana/screen/performance.py`；历史旧发布与旧规则代码仅用于追溯，不再作为新发布口径。
-- 生产基线（2026-12-22，Gen120）：入口可比较代表 2,157 只，本次入选 **711 只**；8 个类型同类比较，无候选分层。
+- 生产基线（2026-12-22 22:50 自然窗口，Gen121）：入选 **714 只**；8 个类型同类比较，无候选分层。上一基线 Gen120 为 711 只（补证对照）。
 
 ## 1. 简介
 
@@ -70,7 +70,7 @@ Fund-ANA V2 是一个**单机可跑、生产可运维**的基金研究系统。�
 - 每轮开发至少交付一个用户可见且可用的生产变化（`VISIBLE-DELIVERY-01`），不以后台测试、
   影子排序或版本号代替。使用说明与限制见 CHANGELOG 与报告页。
 
-**当前生产（2026-12-22 22:30 +08:00，`fundana:1.8.13`，image `sha256:9ec8a968…`，GIT_SHA `28f43ac`，tag `v1.8.13`）**：唯一正式榜单 **Gen120**（`9cc7f33780c94fe8b3d6c6d234928125`，run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21，契约 `screen-bond-v13-performance-2026.12.22`）；可投池 8,748 → 可比较代表 2,157 → 入选 **711**（8 类：可转债59/信用28/指数74/一级33/纯债266/利率29/二级115/中短债107）。`verify --db` 739 文件 `ok=true`；UI 21/21、7 张截图、0 pageerror；本地 2,290 tests OK（skipped=13，311.347s）；镜像全量 2,263 tests OK（skipped=13，347.073s）。受控重筛日报 `20261222T200038-daily-19cdfc#r2` 已绑定 Gen120，正式名单变化 `债券基金表现榜 +705/-8`；旧 `run_id` 深链可回看 Gen118 增强榜 #2，1.8.12 页头同步显示「历史快照」。Gen120 固定 forward cohort：`20261222T200052-screen-3eedde`，正式 711 + control_style 1,446 + control_risk 2,133 = 4,290（同日修订）。恢复点 `backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节）。历史 Gen118 及以前 publication/screen_decision/日报不变；更早季度逐键修复已完成（50,878 键，postcheck mismatched=0）。P1-B 样本外/前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然 3/3、12 家族发行人级明细、严格 PIT current_only 字段/事件公告可见时间仍为后续项。
+**当前生产（2026-12-22 23:15 +08:00，`fundana:1.8.13`，image `sha256:9ec8a968…`，GIT_SHA `28f43ac`，tag `v1.8.13`）**：唯一正式榜单 **Gen121**（`ac35099f4010488eabd319e4cc6b5cfa`，run `20261222T231153-screen-1e6bb1`，context `701272f456913cee3609318874ab2fdf`，nav/metric 2026-12-22，契约 `screen-bond-v13-performance-2026.12.22`）；**入选 714**（8 类：可转债59/信用30/指数74/一级33/纯债265/利率28/二级117/中短债108）。`verify --db` 742 文件 `ok=true`（generation 121）；UI 21/21、7 张截图、0 pageerror；本地 2,290 tests OK（skipped=13，311.347s）；镜像全量 2,263 tests OK（skipped=13，347.073s）。2026-12-22 22:50 自然窗口 `20261222T225000-daily-cf6b9b`（trigger=auto、force=False）成功，gate blocks=[]（warning: validation_cross_source / valuation_unavailable / stale_publication / dsr_skill），应披露净值日自然调度 **2/3**（12-23 07:30 因 no_new_effective_date 受控跳过、不计入；下一窗口 2026-12-23 22:50）。受控重筛日报 `20261222T200038-daily-19cdfc#r2` 绑定 Gen120（711，正式名单变化 `债券基金表现榜 +705/-8`）；旧 `run_id` 深链可回看 Gen118 增强榜 #2，1.8.12 页头同步显示「历史快照」。Gen120 固定 cohort `20261222T200052-screen-3eedde`（正式 711 + control_style 1,446 + control_risk 2,133 = 4,290）已补评估 8,628 条 not_ready / 0 matured；Gen121 cohort `20261222T231153-screen-1e6bb1` 自动创建并记录 8,628 条 not_ready。恢复点 `backups/20261222T185004-pre-1.8.8/20261222T185005-pre-1.8.8`（valid / PROTECTED / includes_raw，13,103,531,075 字节）。历史 Gen118 及以前 publication/screen_decision/日报不变；更早季度逐键修复已完成（50,878 键，postcheck mismatched=0）。P1-B 样本外/前瞻、2027 沪深交易所休市通知（截至 12-22 23:08 未发布）、自然 3/3（2/3）、12 家族发行人级明细、严格 PIT current_only 字段/事件公告可见时间仍为后续项。
 
 ## 4. 快速开始
 

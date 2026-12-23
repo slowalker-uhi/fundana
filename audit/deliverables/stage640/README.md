@@ -1,9 +1,11 @@
 # Stage 6.40 交付索引（1.8.13 收尾）
 
 - 版本：`1.8.13`；镜像 `fundana:1.8.13`（image `sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca`，GIT_SHA `28f43ac`，tag `v1.8.13`）；基线 1.8.12/1.8.8 保留回滚
-- 正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21；单一表现榜 **711 只**，无候选分层）
-- 迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy
-- 测试：镜像 **2,261 tests OK（skipped=13）**；本地全量 2290 tests OK（skipped=13，311.35s）；`tests/test_stage640.py` 10 项
+- 正式榜单：**Gen121** `ac35099f4010488eabd319e4cc6b5cfa`（run `20261222T231153-screen-1e6bb1`，context `701272f456913cee3609318874ab2fdf`，nav/metric 2026-12-22；单一表现榜 **714 只**，无候选分层）；上一版 Gen120 `9cc7f33780c94fe8b3d6c6d234928125`（711 只）保留为历史 revision
+- 迁移：无；schema 0083 / healthz 100 表；`verify --db` 742 文件 `ok=true`（generation 121）；api/scheduler healthy
+- 自然调度：2026-12-22 22:50 窗口（run `20261222T225000-daily-cf6b9b`，trigger=auto、force=False）成功；门禁 blocks=[]（warning 4 项），发布 Gen121；应披露净值日连续计数 2/3；12-23 07:30 因 no_new_effective_date 受控跳过不计入，下一窗口 2026-12-23 22:50
+- forward：Gen120 cohort `20261222T200052-screen-3eedde` 补评估 8,628 条 not_ready / 0 matured；Gen121 cohort `20261222T231153-screen-1e6bb1` 自动创建并记录 8,628 条 not_ready / 0 matured
+- 测试：镜像 **2,263 tests OK（skipped=13，347.073s）**；本地全量 2290 tests OK（skipped=13，311.35s）；`tests/test_stage640.py` 12 项
 - 验收：**21/21 checks**、7 张 1440/390 截图、0 pageerror（`audit/ui/stage640/deployed/`）
 - 日报：`20261222T200038-daily-19cdfc#r2` 绑定 Gen120，`债券基金表现榜 +705/-8`
 - Gen120 固定 cohort：`20261222T200052-screen-3eedde`，正式 711 + control_style 1,446 + control_risk 2,133 = 4,290（同日修订）
@@ -13,24 +15,25 @@
 
 | 文件 | 说明 | 字节 | sha256 |
 |---|---|---:|---|
-| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 25039 | `c81907b7ced2eaec268a88fe508baceb4f8020b18e187a9259db3ac7ab1e7e9b` |
-| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 12195 | `60dd4fabdab180e5b96db723a5cd71ad7a0cd3e6f1565ec128b07dead992da86` |
-| `next_phase_plan.md` | Stage 6.41 下一步计划 | 5809 | `54b9cb8d78daaed87f5bbaccc01e8fa5de1fcca69f183de3863bf27d2586cb7c` |
-| `production_acceptance_log.md` | Gen120 生产验收与补证日志 | 13167 | `da085e8beee43c64050c7eab02bc1ba39e73a5cda157312af4c1cbf006b6e5b7` |
-| `production_facts_stage640.json` | Gen120/规则/测试/恢复点/CI/补证事实 | 54737 | `4efffae400b30f6621031de8a7281283789217df3513f753de0c896f36ec4a31` |
+| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 26665 | `27f6699321fba35d126281567c4c6bfa7661adec09717e5f246de3f8aa807511` |
+| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 12770 | `40d78fcf31be9a963546653f22647eae48472ae5fb5c7c566a07b419af4d7f77` |
+| `next_phase_plan.md` | Stage 6.41 下一步计划 | 5983 | `7a17a993a9fc4d37f8a61fd28bbccd1aed1f16472d844678c0c4d4393f56ec28` |
+| `production_acceptance_log.md` | Gen120/Gen121 生产验收、22:50 自然窗口与补证日志 | 16257 | `db06f77c45e22704829eb392f55ddc20094acada1eafccdc59fa1b6d7a232b88` |
+| `production_facts_stage640.json` | Gen120/Gen121、规则、测试、恢复点、CI、自然窗口与补证事实 | 70096 | `2bc1558d7f936b3609334de87df224289f6f7de8d16bada75c08a96cf0db1d33` |
 | `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 6954 | `adf296406220612316d462c136d9127773162be04127a59b5d8807d0698031be` |
 | `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 952885 | `96e692393ff14b9a103fe093a4bee202b8c91b4926388000e4db44a53433fc64` |
-| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7127323 | `8c89150a100b5e666b0828a7dc4c57ca7d99905339fc60c471fadb8bc5755d34` |
+| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7128278 | `04cf03df61f40b7b2c0a258de63c373ff0793a77b5433a1ff27f16520126cbad` |
 
 ## 关键结论
 
 - 用户侧只有一张 **债券基金表现榜**：同一截止日三年复权年化 >0、达到同类中位数、三年最大回撤不超过本类冻结上限；同基金固定规则只留一个代表份额。
 - 旧候选分层、规模/费率/经理/持仓硬门、动态分位、公司配额、Top10/核心/增强/观察/待核等不再进入新发布的用户名单；历史 Gen118 及之前保持原样。
-- 当前数据：可投池 8,748 → 可比较代表 2,157 → 入选 **711**（可转债59 / 信用28 / 指数74 / 一级33 / 纯债266 / 利率29 / 二级115 / 中短债107）。
+- 当前数据（Gen121）：可投池 8,772（context 8,794）→ 入选 **714**（可转债59 / 信用30 / 指数74 / 一级33 / 纯债265 / 利率28 / 二级117 / 中短债108）；Gen120 基线 711 用于补证对照。
+- 自然窗口与 2027 日历复查：2026-12-22 22:50 自然窗口成功（daily 22:50→23:15，post-publish 到 23:38），publish_precheck ok、门禁 blocks=[]，Gen121 committed 714；2027 沪深交易所休市通知 23:08 复查仍未发布，calendar_unknown_year 保持阻断。
 - 补证：Gen112/115/116/118 冻结回放 714/710/710/711，Gen118 与 Gen120 生产 711 逐只一致；时间留出对照未显示新规则跑赢同类等权或旧正式榜（季度 365 日 −0.776pp、冻结发布 5/10/20 日新−旧正式 −0.077/−0.130/−0.028pp，至 12-21 +0.006pp），不构成预测能力证据。
 - Gen120 日报绑定与单一榜单变更行、旧 `run_id` 深链 Gen118 增强榜 #2、旧 revision sha、严格 PIT 边界（`computed_at` 空 0；事件 `announced_at` 仅 8/16,877）均已留证。
 - 追加补证：Gen120 固定 forward cohort（711 正式 + 1,446 控制组 + 2,133 风险邻居）；12 家族逐家族证据（全部维持 unknown）；Gen116/118/120 字段级 PIT 影子；压力复投 31 只/89 窗口（2 只 ok→watch）；Windows restore 冒号文件端到端验证；Q1/Q2 当前 raw_missing=0。
-- 未完成保持：P1-B 成熟前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然调度 3/3（下一窗口 22:50）、12 家族发行人级明细、严格 PIT current-only 字段/事件公告可见时间。
+- 未完成保持：P1-B 成熟前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然调度 3/3（2/3，12-23 07:30 受控跳过，下一窗口 12-23 22:50）、12 家族发行人级明细、严格 PIT current-only 字段/事件公告可见时间。
 - 1.8.13：历史持仓重复 `bond_code` 聚合（97 键修复）；1.8.12 旧 run_id 深链历史快照徽章（UX-18 关闭）。
 
 详见 `audit_report.md`、`findings_closure_matrix.md`、`production_acceptance_log.md`、`next_phase_plan.md` 与 `production_facts_stage640.json`。

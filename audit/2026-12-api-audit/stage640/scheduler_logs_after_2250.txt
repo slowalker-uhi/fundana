@@ -1,0 +1,16 @@
+[2026-12-22 22:26:40] scheduler up: slots=07:30,22:50 tz=Asia/Shanghai catchup=12.0h timeout=7200s heartbeat=/app/var/state/scheduler-heartbeat.json
+[2026-12-22 22:26:40] next run at 2026-12-22 22:50:00
+[2026-12-22 22:50:00] 触发 22:50 窗口（现在 22:50）
+[2026-12-22 22:50:00] daily start: /usr/local/bin/python -m fundana daily --quiet --source auto
+[2026-12-22 23:38:51] daily output tail: }
+[2026-12-22 23:38:51] daily done: exit=0 status=ok elapsed=2931.0s
+[2026-12-22 23:38:51] 本轮结论：success（status=ok reason=None stage=None attempts=1 fresh=True screen=True pub=published）
+[2026-12-22 23:38:51] backup start: /usr/local/bin/python -m fundana backup --out /backup --label daily --keep-daily 1 --keep-weekly 0 --include-raw
+[2026-12-23 00:25:23] backup exit=0 } | {"recovery_point": {"recorded": true, "path": "/backup/20261222T233851-daily", "point_id": "a0281bc23e55675a8a874e3d6b548aff", "verified": true}} | [OK] /backup/20261222T233851-daily
+[2026-12-23 00:25:23] next run at 2026-12-23 07:30:00
+[2026-12-23 07:30:00] 触发 07:30 窗口（现在 07:30）
+[2026-12-23 07:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet --source auto
+[2026-12-23 07:34:26] daily output tail: }
+[2026-12-23 07:34:26] daily done: exit=0 status=controlled_skip elapsed=266.9s
+[2026-12-23 07:34:26] 本轮结论：controlled_skip（status=controlled_skip reason=no_new_effective_date stage=None attempts=1 fresh=True screen=False pub=skipped）
+[2026-12-23 07:34:26] backup start: /usr/local/bin/python -m fundana backup --out /backup --label daily --keep-daily 1 --keep-weekly 0 --include-raw

@@ -18,19 +18,78 @@
     "sse_latest_notice_date": "2026-09-17",
     "sse_2027_notice_published": false,
     "szse_2027_notice_published": false,
-    "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+    "recheck_script": "audit/2026-12-api-audit/stage640/calendar_2027_recheck.py",
+    "recheck_result": "audit/2026-12-api-audit/stage640/calendar_2027_recheck_result.json",
+    "recheck_at": "2026-12-22T23:08:48+08:00",
+    "recheck_sse_latest_notice_dates": ["2026-04-23", "2026-06-11", "2026-09-17"],
+    "recheck_sse_has_2027": false,
+    "recheck_szse_has_2027": false,
+    "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 23:08 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
   },
   "natural_schedule": {
-    "status": "pending_time",
+    "status": "in_progress",
+    "counted": "2/3",
+    "counted_days": [
+      "2026-12-21",
+      "2026-12-22"
+    ],
     "scheduler_slots": [
       "07:30",
       "22:50"
     ],
-    "next_run": "2026-12-22T22:50:00+08:00",
-    "last_slot": "2026-12-22T07:30",
+    "next_run": "2026-12-23T22:50:00+08:00",
+    "followup_0730": {
+      "run_id": "20261223T073000-daily-adf1f5",
+      "started_at": "2026-12-23T07:30:00+08:00",
+      "finished_at": "2026-12-23T07:34:26+08:00",
+      "status": "skipped",
+      "reason": "no_new_effective_date",
+      "counted": false,
+      "note": "07:30 自然窗口运行但 nav_date 仍为 2026-12-22（与 prev_max 相同），无新应披露净值日，受控跳过，不计入 3/3。"
+    },
+    "last_slot": "2026-12-22T22:50",
     "last_outcome": "success",
-    "last_generation": 118,
+    "last_generation": 121,
+    "last_publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+    "last_screen_run_id": "20261222T231153-screen-1e6bb1",
+    "last_daily_run_id": "20261222T225000-daily-cf6b9b",
+    "verification_result": "audit/2026-12-api-audit/stage640/natural_2250_verify_result.json",
+    "scheduler_heartbeat": "audit/2026-12-api-audit/stage640/scheduler_heartbeat_after_2250.json",
+    "gate": {
+      "status": "warning",
+      "blocks": [],
+      "warnings": [
+        "validation_cross_source",
+        "valuation_unavailable",
+        "stale_publication",
+        "dsr_skill"
+      ],
+      "coverage_policy": "严格到期 7869/8090 = 97.27%（线 97.00%）；全量 7975/8794 = 90.69%（线 88.00%）"
+    },
+    "forward": {
+      "gen120_cohort": "20261222T200052-screen-3eedde",
+      "gen120_observations": 8628,
+      "gen120_matured": 0,
+      "gen120_not_ready": 8628,
+      "gen120_evaluated_at": "2026-12-22T23:42:52+08:00",
+      "note": "自然 daily 的 due_only 刷新跳过未到期 horizon；随后手工补 `fundana forward --cohort 20261222T200052-screen-3eedde` 写入 4×2157 条 not_ready；Gen121 cohort 20261222T231153-screen-1e6bb1 由自然发布自动创建并记录 8628 not_ready。"
+    },
     "recent_daily_runs": [
+      {
+        "run_id": "20261223T073000-daily-adf1f5",
+        "status": "skipped",
+        "notes": "controlled_skip no_new_effective_date (nav_date 2026-12-22 same as prev_max)",
+        "started_at": "2026-12-23T07:30:00+08:00",
+        "finished_at": "2026-12-23T07:34:26+08:00"
+      },
+      {
+        "run_id": "20261222T225000-daily-cf6b9b",
+        "status": "success",
+        "notes": "types=bond force=False trigger=auto",
+        "started_at": "2026-12-22T22:50:00+08:00",
+        "finished_at": "2026-12-22T23:15:11+08:00",
+        "post_publish_done_at": "2026-12-22T23:38:50+08:00"
+      },
       {
         "run_id": "20261222T073000-daily-557c57",
         "status": "success",
@@ -56,7 +115,15 @@
         "started_at": "2026-12-21T07:30:00+08:00"
       }
     ],
-    "note": "连续 3 个应披露日自然调度历史仍 1/3；下一窗口 2026-12-22 22:50，本轮 20:00 为受控重筛不计入自然调度。"
+    "note": "连续 3 个应披露净值日自然调度：2026-12-22 22:50 自然窗口成功并发布 Gen121（nav_as_of 2026-12-22，711→714）；12-21 与 12-22 两个应披露日已计入 2/3。12-23 07:30 自然窗口运行但无新有效净值日（no_new_effective_date）受控跳过，不计入；下一窗口 2026-12-23 22:50。",
+    "backup_after_daily": {
+      "path": "backups/20261222T233851-daily",
+      "finished_at": "2026-12-23T00:25:23+08:00",
+      "exit": 0,
+      "point_id": "a0281bc23e55675a8a874e3d6b548aff",
+      "verified": true,
+      "includes_raw": true
+    }
   },
   "pending_families": {
     "status": "investigated_still_unknown",

@@ -1,0 +1,100 @@
+{
+  "checked_at": "2026-12-22T23:08:48+08:00",
+  "sse": {
+    "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
+    "bytes": 30287,
+    "has_2027": false,
+    "latest_notice_dates": [
+      "2026-04-23",
+      "2026-06-11",
+      "2026-09-17"
+    ],
+    "latest_notice_titles": [
+      {
+        "title": "关于2026年端午节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260611_10821419.shtml"
+      },
+      {
+        "title": "关于2026年劳动节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260423_10816345.shtml"
+      },
+      {
+        "title": "关于2026年清明节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260331_10813622.shtml"
+      }
+    ],
+    "holiday_notices": [
+      {
+        "title": "关于2026年端午节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260611_10821419.shtml"
+      },
+      {
+        "title": "关于2026年劳动节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260423_10816345.shtml"
+      },
+      {
+        "title": "关于2026年清明节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260331_10813622.shtml"
+      },
+      {
+        "title": "关于2026年春节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20260205_10808618.shtml"
+      },
+      {
+        "title": "关于2025年端午节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20250522_10779724.shtml"
+      },
+      {
+        "title": "关于2025年劳动节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20250424_10777645.shtml"
+      },
+      {
+        "title": "关于2025年清明节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20250327_10776462.shtml"
+      },
+      {
+        "title": "关于2025年春节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20250123_10770570.shtml"
+      },
+      {
+        "title": "关于2024年国庆节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20240919_10762012.shtml"
+      },
+      {
+        "title": "关于2024年中秋节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20240905_10761311.shtml"
+      },
+      {
+        "title": "关于2024年端午节休市安排的公告",
+        "url": "/disclosure/announcement/general/c/c_20240530_10758158.shtml"
+      }
+    ]
+  },
+  "szse_general": {
+    "url": "https://www.szse.cn/disclosure/notice/general/index.html",
+    "bytes": 88325,
+    "has_2027": false,
+    "has_closure_text": false,
+    "dates_seen": [
+      "2026-11-27",
+      "2026-12-07",
+      "2026-12-17"
+    ]
+  },
+  "szse_index": {
+    "url": "https://www.szse.cn/disclosure/notice/index.html",
+    "bytes": 88651,
+    "has_2027": false,
+    "has_closure_text": false,
+    "dates_seen": [
+      "2026-12-18",
+      "2026-12-21",
+      "2026-12-22"
+    ]
+  },
+  "conclusion": {
+    "sse_2027_notice_published": false,
+    "szse_2027_notice_published": false,
+    "calendar_unknown_year": true
+  }
+}

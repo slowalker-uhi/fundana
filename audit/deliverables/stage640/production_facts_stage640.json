@@ -1258,19 +1258,82 @@
         "sse_latest_notice_date": "2026-09-17",
         "sse_2027_notice_published": false,
         "szse_2027_notice_published": false,
-        "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+        "recheck_script": "audit/2026-12-api-audit/stage640/calendar_2027_recheck.py",
+        "recheck_result": "audit/2026-12-api-audit/stage640/calendar_2027_recheck_result.json",
+        "recheck_at": "2026-12-22T23:08:48+08:00",
+        "recheck_sse_latest_notice_dates": [
+          "2026-04-23",
+          "2026-06-11",
+          "2026-09-17"
+        ],
+        "recheck_sse_has_2027": false,
+        "recheck_szse_has_2027": false,
+        "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 23:08 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
       },
       "natural_schedule": {
-        "status": "pending_time",
+        "status": "in_progress",
+        "counted": "2/3",
+        "counted_days": [
+          "2026-12-21",
+          "2026-12-22"
+        ],
         "scheduler_slots": [
           "07:30",
           "22:50"
         ],
-        "next_run": "2026-12-22T22:50:00+08:00",
-        "last_slot": "2026-12-22T07:30",
+        "next_run": "2026-12-23T22:50:00+08:00",
+        "followup_0730": {
+          "run_id": "20261223T073000-daily-adf1f5",
+          "started_at": "2026-12-23T07:30:00+08:00",
+          "finished_at": "2026-12-23T07:34:26+08:00",
+          "status": "skipped",
+          "reason": "no_new_effective_date",
+          "counted": false,
+          "note": "07:30 自然窗口运行但 nav_date 仍为 2026-12-22（与 prev_max 相同），无新应披露净值日，受控跳过，不计入 3/3。"
+        },
+        "last_slot": "2026-12-22T22:50",
         "last_outcome": "success",
-        "last_generation": 118,
+        "last_generation": 121,
+        "last_publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+        "last_screen_run_id": "20261222T231153-screen-1e6bb1",
+        "last_daily_run_id": "20261222T225000-daily-cf6b9b",
+        "verification_result": "audit/2026-12-api-audit/stage640/natural_2250_verify_result.json",
+        "scheduler_heartbeat": "audit/2026-12-api-audit/stage640/scheduler_heartbeat_after_2250.json",
+        "gate": {
+          "status": "warning",
+          "blocks": [],
+          "warnings": [
+            "validation_cross_source",
+            "valuation_unavailable",
+            "stale_publication",
+            "dsr_skill"
+          ],
+          "coverage_policy": "严格到期 7869/8090 = 97.27%（线 97.00%）；全量 7975/8794 = 90.69%（线 88.00%）"
+        },
+        "forward": {
+          "gen120_cohort": "20261222T200052-screen-3eedde",
+          "gen120_observations": 8628,
+          "gen120_matured": 0,
+          "gen120_not_ready": 8628,
+          "gen120_evaluated_at": "2026-12-22T23:42:52+08:00",
+          "note": "自然 daily 的 due_only 刷新跳过未到期 horizon；随后手工补 `fundana forward --cohort 20261222T200052-screen-3eedde` 写入 4×2157 条 not_ready；Gen121 cohort 20261222T231153-screen-1e6bb1 由自然发布自动创建并记录 8628 not_ready。"
+        },
         "recent_daily_runs": [
+          {
+            "run_id": "20261223T073000-daily-adf1f5",
+            "status": "skipped",
+            "notes": "controlled_skip no_new_effective_date (nav_date 2026-12-22 same as prev_max)",
+            "started_at": "2026-12-23T07:30:00+08:00",
+            "finished_at": "2026-12-23T07:34:26+08:00"
+          },
+          {
+            "run_id": "20261222T225000-daily-cf6b9b",
+            "status": "success",
+            "notes": "types=bond force=False trigger=auto",
+            "started_at": "2026-12-22T22:50:00+08:00",
+            "finished_at": "2026-12-22T23:15:11+08:00",
+            "post_publish_done_at": "2026-12-22T23:38:50+08:00"
+          },
           {
             "run_id": "20261222T073000-daily-557c57",
             "status": "success",
@@ -1296,7 +1359,15 @@
             "started_at": "2026-12-21T07:30:00+08:00"
           }
         ],
-        "note": "连续 3 个应披露日自然调度历史仍 1/3；下一窗口 2026-12-22 22:50，本轮 20:00 为受控重筛不计入自然调度。"
+        "note": "连续 3 个应披露净值日自然调度：2026-12-22 22:50 自然窗口成功并发布 Gen121（nav_as_of 2026-12-22，711→714）；12-21 与 12-22 两个应披露日已计入 2/3。12-23 07:30 自然窗口运行但无新有效净值日（no_new_effective_date）受控跳过，不计入；下一窗口 2026-12-23 22:50。",
+        "backup_after_daily": {
+          "path": "backups/20261222T233851-daily",
+          "finished_at": "2026-12-23T00:25:23+08:00",
+          "exit": 0,
+          "point_id": "a0281bc23e55675a8a874e3d6b548aff",
+          "verified": true,
+          "includes_raw": true
+        }
       },
       "pending_families": {
         "status": "investigated_still_unknown",
@@ -1524,6 +1595,336 @@
       "mismatch_periods": [],
       "mismatch_n": 0,
       "note": "canonical fund_holding_bond ? src_zqcc_holding ??????? pct_nav ?????43 ???????????? SHA ?????????????"
+    },
+    "natural_2250_verification": {
+      "run": {
+        "run_id": "20261222T225000-daily-cf6b9b",
+        "mode": "daily",
+        "status": "success",
+        "started_at": "2026-12-22T22:50:00+08:00",
+        "finished_at": "2026-12-22T23:15:11+08:00",
+        "heartbeat_at": "2026-12-22T23:15:11+08:00",
+        "code_version": "1.8.13",
+        "notes": "types=bond force=False trigger=auto"
+      },
+      "publication": {
+        "generation": 121,
+        "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+        "run_id": "20261222T231153-screen-1e6bb1",
+        "nav_as_of": "2026-12-22",
+        "metric_as_of": "2026-12-22",
+        "created_at": "2026-12-22T23:15:10+08:00",
+        "status": "committed",
+        "screen_contract": "screen-bond-v13-performance-2026.12.22",
+        "manifest_sha256": "539476090c59f54253d7f60803e80bd55bc104a4a18c0f778e39985f1bc55f9a",
+        "context_id": "701272f456913cee3609318874ab2fdf"
+      },
+      "publication_gate_status": "warning",
+      "publication_gate_blocks": [],
+      "publication_gate_warnings": [
+        "validation_cross_source",
+        "valuation_unavailable",
+        "stale_publication",
+        "dsr_skill"
+      ],
+      "screen_run": {
+        "run_id": "20261222T231153-screen-1e6bb1",
+        "mode": "screen",
+        "status": "success",
+        "started_at": "2026-12-22T23:11:53+08:00",
+        "finished_at": "2026-12-22T23:12:03+08:00",
+        "code_version": "1.8.13",
+        "notes": "daily"
+      },
+      "forward_stage": {
+        "seq": 28,
+        "stage": "forward",
+        "status": "ok",
+        "recorded_at": "2026-12-22T23:38:44+08:00",
+        "detail": {
+          "stage": "forward",
+          "ok": true,
+          "cohort": "20261222T231153-screen-1e6bb1",
+          "members": 4299,
+          "matured": 0,
+          "not_ready": 8628,
+          "cohort_skipped": null,
+          "refresh_matured": 0,
+          "refresh_not_ready": 6,
+          "refresh_unverifiable": 0,
+          "refresh_skipped": {
+            "horizon_not_due": 134,
+            "already_matured": 29163,
+            "bad_cohort_date": 0
+          },
+          "refresh_revisions": 0,
+          "refresh_unchanged": 6,
+          "refresh_trail_missing": 0
+        }
+      },
+      "forward_observations": {
+        "20261222T200052-screen-3eedde": [
+          {
+            "status": "not_ready",
+            "horizon_days": 30,
+            "n": 2157
+          },
+          {
+            "status": "not_ready",
+            "horizon_days": 90,
+            "n": 2157
+          },
+          {
+            "status": "not_ready",
+            "horizon_days": 180,
+            "n": 2157
+          },
+          {
+            "status": "not_ready",
+            "horizon_days": 365,
+            "n": 2157
+          }
+        ],
+        "20261222T200052-screen-3eedde__total": 8628,
+        "20261222T231153-screen-1e6bb1": [
+          {
+            "status": "not_ready",
+            "horizon_days": 30,
+            "n": 2157
+          },
+          {
+            "status": "not_ready",
+            "horizon_days": 90,
+            "n": 2157
+          },
+          {
+            "status": "not_ready",
+            "horizon_days": 180,
+            "n": 2157
+          },
+          {
+            "status": "not_ready",
+            "horizon_days": 365,
+            "n": 2157
+          }
+        ],
+        "20261222T231153-screen-1e6bb1__total": 8628
+      },
+      "cohorts_recent": [
+        {
+          "cohort_id": "20261222T231153-screen-1e6bb1",
+          "run_id": "20261222T231153-screen-1e6bb1",
+          "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+          "business_date": "2026-12-22",
+          "created_at": "2026-12-22T23:38:37+08:00",
+          "is_revision": 0,
+          "revision_of": null
+        },
+        {
+          "cohort_id": "20261222T200052-screen-3eedde",
+          "run_id": "20261222T200052-screen-3eedde",
+          "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+          "business_date": "2026-12-21",
+          "created_at": "2026-12-22T21:21:07+08:00",
+          "is_revision": 1,
+          "revision_of": "20261221T231329-screen-f4d4aa"
+        },
+        {
+          "cohort_id": "20261222T073841-screen-3be3d1",
+          "run_id": "20261222T073841-screen-3be3d1",
+          "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+          "business_date": "2026-12-21",
+          "created_at": "2026-12-22T07:40:13+08:00",
+          "is_revision": 1,
+          "revision_of": "20261221T231329-screen-f4d4aa"
+        },
+        {
+          "cohort_id": "20261221T231329-screen-f4d4aa",
+          "run_id": "20261221T231329-screen-f4d4aa",
+          "publication_id": "fa5ebe810fb1472d8949ec636a4fe274",
+          "business_date": "2026-12-21",
+          "created_at": "2026-12-21T23:15:04+08:00",
+          "is_revision": 0,
+          "revision_of": null
+        },
+        {
+          "cohort_id": "20261221T073840-screen-16f92e",
+          "run_id": "20261221T073840-screen-16f92e",
+          "publication_id": "fa59b529443947e28d271e803f12b2cf",
+          "business_date": "2026-12-18",
+          "created_at": "2026-12-21T07:40:14+08:00",
+          "is_revision": 1,
+          "revision_of": "20261218T225848-screen-50b1ab"
+        }
+      ],
+      "scheduler_heartbeat": {
+        "pid": 1,
+        "updated_at": 1797984296.9443827,
+        "updated_at_local": "2026-12-23T08:04:56",
+        "slots": [
+          "07:30",
+          "22:50"
+        ],
+        "next_run": "2026-12-23T22:50:00",
+        "last_run_at": 1797982466.8993034,
+        "last_exit": 0,
+        "last_run_at_local": "2026-12-23T07:34:26",
+        "last_duration_s": 2931.0,
+        "last_slot": "2026-12-22T22:50",
+        "last_outcome": "controlled_skip",
+        "last_status": "controlled_skip",
+        "last_reason": "no_new_effective_date",
+        "last_blocked_by": [],
+        "last_outcome_label": "受控跳过（门禁/无新数据）",
+        "last_generation": 121,
+        "last_publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+        "last_publish_stage": "published",
+        "last_screen_run_id": "20261222T231153-screen-1e6bb1",
+        "last_daily_run_id": "20261222T225000-daily-cf6b9b",
+        "last_refresh_ok": true,
+        "last_screen_ok": true,
+        "last_attempts": 1,
+        "last_backup_at": 1797956723.3570845,
+        "last_backup_exit": 0,
+        "last_backup_try_at": null,
+        "backup_dir": "/backup",
+        "started_at": 1797949600.6229866
+      },
+      "calendar_2027_recheck": {
+        "checked_at": "2026-12-22T23:08:48+08:00",
+        "sse": {
+          "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
+          "bytes": 30287,
+          "has_2027": false,
+          "latest_notice_dates": [
+            "2026-04-23",
+            "2026-06-11",
+            "2026-09-17"
+          ],
+          "latest_notice_titles": [
+            {
+              "title": "关于2026年端午节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260611_10821419.shtml"
+            },
+            {
+              "title": "关于2026年劳动节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260423_10816345.shtml"
+            },
+            {
+              "title": "关于2026年清明节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260331_10813622.shtml"
+            }
+          ],
+          "holiday_notices": [
+            {
+              "title": "关于2026年端午节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260611_10821419.shtml"
+            },
+            {
+              "title": "关于2026年劳动节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260423_10816345.shtml"
+            },
+            {
+              "title": "关于2026年清明节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260331_10813622.shtml"
+            },
+            {
+              "title": "关于2026年春节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20260205_10808618.shtml"
+            },
+            {
+              "title": "关于2025年端午节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20250522_10779724.shtml"
+            },
+            {
+              "title": "关于2025年劳动节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20250424_10777645.shtml"
+            },
+            {
+              "title": "关于2025年清明节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20250327_10776462.shtml"
+            },
+            {
+              "title": "关于2025年春节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20250123_10770570.shtml"
+            },
+            {
+              "title": "关于2024年国庆节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20240919_10762012.shtml"
+            },
+            {
+              "title": "关于2024年中秋节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20240905_10761311.shtml"
+            },
+            {
+              "title": "关于2024年端午节休市安排的公告",
+              "url": "/disclosure/announcement/general/c/c_20240530_10758158.shtml"
+            }
+          ]
+        },
+        "szse_general": {
+          "url": "https://www.szse.cn/disclosure/notice/general/index.html",
+          "bytes": 88325,
+          "has_2027": false,
+          "has_closure_text": false,
+          "dates_seen": [
+            "2026-11-27",
+            "2026-12-07",
+            "2026-12-17"
+          ]
+        },
+        "szse_index": {
+          "url": "https://www.szse.cn/disclosure/notice/index.html",
+          "bytes": 88651,
+          "has_2027": false,
+          "has_closure_text": false,
+          "dates_seen": [
+            "2026-12-18",
+            "2026-12-21",
+            "2026-12-22"
+          ]
+        },
+        "conclusion": {
+          "sse_2027_notice_published": false,
+          "szse_2027_notice_published": false,
+          "calendar_unknown_year": true
+        }
+      },
+      "followup_0730": {
+        "run_id": "20261223T073000-daily-adf1f5",
+        "started_at": "2026-12-23T07:30:00+08:00",
+        "finished_at": "2026-12-23T07:34:26+08:00",
+        "status": "skipped",
+        "reason": "no_new_effective_date",
+        "elapsed_s": 266.9,
+        "counted": false,
+        "note": "07:30 window: nav_date 2026-12-22 equals prev_max_nav_date; no new effective date yet; next window 2026-12-23T22:50:00+08:00"
+      },
+      "natural_count": {
+        "counted": "2/3",
+        "days": [
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        "next_window": "2026-12-23T22:50:00+08:00"
+      },
+      "backup_after_daily": {
+        "path": "backups/20261222T233851-daily",
+        "exit": 0,
+        "finished_at": "2026-12-23T00:25:23+08:00",
+        "point_id": "a0281bc23e55675a8a874e3d6b548aff",
+        "verified": true,
+        "includes_raw": true
+      },
+      "scheduler_log_evidence": "audit/2026-12-api-audit/stage640/scheduler_logs_after_2250.txt",
+      "files": [
+        "natural_2250_verify.py",
+        "natural_2250_verify_result.json",
+        "scheduler_heartbeat_after_2250.json",
+        "calendar_2027_recheck.py",
+        "calendar_2027_recheck_result.json",
+        "forward_gen120_evaluate_stdout.txt"
+      ]
     }
   },
   "ui": {
@@ -1543,9 +1944,9 @@
   "pending": [
     "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
     "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
-    "自然调度连续 3 个应披露日（当前历史仍 1/3；下一窗口 2026-12-22 22:50）",
+    "自然调度连续 3 个应披露净值日：2/3（12-21 与 12-22 已计入；12-22 22:50 自然窗口成功并发布 Gen121 714 只；12-23 07:30 因 no_new_effective_date 受控跳过不计入；下一窗口 2026-12-23 22:50）",
     "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，缺发行人级明细，全部维持 holdings_unknown",
-    "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策但无版本表，profile/fund 多数 12-22 更新，family/identity 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
+    "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察，但无逐日版本表，profile/fund 多数 12-22 更新，family/identity 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
     "全期逐键修复已完成（50,878 键，含 97 键/827 重复行聚合，postcheck mismatched=0）；更早季度逐键 SHA 修复未重跑项已关闭"
   ]
 }

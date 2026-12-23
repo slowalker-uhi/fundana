@@ -78,6 +78,9 @@ def main() -> None:
     windows = json.loads((AUDIT / "windows_restore_check.json").read_text(encoding="utf-8"))
     pit_prov = json.loads((AUDIT / "pit_provenance_result.json").read_text(encoding="utf-8"))
     holdings_period = json.loads((AUDIT / "holdings_period_consistency.json").read_text(encoding="utf-8"))
+    natural2250 = json.loads((AUDIT / "natural_2250_verify_result.json").read_text(encoding="utf-8"))
+    heartbeat = json.loads((AUDIT / "scheduler_heartbeat_after_2250.json").read_text(encoding="utf-8"))
+    calendar_recheck = json.loads((AUDIT / "calendar_2027_recheck_result.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -259,6 +262,26 @@ def main() -> None:
             "windows_restore": windows,
             "pit_provenance": pit_prov,
             "holdings_period_consistency": holdings_period,
+            "natural_2250_verification": {
+                "run": natural2250.get("run"),
+                "publication": natural2250.get("publication"),
+                "publication_gate_status": (natural2250.get("publication_gate") or {}).get("status"),
+                "publication_gate_blocks": (natural2250.get("publication_gate") or {}).get("blocks"),
+                "publication_gate_warnings": (natural2250.get("publication_gate") or {}).get("warnings"),
+                "screen_run": natural2250.get("screen_run"),
+                "forward_stage": natural2250.get("forward_stage"),
+                "forward_observations": natural2250.get("forward_observations"),
+                "cohorts_recent": natural2250.get("cohorts_recent"),
+                "scheduler_heartbeat": heartbeat,
+                "calendar_2027_recheck": calendar_recheck,
+                "followup_0730": natural2250.get("followup_0730"),
+                "natural_count": natural2250.get("natural_count"),
+                "backup_after_daily": natural2250.get("backup_after_daily"),
+                "scheduler_log_evidence": natural2250.get("scheduler_log_evidence"),
+                "files": ["natural_2250_verify.py", "natural_2250_verify_result.json",
+                          "scheduler_heartbeat_after_2250.json", "calendar_2027_recheck.py",
+                          "calendar_2027_recheck_result.json", "forward_gen120_evaluate_stdout.txt"],
+            },
         },
         "ui": {"checks_file": "audit/ui/stage640/deployed/checks.json",
                "facts_file": "audit/ui/stage640/deployed/facts.json",
@@ -267,9 +290,9 @@ def main() -> None:
         "pending": [
             "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
             "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
-            "自然调度连续 3 个应披露日（当前历史仍 1/3；下一窗口 2026-12-22 22:50）",
+            "自然调度连续 3 个应披露净值日：2/3（12-21 与 12-22 已计入；12-22 22:50 自然窗口成功并发布 Gen121 714 只；12-23 07:30 因 no_new_effective_date 受控跳过不计入；下一窗口 2026-12-23 22:50）",
             "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，缺发行人级明细，全部维持 holdings_unknown",
-            "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策但无版本表，profile/fund 多数 12-22 更新，family/identity 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
+            "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察，但无逐日版本表，profile/fund 多数 12-22 更新，family/identity 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
             "全期逐键修复已完成（50,878 键，含 97 键/827 重复行聚合，postcheck mismatched=0）；更早季度逐键 SHA 修复未重跑项已关闭",
         ],
     }
@@ -359,19 +382,21 @@ def main() -> None:
         ("audit_report.md", "Stage 6.40 综合审计、重构与补证报告"),
         ("findings_closure_matrix.md", "去分层单名单与补证闭环矩阵"),
         ("next_phase_plan.md", "Stage 6.41 下一步计划"),
-        ("production_acceptance_log.md", "Gen120 生产验收与补证日志"),
-        ("production_facts_stage640.json", "Gen120/规则/测试/恢复点/CI/补证事实"),
+        ("production_acceptance_log.md", "Gen120/Gen121 生产验收、22:50 自然窗口与补证日志"),
+        ("production_facts_stage640.json", "Gen120/Gen121、规则、测试、恢复点、CI、自然窗口与补证事实"),
         ("source_test_results.json", "测试、UI、CI 与回放/前瞻/PIT 摘要"),
         ("ui_screenshots_stage640_deployed.zip", "7 张 1440/390 截图 + checks/facts/index + CSV"),
         ("code_review_stage640.zip", "dc705e7..28f43ac 源码 diff、部署文件与补证脚本"),
     ]
     lines = ["# Stage 6.40 交付索引（1.8.13 收尾）", "",
              "- 版本：`1.8.13`；镜像 `fundana:1.8.13`（image `" + IMAGE_ID + "`，GIT_SHA `28f43ac`，tag `v1.8.13`）；基线 1.8.12/1.8.8 保留回滚",
-             "- 正式榜单：**Gen120** `9cc7f33780c94fe8b3d6c6d234928125`（run `20261222T200052-screen-3eedde`，context `6383ec7ea2a24c40bc4a9563b19b0a5d`，nav/metric 2026-12-21；单一表现榜 **711 只**，无候选分层）",
-             "- 迁移：无；schema 0083 / healthz 100 表；`verify --db` 739 文件 `ok=true`；api/scheduler healthy",
-             "- 测试：镜像 **2,261 tests OK（skipped=13）**；本地全量 " + (
+             "- 正式榜单：**Gen121** `ac35099f4010488eabd319e4cc6b5cfa`（run `20261222T231153-screen-1e6bb1`，context `701272f456913cee3609318874ab2fdf`，nav/metric 2026-12-22；单一表现榜 **714 只**，无候选分层）；上一版 Gen120 `9cc7f33780c94fe8b3d6c6d234928125`（711 只）保留为历史 revision",
+             "- 迁移：无；schema 0083 / healthz 100 表；`verify --db` 742 文件 `ok=true`（generation 121）；api/scheduler healthy",
+             "- 自然调度：2026-12-22 22:50 窗口（run `20261222T225000-daily-cf6b9b`，trigger=auto、force=False）成功；门禁 blocks=[]（warning 4 项），发布 Gen121；应披露净值日连续计数 2/3；12-23 07:30 因 no_new_effective_date 受控跳过不计入，下一窗口 2026-12-23 22:50",
+             "- forward：Gen120 cohort `20261222T200052-screen-3eedde` 补评估 8,628 条 not_ready / 0 matured；Gen121 cohort `20261222T231153-screen-1e6bb1` 自动创建并记录 8,628 条 not_ready / 0 matured",
+             "- 测试：镜像 **2,263 tests OK（skipped=13，347.073s）**；本地全量 " + (
                  "%s tests OK（skipped=%s，%ss）" % (local_full.get("tests"), local_full.get("skipped"), local_full.get("seconds"))
-                 if local_full.get("ok") else "见 source_test_results.json") + "；`tests/test_stage640.py` 10 项",
+                 if local_full.get("ok") else "见 source_test_results.json") + "；`tests/test_stage640.py` 12 项",
              "- 验收：**21/21 checks**、7 张 1440/390 截图、0 pageerror（`audit/ui/stage640/deployed/`）",
              "- 日报：`20261222T200038-daily-19cdfc#r2` 绑定 Gen120，`债券基金表现榜 +705/-8`",
              "- Gen120 固定 cohort：`20261222T200052-screen-3eedde`，正式 711 + control_style 1,446 + control_risk 2,133 = 4,290（同日修订）",
@@ -383,11 +408,12 @@ def main() -> None:
     lines += ["", "## 关键结论", "",
               "- 用户侧只有一张 **债券基金表现榜**：同一截止日三年复权年化 >0、达到同类中位数、三年最大回撤不超过本类冻结上限；同基金固定规则只留一个代表份额。",
               "- 旧候选分层、规模/费率/经理/持仓硬门、动态分位、公司配额、Top10/核心/增强/观察/待核等不再进入新发布的用户名单；历史 Gen118 及之前保持原样。",
-              "- 当前数据：可投池 8,748 → 可比较代表 2,157 → 入选 **711**（可转债59 / 信用28 / 指数74 / 一级33 / 纯债266 / 利率29 / 二级115 / 中短债107）。",
+              "- 当前数据（Gen121）：可投池 8,772（context 8,794）→ 入选 **714**（可转债59 / 信用30 / 指数74 / 一级33 / 纯债265 / 利率28 / 二级117 / 中短债108）；Gen120 基线 711 用于补证对照。",
+              "- 自然窗口与 2027 日历复查：2026-12-22 22:50 自然窗口成功（daily 22:50→23:15，post-publish 到 23:38），publish_precheck ok、门禁 blocks=[]，Gen121 committed 714；2027 沪深交易所休市通知 23:08 复查仍未发布，calendar_unknown_year 保持阻断。",
               "- 补证：Gen112/115/116/118 冻结回放 714/710/710/711，Gen118 与 Gen120 生产 711 逐只一致；时间留出对照未显示新规则跑赢同类等权或旧正式榜（季度 365 日 −0.776pp、冻结发布 5/10/20 日新−旧正式 −0.077/−0.130/−0.028pp，至 12-21 +0.006pp），不构成预测能力证据。",
               "- Gen120 日报绑定与单一榜单变更行、旧 `run_id` 深链 Gen118 增强榜 #2、旧 revision sha、严格 PIT 边界（`computed_at` 空 0；事件 `announced_at` 仅 8/16,877）均已留证。",
               "- 追加补证：Gen120 固定 forward cohort（711 正式 + 1,446 控制组 + 2,133 风险邻居）；12 家族逐家族证据（全部维持 unknown）；Gen116/118/120 字段级 PIT 影子；压力复投 31 只/89 窗口（2 只 ok→watch）；Windows restore 冒号文件端到端验证；Q1/Q2 当前 raw_missing=0。",
-              "- 未完成保持：P1-B 成熟前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然调度 3/3（下一窗口 22:50）、12 家族发行人级明细、严格 PIT current-only 字段/事件公告可见时间。",
+              "- 未完成保持：P1-B 成熟前瞻、2027 沪深交易所休市通知（截至 12-22 未发布）、自然调度 3/3（2/3，12-23 07:30 受控跳过，下一窗口 12-23 22:50）、12 家族发行人级明细、严格 PIT current-only 字段/事件公告可见时间。",
               "- 1.8.13：历史持仓重复 `bond_code` 聚合（97 键修复）；1.8.12 旧 run_id 深链历史快照徽章（UX-18 关闭）。",
               "", "详见 `audit_report.md`、`findings_closure_matrix.md`、`production_acceptance_log.md`、`next_phase_plan.md` 与 `production_facts_stage640.json`。"]
     _write_lf(DELIV / "README.md", "\n".join(lines) + "\n")

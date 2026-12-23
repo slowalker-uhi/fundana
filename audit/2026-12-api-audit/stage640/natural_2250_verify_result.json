@@ -1,0 +1,506 @@
+{
+  "run": {
+    "run_id": "20261222T225000-daily-cf6b9b",
+    "mode": "daily",
+    "status": "success",
+    "started_at": "2026-12-22T22:50:00+08:00",
+    "finished_at": "2026-12-22T23:15:11+08:00",
+    "heartbeat_at": "2026-12-22T23:15:11+08:00",
+    "code_version": "1.8.13",
+    "notes": "types=bond force=False trigger=auto"
+  },
+  "stages_total": 31,
+  "stages_tail": [
+    {
+      "seq": 20,
+      "stage": "fuse",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:11:53+08:00",
+      "detail": null
+    },
+    {
+      "seq": 21,
+      "stage": "screen",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:12:03+08:00",
+      "detail": {
+        "stage": "screen",
+        "ok": true,
+        "run_id": "20261222T231153-screen-1e6bb1",
+        "universe": 8772,
+        "formal": 714,
+        "locked": null,
+        "locked_l3": null
+      }
+    },
+    {
+      "seq": 22,
+      "stage": "publish_signature",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:12:03+08:00",
+      "detail": {
+        "stage": "publish_signature",
+        "ok": true,
+        "reason": "material_change",
+        "changed": [
+          "as_of",
+          "nav_as_of",
+          "metric_as_of",
+          "config_hash",
+          "code_version",
+          "input:contracts",
+          "input:investability",
+          "input:metric",
+          "input:nav",
+          "input:thresholds",
+          "input:universe",
+          "board:bond_core",
+          "board:bond_core10",
+          "board:bond_enhanced",
+          "board:bond_locked",
+          "board:bond_long",
+          "board:bond_rookie",
+          "board:bond_stable",
+          "board:bond_watch"
+        ],
+        "signature": "e7305556cc12a66c708f60dd4260a50d784cccde3badf70c43d180d60089030d"
+      }
+    },
+    {
+      "seq": 23,
+      "stage": "publish_precheck",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:12:03+08:00",
+      "detail": {
+        "stage": "publish_precheck",
+        "ok": true,
+        "counts": {
+          "bond_stable": 714,
+          "bond_enhanced": 0,
+          "bond_core": 0,
+          "bond_core10": 0,
+          "bond_long": 0,
+          "bond_watch": 0,
+          "bond_locked": 0,
+          "bond_rookie": 0
+        },
+        "warnings": [
+          "formal_board_empty[bond_enhanced]: 已评估 2931 只、无一入选（合法空榜；另一侧正式榜 714 只）"
+        ]
+      }
+    },
+    {
+      "seq": 24,
+      "stage": "publish",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:15:11+08:00",
+      "detail": {
+        "stage": "publish",
+        "ok": true,
+        "generation": 121,
+        "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+        "tracker": {
+          "skipped": false,
+          "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+          "business_date": "2026-12-22",
+          "prev_publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+          "snapshots_total": 26,
+          "formal_count": 714,
+          "superseded": [],
+          "entered": 7,
+          "held": 706,
+          "returned": 1,
+          "exited": 5
+        },
+        "revision": null
+      }
+    },
+    {
+      "seq": 25,
+      "stage": "publish_verify",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:15:11+08:00",
+      "detail": {
+        "stage": "publish_verify",
+        "ok": true,
+        "pointer_kind": "symlink",
+        "generation": 121,
+        "problems": []
+      }
+    },
+    {
+      "seq": 26,
+      "stage": "maintenance",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:38:26+08:00",
+      "detail": {
+        "stage": "maintenance",
+        "ok": true,
+        "status": "success",
+        "tasks": {
+          "profile": {
+            "task": "profile",
+            "codes": 714,
+            "ok": 714,
+            "fail": 0,
+            "rows": 0,
+            "periods": 0,
+            "failures": {},
+            "status": "success",
+            "business_date": "2026-12-22"
+          },
+          "fee": {
+            "task": "fee",
+            "codes": 714,
+            "ok": 714,
+            "fail": 0,
+            "rows": 6786,
+            "periods": 0,
+            "failures": {},
+            "status": "success",
+            "business_date": "2026-12-22"
+          },
+          "scale": {
+            "task": "scale",
+            "codes": 714,
+            "ok": 714,
+            "fail": 0,
+            "rows": 0,
+            "periods": 24111,
+            "failures": {},
+            "status": "success",
+            "business_date": "2026-12-22"
+          },
+          "manager": {
+            "task": "manager",
+            "codes": 714,
+            "ok": 714,
+            "fail": 0,
+            "rows": 5041,
+            "periods": 0,
+            "failures": {},
+            "status": "success",
+            "business_date": "2026-12-22"
+          },
+          "holding": {
+            "task": "holding",
+            "codes": 714,
+            "ok": 714,
+            "fail": 0,
+            "rows": 23437,
+            "periods": 2130,
+            "failures": {},
+            "status": "success",
+            "business_date": "2026-12-22"
+          }
+        },
+        "codes": 714
+      }
+    },
+    {
+      "seq": 27,
+      "stage": "raw_evidence",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:38:37+08:00",
+      "detail": {
+        "stage": "raw_evidence",
+        "ok": true,
+        "scanned": 500,
+        "missing": 500,
+        "external": 0,
+        "refetched": {
+          "attempted": 20,
+          "ok": 17,
+          "failed": 3,
+          "skipped": null
+        }
+      }
+    },
+    {
+      "seq": 28,
+      "stage": "forward",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:38:44+08:00",
+      "detail": {
+        "stage": "forward",
+        "ok": true,
+        "cohort": "20261222T231153-screen-1e6bb1",
+        "members": 4299,
+        "matured": 0,
+        "not_ready": 8628,
+        "cohort_skipped": null,
+        "refresh_matured": 0,
+        "refresh_not_ready": 6,
+        "refresh_unverifiable": 0,
+        "refresh_skipped": {
+          "horizon_not_due": 134,
+          "already_matured": 29163,
+          "bad_cohort_date": 0
+        },
+        "refresh_revisions": 0,
+        "refresh_unchanged": 6,
+        "refresh_trail_missing": 0
+      }
+    },
+    {
+      "seq": 29,
+      "stage": "shadow_rank",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:38:50+08:00",
+      "detail": null
+    },
+    {
+      "seq": 30,
+      "stage": "shadow_forward",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:38:50+08:00",
+      "detail": null
+    },
+    {
+      "seq": 31,
+      "stage": "db_optimize",
+      "status": "ok",
+      "recorded_at": "2026-12-22T23:38:50+08:00",
+      "detail": null
+    }
+  ],
+  "screen_run": {
+    "run_id": "20261222T231153-screen-1e6bb1",
+    "mode": "screen",
+    "status": "success",
+    "started_at": "2026-12-22T23:11:53+08:00",
+    "finished_at": "2026-12-22T23:12:03+08:00",
+    "code_version": "1.8.13",
+    "notes": "daily"
+  },
+  "publication": {
+    "generation": 121,
+    "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+    "run_id": "20261222T231153-screen-1e6bb1",
+    "nav_as_of": "2026-12-22",
+    "metric_as_of": "2026-12-22",
+    "created_at": "2026-12-22T23:15:10+08:00",
+    "status": "committed",
+    "screen_contract": "screen-bond-v13-performance-2026.12.22",
+    "manifest_sha256": "539476090c59f54253d7f60803e80bd55bc104a4a18c0f778e39985f1bc55f9a",
+    "context_id": "701272f456913cee3609318874ab2fdf"
+  },
+  "publication_gate": {
+    "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+    "run_id": "20261222T231153-screen-1e6bb1",
+    "status": "warning",
+    "created_at": "2026-12-22T23:15:04+08:00",
+    "blocks": [],
+    "warnings": [
+      "validation_cross_source",
+      "valuation_unavailable",
+      "stale_publication",
+      "dsr_skill"
+    ]
+  },
+  "publication_attempt": {
+    "attempt_id": 25,
+    "run_id": "20261222T225000-daily-cf6b9b",
+    "started_at": "2026-12-22T23:12:03+08:00",
+    "finished_at": "2026-12-22T23:15:11+08:00",
+    "status": "committed",
+    "generation": 121,
+    "stage": "publish"
+  },
+  "cohorts_recent": [
+    {
+      "cohort_id": "20261222T231153-screen-1e6bb1",
+      "run_id": "20261222T231153-screen-1e6bb1",
+      "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+      "business_date": "2026-12-22",
+      "created_at": "2026-12-22T23:38:37+08:00",
+      "is_revision": 0,
+      "revision_of": null
+    },
+    {
+      "cohort_id": "20261222T200052-screen-3eedde",
+      "run_id": "20261222T200052-screen-3eedde",
+      "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+      "business_date": "2026-12-21",
+      "created_at": "2026-12-22T21:21:07+08:00",
+      "is_revision": 1,
+      "revision_of": "20261221T231329-screen-f4d4aa"
+    },
+    {
+      "cohort_id": "20261222T073841-screen-3be3d1",
+      "run_id": "20261222T073841-screen-3be3d1",
+      "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+      "business_date": "2026-12-21",
+      "created_at": "2026-12-22T07:40:13+08:00",
+      "is_revision": 1,
+      "revision_of": "20261221T231329-screen-f4d4aa"
+    },
+    {
+      "cohort_id": "20261221T231329-screen-f4d4aa",
+      "run_id": "20261221T231329-screen-f4d4aa",
+      "publication_id": "fa5ebe810fb1472d8949ec636a4fe274",
+      "business_date": "2026-12-21",
+      "created_at": "2026-12-21T23:15:04+08:00",
+      "is_revision": 0,
+      "revision_of": null
+    },
+    {
+      "cohort_id": "20261221T073840-screen-16f92e",
+      "run_id": "20261221T073840-screen-16f92e",
+      "publication_id": "fa59b529443947e28d271e803f12b2cf",
+      "business_date": "2026-12-18",
+      "created_at": "2026-12-21T07:40:14+08:00",
+      "is_revision": 1,
+      "revision_of": "20261218T225848-screen-50b1ab"
+    }
+  ],
+  "forward_observations": {
+    "20261222T200052-screen-3eedde": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261222T200052-screen-3eedde__total": 8628,
+    "20261222T231153-screen-1e6bb1": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261222T231153-screen-1e6bb1__total": 8628
+  },
+  "forward_stage": {
+    "seq": 28,
+    "stage": "forward",
+    "status": "ok",
+    "recorded_at": "2026-12-22T23:38:44+08:00",
+    "detail": {
+      "stage": "forward",
+      "ok": true,
+      "cohort": "20261222T231153-screen-1e6bb1",
+      "members": 4299,
+      "matured": 0,
+      "not_ready": 8628,
+      "cohort_skipped": null,
+      "refresh_matured": 0,
+      "refresh_not_ready": 6,
+      "refresh_unverifiable": 0,
+      "refresh_skipped": {
+        "horizon_not_due": 134,
+        "already_matured": 29163,
+        "bad_cohort_date": 0
+      },
+      "refresh_revisions": 0,
+      "refresh_unchanged": 6,
+      "refresh_trail_missing": 0
+    }
+  },
+  "max_generation": 121,
+  "verify_db": {
+    "ok": true,
+    "checked": 742,
+    "generation": 121,
+    "command": "docker exec fundana-api python -m fundana verify --db"
+  },
+  "publication_current_api": {
+    "generation": 121,
+    "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+    "run_id": "20261222T231153-screen-1e6bb1",
+    "nav_as_of": "2026-12-22",
+    "counts": {
+      "bond_stable": 714
+    }
+  },
+  "gen120_forward_evaluation": {
+    "cohort_id": "20261222T200052-screen-3eedde",
+    "evaluated_at": "2026-12-22T23:42:52+08:00",
+    "matured": 0,
+    "not_ready": 8628,
+    "unverifiable": 0,
+    "by_horizon": [
+      {
+        "horizon_days": 30,
+        "status": "not_ready",
+        "n": 2157
+      },
+      {
+        "horizon_days": 90,
+        "status": "not_ready",
+        "n": 2157
+      },
+      {
+        "horizon_days": 180,
+        "status": "not_ready",
+        "n": 2157
+      },
+      {
+        "horizon_days": 365,
+        "status": "not_ready",
+        "n": 2157
+      }
+    ],
+    "note": "Natural daily due_only evaluate skipped Gen120 cohort horizons (horizon_not_due, 0 observation rows). Follow-up CLI: python -m fundana forward --cohort 20261222T200052-screen-3eedde -> not_ready 8628, matured 0; idempotent 8628.",
+    "evidence": "audit/2026-12-api-audit/stage640/forward_gen120_evaluate_stdout.txt"
+  },
+  "scheduler_log_evidence": "audit/2026-12-api-audit/stage640/scheduler_logs_after_2250.txt",
+  "scheduler_heartbeat_file": "audit/2026-12-api-audit/stage640/scheduler_heartbeat_after_2250.json",
+  "backup_after_daily": {
+    "path": "backups/20261222T233851-daily",
+    "exit": 0,
+    "finished_at": "2026-12-23T00:25:23+08:00",
+    "point_id": "a0281bc23e55675a8a874e3d6b548aff",
+    "verified": true,
+    "includes_raw": true
+  },
+  "followup_0730": {
+    "run_id": "20261223T073000-daily-adf1f5",
+    "started_at": "2026-12-23T07:30:00+08:00",
+    "finished_at": "2026-12-23T07:34:26+08:00",
+    "status": "skipped",
+    "reason": "no_new_effective_date",
+    "elapsed_s": 266.9,
+    "counted": false,
+    "note": "07:30 window: nav_date 2026-12-22 equals prev_max_nav_date; no new effective date yet; next window 2026-12-23T22:50:00+08:00"
+  },
+  "natural_count": {
+    "counted": "2/3",
+    "days": [
+      "2026-12-21",
+      "2026-12-22"
+    ],
+    "next_window": "2026-12-23T22:50:00+08:00"
+  }
+}
