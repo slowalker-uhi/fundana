@@ -114,7 +114,7 @@
 - **复核 3 只**：018679 招商安和债券A → `bond_secondary_enhanced`（`type_secondary`）；018830 汇添富稳健回报债券A → `bond_secondary_enhanced`（`type_secondary`）；270044 广发双债添利债券A → `bond_primary_enhanced`（`type_primary`）。
 - **离线影响**：`style_fix_impact_result.json`：全库 9,273 只中 **183** 只风格变化（6 只无 fund 行孤儿 style 行 + **177** 只当前基金；credit→secondary 104、convertible→primary 22、rate→secondary 14、convertible→secondary 14、short→primary 8、其他 21）；Gen121 入选 714 中 **5** 只变化（008936/015239/018679/018830→secondary，270044→primary）。
 - **评审备注**：4 只边界副作用待确认——013140/021331（法律中短债，benchmark_short→pure）、660016（中短债，benchmark_credit→pure）、005610（长债，benchmark_rate→pure）；其余为预期修复方向（混合二级→secondary 132、混合一级→primary 30、持仓转债→convertible 8）。部署前需确认是否接受或补法律类型短债映射。
-- **测试**：`tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项；定向 `test_stage640 + test_screen + test_stage633 + test_stage627 + test_fuse + test_release_version` = **124 tests OK**。
+- **测试**：`tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项、`DerivedCalendar2027Test` 5 项；定向 **192 tests OK**；镜像全量 **2,271 tests OK（skipped=13，290.280s）**。
 - **评审决定（`style_fix_review_decision_20261223.json`）**：接受 4 只边界副作用——013140/021331/660016（中短债→pure）与当前库同法律类型 551 只已按 default_pure 处理一致；005610（长债→pure）避免“40% 国债即 rate”误归；不追加关键词映射。待 22:50 窗口 3/3 后构建部署 1.8.14（style-2026.12.4），不改写 Gen121 publication，保留 style-2026.12.3 历史行。
 - **状态**：候选镜像 `fundana:1.8.14` 已构建（`sha256:811b5a7b…`）并通过镜像全量 2,266 tests OK；**未部署**；生产仍 `fundana:1.8.13` + `style-2026.12.3`，Gen121 publication 未改写。
 
@@ -129,5 +129,5 @@
 ## 14. 1.8.14 候选镜像
 
 - 版本文件同步 `1.8.14`（config/app.yaml、fundana/__init__.py、Dockerfile、README badge、CHANGELOG、docs/screening-rules.md）。
-- 候选镜像 `fundana:1.8.14`：`sha256:811b5a7bd1502f2847b43ea5d7b9972aca77c966c2088089de0aeaeb1f05f2bc`；镜像全量 **2,266 tests OK（skipped=13，293.304s）**；记录 `candidate_1_8_14_build.json`。
+- 候选镜像 `fundana:1.8.14`：`sha256:75a425b2c92a812ca99389d7c0f8f9d914eb35e5d6e4e03c2e976f1d24ec5105`；镜像全量 **2,271 tests OK（skipped=13，290.280s）**；记录 `candidate_1_8_14_build.json`。
 - 未部署；待 22:50 窗口 3/3 后重建含日历推导的最终候选并部署。

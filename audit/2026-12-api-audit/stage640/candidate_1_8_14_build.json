@@ -13,7 +13,7 @@
   ],
   "tests": {
     "targeted": "stage640 + screen + stage633 + stage627 + fuse + release_version + stage618_calendar + stage620_d122 + ops_health = 192 tests OK",
-    "image_full": "running (log audit/2026-12-api-audit/stage640/image_test_1814.log)"
+    "image_full": "2271 tests OK (skipped=13, 290.280s) in fundana:1.8.14 (sha256:75a425b2...)"
   },
   "deployment": {
     "deployed": false,
