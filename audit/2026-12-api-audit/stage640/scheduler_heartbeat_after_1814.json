@@ -1,0 +1,33 @@
+{
+  "pid": 1,
+  "updated_at": 1798041992.2092469,
+  "updated_at_local": "2026-12-24T00:06:32",
+  "slots": [
+    "07:30",
+    "22:50"
+  ],
+  "next_run": "2026-12-24T07:30:00",
+  "last_run_at": 1798038887.2165477,
+  "last_exit": 0,
+  "last_run_at_local": "2026-12-23T23:14:47",
+  "last_duration_s": 1487.2,
+  "last_slot": "2026-12-23T22:50",
+  "last_outcome": "success",
+  "last_status": "ok",
+  "last_blocked_by": [],
+  "last_outcome_label": "成功",
+  "last_generation": 122,
+  "last_publication_id": "057b68b1f1e4476091873e6b4320359c",
+  "last_publish_stage": "published",
+  "last_screen_run_id": "20261223T231123-screen-9318ce",
+  "last_daily_run_id": "20261223T225000-daily-3d3b1a",
+  "last_refresh_ok": true,
+  "last_screen_ok": true,
+  "last_attempts": 1,
+  "last_backup_at": 1798041655.6077745,
+  "last_backup_exit": 0,
+  "last_backup_try_at": null,
+  "backup_dir": "/backup",
+  "started_at": 1798041722.1788375,
+  "last_reason": null
+}

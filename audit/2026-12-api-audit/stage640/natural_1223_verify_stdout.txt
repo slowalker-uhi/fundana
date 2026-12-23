@@ -1,0 +1,132 @@
+{
+  "run": {
+    "run_id": "20261223T225000-daily-3d3b1a",
+    "mode": "daily",
+    "status": "success",
+    "started_at": "2026-12-23T22:50:00+08:00",
+    "finished_at": "2026-12-23T23:14:26+08:00",
+    "code_version": "1.8.13",
+    "notes": "types=bond force=False trigger=auto"
+  },
+  "publication": {
+    "generation": 122,
+    "publication_id": "057b68b1f1e4476091873e6b4320359c",
+    "run_id": "20261223T231123-screen-9318ce",
+    "nav_as_of": "2026-12-23",
+    "metric_as_of": "2026-12-23",
+    "created_at": "2026-12-23T23:14:25+08:00",
+    "status": "committed",
+    "screen_contract": "screen-bond-v13-performance-2026.12.22",
+    "manifest_sha256": "94a42fdf56bdbf541c839f13a2a9a415ccaa9d410c5807fa8b863c0a58f9e2ce",
+    "context_id": "bf0c9e0d34190c4f163f31c1f41f420f"
+  },
+  "publication_gate": {
+    "status": "warning",
+    "blocks": [],
+    "warnings": [
+      "validation_cross_source",
+      "valuation_unavailable",
+      "stale_publication",
+      "dsr_skill"
+    ],
+    "created_at": "2026-12-23T23:14:20+08:00"
+  },
+  "forward_stage": {
+    "seq": 28,
+    "stage": "forward",
+    "status": "ok",
+    "recorded_at": "2026-12-23T23:14:42+08:00",
+    "detail": {
+      "stage": "forward",
+      "ok": true,
+      "cohort": "20261223T231123-screen-9318ce",
+      "members": 4299,
+      "matured": 0,
+      "not_ready": 8628,
+      "cohort_skipped": null,
+      "refresh_matured": 0,
+      "refresh_not_ready": 6,
+      "refresh_unverifiable": 0,
+      "refresh_skipped": {
+        "horizon_not_due": 138,
+        "already_matured": 29163,
+        "bad_cohort_date": 0
+      },
+      "refresh_revisions": 0,
+      "refresh_unchanged": 6,
+      "refresh_trail_missing": 0
+    }
+  },
+  "forward_observations": {
+    "20261222T200052-screen-3eedde": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261222T200052-screen-3eedde__total": 8628,
+    "20261222T231153-screen-1e6bb1": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261222T231153-screen-1e6bb1__total": 8628,
+    "20261223T231123-screen-9318ce": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261223T231123-screen-9318ce__total": 8628
+  },
+  "max_generation": 122
+}

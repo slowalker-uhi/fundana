@@ -131,3 +131,10 @@
 - 版本文件同步 `1.8.14`（config/app.yaml、fundana/__init__.py、Dockerfile、README badge、CHANGELOG、docs/screening-rules.md）。
 - 候选镜像 `fundana:1.8.14`：`sha256:75a425b2c92a812ca99389d7c0f8f9d914eb35e5d6e4e03c2e976f1d24ec5105`；镜像全量 **2,271 tests OK（skipped=13，290.280s）**；记录 `candidate_1_8_14_build.json`。
 - 未部署；待 22:50 窗口 3/3 后重建含日历推导的最终候选并部署。
+
+## 15. 2026-12-23 22:50 窗口与 1.8.14 部署
+
+- **自然调度 3/3**：daily `20261223T225000-daily-3d3b1a`（trigger=auto、force=False）22:50→23:14:26 success；screen run `20261223T231123-screen-9318ce`（universe 8,777、formal 714）；publish_signature material_change；publish_precheck ok；gate `blocks=[]`、`status=warning`（validation_cross_source / valuation_unavailable / stale_publication / dsr_skill）；coverage 严格到期 7,883/8,104=97.27%（线 97%）、全量 7,975/8,799=90.64%（线 88%）；**Gen122** `057b68b1f1e4476091873e6b4320359c`，nav/metric 2026-12-23，committed，manifest `94a42fdf…`，context `bf0c9e0d34190c4f163f31c1f41f420f`；publish_verify ok。
+- **forward**：daily forward 自动创建 Gen122 cohort `20261223T231123-screen-9318ce`（members 4,299、not_ready 8,628、matured 0）；Gen120/Gen121/Gen122 cohort 均 8,628 条 not_ready / 0 matured。
+- **日终备份**：`backups/20261223T231447-daily`，00:00:55 完成，valid、includes_raw、13,766,365,219 字节，generation 122、nav 2026-12-23、app 1.8.13。
+- **1.8.14 部署**：2026-12-24 00:02 更新 `.env`（FUNDANA_IMAGE=fundana:1.8.14、FUNDANA_IMAGE_ID=sha256:75a425b2…）→ `docker compose up -d --no-build`；api/scheduler 均 `fundana:1.8.14` healthy；healthz `1.8.14` / 100 表；`verify --db` 742 文件 `ok=true`、generation 122；publication Gen122 未被改写；Gen121 保留；`fund_style_history` style-2026.12.3 52,740 行保留（Gen121 as_of 2026-12-22 8,808 行），style-2026.12.4 行将在下一 fuse run 生效；回滚镜像 `fundana:1.8.13` 保留。证据 `deploy_1_8_14_result.json`。

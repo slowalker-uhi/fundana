@@ -1,0 +1,39 @@
+{
+  "stage": "6.40",
+  "deployed_at": "2026-12-24T00:02:00+08:00",
+  "version": "1.8.14",
+  "image": "fundana:1.8.14",
+  "image_id": "sha256:75a425b2c92a812ca99389d7c0f8f9d914eb35e5d6e4e03c2e976f1d24ec5105",
+  "code_commit": "145a812c8329affee2432387bd61c8a84efd1492",
+  "tag": "v1.8.14",
+  "includes": [
+    "style-2026.12.4 classify_benchmark weight<50 fallback + mixed secondary mapping",
+    "2027 derived calendar (State Council notice + weekend rule; state=derived usable=true; 2028 unknown)"
+  ],
+  "preconditions": {
+    "natural_schedule_3_3": true,
+    "natural_daily_run": "20261223T225000-daily-3d3b1a",
+    "publication_generation": 122,
+    "publication_id": "057b68b1f1e4476091873e6b4320359c",
+    "nav_as_of": "2026-12-23",
+    "gate_blocks": [],
+    "daily_backup": "backups/20261223T231447-daily",
+    "backup_valid": true,
+    "backup_includes_raw": true,
+    "backup_total_bytes": 13766365219,
+    "backup_generation": 122,
+    "backup_nav_as_of": "2026-12-23",
+    "backup_app": "fundana:1.8.13"
+  },
+  "post_deploy_checks": {
+    "containers": "fundana-api fundana:1.8.14 healthy; fundana-scheduler fundana:1.8.14 healthy",
+    "healthz": {"status": "ok", "code_version": "1.8.14", "tables": 100},
+    "verify_db": {"ok": true, "checked": 742, "generation": 122, "problems": []},
+    "publication_current": {"generation": 122, "publication_id": "057b68b1f1e4476091873e6b4320359c", "run_id": "20261223T231123-screen-9318ce", "nav_as_of": "2026-12-23", "counts": {"bond_stable": 714}},
+    "gen121_preserved": {"generation": 121, "publication_id": "ac35099f4010488eabd319e4cc6b5cfa", "nav_as_of": "2026-12-22"},
+    "style_history": {"style-2026.12.3_rows": 52740, "gen121_as_of_2026-12-22_style_2026_12_3": 8808, "fund_style_current_style_2026_12_3": 8808, "style-2026.12.4_rows": 0, "note": "new classifier rows appear on next fuse/style run (next daily)"},
+    "scheduler": {"restarted_at": "2026-12-24T00:02:02+08:00", "next_run": "2026-12-24T07:30:00+08:00"}
+  },
+  "rollback_image": "fundana:1.8.13 (sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca)",
+  "note": "22:50 自然窗口 3/3 达成后部署；不改写 Gen121 publication；Gen122 为自然发布；style-2026.12.3 历史保留。"
+}

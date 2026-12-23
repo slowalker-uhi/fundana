@@ -8,7 +8,7 @@
 
 ## [1.8.14] - 2026-12-23
 
-Stage 6.40 分类器 + 2027 推导日历补丁（候选，未部署）：`style-2026.12.4`。
+Stage 6.40 分类器 + 2027 推导日历补丁（已部署 2026-12-24 00:02）：`style-2026.12.4`。
 
 ### Added
 - `fundana/cn_calendar.py`：2027 年交易日历推导表 `DERIVED_HOLIDAYS[2027]`（18 个工作日休市）+ `DERIVED_SOURCES[2027]`，来源为国务院 2027 放假通知（国办发明电〔2026〕10号，2026-11-05）+ 周末休市规则（含调休上班周末不开市）。
@@ -23,7 +23,7 @@ Stage 6.40 分类器 + 2027 推导日历补丁（候选，未部署）：`style-
 ### Verification
 - 新增 `tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项、`tests/test_stage618_calendar.py::DerivedCalendar2027Test` 5 项；定向 192 tests OK。
 - 离线影响（`style_fix_impact_result.json`）：全库 9,273 只中 183 只变化（6 孤儿 + 177 当前基金；4 只边界副作用已评审接受），Gen121 入选 714 只中 5 只变化。
-- 评审决定：`style_fix_review_decision_20261223.json`；待 2026-12-23 22:50 自然窗口 3/3 后构建部署 1.8.14。
+- 评审决定：`style_fix_review_decision_20261223.json`；2026-12-23 22:50 自然窗口 3/3 达成（Gen122，nav 2026-12-23，714 只）后，于 2026-12-24 00:02 部署 `fundana:1.8.14`（image `sha256:75a425b2c92a812ca99389d7c0f8f9d914eb35e5d6e4e03c2e976f1d24ec5105`，tag `v1.8.14`，code commit `145a812`）：api/scheduler healthy，healthz `1.8.14` / 100 表，`verify --db` 742 文件 `ok=true`（generation 122），Gen122 未改写、Gen121 与 style-2026.12.3 历史保留。
 
 ## [1.8.13] - 2026-12-22
 

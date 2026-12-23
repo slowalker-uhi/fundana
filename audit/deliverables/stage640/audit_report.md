@@ -164,9 +164,9 @@
 **未完成或仍有风险**
 - P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）仍未完成；时间留出对照未显示新规则跑赢同类等权或旧正式榜，本榜只是历史表现筛选，不宣称预测能力。
 - 2027 交易日历：沪深交易所 2027 官方休市通知仍未发布；已按用户 2026-12-23 决定改用国务院 2027 放假通知 + 周末休市规则推导（`state=derived`，`usable=true`，不冒充官方），2027-01-04 起门禁可用；2028 仍缺表，保持 `calendar_unknown_year` 阻断。官方通知发布后以原文复核并替换为 HOLIDAYS。
-- 连续 3 个应披露净值日自然调度已 2/3（12-22 22:50 自然窗口成功并发布 Gen121，714 只；下一窗口 2026-12-23 07:30）；12 个旧增强待核家族缺发行人级/完整前十债券证据，维持 `holdings_unknown`；严格 PIT 费率/家族/身份仅当前表（费率有 src_jbgk_profile 决策前观察 8,843/9,268 只、0 差异），事件 `announced_at` 仅 8/16,877 非空；更早季度未全量重审。
+- 连续 3 个应披露净值日自然调度已 **3/3**（12-21/12-22/12-23；12-23 22:50 自然成功发布 Gen122，nav 2026-12-23，714 只）；12 个旧增强待核家族缺发行人级/完整前十债券证据，维持 `holdings_unknown`；严格 PIT 费率/家族/身份仅当前表（费率有 src_jbgk_profile 决策前观察 8,843/9,268 只、0 差异），事件 `announced_at` 仅 8/16,877 非空；更早季度未全量重审。
 - 旧 `run_id` 深链页头徽章仍显示当前 Gen120 绑定（决策快照为旧版本，UX-18）；旧八榜在历史迁移日报 r1 中保留，r2 已按单一榜修复。
-- 本次 20:00 上线为同一已发布净值日 2026-12-21 的受控重筛；随后的 2026-12-22 22:50 自然窗口已按覆盖门禁自然发布 Gen121（nav_as_of 2026-12-22，714 只），自然调度计数 2/3。
+- 本次 20:00 上线为同一已发布净值日 2026-12-21 的受控重筛；随后的 2026-12-22 22:50 与 2026-12-23 22:50 自然窗口分别发布 Gen121（nav 2026-12-22，714 只）与 Gen122（nav 2026-12-23，714 只），自然调度 3/3 达成。
 - Gen119 → Gen120 的修正过程保留在 publication 历史中；Gen119 原三个累计收益字段有单位错误，当前展示与 API 只读 Gen120。
 
 ## 9.1 追加补证（1.8.10 / 1.8.11）
@@ -188,3 +188,9 @@
 ## 10. 交付索引
 
 见 `README.md`、`production_facts_stage640.json`、`findings_closure_matrix.md`、`production_acceptance_log.md`、`next_phase_plan.md`。
+
+## 11. 2026-12-23 22:50 自然窗口与 1.8.14 部署
+
+- **自然调度 3/3**：daily `20261223T225000-daily-3d3b1a`（trigger=auto、force=False）22:50→23:14:26 success；screen run `20261223T231123-screen-9318ce`（universe 8,777、formal 714）；publish_signature material_change；publish_precheck ok；gate `blocks=[]`、`status=warning`（validation_cross_source / valuation_unavailable / stale_publication / dsr_skill）；coverage 严格到期 7,883/8,104=97.27%（线 97%）、全量 7,975/8,799=90.64%（线 88%）；**Gen122** `057b68b1f1e4476091873e6b4320359c`，nav/metric 2026-12-23，status committed，manifest `94a42fdf…`，context `bf0c9e0d34190c4f163f31c1f41f420f`；publish_verify ok。
+- **forward**：daily forward 阶段自动创建 Gen122 cohort `20261223T231123-screen-9318ce`（members 4,299、not_ready 8,628、matured 0）；Gen120/Gen121/Gen122 cohort 均 8,628 条 not_ready / 0 matured。
+- **1.8.14 部署**：3/3 确认且日终备份完成后（`backups/20261223T231447-daily`，valid、includes_raw、13,766,365,219 字节、generation 122、app 1.8.13），2026-12-24 00:02 更新 `.env` → `docker compose up -d --no-build`；api/scheduler 均 `fundana:1.8.14` healthy；healthz `1.8.14` / 100 表；`verify --db` 742 文件 `ok=true`、generation 122；publication Gen122 未被改写；Gen121 历史保留；style-2026.12.3 历史 52,740 行保留，style-2026.12.4 行将在下一 fuse run 生效；回滚镜像 `fundana:1.8.13` 保留。证据 `deploy_1_8_14_result.json`。

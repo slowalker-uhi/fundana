@@ -1,0 +1,394 @@
+{
+  "run": {
+    "run_id": "20261223T225000-daily-3d3b1a",
+    "mode": "daily",
+    "status": "success",
+    "started_at": "2026-12-23T22:50:00+08:00",
+    "finished_at": "2026-12-23T23:14:26+08:00",
+    "code_version": "1.8.13",
+    "notes": "types=bond force=False trigger=auto"
+  },
+  "stages_total": 31,
+  "stages_tail": [
+    {
+      "seq": 20,
+      "stage": "fuse",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:11:23+08:00",
+      "detail": null
+    },
+    {
+      "seq": 21,
+      "stage": "screen",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:11:32+08:00",
+      "detail": {
+        "stage": "screen",
+        "ok": true,
+        "run_id": "20261223T231123-screen-9318ce",
+        "universe": 8777,
+        "formal": 714,
+        "locked": null,
+        "locked_l3": null
+      }
+    },
+    {
+      "seq": 22,
+      "stage": "publish_signature",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:11:32+08:00",
+      "detail": {
+        "stage": "publish_signature",
+        "ok": true,
+        "reason": "material_change",
+        "changed": [
+          "as_of",
+          "nav_as_of",
+          "metric_as_of",
+          "input:investability",
+          "input:metric",
+          "input:nav",
+          "input:universe",
+          "board:bond_stable"
+        ],
+        "signature": "78a350f389c29e8ff771a71faa345462f163ebf73d12659ff8ee5beda25f261f"
+      }
+    },
+    {
+      "seq": 23,
+      "stage": "publish_precheck",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:11:32+08:00",
+      "detail": {
+        "stage": "publish_precheck",
+        "ok": true,
+        "counts": {
+          "bond_stable": 714,
+          "bond_enhanced": 0,
+          "bond_core": 0,
+          "bond_core10": 0,
+          "bond_long": 0,
+          "bond_watch": 0,
+          "bond_locked": 0,
+          "bond_rookie": 0
+        },
+        "warnings": [
+          "formal_board_empty[bond_enhanced]: 已评估 2933 只、无一入选（合法空榜；另一侧正式榜 714 只）"
+        ]
+      }
+    },
+    {
+      "seq": 24,
+      "stage": "publish",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:26+08:00",
+      "detail": {
+        "stage": "publish",
+        "ok": true,
+        "generation": 122,
+        "publication_id": "057b68b1f1e4476091873e6b4320359c",
+        "tracker": {
+          "skipped": false,
+          "publication_id": "057b68b1f1e4476091873e6b4320359c",
+          "business_date": "2026-12-23",
+          "prev_publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+          "snapshots_total": 27,
+          "formal_count": 714,
+          "superseded": [],
+          "entered": 4,
+          "held": 709,
+          "returned": 1,
+          "exited": 5
+        },
+        "revision": null
+      }
+    },
+    {
+      "seq": 25,
+      "stage": "publish_verify",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:26+08:00",
+      "detail": {
+        "stage": "publish_verify",
+        "ok": true,
+        "pointer_kind": "symlink",
+        "generation": 122,
+        "problems": []
+      }
+    },
+    {
+      "seq": 26,
+      "stage": "maintenance",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:26+08:00",
+      "detail": {
+        "stage": "maintenance",
+        "ok": true,
+        "status": "not_due",
+        "tasks": {},
+        "codes": 714
+      }
+    },
+    {
+      "seq": 27,
+      "stage": "raw_evidence",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:36+08:00",
+      "detail": {
+        "stage": "raw_evidence",
+        "ok": true,
+        "scanned": 500,
+        "missing": 500,
+        "external": 0,
+        "refetched": {
+          "attempted": 20,
+          "ok": 17,
+          "failed": 3,
+          "skipped": null
+        }
+      }
+    },
+    {
+      "seq": 28,
+      "stage": "forward",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:42+08:00",
+      "detail": {
+        "stage": "forward",
+        "ok": true,
+        "cohort": "20261223T231123-screen-9318ce",
+        "members": 4299,
+        "matured": 0,
+        "not_ready": 8628,
+        "cohort_skipped": null,
+        "refresh_matured": 0,
+        "refresh_not_ready": 6,
+        "refresh_unverifiable": 0,
+        "refresh_skipped": {
+          "horizon_not_due": 138,
+          "already_matured": 29163,
+          "bad_cohort_date": 0
+        },
+        "refresh_revisions": 0,
+        "refresh_unchanged": 6,
+        "refresh_trail_missing": 0
+      }
+    },
+    {
+      "seq": 29,
+      "stage": "shadow_rank",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:46+08:00",
+      "detail": null
+    },
+    {
+      "seq": 30,
+      "stage": "shadow_forward",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:46+08:00",
+      "detail": null
+    },
+    {
+      "seq": 31,
+      "stage": "db_optimize",
+      "status": "ok",
+      "recorded_at": "2026-12-23T23:14:46+08:00",
+      "detail": null
+    }
+  ],
+  "screen_run": {
+    "run_id": "20261223T231123-screen-9318ce",
+    "mode": "screen",
+    "status": "success",
+    "started_at": "2026-12-23T23:11:23+08:00",
+    "finished_at": "2026-12-23T23:11:32+08:00",
+    "code_version": "1.8.13",
+    "notes": "daily"
+  },
+  "publication": {
+    "generation": 122,
+    "publication_id": "057b68b1f1e4476091873e6b4320359c",
+    "run_id": "20261223T231123-screen-9318ce",
+    "nav_as_of": "2026-12-23",
+    "metric_as_of": "2026-12-23",
+    "created_at": "2026-12-23T23:14:25+08:00",
+    "status": "committed",
+    "screen_contract": "screen-bond-v13-performance-2026.12.22",
+    "manifest_sha256": "94a42fdf56bdbf541c839f13a2a9a415ccaa9d410c5807fa8b863c0a58f9e2ce",
+    "context_id": "bf0c9e0d34190c4f163f31c1f41f420f"
+  },
+  "publication_gate": {
+    "status": "warning",
+    "blocks": [],
+    "warnings": [
+      "validation_cross_source",
+      "valuation_unavailable",
+      "stale_publication",
+      "dsr_skill"
+    ],
+    "created_at": "2026-12-23T23:14:20+08:00"
+  },
+  "cohorts_recent": [
+    {
+      "cohort_id": "20261223T231123-screen-9318ce",
+      "run_id": "20261223T231123-screen-9318ce",
+      "publication_id": "057b68b1f1e4476091873e6b4320359c",
+      "business_date": "2026-12-23",
+      "created_at": "2026-12-23T23:14:37+08:00",
+      "is_revision": 0,
+      "revision_of": null
+    },
+    {
+      "cohort_id": "20261222T231153-screen-1e6bb1",
+      "run_id": "20261222T231153-screen-1e6bb1",
+      "publication_id": "ac35099f4010488eabd319e4cc6b5cfa",
+      "business_date": "2026-12-22",
+      "created_at": "2026-12-22T23:38:37+08:00",
+      "is_revision": 0,
+      "revision_of": null
+    },
+    {
+      "cohort_id": "20261222T200052-screen-3eedde",
+      "run_id": "20261222T200052-screen-3eedde",
+      "publication_id": "9cc7f33780c94fe8b3d6c6d234928125",
+      "business_date": "2026-12-21",
+      "created_at": "2026-12-22T21:21:07+08:00",
+      "is_revision": 1,
+      "revision_of": "20261221T231329-screen-f4d4aa"
+    },
+    {
+      "cohort_id": "20261222T073841-screen-3be3d1",
+      "run_id": "20261222T073841-screen-3be3d1",
+      "publication_id": "135b8bb6cb7544fdb141cb08da561e41",
+      "business_date": "2026-12-21",
+      "created_at": "2026-12-22T07:40:13+08:00",
+      "is_revision": 1,
+      "revision_of": "20261221T231329-screen-f4d4aa"
+    },
+    {
+      "cohort_id": "20261221T231329-screen-f4d4aa",
+      "run_id": "20261221T231329-screen-f4d4aa",
+      "publication_id": "fa5ebe810fb1472d8949ec636a4fe274",
+      "business_date": "2026-12-21",
+      "created_at": "2026-12-21T23:15:04+08:00",
+      "is_revision": 0,
+      "revision_of": null
+    }
+  ],
+  "forward_observations": {
+    "20261222T200052-screen-3eedde": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261222T200052-screen-3eedde__total": 8628,
+    "20261222T231153-screen-1e6bb1": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261222T231153-screen-1e6bb1__total": 8628,
+    "20261223T231123-screen-9318ce": [
+      {
+        "status": "not_ready",
+        "horizon_days": 30,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 90,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 180,
+        "n": 2157
+      },
+      {
+        "status": "not_ready",
+        "horizon_days": 365,
+        "n": 2157
+      }
+    ],
+    "20261223T231123-screen-9318ce__total": 8628
+  },
+  "forward_stage": {
+    "seq": 28,
+    "stage": "forward",
+    "status": "ok",
+    "recorded_at": "2026-12-23T23:14:42+08:00",
+    "detail": {
+      "stage": "forward",
+      "ok": true,
+      "cohort": "20261223T231123-screen-9318ce",
+      "members": 4299,
+      "matured": 0,
+      "not_ready": 8628,
+      "cohort_skipped": null,
+      "refresh_matured": 0,
+      "refresh_not_ready": 6,
+      "refresh_unverifiable": 0,
+      "refresh_skipped": {
+        "horizon_not_due": 138,
+        "already_matured": 29163,
+        "bad_cohort_date": 0
+      },
+      "refresh_revisions": 0,
+      "refresh_unchanged": 6,
+      "refresh_trail_missing": 0
+    }
+  },
+  "max_generation": 122,
+  "natural_count": {
+    "counted": "3/3",
+    "days": [
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23"
+    ],
+    "note": "12-23 22:50 daily ??????? Gen122 nav_as_of 2026-12-23"
+  },
+  "scheduler_log_evidence": "audit/2026-12-api-audit/stage640/scheduler_logs_after_1223.txt",
+  "scheduler_heartbeat_file": "audit/2026-12-api-audit/stage640/scheduler_heartbeat_after_1814.json",
+  "scheduler_heartbeat": {
+    "last_slot": "2026-12-23T22:50",
+    "last_outcome": "success",
+    "last_generation": 122,
+    "last_publication_id": "057b68b1f1e4476091873e6b4320359c",
+    "next_run": "2026-12-24T07:30:00"
+  }
+}
