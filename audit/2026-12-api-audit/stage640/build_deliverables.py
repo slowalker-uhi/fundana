@@ -303,7 +303,7 @@ def main() -> None:
                "csv": "audit/ui/stage640/deployed/performance-ranking.csv"},
         "pending": [
             "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
-            "2027 交易日历：沪深交易所 2027 官方休市通知未发布；已按用户决定用国务院 2027 放假通知+周末休市规则推导（state=derived、usable=true，2027-01-04 起门禁可用；官方通知发布后复核替换）；2028 仍 calendar_unknown_year 阻断",
+            "2027 交易日历：沪深交易所 2027 官方休市通知未发布；已按用户决定用国务院 2027 放假通知+周末休市规则推导（state=derived、usable=true，2027-01-04 起门禁可用）；官方通知自动复查已按用户 2026-12-23 指示取消；2028 仍 calendar_unknown_year 阻断",
             "自然调度连续 3 个应披露净值日：2/3（12-21 与 12-22 已计入；12-22 22:50 自然窗口成功并发布 Gen121 714 只；12-23 07:30 因 no_new_effective_date 受控跳过不计入；下一窗口 2026-12-23 22:50）",
             "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，2026 中报/2025 年报同样仅前五名债券（519188 验证），缺发行人级明细，全部维持 holdings_unknown",
             "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察；身份 full_name/company_name/estab_date 决策前观察 8,861/9,273 只、0 差异（412 只无观察）；无逐日版本表，profile/fund 多数 12-22 更新，identity_status（全库均 ok）/family_id 无时间戳 current_only；事件 announced_at 当前 47/16,977（Gen120 时点 8/16,877，新增仅对之后 cohort 可用）",

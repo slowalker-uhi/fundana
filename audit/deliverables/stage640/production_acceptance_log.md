@@ -124,7 +124,7 @@
 - **代码**：`fundana/cn_calendar.py` 新增 `DERIVED_HOLIDAYS[2027]`（18 个工作日休市：元旦 1/1、春节 2/5 + 2/8–2/12、清明 4/5、劳动 5/3–5/5、端午 6/9、中秋 9/15、国庆 10/1 + 10/4–10/7）与 `DERIVED_SOURCES[2027]`；新增 `calendar_source()/is_known()`；`coverage()` 增加 `derived_years`；`trading_day_state()` 对 2027 返回 trading/closed。
 - **门禁**：`coverage_policy.calendar_state()` 返回 `state=derived`、`official=false`、`usable=true`、`code=None`；`summarize` 接受 derived；`ops_health._expected_business_day()` 对 2027 返回 `state=derived`。2028 仍 `unknown` → `calendar_unknown_year` 阻断。
 - **测试**：`tests/test_stage618_calendar.py::DerivedCalendar2027Test` 5 项；更新 `test_stage620_d122`/`test_stage618_calendar` 的 unknown 用例改用 2028；定向 192 tests OK（stage640/screen/stage633/stage627/fuse/release_version/stage618/stage620/ops_health）。
-- **状态**：代码在 1.8.14 候选中（需重建镜像）；未部署，生产仍 1.8.13；官方通知发布后以原文复核并替换为 `HOLIDAYS`。
+- **状态**：代码在 1.8.14 候选中（需重建镜像）；未部署，生产仍 1.8.13；**用户 2026-12-23 指示取消 2027 官方通知复查**（12:30 自动任务已删除，22:55 任务已移除该项）；2027 使用推导表，2028 仍 unknown。
 
 ## 14. 1.8.14 候选镜像
 
