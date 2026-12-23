@@ -8,7 +8,12 @@
 
 ## [1.8.14] - 2026-12-23
 
-Stage 6.40 分类器补丁（候选，未部署）：`style-2026.12.4`。
+Stage 6.40 分类器 + 2027 推导日历补丁（候选，未部署）：`style-2026.12.4`。
+
+### Added
+- `fundana/cn_calendar.py`：2027 年交易日历推导表 `DERIVED_HOLIDAYS[2027]`（18 个工作日休市）+ `DERIVED_SOURCES[2027]`，来源为国务院 2027 放假通知（国办发明电〔2026〕10号，2026-11-05）+ 周末休市规则（含调休上班周末不开市）。
+- `cn_calendar.calendar_source()/is_known()`；`coverage()` 增加 `derived_years`；`trading_day_state()` 对 2027 返回 trading/closed（2028 仍 unknown）。
+- `coverage_policy.calendar_state()` 返回 `state=derived`、`official=false`、`usable=true`、`code=None`，门禁接受 2027 推导日历；`ops_health._expected_business_day()` 返回 `state=derived`。
 
 ### Fixed
 - `fundana/fuse/style.py::classify_benchmark`：显式权重拆分但最大类别权重 <50% 时返回 `None`，不再用关键词兜底（修复 270044 等 45% 企业债+45% 可转债+10% 国债 被误判 `rate`）；全部 part 未写比例时仍保留关键词兜底。
@@ -16,7 +21,7 @@ Stage 6.40 分类器补丁（候选，未部署）：`style-2026.12.4`。
 - `CLASSIFIER_VERSION` 升 `style-2026.12.4`；保留 `style-2026.12.3` 历史行，不改写 Gen121 publication。
 
 ### Verification
-- 新增 `tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项；定向 124 tests OK。
+- 新增 `tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项、`tests/test_stage618_calendar.py::DerivedCalendar2027Test` 5 项；定向 192 tests OK。
 - 离线影响（`style_fix_impact_result.json`）：全库 9,273 只中 183 只变化（6 孤儿 + 177 当前基金；4 只边界副作用已评审接受），Gen121 入选 714 只中 5 只变化。
 - 评审决定：`style_fix_review_decision_20261223.json`；待 2026-12-23 22:50 自然窗口 3/3 后构建部署 1.8.14。
 

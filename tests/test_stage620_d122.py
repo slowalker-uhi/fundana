@@ -41,17 +41,17 @@ class CalendarUnknownIsUnknownNotWeekdayTest(unittest.TestCase):
     """(a) 无官方年表 → unknown + 阻断，绝不默认是交易日。"""
 
     def test_trading_day_state_is_unknown_outside_official_years(self):
-        self.assertEqual(cn_calendar.trading_day_state(date(2027, 1, 1)),
+        self.assertEqual(cn_calendar.trading_day_state(date(2028, 1, 3)),
                          cn_calendar.UNKNOWN)
         self.assertEqual(cn_calendar.trading_day_state(date(2026, 6, 1)),
                          cn_calendar.TRADING)
 
     def test_expected_business_day_refuses_to_invent_a_date(self):
-        exp = ops_health._expected_business_day(date(2027, 1, 5))
+        exp = ops_health._expected_business_day(date(2028, 1, 5))
         self.assertIsNone(exp["date"])
         self.assertEqual(exp["state"], "unknown")
         self.assertEqual(exp["code"], coverage_policy.BLOCK_CALENDAR_UNKNOWN)
-        self.assertIn("2027", exp["reason"])
+        self.assertIn("2028", exp["reason"])
         self.assertNotIn(FORBIDDEN, json.dumps(exp, ensure_ascii=False))
 
     def test_expected_business_day_resolves_inside_official_table(self):
@@ -61,7 +61,7 @@ class CalendarUnknownIsUnknownNotWeekdayTest(unittest.TestCase):
         self.assertIsNone(exp["code"])
 
     def test_summarize_blocks_even_when_coverage_passes(self):
-        out = coverage_policy.summarize(_rows(), "2027-03-01", "2027-03-01")
+        out = coverage_policy.summarize(_rows(), "2028-03-01", "2028-03-01")
         self.assertTrue(out["due_attainment"]["pass"])
         self.assertIn(coverage_policy.BLOCK_CALENDAR_UNKNOWN, out["blocked_by"])
         self.assertFalse(out["qualified"])
@@ -93,7 +93,7 @@ class HealthTextSemanticsTest(unittest.TestCase):
         self.assertNotIn(FORBIDDEN, json.dumps(out, ensure_ascii=False))
 
     def test_calendar_state_detail_states_blocking_semantics(self):
-        st = coverage_policy.calendar_state("2027-03-01")
+        st = coverage_policy.calendar_state("2028-03-01")
         self.assertIn("calendar_unknown_year", st["detail"])
         self.assertIn("阻断", st["detail"])
         self.assertNotIn(FORBIDDEN, st["detail"])

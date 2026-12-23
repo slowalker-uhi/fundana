@@ -737,13 +737,14 @@ def _expected_business_day(today: date) -> dict[str, Any]:
     for _ in range(14):
         state = cn_calendar.trading_day_state(day)
         if state == cn_calendar.TRADING:
-            return {"date": day, "state": "official", "code": None,
+            src = cn_calendar.calendar_source(day)
+            return {"date": day, "state": src, "code": None,
                     "reason": None, "detail": None}
         if state == cn_calendar.UNKNOWN:
             return {"date": None, "state": "unknown",
                     "code": coverage_policy.BLOCK_CALENDAR_UNKNOWN,
-                    "reason": "no_official_holiday_table_for_%d" % day.year,
-                    "detail": ("%d 年没有官方节假日表：上一交易日无法证实，"
+                    "reason": "no_calendar_table_for_%d" % day.year,
+                    "detail": ("%d 年没有官方或推导节假日表：上一交易日无法证实，"
                                "按 calendar_unknown_year 处理（不以工作日推断，D-123）"
                                % day.year)}
         day -= timedelta(days=1)

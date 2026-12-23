@@ -3,16 +3,23 @@
   "generated_at": "2026-12-22T21:25:00+08:00",
   "external_blocked_rechecks": "audit/2026-12-api-audit/stage640/external_blocked_rechecks_20261223.json",
   "calendar_2027": {
-    "status": "blocked_external",
+    "status": "derived_2027_official_2028_pending",
     "official_years": [
       2026
     ],
+    "derived_years": [
+      2027
+    ],
     "missing_years": [
-      2027,
       2028
     ],
-    "first_missing": "2027-01-01",
-    "trading_day_state_2027_01_01": "unknown",
+    "first_missing": "2028-01-01",
+    "trading_day_state_2027_01_01": "closed",
+    "trading_day_state_2027_01_04": "trading",
+    "derived_source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号，2026-11-05）+ 周末休市规则（调休上班周末不开市）",
+    "derived_rule": "2027 年 18 个工作日休市（元旦1/1、春节2/5+2/8-2/12、清明4/5、劳动5/3-5/5、端午6/9、中秋9/15、国庆10/1+10/4-10/7）；周末及调休上班周末均休市",
+    "derived_code": "fundana/cn_calendar.py::DERIVED_HOLIDAYS[2027] / DERIVED_SOURCES[2027]",
+    "gate_semantics": "calendar_state 返回 state=derived、official=false、usable=true、code=None；2028 起仍 unknown → calendar_unknown_year 阻断",
     "state_council_notice": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
     "state_council_notice_date": "2026-11-05",
     "sse_closure_list_url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
@@ -25,7 +32,7 @@
     "recheck_sse_latest_notice_dates": ["2026-04-23", "2026-06-11", "2026-09-17"],
     "recheck_sse_has_2027": false,
     "recheck_szse_has_2027": false,
-    "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-23 08:38 复查仍未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+    "note": "沪深交易所 2027 年全年休市通知截至 2026-12-23 08:38 仍未发布；按用户 2026-12-23 决定改用国务院 2027 放假通知 + 周末休市规则推导 2027 日历（state=derived，不冒充官方），2027-01-04 起门禁可用；2028 仍缺官方/推导表，保持 calendar_unknown_year 阻断。官方通知发布后应以原文复核并替换为 HOLIDAYS。"
   },
   "natural_schedule": {
     "status": "in_progress",

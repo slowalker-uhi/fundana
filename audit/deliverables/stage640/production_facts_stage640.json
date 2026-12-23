@@ -1307,16 +1307,23 @@
       "generated_at": "2026-12-22T21:25:00+08:00",
       "external_blocked_rechecks": "audit/2026-12-api-audit/stage640/external_blocked_rechecks_20261223.json",
       "calendar_2027": {
-        "status": "blocked_external",
+        "status": "derived_2027_official_2028_pending",
         "official_years": [
           2026
         ],
+        "derived_years": [
+          2027
+        ],
         "missing_years": [
-          2027,
           2028
         ],
-        "first_missing": "2027-01-01",
-        "trading_day_state_2027_01_01": "unknown",
+        "first_missing": "2028-01-01",
+        "trading_day_state_2027_01_01": "closed",
+        "trading_day_state_2027_01_04": "trading",
+        "derived_source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号，2026-11-05）+ 周末休市规则（调休上班周末不开市）",
+        "derived_rule": "2027 年 18 个工作日休市（元旦1/1、春节2/5+2/8-2/12、清明4/5、劳动5/3-5/5、端午6/9、中秋9/15、国庆10/1+10/4-10/7）；周末及调休上班周末均休市",
+        "derived_code": "fundana/cn_calendar.py::DERIVED_HOLIDAYS[2027] / DERIVED_SOURCES[2027]",
+        "gate_semantics": "calendar_state 返回 state=derived、official=false、usable=true、code=None；2028 起仍 unknown → calendar_unknown_year 阻断",
         "state_council_notice": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "state_council_notice_date": "2026-11-05",
         "sse_closure_list_url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
@@ -1333,7 +1340,7 @@
         ],
         "recheck_sse_has_2027": false,
         "recheck_szse_has_2027": false,
-        "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-23 08:38 复查仍未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+        "note": "沪深交易所 2027 年全年休市通知截至 2026-12-23 08:38 仍未发布；按用户 2026-12-23 决定改用国务院 2027 放假通知 + 周末休市规则推导 2027 日历（state=derived，不冒充官方），2027-01-04 起门禁可用；2028 仍缺官方/推导表，保持 calendar_unknown_year 阻断。官方通知发布后应以原文复核并替换为 HOLIDAYS。"
       },
       "natural_schedule": {
         "status": "in_progress",
@@ -5464,15 +5471,16 @@
         "status": "candidate_built_not_deployed",
         "built_at": "2026-12-23T09:12:00+08:00",
         "image": "fundana:1.8.14",
-        "image_id": "sha256:811b5a7bd1502f2847b43ea5d7b9972aca77c966c2088089de0aeaeb1f05f2bc",
+        "image_id": "sha256:75a425b2c92a812ca99389d7c0f8f9d914eb35e5d6e4e03c2e976f1d24ec5105",
         "changes": [
           "style-2026.12.4: classify_benchmark explicit weights max<50 returns None (no keyword fallback); weightless benchmarks still keyword fallback",
           "style-2026.12.4: benchmark credit/rate no longer overrides legal type 债券型-混合二级",
+          "cn_calendar: 2027 derived calendar (State Council 2027 holiday notice + weekend closure rule), DERIVED_HOLIDAYS[2027] 18 weekday holidays, calendar_source/is_known, coverage derived_years; calendar_state state=derived usable=true; 2028 still unknown",
           "version bump 1.8.13 -> 1.8.14 (config/app.yaml, fundana/__init__.py, deploy/docker/Dockerfile, README badge, CHANGELOG, docs/screening-rules.md)"
         ],
         "tests": {
-          "targeted": "tests.test_release_version + test_stage640 + test_screen + test_stage633 + test_stage627 + test_fuse = 124 tests OK",
-          "image_full": "2266 tests OK (skipped=13, 293.304s) in fundana:1.8.14"
+          "targeted": "stage640 + screen + stage633 + stage627 + fuse + release_version + stage618_calendar + stage620_d122 + ops_health = 192 tests OK",
+          "image_full": "running (log audit/2026-12-api-audit/stage640/image_test_1814.log)"
         },
         "deployment": {
           "deployed": false,
@@ -5508,7 +5516,7 @@
   },
   "pending": [
     "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
-    "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
+    "2027 交易日历：沪深交易所 2027 官方休市通知未发布；已按用户决定用国务院 2027 放假通知+周末休市规则推导（state=derived、usable=true，2027-01-04 起门禁可用；官方通知发布后复核替换）；2028 仍 calendar_unknown_year 阻断",
     "自然调度连续 3 个应披露净值日：2/3（12-21 与 12-22 已计入；12-22 22:50 自然窗口成功并发布 Gen121 714 只；12-23 07:30 因 no_new_effective_date 受控跳过不计入；下一窗口 2026-12-23 22:50）",
     "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，2026 中报/2025 年报同样仅前五名债券（519188 验证），缺发行人级明细，全部维持 holdings_unknown",
     "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察；身份 full_name/company_name/estab_date 决策前观察 8,861/9,273 只、0 差异（412 只无观察）；无逐日版本表，profile/fund 多数 12-22 更新，identity_status（全库均 ok）/family_id 无时间戳 current_only；事件 announced_at 当前 47/16,977（Gen120 时点 8/16,877，新增仅对之后 cohort 可用）",

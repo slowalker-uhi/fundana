@@ -493,25 +493,32 @@ def classify_funds(conn, cfg, business_date: str, as_of: str | None = None, *,
 
 
 def calendar_state(day: str | date | None) -> dict[str, Any]:
-    """业务日的日历证据状态（D-123）。
+    """业务日的日历证据状态（D-123 + 2027 推导表）。
 
-    official = 该年份有官方节假日表，应披露日判定可用；
-    unknown  = 没有官方表，应披露日**无法证实**（不是"按工作日推断出的交易日"）
-               —— 此时到期/发布门禁必须阻断，code 固定为 calendar_unknown_year。
+    official = 该年份有交易所官方节假日表；
+    derived  = 无官方通知，但用国务院放假通知 + 周末休市规则推导（usable=True）；
+    unknown  = 两者都没有，应披露日**无法证实** → 到期/发布门禁阻断。
     """
     d = day if isinstance(day, date) else _d(str(day or ""))
     if d is None:
-        return {"date": None, "official": False, "state": "unknown",
+        return {"date": None, "official": False, "usable": False, "state": "unknown",
                 "code": BLOCK_CALENDAR_UNKNOWN,
                 "reason": "business_date_unparsable",
                 "detail": "业务日缺失/不可解析：应披露日无法证实，按 calendar_unknown_year 阻断"}
-    ok = bool(cn_calendar.is_official(d))
-    return {"date": d.isoformat(), "official": ok,
-            "state": "official" if ok else "unknown",
-            "code": None if ok else BLOCK_CALENDAR_UNKNOWN,
-            "reason": None if ok else "no_official_holiday_table_for_%d" % d.year,
-            "detail": (None if ok else
-                       "%d 年没有官方节假日表：应披露日无法证实，按 calendar_unknown_year"
+    kind = cn_calendar.calendar_source(d)
+    usable = kind in ("official", "derived")
+    if usable:
+        detail = None
+        if kind == "derived":
+            src = cn_calendar.DERIVED_SOURCES.get(d.year) or {}
+            detail = ("%d 年无交易所官方休市通知，使用推导表：%s（官方通知发布后复核）"
+                      % (d.year, src.get("source") or "国务院放假通知+周末休市规则"))
+        return {"date": d.isoformat(), "official": kind == "official", "usable": True,
+                "state": kind, "code": None, "reason": None, "detail": detail}
+    return {"date": d.isoformat(), "official": False, "usable": False, "state": "unknown",
+            "code": BLOCK_CALENDAR_UNKNOWN,
+            "reason": "no_official_or_derived_holiday_table_for_%d" % d.year,
+            "detail": ("%d 年没有官方或推导节假日表：应披露日无法证实，按 calendar_unknown_year"
                        " 阻断放行（禁止按工作日推断；补表后恢复）" % d.year)}
 
 
@@ -651,12 +658,13 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     # （"没查"与"查了没有"都不能当作"有"）。
     cal = calendar_state(business_date) if calendar_official is None else {
         "date": business_date, "official": bool(calendar_official),
+        "usable": bool(calendar_official),
         "state": "official" if calendar_official else "unknown",
         "code": None if calendar_official else BLOCK_CALENDAR_UNKNOWN,
         "reason": None if calendar_official else "caller_reported_unknown",
         "detail": (None if calendar_official else
-                   "调用方报告该业务日无官方日历证据：按 calendar_unknown_year 阻断")}
-    if not cal["official"]:
+                   "调用方报告该业务日无日历证据：按 calendar_unknown_year 阻断")}
+    if not cal.get("usable", cal.get("official")):
         blocked.append(BLOCK_CALENDAR_UNKNOWN)
 
     # D-117（§8，决策 B）：到期义务按真实义务入分母，达不到就如实阻断。
@@ -738,8 +746,9 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "diagnostic_only": ["due_attainment", "full_attainment", "legacy_coverage_90"],
         "diagnostic_note": ("due/full/legacy_90 只作诊断读数与兜底，不得用它们的数字"
                             "解释缺口或替代 strict；阈值与分母口径不得为达标而调整"),
-        "calendar_definition": ("日历未知（该年无官方节假日表）→ calendar_unknown_year"
-                                " 阻断放行；不得把工作日近似当交易日"),
+        "calendar_definition": ("日历未知（该年无官方表也无推导表）→ calendar_unknown_year"
+                                " 阻断放行；2027 使用国务院通知+周末规则推导（state=derived），"
+                                "不得把工作日近似当交易日"),
         "grace_excused": excused,
         "evidence_mix": ev_kinds,
         "strict_due_covered": strict_due_cov,
@@ -820,7 +829,7 @@ def evaluate_day(conn, cfg, business_date: str, *, as_of: str | None = None,
                     date_anomaly_pct=date_anomaly_pct,
                     date_anomaly_num=date_anomaly_num,
                     date_anomaly_den=date_anomaly_den,
-                    calendar_official=calendar_state(business_date)["official"],
+                    calendar_official=calendar_state(business_date)["usable"],
                     params={"lookback_days": lookback_days,
                             "grace_days": grace_days,
                             "new_fund_days": new_fund_days,
@@ -1011,7 +1020,7 @@ def explain_difference(conn, cfg, business_date: str, *, as_of: str | None = Non
                           new_fund_days=new_fund_days,
                           overdue_window_days=overdue_window_days, pools=pools)
     out = summarize(rows, business_date, as_of,
-                    calendar_official=calendar_state(business_date)["official"],
+                    calendar_official=calendar_state(business_date)["usable"],
                     params={"lookback_days": lookback_days, "grace_days": grace_days,
                             "new_fund_days": new_fund_days})
     full = out["legacy_coverage_90"]
