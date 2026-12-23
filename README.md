@@ -7,11 +7,11 @@
 [![ci](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml/badge.svg)](https://github.com/slowalker-uhi/fundana/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-2,237%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0083-blue)](#架构与目录)
-[![image](https://img.shields.io/badge/image-fundana%3A1.8.13-informational)](#维护升级与恢复)
+[![image](https://img.shields.io/badge/image-fundana%3A1.8.14-informational)](#维护升级与恢复)
 
 ---
 
-## 最新筛选口径（Stage 6.40 / 1.8.13）
+## 最新筛选口径（Stage 6.40 / 1.8.14 候选）
 
 当前唯一公开榜单是**债券基金表现榜**：同一截止日的三年复权年化为正、达到同类中位数、且三年最大回撤不超过本类冻结上限。每只基金只保留一个按固定规则选出的代表份额；不再向用户展示候选分层、规模/费率/经理/持仓硬门、动态分位、公司配额或 Top10/核心派生榜。
 

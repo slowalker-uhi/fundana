@@ -19,10 +19,10 @@
 | `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 14813 | `d8d8378947da22c1c5c54f1a120ee2d54c2b46bb5a67ec4b6c94069ffca5c128` |
 | `next_phase_plan.md` | Stage 6.41 下一步计划 | 7799 | `d666444eb9775c4f4b75fe52e95899b3776dda9e8c03f9f41ba3f14666a9ae88` |
 | `production_acceptance_log.md` | Gen120/Gen121 生产验收、22:50 自然窗口与补证日志 | 20921 | `b594e6c1ff7ce73682c398d467d7781e39f75aa5a6ed268ccc22fd9e91779301` |
-| `production_facts_stage640.json` | Gen120/Gen121、规则、测试、恢复点、CI、自然窗口与补证事实 | 231691 | `9a6b9c70e82709e21f2b9bf1d67920de6fd18b852a3d29012a912c474c6b48ea` |
+| `production_facts_stage640.json` | Gen120/Gen121、规则、测试、恢复点、CI、自然窗口与补证事实 | 233273 | `597f162c280768b6f3cf6f1ed09e8d2554aa1dbb9e93983c51999c2259bb2357` |
 | `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 8902 | `153eef36487f6b35756f5c5af04884ffad0a039fc6f3c5259501e5f77815c1cd` |
 | `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 952885 | `96e692393ff14b9a103fe093a4bee202b8c91b4926388000e4db44a53433fc64` |
-| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7131686 | `d78bb47f02c3488de2eef59ccf42c9acf1caeaaad6b7cb8f2818dca0e253d280` |
+| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7131686 | `bd77fa625fb100c7f6fa98c5efed929c7519abf02e23bb7ffb9e938abe25c9af` |
 
 ## 关键结论
 

@@ -1,0 +1,24 @@
+{
+  "stage": "6.40",
+  "version": "1.8.14",
+  "status": "candidate_built_not_deployed",
+  "built_at": "2026-12-23T09:12:00+08:00",
+  "image": "fundana:1.8.14",
+  "image_id": "sha256:811b5a7bd1502f2847b43ea5d7b9972aca77c966c2088089de0aeaeb1f05f2bc",
+  "changes": [
+    "style-2026.12.4: classify_benchmark explicit weights max<50 returns None (no keyword fallback); weightless benchmarks still keyword fallback",
+    "style-2026.12.4: benchmark credit/rate no longer overrides legal type 债券型-混合二级",
+    "version bump 1.8.13 -> 1.8.14 (config/app.yaml, fundana/__init__.py, deploy/docker/Dockerfile, README badge, CHANGELOG, docs/screening-rules.md)"
+  ],
+  "tests": {
+    "targeted": "tests.test_release_version + test_stage640 + test_screen + test_stage633 + test_stage627 + test_fuse = 124 tests OK",
+    "image_full": "2266 tests OK (skipped=13, 293.304s) in fundana:1.8.14"
+  },
+  "deployment": {
+    "deployed": false,
+    "production_version": "1.8.13",
+    "production_style_version": "style-2026.12.3",
+    "gate": "待 2026-12-23 22:50 自然窗口核验 3/3 后部署；不改写 Gen121 publication",
+    "rollback_image": "fundana:1.8.13 (sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca)"
+  }
+}

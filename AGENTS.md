@@ -83,6 +83,7 @@
 ## 8. 生产事实（维护时同步更新）
 
 - 生产：`fundana:1.8.13`，image `sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca`，部署提交 `28f43ac`，tag `v1.8.13`，CI `51080178742` success；api/scheduler healthy，healthz 1.8.13 / 100 表。1.8.12（`c120fb8`，历史快照）、1.8.11（`2b5c5ef`，Windows restore）、1.8.10（`ee164dd`，cohort）与 1.8.8 回滚镜像保留。
+- 候选（未部署）：`fundana:1.8.14`，image `sha256:811b5a7bd1502f2847b43ea5d7b9972aca77c966c2088089de0aeaeb1f05f2bc`，含 `style-2026.12.4` 分类修复（`classify_benchmark` 权重<50 回退 + 混合二级不被 credit/rate 基准覆盖）；镜像全量 **2,266 tests OK（skipped=13，293.304s）**；待 2026-12-23 22:50 自然窗口 3/3 后部署，不改写 Gen121 publication；生产仍 1.8.13/style-2026.12.3。
 - 唯一正式榜单：**Gen121** `ac35099f4010488eabd319e4cc6b5cfa`，run `20261222T231153-screen-1e6bb1`，context `701272f456913cee3609318874ab2fdf`，nav/metric 2026-12-22（2026-12-22 22:50 自然窗口发布）；`screen-bond-v13-performance-2026.12.22`。**入选 714 只**（8 类：可转债59/信用30/指数74/一级33/纯债265/利率28/二级117/中短债108）；未向用户展示候选分层。旧 Gen120（`9cc7f337…`，711 只）及更早历史 publication 与 legacy 回放保留。
 - 新规则入口：`GET /api/v1/performance/ranking`、`/api/v1/performance/fund`；页面 `/#/rankings` 单一表现榜，1440/390；`verify --db` 742 文件 `ok=true`（generation 121）；UI **21/21**、7 张截图、0 pageerror。
 - 受控重筛日报：`20261222T200038-daily-19cdfc#r2` 已绑定 Gen120（daily_run_id / screen_run_id / context_id 齐全），正式名单变化 `债券基金表现榜 +705/-8`，不再列旧观察/受限/新锐榜；旧 `run_id` 深链 `#/fund/003167?run_id=20261222T073841-screen-3be3d1&tab=decision` 可回看 Gen118「增强债榜 #2」，1.8.12 页头同步显示「历史快照」，旧 publication revision 目录与 manifest sha 全部保留。

@@ -87,6 +87,7 @@ def main() -> None:
     cls_audit = json.loads((AUDIT / "classification_audit_gen121_result.json").read_text(encoding="utf-8"))
     style_impact = json.loads((AUDIT / "style_fix_impact_result.json").read_text(encoding="utf-8"))
     style_decision = json.loads((AUDIT / "style_fix_review_decision_20261223.json").read_text(encoding="utf-8"))
+    candidate_1814 = json.loads((AUDIT / "candidate_1_8_14_build.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -290,6 +291,7 @@ def main() -> None:
                 "classification_audit_gen121": cls_audit,
                 "style_fix_impact": style_impact,
                 "style_fix_review_decision": style_decision,
+                "candidate_1_8_14": candidate_1814,
                 "files": ["natural_2250_verify.py", "natural_2250_verify_result.json",
                           "scheduler_heartbeat_after_2250.json", "calendar_2027_recheck.py",
                           "calendar_2027_recheck_result.json", "forward_gen120_evaluate_stdout.txt"],
@@ -306,7 +308,7 @@ def main() -> None:
             "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，2026 中报/2025 年报同样仅前五名债券（519188 验证），缺发行人级明细，全部维持 holdings_unknown",
             "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察；身份 full_name/company_name/estab_date 决策前观察 8,861/9,273 只、0 差异（412 只无观察）；无逐日版本表，profile/fund 多数 12-22 更新，identity_status（全库均 ok）/family_id 无时间戳 current_only；事件 announced_at 当前 47/16,977（Gen120 时点 8/16,877，新增仅对之后 cohort 可用）",
             "全期逐键修复已完成（50,878 键，含 97 键/827 重复行聚合，postcheck mismatched=0）；更早季度逐键 SHA 修复未重跑项已关闭",
-            "分类器 style-2026.12.4 修复（classify_benchmark 权重<50 回退 + 混合二级不被 benchmark credit/rate 覆盖）代码与 124 项定向测试完成，离线影响全库 183 只（6 孤儿+177 当前基金，含 4 只边界副作用待评审）/Gen121 5 只；未部署，生产仍 1.8.13/style-2026.12.3，Gen121 未改写",
+            "分类器 style-2026.12.4 修复（classify_benchmark 权重<50 回退 + 混合二级不被 benchmark credit/rate 覆盖）代码与 124 项定向测试完成，离线影响全库 183 只（6 孤儿+177 当前基金，4 只边界副作用已评审接受）/Gen121 5 只；候选镜像 `fundana:1.8.14` 已构建（image `sha256:811b5a7b…`）且镜像全量 **2,266 tests OK（skipped=13，293.304s）**，**未部署**；生产仍 1.8.13/style-2026.12.3，Gen121 未改写；待 22:50 窗口 3/3 后部署",
         ],
     }
     _write_lf(DELIV / "production_facts_stage640.json",

@@ -6,6 +6,20 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.8.14] - 2026-12-23
+
+Stage 6.40 分类器补丁（候选，未部署）：`style-2026.12.4`。
+
+### Fixed
+- `fundana/fuse/style.py::classify_benchmark`：显式权重拆分但最大类别权重 <50% 时返回 `None`，不再用关键词兜底（修复 270044 等 45% 企业债+45% 可转债+10% 国债 被误判 `rate`）；全部 part 未写比例时仍保留关键词兜底。
+- `classify`：benchmark `credit/rate` 不再覆盖法律类型 `债券型-混合二级`（018679/018830 归 `bond_secondary_enhanced`）；`债券型-混合一级` 仍按 benchmark 覆盖。
+- `CLASSIFIER_VERSION` 升 `style-2026.12.4`；保留 `style-2026.12.3` 历史行，不改写 Gen121 publication。
+
+### Verification
+- 新增 `tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项；定向 124 tests OK。
+- 离线影响（`style_fix_impact_result.json`）：全库 9,273 只中 183 只变化（6 孤儿 + 177 当前基金；4 只边界副作用已评审接受），Gen121 入选 714 只中 5 只变化。
+- 评审决定：`style_fix_review_decision_20261223.json`；待 2026-12-23 22:50 自然窗口 3/3 后构建部署 1.8.14。
+
 ## [1.8.13] - 2026-12-22
 
 Stage 6.40 补丁：历史持仓逐键修复对同报告期重复 `bond_code` 行做敞口聚合。
