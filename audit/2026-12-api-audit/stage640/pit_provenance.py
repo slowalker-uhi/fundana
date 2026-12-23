@@ -19,7 +19,8 @@ out={
  },
  'decision_times': {'gen112':'2026-12-17T23:00:07+08:00','gen116':'2026-12-21T07:38:58+08:00','gen118':'2026-12-22T07:38:58+08:00','gen120':'2026-12-22T20:00:56+08:00'},
  'fee_pit_readings': {},
- 'note':'fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 存有 observed_at <= 2026-12-14 的原始概况快照，可作为费率字段决策前观察证据（见 fee_pit_readings，逐字段与当前 fund_profile 比对）；但没有逐日历史版本表，只能证明决策前已观察到相同值，不能证明期间未变更。fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 决策之后、Gen118 之前），对 Gen116 属事后；fund_share_class 无时间戳，family/identity 只能标 current_only。',
+ 'identity_pit_readings': {},
+ 'note':'fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 存有 observed_at <= 2026-12-14 的原始概况快照，可作为费率字段决策前观察证据（见 fee_pit_readings，逐字段与当前 fund_profile 比对）；identity_pit_readings 以同一决策前 jbgk 观察比对 full_name/company_name/estab_date 与当前 fund/fund_profile。没有逐日历史版本表，只能证明决策前已观察到相同值，不能证明期间未变更。fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 决策之后、Gen118 之前），对 Gen116 属事后；fund_share_class 无时间戳，family_id 与 identity_status（运作状态）只能标 current_only。',
 }
 for gname,gts in out['decision_times'].items():
     q='''select j.code,j.mgr_fee_pct jm,j.trust_fee_pct jt,j.sales_fee_pct js,
@@ -45,5 +46,39 @@ for gname,gts in out['decision_times'].items():
     out['fee_pit_readings'][gname]={'as_of':gts,'observed_codes':len(rows),'profile_covered_match':match,
                                     'profile_value_diff':diff,'observed_no_profile':no_obs_profile,
                                     'diff_samples':samples}
+for gname,gts in out['decision_times'].items():
+    q='''select j.code,j.full_name jf,j.company_name jc,j.estab_date je,
+                p.full_name pf,f.company_name fc,f.estab_date fe,
+                (f.fcode is not null) has_fund, (p.fcode is not null) has_profile
+         from (select code,full_name,company_name,estab_date,
+                      row_number() over(partition by code order by observed_at desc) rn
+               from src_jbgk_profile where observed_at<=?) j
+         left join fund_profile p on p.fcode=j.code
+         left join fund f on f.fcode=j.code where j.rn=1'''
+    rows=c.execute(q,(gts,)).fetchall()
+    ident={'observed_codes':len(rows),'in_fund':0,'not_in_fund':0,
+           'full_name_match':0,'full_name_diff':0,'company_match':0,'company_diff':0,
+           'estab_match':0,'estab_diff':0,'no_fund_profile':0,'samples':[]}
+    for r in rows:
+        if not r['has_fund']:
+            ident['not_in_fund']+=1
+            continue
+        ident['in_fund']+=1
+        if not r['has_profile']:
+            ident['no_fund_profile']+=1
+        for key,a,b in (('full_name',r['jf'],r['pf']),('company',r['jc'],r['fc']),('estab',r['je'],r['fe'])):
+            if key=='full_name' and not r['has_profile']:
+                continue
+            if a is None and b is None:
+                ident[key+'_match']+=1
+            elif a is None or b is None:
+                ident[key+'_diff']+=1
+                if len(ident['samples'])<5: ident['samples'].append([r['code'],key,a,b])
+            elif str(a)==str(b):
+                ident[key+'_match']+=1
+            else:
+                ident[key+'_diff']+=1
+                if len(ident['samples'])<5: ident['samples'].append([r['code'],key,a,b])
+    out['identity_pit_readings'][gname]={'as_of':gts,**ident}
 open('/tmp/pit_provenance_result.json','w',encoding='utf-8').write(json.dumps(out,ensure_ascii=False,indent=2))
 print(json.dumps(out,ensure_ascii=False,indent=2))

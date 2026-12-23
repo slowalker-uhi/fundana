@@ -1,0 +1,44 @@
+{
+  "stage": "6.40",
+  "checked_at": "2026-12-23T08:20:00+08:00",
+  "scope": "12 pending families: 2026 midyear / 2025 annual report bond-detail granularity (read-only)",
+  "method": "EM announcement list type=3 + announcement content pages; count '前五名债券投资明细' vs '所有债券投资明细'/'全部债券投资明细' and numeric bond rows",
+  "verified_sample": {
+    "code": "519188",
+    "midyear_2026": {
+      "title": "万家信用恒利债券型证券投资基金2026年中期报告",
+      "publish_date": "2026-08-29",
+      "art_code": "AN202608291828682024",
+      "pages": 15,
+      "chars": 71648,
+      "count_top5_bond_detail": 2,
+      "count_all_bond_detail": 0,
+      "numeric_bond_rows": 5,
+      "sample_rows": [
+        ["1", "2228017", "22 邮储银行二级 5,575,000 571,450,177.40 8.16"],
+        ["2", "2228041", "22 农业银行二级 3,900,000 397,665,904.11 5.68"],
+        ["3", "092280080", "22 光大银行二级 2,890,000 301,742,366.30 4.31"],
+        ["4", "092280069", "22 华夏银行二级 2,850,000 297,614,958.90 4.25"],
+        ["5", "2228006", "22 中国银行二级 2,750,000 281,560,068.49 4.02"]
+      ]
+    },
+    "annual_2025": {
+      "title": "万家信用恒利债券型证券投资基金2025年年度报告",
+      "publish_date": "2026-03-30",
+      "art_code": "AN202603301820849061",
+      "pages": 19,
+      "chars": 91627,
+      "count_top5_bond_detail": 2,
+      "count_all_bond_detail": 0,
+      "numeric_bond_rows": 4
+    }
+  },
+  "batch_probe": {
+    "target_families": 12,
+    "attempted": 12,
+    "succeeded": 0,
+    "error": "RemoteDisconnected (announcement content endpoint np-cnotice-fund.eastmoney.com closed connection for all 12 codes during batch probe; single 519188 probe had succeeded earlier)",
+    "note": "Other 11 representatives not probed for 2026 midyear due to endpoint rate limit/block; no positive evidence of full bond holdings."
+  },
+  "conclusion": "2026 中期报告与 2025 年度报告同样只披露前五名债券投资明细（519188 已验证：中报 15 页 5 行、年报 19 页 4 行，无全部债券明细）；发行人级集中度仍无公开完整持仓证据，12 家族全部维持 holdings_unknown，不放宽、不补 0。"
+}

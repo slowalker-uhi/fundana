@@ -20,11 +20,11 @@
     "szse_2027_notice_published": false,
     "recheck_script": "audit/2026-12-api-audit/stage640/calendar_2027_recheck.py",
     "recheck_result": "audit/2026-12-api-audit/stage640/calendar_2027_recheck_result.json",
-    "recheck_at": "2026-12-22T23:08:48+08:00",
+    "recheck_at": "2026-12-23T08:38:33+08:00",
     "recheck_sse_latest_notice_dates": ["2026-04-23", "2026-06-11", "2026-09-17"],
     "recheck_sse_has_2027": false,
     "recheck_szse_has_2027": false,
-    "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 23:08 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+    "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-23 08:38 复查仍未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
   },
   "natural_schedule": {
     "status": "in_progress",
@@ -130,7 +130,8 @@
     "families": 12,
     "unknown_families": 12,
     "evidence_file": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
-    "note": "公开季报 5.5 只披露前五大债券与类别合计；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
+    "midyear_probe_result": "audit/2026-12-api-audit/stage640/pending_families_midyear_probe_result.json",
+    "note": "公开季报 5.5 只披露前五大债券与类别合计；2026 中期报告与 2025 年度报告同样只披露前五名债券投资明细（519188 已验证：中报 15 页 5 行、年报 19 页 4 行，无全部债券明细；其余 11 只批量探测被公告正文接口限流 RemoteDisconnected，未获正向证据）；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
   },
   "q1_q2_raw_missing": {
     "status": "closed_current_clean",
@@ -174,7 +175,19 @@
   "pit_provenance": {
     "status": "evidence_delivered",
     "result": "audit/2026-12-api-audit/stage640/pit_provenance_result.json",
-    "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 另有 11,571 行 observed_at <= 2026-12-14 的原始概况快照（10,423 只，逐只取决策前最新观察），其中 8,843 只与 fund_profile 重合且三项费率逐项一致（0 差异），可作为费率字段决策前观察证据；余 425 只 fund_profile 无 jbgk 观察；无逐日历史版本表，不能证明期间未变更；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后；fund_share_class 无时间戳，family/identity 仍 current_only。",
+    "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 另有 observed_at <= 2026-12-14 的原始概况快照（10,423 只，逐只取决策前最新观察），其中 8,843 只与 fund_profile 重合且三项费率逐项一致（0 差异），可作为费率字段决策前观察证据；余 425 只 fund_profile 无 jbgk 观察。身份字段：决策前 jbgk 观察覆盖 fund 表 8,861/9,273 只（其余 412 只无观察），full_name/company_name/estab_date 与当前 fund/fund_profile 逐项一致（0 差异，Gen112/116/118/120 同）；identity_status（运作状态）与 family_id（fund_share_class）无时间戳仍 current_only。无逐日历史版本表，不能证明期间未变更；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后。",
+    "identity_pit_summary": {
+      "in_fund": 8861,
+      "not_in_fund": 1562,
+      "no_pre_decision_observation_in_fund": 412,
+      "full_name_match": 8861,
+      "full_name_diff": 0,
+      "company_match": 8861,
+      "company_diff": 0,
+      "estab_match": 8861,
+      "estab_diff": 0,
+      "still_current_only": ["identity_status", "family_id", "fund_share_class"]
+    },
     "fee_pit_readings": {
       "gen112": {
         "as_of": "2026-12-17T23:00:07+08:00",

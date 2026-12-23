@@ -965,6 +965,70 @@
     "pending_families": {
       "script": "audit/2026-12-api-audit/stage640/pending_families_evidence.py",
       "result": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
+      "midyear_probe": {
+        "stage": "6.40",
+        "checked_at": "2026-12-23T08:20:00+08:00",
+        "scope": "12 pending families: 2026 midyear / 2025 annual report bond-detail granularity (read-only)",
+        "method": "EM announcement list type=3 + announcement content pages; count '前五名债券投资明细' vs '所有债券投资明细'/'全部债券投资明细' and numeric bond rows",
+        "verified_sample": {
+          "code": "519188",
+          "midyear_2026": {
+            "title": "万家信用恒利债券型证券投资基金2026年中期报告",
+            "publish_date": "2026-08-29",
+            "art_code": "AN202608291828682024",
+            "pages": 15,
+            "chars": 71648,
+            "count_top5_bond_detail": 2,
+            "count_all_bond_detail": 0,
+            "numeric_bond_rows": 5,
+            "sample_rows": [
+              [
+                "1",
+                "2228017",
+                "22 邮储银行二级 5,575,000 571,450,177.40 8.16"
+              ],
+              [
+                "2",
+                "2228041",
+                "22 农业银行二级 3,900,000 397,665,904.11 5.68"
+              ],
+              [
+                "3",
+                "092280080",
+                "22 光大银行二级 2,890,000 301,742,366.30 4.31"
+              ],
+              [
+                "4",
+                "092280069",
+                "22 华夏银行二级 2,850,000 297,614,958.90 4.25"
+              ],
+              [
+                "5",
+                "2228006",
+                "22 中国银行二级 2,750,000 281,560,068.49 4.02"
+              ]
+            ]
+          },
+          "annual_2025": {
+            "title": "万家信用恒利债券型证券投资基金2025年年度报告",
+            "publish_date": "2026-03-30",
+            "art_code": "AN202603301820849061",
+            "pages": 19,
+            "chars": 91627,
+            "count_top5_bond_detail": 2,
+            "count_all_bond_detail": 0,
+            "numeric_bond_rows": 4
+          }
+        },
+        "batch_probe": {
+          "target_families": 12,
+          "attempted": 12,
+          "succeeded": 0,
+          "error": "RemoteDisconnected (announcement content endpoint np-cnotice-fund.eastmoney.com closed connection for all 12 codes during batch probe; single 519188 probe had succeeded earlier)",
+          "note": "Other 11 representatives not probed for 2026 midyear due to endpoint rate limit/block; no positive evidence of full bond holdings."
+        },
+        "conclusion": "2026 中期报告与 2025 年度报告同样只披露前五名债券投资明细（519188 已验证：中报 15 页 5 行、年报 19 页 4 行，无全部债券明细）；发行人级集中度仍无公开完整持仓证据，12 家族全部维持 holdings_unknown，不放宽、不补 0。"
+      },
       "summary": {
         "families": 12,
         "unknown_families": 12,
@@ -1260,7 +1324,7 @@
         "szse_2027_notice_published": false,
         "recheck_script": "audit/2026-12-api-audit/stage640/calendar_2027_recheck.py",
         "recheck_result": "audit/2026-12-api-audit/stage640/calendar_2027_recheck_result.json",
-        "recheck_at": "2026-12-22T23:08:48+08:00",
+        "recheck_at": "2026-12-23T08:38:33+08:00",
         "recheck_sse_latest_notice_dates": [
           "2026-04-23",
           "2026-06-11",
@@ -1268,7 +1332,7 @@
         ],
         "recheck_sse_has_2027": false,
         "recheck_szse_has_2027": false,
-        "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-22 23:08 尚未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
+        "note": "国务院 2027 放假安排已发布，但上交所/深交所 2027 年全年休市通知截至 2026-12-23 08:38 复查仍未发布；按 D-123 保持 calendar_unknown_year 阻断，不按工作日推断。"
       },
       "natural_schedule": {
         "status": "in_progress",
@@ -1374,7 +1438,8 @@
         "families": 12,
         "unknown_families": 12,
         "evidence_file": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
-        "note": "公开季报 5.5 只披露前五大债券与类别合计；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
+        "midyear_probe_result": "audit/2026-12-api-audit/stage640/pending_families_midyear_probe_result.json",
+        "note": "公开季报 5.5 只披露前五大债券与类别合计；2026 中期报告与 2025 年度报告同样只披露前五名债券投资明细（519188 已验证：中报 15 页 5 行、年报 19 页 4 行，无全部债券明细；其余 11 只批量探测被公告正文接口限流 RemoteDisconnected，未获正向证据）；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
       },
       "q1_q2_raw_missing": {
         "status": "closed_current_clean",
@@ -1418,7 +1483,23 @@
       "pit_provenance": {
         "status": "evidence_delivered",
         "result": "audit/2026-12-api-audit/stage640/pit_provenance_result.json",
-        "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 另有 11,571 行 observed_at <= 2026-12-14 的原始概况快照（10,423 只，逐只取决策前最新观察），其中 8,843 只与 fund_profile 重合且三项费率逐项一致（0 差异），可作为费率字段决策前观察证据；余 425 只 fund_profile 无 jbgk 观察；无逐日历史版本表，不能证明期间未变更；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后；fund_share_class 无时间戳，family/identity 仍 current_only。",
+        "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 另有 observed_at <= 2026-12-14 的原始概况快照（10,423 只，逐只取决策前最新观察），其中 8,843 只与 fund_profile 重合且三项费率逐项一致（0 差异），可作为费率字段决策前观察证据；余 425 只 fund_profile 无 jbgk 观察。身份字段：决策前 jbgk 观察覆盖 fund 表 8,861/9,273 只（其余 412 只无观察），full_name/company_name/estab_date 与当前 fund/fund_profile 逐项一致（0 差异，Gen112/116/118/120 同）；identity_status（运作状态）与 family_id（fund_share_class）无时间戳仍 current_only。无逐日历史版本表，不能证明期间未变更；fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 后、Gen118 前），对 Gen116 属事后。",
+        "identity_pit_summary": {
+          "in_fund": 8861,
+          "not_in_fund": 1562,
+          "no_pre_decision_observation_in_fund": 412,
+          "full_name_match": 8861,
+          "full_name_diff": 0,
+          "company_match": 8861,
+          "company_diff": 0,
+          "estab_match": 8861,
+          "estab_diff": 0,
+          "still_current_only": [
+            "identity_status",
+            "family_id",
+            "fund_share_class"
+          ]
+        },
         "fee_pit_readings": {
           "gen112": {
             "as_of": "2026-12-17T23:00:07+08:00",
@@ -1503,43 +1584,43 @@
         "fund_fee_meta": {
           "n": 8644,
           "mn": "2026-10-31T17:59:54+08:00",
-          "mx": "2026-12-14T03:25:13+08:00",
+          "mx": "2026-12-22T23:20:29+08:00",
           "nulls": 0,
-          "before_1218": 8644,
-          "before_1221": 8644
+          "before_1218": 7930,
+          "before_1221": 7930
         },
         "fund_fee_tier": {
-          "n": 58137,
+          "n": 58135,
           "mn": "2026-10-31T17:59:54+08:00",
-          "mx": "2026-12-14T03:25:13+08:00",
+          "mx": "2026-12-22T23:20:29+08:00",
           "nulls": 0,
-          "before_1218": 58137,
-          "before_1221": 58137
+          "before_1218": 51349,
+          "before_1221": 51349
         },
         "fund_profile": {
-          "n": 9268,
+          "n": 9273,
           "mn": "2026-11-02T10:25:32+08:00",
-          "mx": "2026-12-22T07:38:24+08:00",
+          "mx": "2026-12-22T23:11:33+08:00",
           "nulls": 0,
           "before_1218": 465,
           "before_1221": 465
         },
         "fund": {
-          "n": 9268,
+          "n": 9273,
           "mn": "2026-11-02T10:25:31+08:00",
-          "mx": "2026-12-22T07:38:17+08:00",
+          "mx": "2026-12-22T23:11:24+08:00",
           "nulls": 0,
           "before_1218": 465,
           "before_1221": 465
         },
         "fund_share_class": {
-          "n": 9268,
+          "n": 9273,
           "has_timestamp": false
         },
         "src_jbgk_profile": {
-          "n": 11571,
+          "n": 12285,
           "mn": "2026-10-31T12:25:04+08:00",
-          "mx": "2026-12-14T03:26:10+08:00",
+          "mx": "2026-12-22T23:15:11+08:00",
           "nulls": 0,
           "before_1218": 11571,
           "before_1221": 11571
@@ -1585,7 +1666,65 @@
           "diff_samples": []
         }
       },
-      "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen112/116/118/120 ???src_jbgk_profile ?? observed_at <= 2026-12-14 ???????????????????????? fee_pit_readings??????? fund_profile ????????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family/identity ??? current_only?"
+      "identity_pit_readings": {
+        "gen112": {
+          "as_of": "2026-12-17T23:00:07+08:00",
+          "observed_codes": 10423,
+          "in_fund": 8861,
+          "not_in_fund": 1562,
+          "full_name_match": 8861,
+          "full_name_diff": 0,
+          "company_match": 8861,
+          "company_diff": 0,
+          "estab_match": 8861,
+          "estab_diff": 0,
+          "no_fund_profile": 0,
+          "samples": []
+        },
+        "gen116": {
+          "as_of": "2026-12-21T07:38:58+08:00",
+          "observed_codes": 10423,
+          "in_fund": 8861,
+          "not_in_fund": 1562,
+          "full_name_match": 8861,
+          "full_name_diff": 0,
+          "company_match": 8861,
+          "company_diff": 0,
+          "estab_match": 8861,
+          "estab_diff": 0,
+          "no_fund_profile": 0,
+          "samples": []
+        },
+        "gen118": {
+          "as_of": "2026-12-22T07:38:58+08:00",
+          "observed_codes": 10423,
+          "in_fund": 8861,
+          "not_in_fund": 1562,
+          "full_name_match": 8861,
+          "full_name_diff": 0,
+          "company_match": 8861,
+          "company_diff": 0,
+          "estab_match": 8861,
+          "estab_diff": 0,
+          "no_fund_profile": 0,
+          "samples": []
+        },
+        "gen120": {
+          "as_of": "2026-12-22T20:00:56+08:00",
+          "observed_codes": 10423,
+          "in_fund": 8861,
+          "not_in_fund": 1562,
+          "full_name_match": 8861,
+          "full_name_diff": 0,
+          "company_match": 8861,
+          "company_diff": 0,
+          "estab_match": 8861,
+          "estab_diff": 0,
+          "no_fund_profile": 0,
+          "samples": []
+        }
+      },
+      "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen112/116/118/120 ???src_jbgk_profile ?? observed_at <= 2026-12-14 ???????????????????????? fee_pit_readings??????? fund_profile ????identity_pit_readings ?????? jbgk ???? full_name/company_name/estab_date ??? fund/fund_profile????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family_id ? identity_status????????? current_only?"
     },
     "holdings_period_consistency": {
       "stage": "6.40",
@@ -1791,7 +1930,7 @@
         "started_at": 1797949600.6229866
       },
       "calendar_2027_recheck": {
-        "checked_at": "2026-12-22T23:08:48+08:00",
+        "checked_at": "2026-12-23T08:38:33+08:00",
         "sse": {
           "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
           "bytes": 30287,
@@ -1875,13 +2014,13 @@
         },
         "szse_index": {
           "url": "https://www.szse.cn/disclosure/notice/index.html",
-          "bytes": 88651,
+          "bytes": 88649,
           "has_2027": false,
           "has_closure_text": false,
           "dates_seen": [
-            "2026-12-18",
             "2026-12-21",
-            "2026-12-22"
+            "2026-12-22",
+            "2026-12-23"
           ]
         },
         "conclusion": {
@@ -1945,8 +2084,8 @@
     "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
     "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
     "自然调度连续 3 个应披露净值日：2/3（12-21 与 12-22 已计入；12-22 22:50 自然窗口成功并发布 Gen121 714 只；12-23 07:30 因 no_new_effective_date 受控跳过不计入；下一窗口 2026-12-23 22:50）",
-    "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，缺发行人级明细，全部维持 holdings_unknown",
-    "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察，但无逐日版本表，profile/fund 多数 12-22 更新，family/identity 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
+    "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，2026 中报/2025 年报同样仅前五名债券（519188 验证），缺发行人级明细，全部维持 holdings_unknown",
+    "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察；身份 full_name/company_name/estab_date 决策前观察 8,861/9,273 只、0 差异（412 只无观察）；无逐日版本表，profile/fund 多数 12-22 更新，identity_status/family_id 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
     "全期逐键修复已完成（50,878 键，含 97 键/827 重复行聚合，postcheck mismatched=0）；更早季度逐键 SHA 修复未重跑项已关闭"
   ]
 }

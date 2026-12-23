@@ -99,3 +99,8 @@
 - **日终备份**：22:50 daily 完成后 scheduler 自动备份 `backups/20261222T233851-daily`（exit 0，00:25:23 完成，recovery point `a0281bc23e55675a8a874e3d6b548aff`，verified，含 raw）。
 - **2027 交易日历复查**：23:08 复查上交所休市列表（无 2027，最新公告日 2026-09-17）、深交所公告页（无 2027）；`calendar_2027_recheck_result.json`；`calendar_unknown_year` 阻断保持。
 - **证据文件**：`audit/2026-12-api-audit/stage640/natural_2250_verify.py`、`natural_2250_verify_result.json`、`scheduler_heartbeat_after_2250.json`、`calendar_2027_recheck.py`、`calendar_2027_recheck_result.json`、`forward_gen120_evaluate_stdout.txt`。
+
+## 11. 追加只读补证（2026-12-23 上午）
+
+- **12 家族中报/年报粒度**：519188 的 2026 中期报告（15 页，2026-08-29）与 2025 年度报告（19 页，2026-03-30）均只列「前五名债券投资明细」（中报 5 行、年报 4 行），无「所有债券」明细；其余 11 只批量探测被公告正文接口限流（RemoteDisconnected），未获正向证据。12 家族仍全部 `holdings_unknown`（`pending_families_midyear_probe_result.json`）。
+- **身份字段 PIT 观察**：`pit_provenance_result.json` 新增 `identity_pit_readings`：决策前 jbgk 原始概况观察覆盖 fund 表 8,861/9,273 只（412 只无观察），full_name/company_name/estab_date 与当前 fund/fund_profile 逐项一致（0 差异，Gen112/116/118/120 同）；identity_status（运作状态）与 family_id（fund_share_class）无时间戳仍 current_only。

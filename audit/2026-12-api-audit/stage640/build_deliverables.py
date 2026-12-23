@@ -81,6 +81,7 @@ def main() -> None:
     natural2250 = json.loads((AUDIT / "natural_2250_verify_result.json").read_text(encoding="utf-8"))
     heartbeat = json.loads((AUDIT / "scheduler_heartbeat_after_2250.json").read_text(encoding="utf-8"))
     calendar_recheck = json.loads((AUDIT / "calendar_2027_recheck_result.json").read_text(encoding="utf-8"))
+    pending_mid = json.loads((AUDIT / "pending_families_midyear_probe_result.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -240,6 +241,7 @@ def main() -> None:
             "pending_families": {
                 "script": "audit/2026-12-api-audit/stage640/pending_families_evidence.py",
                 "result": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
+                "midyear_probe": pending_mid,
                 "summary": {"families": pending_fam.get("families"),
                             "unknown_families": len(pending_fam.get("unknown_families") or []),
                             "representatives": [x.get("representative") for x in pending_fam.get("items", [])],
@@ -291,8 +293,8 @@ def main() -> None:
             "P1-B 样本外/前瞻（IC 95% CI 下界 >0、DSR ≥0.95）；当前仍是历史表现筛选，不宣称预测能力",
             "2027 官方交易日历：国务院放假通知已发布，但沪深交易所 2027 全年休市通知截至 2026-12-22 未发布，保持 calendar_unknown_year 阻断",
             "自然调度连续 3 个应披露净值日：2/3（12-21 与 12-22 已计入；12-22 22:50 自然窗口成功并发布 Gen121 714 只；12-23 07:30 因 no_new_effective_date 受控跳过不计入；下一窗口 2026-12-23 22:50）",
-            "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，缺发行人级明细，全部维持 holdings_unknown",
-            "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察，但无逐日版本表，profile/fund 多数 12-22 更新，family/identity 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
+            "12 个旧增强待核家族：补证调查完成，公开季报仅前五大债券/类别合计，2026 中报/2025 年报同样仅前五名债券（519188 验证），缺发行人级明细，全部维持 holdings_unknown",
+            "严格 PIT 全库逐字段：历史表字段已比对，费率 observed_at 早于决策且 8,843/9,268 只受 src_jbgk_profile 决策前观察支持（0 差异）、余 425 只无 jbgk 观察；身份 full_name/company_name/estab_date 决策前观察 8,861/9,273 只、0 差异（412 只无观察）；无逐日版本表，profile/fund 多数 12-22 更新，identity_status/family_id 无时间戳 current_only；事件 announced_at 仅 8/16,877 非空",
             "全期逐键修复已完成（50,878 键，含 97 键/827 重复行聚合，postcheck mismatched=0）；更早季度逐键 SHA 修复未重跑项已关闭",
         ],
     }
