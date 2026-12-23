@@ -289,5 +289,41 @@
       }
     ],
     "note": "Gen121 入选 714 只 1095 日指标全部 confirmed/primary、年化>0、无 metric_flags、无同族/同代码重复；唯一 gap>30（000497，731 天）在 2014-01-17→2016-01-18，位于 3 年窗口之前，不影响 2023-12-25 起的指标。"
+  },
+  "classification_audit_gen121": {
+    "status": "review_candidates_open",
+    "script": "audit/2026-12-api-audit/stage640/classification_audit_gen121.py",
+    "result": "audit/2026-12-api-audit/stage640/classification_audit_gen121_result.json",
+    "benchmark_present": "714/714",
+    "review_candidates": [
+      {
+        "fcode": "018679",
+        "name": "招商安和债券A",
+        "style_code": "bond_credit",
+        "legal_type": "债券型-混合二级",
+        "rule": "benchmark_credit",
+        "benchmark": "中债-优选投资级信用债全价(1-3年)指数收益率*85%+中证红利低波动指数收益率*7%+恒生综合指数收益率*3%+活期存款基准利率*5%",
+        "flag": "mixed_secondary_outside_secondary_or_convertible"
+      },
+      {
+        "fcode": "018830",
+        "name": "汇添富稳健回报债券A",
+        "style_code": "bond_rate",
+        "legal_type": "债券型-混合二级",
+        "rule": "benchmark_rate",
+        "benchmark": "中债-1-3年政策性金融债财富(总值)指数*80%+中证800指数收益率*15%+金融机构人民币活期存款利率(税后)*5%",
+        "flag": "mixed_secondary_outside_secondary_or_convertible"
+      },
+      {
+        "fcode": "270044",
+        "name": "广发双债添利债券A",
+        "style_code": "bond_rate",
+        "legal_type": "债券型-混合一级",
+        "rule": "benchmark_rate",
+        "benchmark": "中债企业债总全价指数收益率×45%+中信标普可转债指数收益率×45%+中债国债总指数收益率×10%",
+        "flag": "rate_with_convertible_benchmark"
+      }
+    ],
+    "note": "Gen121 入选 714 只合同基准 100% 非空；抽查发现 3 只分类复核候选（2 只法律类型混合二级却归入信用/利率类；1 只基准 45% 企业债+45% 可转债+10% 国债却被 benchmark_rate 归入利率类，疑似权重<50 回退启发式所致）。分类修正属于规则/契约变更，本轮不改写 Gen121 publication，列入 Stage 6.41 分类版本处理。"
   }
 }

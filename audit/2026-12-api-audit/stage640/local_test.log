@@ -1,0 +1,120 @@
+[2026-12-22 20:17:33] backup start: C:\Users\nick\Documents\fund\fund\.venv\Scripts\python.exe -m fundana backup --out C:\Users\nick\AppData\Local\Temp\tmps1i21iv_\bk --label daily --keep-daily 1 --keep-weekly 0 --include-raw
+[2026-12-22 20:17:33] backup exit=0 
+FAIL 宸查厤缃浠界洰褰曚絾浠庢湭鎴愬姛澶囦唤
+FAIL 宸查厤缃浠界洰褰曚絾浠庢湭鎴愬姛澶囦唤
+FAIL 鏈€杩戜竴娆″浠藉凡鏄?3.0 澶╁墠
+ok age=0s next_run=2026-12-22T20:17:33.723971 last_run=None last_exit=0 outcome=legacy
+ok age=0s next_run=2026-12-22T20:17:33.732861 last_run=None last_exit=0 outcome=legacy
+FAIL 鏈€杩戜竴杞?daily exit=2锛堟棫蹇冭烦鏃犲垎灞傜粨璁猴級
+ok age=0s next_run=2026-12-22T20:17:48 last_run=None last_exit=0 outcome=busy
+ok age=0s next_run=2026-12-22T20:17:48 last_run=None last_exit=0 outcome=controlled_skip
+ok age=0s next_run=2026-12-22T20:17:48 last_run=x last_exit=0 outcome=legacy
+FAIL 鏈€杩戜竴杞?daily exit=2锛堟棫蹇冭烦鏃犲垎灞傜粨璁猴級
+FAIL heartbeat 涓嶅瓨鍦細C:\Users\nick\AppData\Local\Temp\tmp_6tp9c8t\heartbeat.json
+FAIL next_run 缂哄け
+FAIL 浠庢湭璺戣繃鏃ユ洿锛坙ast_run_at 缂哄け锛?
+FAIL next_run 宸茶繃鏈?189302401s 鏈帹杩涳細2020-12-22T20:17:48
+FAIL heartbeat 杩囨湡 10000s > 900s
+FAIL 鏈€杩戜竴杞?daily 鎶€鏈紓甯革紙source_failure锛?
+FAIL 鏈€杩戜竴杞棩鏇村凡鏄?3.0 澶╁墠
+[scheduler] {"status": "failed", "stage": "publish", "attempts": 1, "retry_stopped": "publish_stage"}
+[scheduler] {"status": "failed", "stage": "snapshot", "attempts": 1}
+[scheduler] 1s 鍚庨噸璇曪紙绗?2/3 娆★級
+[scheduler] {"status": "ok", "attempts": 2}
+鏈嶅姟鎷掔粷鍚姩锛歛uto_migrate_forbidden: FUNDANA_AUTO_MIGRATE 宸插簾寮冿細闅愬紡杩佺Щ涓嶅緱杩涘叆浠讳綍鐜锛岃鐢?fundana migrate --apply 鏄惧紡杩佺Щ
+鏁版嵁搴撴湁寰呭簲鐢ㄧ殑杩佺Щ锛屾湇鍔℃嫆缁濆惎鍔細
+  - 0001_init.sql  [risk=high]
+  - 0002_jbgk_fee_columns.sql  [risk=low]
+  - 0003_rank_custom_pct.sql  [risk=low]
+  - 0004_manager_evidence.sql  [risk=low]
+  - 0005_tail_metric.sql  [risk=low]
+  - 0006_fee_schedule.sql  [risk=low]
+  - 0007_metric_cadence.sql  [risk=high]
+  - 0008_p75_gap.sql  [risk=high]
+  - 0009_watchlist.sql  [risk=low]
+  - 0010_tracker.sql  [risk=low]
+  - 0011_batch_a_trust.sql  [risk=high]
+  - 0012_screen_relief.sql  [risk=low]
+  - 0013_screen_batch.sql  [risk=high]
+  - 0014_rank_score.sql  [risk=low]
+  - 0015_style_history.sql  [risk=low]
+  - 0016_screen_contract.sql  [risk=high]
+  - 0017_fee_labels.sql  [risk=low]
+  - 0018_factor_exposure.sql  [risk=low]
+  - 0019_screen_baseline.sql  [risk=low]
+  - 0020_quality_metric.sql  [risk=low]
+  - 0021_factor_alpha.sql  [risk=low]
+  - 0022_scale_flow.sql  [risk=low]
+  - 0023_screen_profile.sql  [risk=high]
+  - 0024_publication_contract.sql  [risk=high]
+  - 0025_shadow_forward.sql  [risk=low]
+  - 0026_pit_lifecycle.sql  [risk=low]
+  - 0027_metric_comparability.sql  [risk=low]
+  - 0028_pit_metric_flags.sql  [risk=low]
+  - 0029_screen_risk.sql  [risk=low]
+  - 0030_health_indexes.sql  [risk=high]
+  - 0031_freshness.sql  [risk=high]
+  - 0032_metric_win_rates.sql  [risk=high]
+  - 0033_screen_data_flags.sql  [risk=low]
+  - 0034_metric_snapshot.sql  [risk=low]
+  - 0035_scale_provenance.sql  [risk=high]
+  - 0036_maintenance_state.sql  [risk=low]
+  - 0037_screen_counts.sql  [risk=critical]
+  - 0038_tracker_business_date.sql  [risk=critical]
+  - 0039_pit_redemption.sql  [risk=low]
+  - 0040_run_stage.sql  [risk=high]
+  - 0041_watchdog_gap.sql  [risk=high]
+  - 0042_metric_daily.sql  [risk=high]
+  - 0043_publication_attempt.sql  [risk=low]
+  - 0044_run_context_and_cross_semantics.sql  [risk=high]
+  - 0045_run_context_screen_link.sql  [risk=high]
+  - 0046_run_snapshot_immutable.sql  [risk=critical]
+  - 0047_threshold_freeze_meta.sql  [risk=high]
+  - 0048_pool_gap_enrichment.sql  [risk=critical]
+  - 0049_raw_evidence_gap.sql  [risk=low]
+  - 0050_publication_recovery.sql  [risk=low]
+  - 0051_gap_schedule_state.sql  [risk=low]
+  - 0052_gap_evidence.sql  [risk=low]
+  - 0053_nav_date_evidence.sql  [risk=high]
+  - 0054_metric_invalidation.sql  [risk=high]
+  - 0055_nav_fusion_retraction.sql  [risk=low]
+  - 0056_metric_return_basis.sql  [risk=high]
+  - 0057_metric_daily_fields.sql  [risk=high]
+  - 0058_threshold_evidence.sql  [risk=low]
+  - 0059_metric_risk_evidence.sql  [risk=high]
+  - 0060_publish_revision.sql  [risk=high]
+  - 0061_corporate_action.sql  [risk=low]
+  - 0062_split_factor_shares.sql  [risk=high]
+  - 0063_fund_lifecycle.sql  [risk=low]
+  - 0064_coverage_evidence_and_guard.sql  [risk=high]
+  - 0065_forward_revision.sql  [risk=low]
+  - 0066_corporate_action_gap.sql  [risk=low]
+  - 0067_projection_and_identity.sql  [risk=low]
+  - 0068_holdings_scope_ledger.sql  [risk=low]
+  - 0069_forward_time_semantics.sql  [risk=high]
+  - 0070_metric_event_evidence.sql  [risk=high]
+  - 0071_forward_revision_input_contract.sql  [risk=low]
+  - 0072_holdings_evidence_v2.sql  [risk=high]
+  - 0073_publication_metric_snapshot.sql  [risk=low]
+  - 0074_board_quota_shadow.sql  [risk=low]
+  - 0075_fee_applicability.sql  [risk=low]
+  - 0076_ratio_intermediate_terms.sql  [risk=high]
+  - 0077_metric_snapshot_provenance.sql  [risk=high]
+  - 0078_economic_evidence.sql  [risk=critical]
+  - 0079_fund_metric_daily_ratios.sql  [risk=high]
+  - 0080_watchlist_group.sql  [risk=low]
+  - 0081_publish_hold.sql  [risk=low]
+  - 0082_report_evidence.sql  [risk=low]
+  - 0083_purchase_fee_snapshot.sql  [risk=low]
+  缁存姢娴佺▼锛氬仠鍐?鈫?寤虹珛骞堕獙璇佹仮澶嶇偣锛坆ackup --include-raw锛夆啋 python -m fundana migrate --apply 鈫?鍚姩 API 鈫?鍚姩 scheduler
+  娉ㄦ剰锛欶UNDANA_AUTO_MIGRATE 宸插簾寮冿紝璁剧疆瀹冨彧浼氳鏈嶅姟鎷掔粷寰楁洿鏄庣‘銆?
+.\.venv\Scripts\python.exe : ----------------------------------------------------------------------
+所在位置 行:1 字符: 1
++ .\.venv\Scripts\python.exe -B -X utf8 -m unittest discover -s tests - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (---------------...---------------:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Ran 2284 tests in 300.424s
+
+OK (skipped=13)

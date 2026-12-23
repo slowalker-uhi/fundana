@@ -15,14 +15,14 @@
 
 | 文件 | 说明 | 字节 | sha256 |
 |---|---|---:|---|
-| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 28333 | `fe82d1421e43eaeb8afea6b5747500dea5e83f32f7a49f93860136d1f6be4efc` |
-| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 13776 | `5ea7ccae7ff38df8d8af660b5122d6696830bc4605d76f5465cf17653c832742` |
-| `next_phase_plan.md` | Stage 6.41 下一步计划 | 6623 | `aad4cc2fab2ece3ecca6c6d865bd6fad0997df84da26755648dd0b3805bc1174` |
-| `production_acceptance_log.md` | Gen120/Gen121 生产验收、22:50 自然窗口与补证日志 | 18231 | `816c2267727229d71752727e83cf13ec689db9dfedf9461041b5b7dc84087490` |
-| `production_facts_stage640.json` | Gen120/Gen121、规则、测试、恢复点、CI、自然窗口与补证事实 | 85318 | `e4922980f0f63a633a27e50873750764f31c66fa335ef633f17db3cbd17320e1` |
-| `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 8646 | `2353cbaa2c6501a1197a65e16ba65914383d1526cd5b844f86a82982cbf6fc70` |
+| `audit_report.md` | Stage 6.40 综合审计、重构与补证报告 | 29105 | `0554011d2321ee145229fd9979db4bf235a2ca24b1490e226dbb69c5869c4e26` |
+| `findings_closure_matrix.md` | 去分层单名单与补证闭环矩阵 | 14314 | `ac4bce61c218f5989e80769a0ebb317dfc40128df17107b382962d9a328b3fef` |
+| `next_phase_plan.md` | Stage 6.41 下一步计划 | 7273 | `c86908e23bfe78fce6d44cb893b783971c51dbdad57435d48d3a70b949d05513` |
+| `production_acceptance_log.md` | Gen120/Gen121 生产验收、22:50 自然窗口与补证日志 | 18598 | `35ee30d1793cf16a8ce03ee6c68960949729dc5d3df68216269738537159889c` |
+| `production_facts_stage640.json` | Gen120/Gen121、规则、测试、恢复点、CI、自然窗口与补证事实 | 101095 | `8ceb1f4589cdfb78ce25755067f5ca0b52484e364e1e2af4581fd1c69ee4c711` |
+| `source_test_results.json` | 测试、UI、CI 与回放/前瞻/PIT 摘要 | 8902 | `153eef36487f6b35756f5c5af04884ffad0a039fc6f3c5259501e5f77815c1cd` |
 | `ui_screenshots_stage640_deployed.zip` | 7 张 1440/390 截图 + checks/facts/index + CSV | 952885 | `96e692393ff14b9a103fe093a4bee202b8c91b4926388000e4db44a53433fc64` |
-| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7129752 | `ddc1275ee9762334f6e1c2d79d7ea29e49e850d161620d56d6cd2f11a2121371` |
+| `code_review_stage640.zip` | dc705e7..28f43ac 源码 diff、部署文件与补证脚本 | 7130771 | `2987956d1b0b515eaa2f7ed7379b72ac2393865eb4caedaa88b2cd646fdfb530` |
 
 ## 关键结论
 

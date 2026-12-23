@@ -84,6 +84,7 @@ def main() -> None:
     pending_mid = json.loads((AUDIT / "pending_families_midyear_probe_result.json").read_text(encoding="utf-8"))
     external_recheck = json.loads((AUDIT / "external_blocked_rechecks_20261223.json").read_text(encoding="utf-8"))
     anomaly = json.loads((AUDIT / "selected_anomaly_audit_gen121_result.json").read_text(encoding="utf-8"))
+    cls_audit = json.loads((AUDIT / "classification_audit_gen121_result.json").read_text(encoding="utf-8"))
     categories = [
         {"style_code": "bond_convertible", "label": "可转债", "selected": 59, "n": 204, "median_annual_3y_pct": 3.5594, "mdd_cap_pct": 13.91},
         {"style_code": "bond_credit", "label": "信用债", "selected": 28, "n": 95, "median_annual_3y_pct": 3.0743, "mdd_cap_pct": 1.838},
@@ -284,6 +285,7 @@ def main() -> None:
                 "scheduler_log_evidence": natural2250.get("scheduler_log_evidence"),
                 "external_blocked_rechecks_20261223": external_recheck,
                 "selected_anomaly_audit_gen121": anomaly,
+                "classification_audit_gen121": cls_audit,
                 "files": ["natural_2250_verify.py", "natural_2250_verify_result.json",
                           "scheduler_heartbeat_after_2250.json", "calendar_2027_recheck.py",
                           "calendar_2027_recheck_result.json", "forward_gen120_evaluate_stdout.txt"],

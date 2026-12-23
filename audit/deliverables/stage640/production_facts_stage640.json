@@ -1605,6 +1605,42 @@
           }
         ],
         "note": "Gen121 入选 714 只 1095 日指标全部 confirmed/primary、年化>0、无 metric_flags、无同族/同代码重复；唯一 gap>30（000497，731 天）在 2014-01-17→2016-01-18，位于 3 年窗口之前，不影响 2023-12-25 起的指标。"
+      },
+      "classification_audit_gen121": {
+        "status": "review_candidates_open",
+        "script": "audit/2026-12-api-audit/stage640/classification_audit_gen121.py",
+        "result": "audit/2026-12-api-audit/stage640/classification_audit_gen121_result.json",
+        "benchmark_present": "714/714",
+        "review_candidates": [
+          {
+            "fcode": "018679",
+            "name": "招商安和债券A",
+            "style_code": "bond_credit",
+            "legal_type": "债券型-混合二级",
+            "rule": "benchmark_credit",
+            "benchmark": "中债-优选投资级信用债全价(1-3年)指数收益率*85%+中证红利低波动指数收益率*7%+恒生综合指数收益率*3%+活期存款基准利率*5%",
+            "flag": "mixed_secondary_outside_secondary_or_convertible"
+          },
+          {
+            "fcode": "018830",
+            "name": "汇添富稳健回报债券A",
+            "style_code": "bond_rate",
+            "legal_type": "债券型-混合二级",
+            "rule": "benchmark_rate",
+            "benchmark": "中债-1-3年政策性金融债财富(总值)指数*80%+中证800指数收益率*15%+金融机构人民币活期存款利率(税后)*5%",
+            "flag": "mixed_secondary_outside_secondary_or_convertible"
+          },
+          {
+            "fcode": "270044",
+            "name": "广发双债添利债券A",
+            "style_code": "bond_rate",
+            "legal_type": "债券型-混合一级",
+            "rule": "benchmark_rate",
+            "benchmark": "中债企业债总全价指数收益率×45%+中信标普可转债指数收益率×45%+中债国债总指数收益率×10%",
+            "flag": "rate_with_convertible_benchmark"
+          }
+        ],
+        "note": "Gen121 入选 714 只合同基准 100% 非空；抽查发现 3 只分类复核候选（2 只法律类型混合二级却归入信用/利率类；1 只基准 45% 企业债+45% 可转债+10% 国债却被 benchmark_rate 归入利率类，疑似权重<50 回退启发式所致）。分类修正属于规则/契约变更，本轮不改写 Gen121 publication，列入 Stage 6.41 分类版本处理。"
       }
     },
     "windows_restore": {
@@ -1770,7 +1806,7 @@
           "samples": []
         }
       },
-      "note": "fund_fee_meta/fund_fee_tier observed_at ?? <= 2026-12-14??? Gen112/116/118/120 ???src_jbgk_profile ?? observed_at <= 2026-12-14 ???????????????????????? fee_pit_readings??????? fund_profile ????identity_pit_readings ?????? jbgk ???? full_name/company_name/estab_date ??? fund/fund_profile????????????????????????????????????fund_profile/fund ?? updated_at ? 2026-12-22 07:38?Gen116 ?????Gen118 ????? Gen116 ????fund_share_class ?????family_id ? identity_status????????? current_only?"
+      "note": "fund_fee_meta/fund_fee_tier observed_at 全部 <= 2026-12-14，早于 Gen112/116/118/120 决策；src_jbgk_profile 存有 observed_at <= 2026-12-14 的原始概况快照，可作为费率字段决策前观察证据（见 fee_pit_readings，逐字段与当前 fund_profile 比对）；identity_pit_readings 以同一决策前 jbgk 观察比对 full_name/company_name/estab_date 与当前 fund/fund_profile。没有逐日历史版本表，只能证明决策前已观察到相同值，不能证明期间未变更。fund_profile/fund 多数 updated_at 在 2026-12-22 07:38（Gen116 决策之后、Gen118 之前），对 Gen116 属事后；fund_share_class 无时间戳，family_id 与 identity_status（运作状态）只能标 current_only。"
     },
     "holdings_period_consistency": {
       "stage": "6.40",
@@ -2301,7 +2337,335 @@
             }
           }
         ],
-        "conclusion": "Gen121 ?? 714 ??? 1095 ????undef=0?basis_quality=primary?return_evidence=confirmed?unconfirmed_steps=0?? metric_flags?????>0????/????????? gap>30 ? 000497 ? 2014-01-17?2016-01-18?731 ???? 3 ?????????? 2023-12-25 ?? 3 ????"
+        "conclusion": "Gen121 入选 714 只均有 1095 日指标（undef=0、basis_quality=primary、return_evidence=confirmed、unconfirmed_steps=0、无 metric_flags、年化全部>0、无同族/同代码重复）；唯一 gap>30 的 000497 为 2014-01-17→2016-01-18（731 天，位于 3 年窗口之前），不影响 2023-12-25 起的 3 年指标。"
+      },
+      "classification_audit_gen121": {
+        "stage": "6.40",
+        "run_id": "20261222T231153-screen-1e6bb1",
+        "picks": 714,
+        "benchmark_present": 714,
+        "styles": {
+          "bond_convertible": {
+            "n": 59,
+            "benchmark_missing": 0,
+            "kw": {
+              "convertible": 38,
+              "index": 57,
+              "equity": 33,
+              "rate": 19,
+              "deposit": 17,
+              "credit": 3
+            },
+            "flags": [
+              {
+                "fcode": "000171",
+                "name": "易方达裕丰回报债券A",
+                "benchmark": "中债新综合财富指数收益率*90%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "000385",
+                "name": "景顺长城景颐双利债券A",
+                "benchmark": "三年期银行定期存款利率(税后)+1.5%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "002276",
+                "name": "中邮纯债恒利债券A",
+                "benchmark": "中国债券综合财富指数",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "003107",
+                "name": "光大安祺债券A",
+                "benchmark": "中债综合财富(总值)指数收益率×90%+沪深300指数收益率×10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "003133",
+                "name": "易方达裕鑫债券A",
+                "benchmark": "沪深300指数收益率*15%+中债新综合指数收益率(全价)*80%+金融机构人民币活期存款基准利率(税后)*5%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "003221",
+                "name": "新华丰利债券A",
+                "benchmark": "中债综合全价指数收益率×90%+沪深300指数收益率×10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "004318",
+                "name": "国寿安保尊裕优化回报债券A",
+                "benchmark": "中债综合(全价)指数收益率",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "004427",
+                "name": "交银增利增强债券A",
+                "benchmark": "中债综合全价指数",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "004564",
+                "name": "华银鼎利债券A",
+                "benchmark": "中证综合债指数收益率×90%+沪深300指数收益率×10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "004952",
+                "name": "兴全恒益债券A",
+                "benchmark": "中国债券总指数收益率×80%+沪深 300 指数收益率×20%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "005121",
+                "name": "富国兴利增强债券A",
+                "benchmark": "中债综合全价指数收益率*90%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "005301",
+                "name": "前海开源弘泽债券发起式A",
+                "benchmark": "中证全债指数收益率*80%+沪深300指数收益率*10%+恒生高股息率指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "006061",
+                "name": "红土创新增强收益债券A",
+                "benchmark": "中债-综合全价(总值)指数收益率*90%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "007609",
+                "name": "汇安嘉诚债券A",
+                "benchmark": "中债综合指数(全价)收益率",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "008999",
+                "name": "景顺景颐嘉利6个月持有期债券A",
+                "benchmark": "中证综合债指数收益率*90%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "010011",
+                "name": "景顺景颐招利6个月持有期债券A",
+                "benchmark": "中证综合债指数收益率*90%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "012746",
+                "name": "富国双利增强债券A",
+                "benchmark": "中债综合全价指数收益率*85%+恒生指数收益率(使用估值汇率折算)*5%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "014671",
+                "name": "富国裕利债券A",
+                "benchmark": "中债综合全价指数收益率*85%+恒生指数收益率(使用估值汇率折算)*5%+沪深300指数收益率*10%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "014775",
+                "name": "招商安本增利债券A",
+                "benchmark": "三年期银行定期存款税后利率+0.2%",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "017137",
+                "name": "长盛盛逸9个月持有期债券A",
+                "benchmark": "中债综合指数(全价)收益率",
+                "flag": "convertible_style_without_convertible_benchmark"
+              },
+              {
+                "fcode": "110017",
+                "name": "易方达增强回报债券A",
+                "benchmark": "中债总指数(全价)",
+                "flag": "convertible_style_without_convertible_benchmark"
+              }
+            ]
+          },
+          "bond_credit": {
+            "n": 30,
+            "benchmark_missing": 0,
+            "kw": {
+              "credit": 27,
+              "index": 30,
+              "convertible": 6,
+              "rate": 20,
+              "deposit": 18
+            },
+            "flags": [
+              {
+                "fcode": "000419",
+                "name": "大摩优质信价纯债A",
+                "benchmark": "中债国债总全价(总值)指数收益率*40%+中债企业债总全价(总值)指数收益率*60%",
+                "flag": "credit_style_without_credit_benchmark"
+              },
+              {
+                "fcode": "016914",
+                "name": "博时富泽金融债A",
+                "benchmark": "中债-金融债券总全价(总值)指数收益率*90%+1年期定期存款利率(税后)*10%",
+                "flag": "credit_style_without_credit_benchmark"
+              },
+              {
+                "fcode": "270029",
+                "name": "广发聚财信用债券A",
+                "benchmark": "中债-企业债总全价(总值)指数收益率*85%+中证可转债及可交换债券50指数收益率*10%+活期存款基准利率*5%",
+                "flag": "credit_style_without_credit_benchmark"
+              }
+            ]
+          },
+          "bond_index": {
+            "n": 74,
+            "benchmark_missing": 0,
+            "kw": {
+              "rate": 73,
+              "index": 74,
+              "credit": 5,
+              "deposit": 69
+            },
+            "flags": []
+          },
+          "bond_primary_enhanced": {
+            "n": 33,
+            "benchmark_missing": 0,
+            "kw": {
+              "deposit": 11,
+              "rate": 12,
+              "index": 32,
+              "convertible": 5
+            },
+            "flags": []
+          },
+          "bond_pure": {
+            "n": 265,
+            "benchmark_missing": 0,
+            "kw": {
+              "index": 261,
+              "rate": 120,
+              "deposit": 111,
+              "credit": 1
+            },
+            "flags": []
+          },
+          "bond_rate": {
+            "n": 28,
+            "benchmark_missing": 0,
+            "kw": {
+              "rate": 27,
+              "index": 28,
+              "deposit": 15,
+              "equity": 1,
+              "convertible": 1
+            },
+            "flags": [
+              {
+                "fcode": "008539",
+                "name": "工银开元利率债债券A",
+                "benchmark": "中债总财富(总值)指数收益率*100%",
+                "flag": "rate_style_without_rate_benchmark"
+              },
+              {
+                "fcode": "018830",
+                "name": "汇添富稳健回报债券A",
+                "benchmark": "中债-1-3年政策性金融债财富(总值)指数*80%+中证800指数收益率*15%+金融机构人民币活期存款利率(税后)*5%",
+                "flag": "equity_in_bond_style"
+              }
+            ]
+          },
+          "bond_secondary_enhanced": {
+            "n": 117,
+            "benchmark_missing": 0,
+            "kw": {
+              "rate": 38,
+              "deposit": 34,
+              "equity": 103,
+              "index": 116,
+              "convertible": 13
+            },
+            "flags": []
+          },
+          "bond_short": {
+            "n": 108,
+            "benchmark_missing": 0,
+            "kw": {
+              "rate": 96,
+              "index": 108,
+              "deposit": 96
+            },
+            "flags": []
+          }
+        },
+        "note": "只读抽查：714 只合同基准 100% 非空；分类按 style-2026.12.3。review_candidates 标出法律类型为混合二级却未归入二级/转债，或利率类基准含可转债的样本，仅提示人工复核；分类修正属于规则/契约变更，本轮不改写 Gen121 publication。",
+        "legal_type_xtab": {
+          "bond_convertible": {
+            "债券型-混合一级": 21,
+            "债券型-混合二级": 38
+          },
+          "bond_credit": {
+            "债券型-长债": 18,
+            "债券型-混合一级": 7,
+            "债券型-信用债": 4,
+            "债券型-混合二级": 1
+          },
+          "bond_index": {
+            "指数型-固收": 74
+          },
+          "bond_primary_enhanced": {
+            "债券型-混合一级": 33
+          },
+          "bond_pure": {
+            "债券型-长债": 206,
+            "债券型-利率债": 32,
+            "债券型-中短债": 19,
+            "债券型-信用债": 8
+          },
+          "bond_rate": {
+            "债券型-利率债": 15,
+            "债券型-长债": 9,
+            "债券型-中短债": 2,
+            "债券型-混合二级": 1,
+            "债券型-混合一级": 1
+          },
+          "bond_secondary_enhanced": {
+            "债券型-混合二级": 117
+          },
+          "bond_short": {
+            "债券型-中短债": 100,
+            "债券型-长债": 1,
+            "债券型-混合一级": 7
+          }
+        },
+        "review_candidates": [
+          {
+            "fcode": "018679",
+            "name": "招商安和债券A",
+            "style_code": "bond_credit",
+            "legal_type": "债券型-混合二级",
+            "rule": "benchmark_credit",
+            "benchmark": "中债-优选投资级信用债全价(1-3年)指数收益率*85%+中证红利低波动指数收益率*7%+恒生综合指数收益率*3%+活期存款基准利率*5%",
+            "flag": "mixed_secondary_outside_secondary_or_convertible"
+          },
+          {
+            "fcode": "018830",
+            "name": "汇添富稳健回报债券A",
+            "style_code": "bond_rate",
+            "legal_type": "债券型-混合二级",
+            "rule": "benchmark_rate",
+            "benchmark": "中债-1-3年政策性金融债财富(总值)指数*80%+中证800指数收益率*15%+金融机构人民币活期存款利率(税后)*5%",
+            "flag": "mixed_secondary_outside_secondary_or_convertible"
+          },
+          {
+            "fcode": "270044",
+            "name": "广发双债添利债券A",
+            "style_code": "bond_rate",
+            "legal_type": "债券型-混合一级",
+            "rule": "benchmark_rate",
+            "benchmark": "中债企业债总全价指数收益率×45%+中信标普可转债指数收益率×45%+中债国债总指数收益率×10%",
+            "flag": "rate_with_convertible_benchmark"
+          }
+        ]
       },
       "files": [
         "natural_2250_verify.py",
