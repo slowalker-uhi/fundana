@@ -1,6 +1,7 @@
 {
   "stage": "6.40",
   "generated_at": "2026-12-22T21:25:00+08:00",
+  "external_blocked_rechecks": "audit/2026-12-api-audit/stage640/external_blocked_rechecks_20261223.json",
   "calendar_2027": {
     "status": "blocked_external",
     "official_years": [
@@ -131,7 +132,7 @@
     "unknown_families": 12,
     "evidence_file": "audit/2026-12-api-audit/stage640/pending_families_evidence.json",
     "midyear_probe_result": "audit/2026-12-api-audit/stage640/pending_families_midyear_probe_result.json",
-    "note": "公开季报 5.5 只披露前五大债券与类别合计；2026 中期报告与 2025 年度报告同样只披露前五名债券投资明细（519188 已验证：中报 15 页 5 行、年报 19 页 4 行，无全部债券明细；其余 11 只批量探测被公告正文接口限流 RemoteDisconnected，未获正向证据）；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
+    "note": "公开季报 5.5 只披露前五大债券与类别合计；2026 中期报告与 2025 年度报告同样只披露前五名债券投资明细（519188 已验证：中报 15 页 5 行、年报 19 页 4 行，无全部债券明细；其余 11 只批量探测被公告正文接口限流 RemoteDisconnected，12-23 08:45 复查仍限流，未获正向证据）；缺发行人级明细/完整前十债券，12 家族全部维持 holdings_unknown；006896 credit_issuer limited_pass 但 top10 unknown；206015 报告证据已补齐（convertible 0.0，non_rate_upper 50.93）仍 credit_issuer unknown；015500 报告证据 not_found。"
   },
   "q1_q2_raw_missing": {
     "status": "closed_current_clean",

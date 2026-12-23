@@ -1,0 +1,48 @@
+{
+  "stage": "6.40",
+  "checked_at": "2026-12-23T08:45:00+08:00",
+  "scope": "read-only recheck of externally blocked items (calendar 2027, event announced_at, identity_status/family_id, midyear report endpoint)",
+  "calendar_2027": {
+    "sse_official_has_2027": false,
+    "sse_latest_notice_date": "2026-09-17",
+    "szse_official_has_2027": false,
+    "official_recheck_at": "2026-12-23T08:38:33+08:00",
+    "evidence": "audit/2026-12-api-audit/stage640/calendar_2027_recheck_result.json",
+    "third_party_context": "中金所 2026-12-18 发布 2027 年部分节假日休市安排（第三方转载可见），但沪深交易所官方休市通知仍未发布；不作为 cn_calendar 正式依据。",
+    "state": "blocked_external (calendar_unknown_year)"
+  },
+  "events_visibility": {
+    "table": "fund_corporate_action",
+    "total_rows": 16977,
+    "announced_at_non_null": 47,
+    "announced_at_null": 16930,
+    "ex_date_le_2026_12_21": {
+      "rows": 16963,
+      "announced_at_non_null": 45
+    },
+    "by_source_status": [
+      {"event_type": "dividend", "source": "em_pzd", "verification_status": "DERIVED_SERIES", "n": 14980, "announced": 0},
+      {"event_type": "dividend", "source": "em_pzd", "verification_status": "VENDOR_CONSISTENT", "n": 1799, "announced": 0},
+      {"event_type": "split", "source": "em_pzd", "verification_status": "DERIVED_SERIES", "n": 59, "announced": 0},
+      {"event_type": "dividend", "source": "em_dividend", "verification_status": "CONFIRMED", "n": 48, "announced": 47},
+      {"event_type": "split", "source": "em_pzd", "verification_status": "VENDOR_DECLARED", "n": 43, "announced": 0},
+      {"event_type": "dividend", "source": "em_dividend", "verification_status": "VENDOR_DECLARED", "n": 26, "announced": 0},
+      {"event_type": "dividend", "source": "em_pzd", "verification_status": "CONFLICT", "n": 21, "announced": 0},
+      {"event_type": "dividend", "source": "em_pzd", "verification_status": "VENDOR_DECLARED", "n": 1, "announced": 0}
+    ],
+    "note": "Stage 6.40 收尾时点为 8/16,877；12-22 22:50 daily 的 dividends 阶段新增 42 条 confirmed 事件后，当前 47/16,977 有 announced_at。新增公告日期只对决策时点晚于采集时点的 cohort 可用；Gen120（12-22 20:00）的严格 PIT 仍以 strict_pit_shadow_result.json 的 8/16,877 边界为准。"
+  },
+  "identity": {
+    "identity_status_distribution": {"ok": 9273},
+    "fund_share_class_rows": 9273,
+    "distinct_family_id": 5070,
+    "family_id_derivation": "fundana/fuse/identity.py::run_share_classes: company_name + '::' + split_class(fund.name) base; 无历史短名版本表",
+    "note": "identity_status 全库均为 ok（无变异）；family_id 由当前 fund.name + company_name 生成，当前表无时间戳，保持 current_only。"
+  },
+  "midyear_report_endpoint": {
+    "endpoint": "https://np-cnotice-fund.eastmoney.com/api/content/ann",
+    "status_at_0845": "RemoteDisconnected (curl 000 0; 11 只待核代表批量探测仍被限流)",
+    "verified_sample": "519188 2026 中期报告/2025 年度报告已在此前成功抓取，仅前五名债券投资明细",
+    "evidence": "audit/2026-12-api-audit/stage640/pending_families_midyear_probe_result.json"
+  }
+}

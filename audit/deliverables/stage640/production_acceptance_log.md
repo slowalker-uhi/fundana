@@ -103,4 +103,5 @@
 ## 11. 追加只读补证（2026-12-23 上午）
 
 - **12 家族中报/年报粒度**：519188 的 2026 中期报告（15 页，2026-08-29）与 2025 年度报告（19 页，2026-03-30）均只列「前五名债券投资明细」（中报 5 行、年报 4 行），无「所有债券」明细；其余 11 只批量探测被公告正文接口限流（RemoteDisconnected），未获正向证据。12 家族仍全部 `holdings_unknown`（`pending_families_midyear_probe_result.json`）。
-- **身份字段 PIT 观察**：`pit_provenance_result.json` 新增 `identity_pit_readings`：决策前 jbgk 原始概况观察覆盖 fund 表 8,861/9,273 只（412 只无观察），full_name/company_name/estab_date 与当前 fund/fund_profile 逐项一致（0 差异，Gen112/116/118/120 同）；identity_status（运作状态）与 family_id（fund_share_class）无时间戳仍 current_only。
+- **身份字段 PIT 观察**：`pit_provenance_result.json` 新增 `identity_pit_readings`：决策前 jbgk 原始概况观察覆盖 fund 表 8,861/9,273 只（412 只无观察），full_name/company_name/estab_date 与当前 fund/fund_profile 逐项一致（0 差异，Gen112/116/118/120 同）；identity_status（运作状态）与 family_id（fund_share_class）无时间戳仍 current_only。12-23 复核：`identity_status` 全库 9,273 只均为 `ok`（无变异）；`family_id` 由当前 `fund.name` + `company_name` 经 `fuse/identity.py::run_share_classes` 生成（9,273 行 / 5,070 个家族），无历史短名版本表。
+- **事件可见时间当前分布**：`external_blocked_rechecks_20261223.json`，`fund_corporate_action` 16,977 条中 `announced_at` 非空 47 条（均为 `em_dividend` CONFIRMED）；其余 14,980 DERIVED_SERIES、1,799 VENDOR_CONSISTENT、59+43 split 派生等无公告日期。Gen120 时点严格 PIT 仍以 8/16,877 为准；新增 39 条仅对之后 cohort 可用。
