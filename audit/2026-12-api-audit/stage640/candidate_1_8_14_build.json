@@ -20,6 +20,13 @@
     "production_version": "1.8.13",
     "production_style_version": "style-2026.12.3",
     "gate": "待 2026-12-23 22:50 自然窗口核验 3/3 后部署；不改写 Gen121 publication",
+    "runbook": [
+      "确认 22:50 daily 自然成功且 3/3（新净值日 2026-12-23 自然发布、gate blocks=[]）",
+      "更新 .env: FUNDANA_IMAGE=fundana:1.8.14; FUNDANA_IMAGE_ID=sha256:75a425b2c92a812ca99389d7c0f8f9d914eb35e5d6e4e03c2e976f1d24ec5105",
+      "docker compose up -d --no-build; 等 api/scheduler healthy",
+      "核验 healthz code_version=1.8.14 / 100 表；verify --db ok；publication 与 Gen121 历史未改写；style-2026.12.3 历史保留",
+      "记录部署证据，更新 AGENTS/README/交付物并 commit+push"
+    ],
     "rollback_image": "fundana:1.8.13 (sha256:9ec8a968017fa1083d3229f0f5514f8642040ceff9f0cfb887deecef04033fca)"
   }
 }
