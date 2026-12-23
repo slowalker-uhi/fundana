@@ -115,4 +115,5 @@
 - **离线影响**：`style_fix_impact_result.json`：全库 9,273 只中 **183** 只风格变化（6 只无 fund 行孤儿 style 行 + **177** 只当前基金；credit→secondary 104、convertible→primary 22、rate→secondary 14、convertible→secondary 14、short→primary 8、其他 21）；Gen121 入选 714 中 **5** 只变化（008936/015239/018679/018830→secondary，270044→primary）。
 - **评审备注**：4 只边界副作用待确认——013140/021331（法律中短债，benchmark_short→pure）、660016（中短债，benchmark_credit→pure）、005610（长债，benchmark_rate→pure）；其余为预期修复方向（混合二级→secondary 132、混合一级→primary 30、持仓转债→convertible 8）。部署前需确认是否接受或补法律类型短债映射。
 - **测试**：`tests/test_stage640.py::ClassificationBenchmarkFallbackTest` 3 项；定向 `test_stage640 + test_screen + test_stage633 + test_stage627 + test_fuse + test_release_version` = **124 tests OK**。
+- **评审决定（`style_fix_review_decision_20261223.json`）**：接受 4 只边界副作用——013140/021331/660016（中短债→pure）与当前库同法律类型 551 只已按 default_pure 处理一致；005610（长债→pure）避免“40% 国债即 rate”误归；不追加关键词映射。待 22:50 窗口 3/3 后构建部署 1.8.14（style-2026.12.4），不改写 Gen121 publication，保留 style-2026.12.3 历史行。
 - **状态**：未构建/未部署；生产仍 `fundana:1.8.13` + `style-2026.12.3`，Gen121 publication 未改写。

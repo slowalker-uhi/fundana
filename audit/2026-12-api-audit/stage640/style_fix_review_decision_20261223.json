@@ -1,0 +1,37 @@
+{
+  "stage": "6.40",
+  "decided_at": "2026-12-23T09:15:00+08:00",
+  "subject": "style-2026.12.4 分类修复 183 只影响评审与部署决定",
+  "reviewed_evidence": [
+    "audit/2026-12-api-audit/stage640/style_fix_impact_result.json",
+    "audit/2026-12-api-audit/stage640/classification_audit_gen121_result.json",
+    "audit/2026-12-api-audit/stage640/style_fix_impact.py"
+  ],
+  "impact": {
+    "total_changed_rows": 183,
+    "orphan_rows_not_in_fund": 6,
+    "real_current_funds_changed": 177,
+    "gen121_picks_changed": 5,
+    "expected_direction": "混合二级→secondary 132；混合一级→primary 30；持仓转债→convertible 8；其余为基准权重回退修复",
+    "boundary_side_effects": [
+      {"fcode": "013140", "name": "中金金信债券A", "legal_type": "债券型-中短债", "old": "bond_short", "new": "bond_pure", "old_rule": "benchmark_short"},
+      {"fcode": "021331", "name": "中金金信债券C", "legal_type": "债券型-中短债", "old": "bond_short", "new": "bond_pure", "old_rule": "benchmark_short"},
+      {"fcode": "660016", "name": "农银汇理金聚高等级债券", "legal_type": "债券型-中短债", "old": "bond_credit", "new": "bond_pure", "old_rule": "benchmark_credit"},
+      {"fcode": "005610", "name": "中银泰享定期开放债券", "legal_type": "债券型-长债", "old": "bond_rate", "new": "bond_pure", "old_rule": "benchmark_rate"}
+    ]
+  },
+  "review_conclusion": {
+    "013140/021331/660016": "接受。三只法律类型均为债券型-中短债且名称不含短债关键词；当前库中同法律类型 551 只已按 default_pure 处理，新归类与多数一致。若未来统一按法律类型映射中短债→short，需单独评审 551 只并升级分类版本。",
+    "005610": "接受。基准 60% 商业银行债 + 40% 国债及政策性银行债，显式权重无 >=50% 主导类（商业银行债不在信用关键词表，国债仅 40%）；新逻辑返回 None 后按法律类型长债走 default_pure，避免旧的“命中 40% 国债即 rate”误归。",
+    "no_additional_keyword_mapping": true,
+    "no_code_change_after_review": true
+  },
+  "decision": "接受 4 只边界副作用；style-2026.12.4 代码/测试冻结，待 2026-12-23 22:50 自然窗口核验 3/3 后构建部署 1.8.14（不改写 Gen121 publication，保留 style-2026.12.3 历史行；新分类仅在部署后后续 run 生效）。",
+  "not_deployed_yet": true,
+  "gen121_unchanged": true,
+  "followups": [
+    "22:50 窗口后核验 daily/publication 是否 3/3；成功后构建 1.8.14（style-2026.12.4）并跑镜像全量测试、部署、健康检查",
+    "部署后确认 fund_style_history 同时保留 style-2026.12.3 旧行与 style-2026.12.4 新行",
+    "未来统一法律类型中短债映射需单独评审 551 只"
+  ]
+}

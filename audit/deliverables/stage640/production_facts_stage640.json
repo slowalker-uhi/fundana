@@ -1626,7 +1626,8 @@
           "impact": "audit/2026-12-api-audit/stage640/style_fix_impact_result.json",
           "impact_summary": "全库 9,273 只离线模拟：183 只风格变化，其中 6 只为无 fund 行的孤儿 style 行（不在当前基金表），177 只为当前基金；transition：credit→secondary 104、convertible→primary 22、rate→secondary 14、convertible→secondary 14、short→primary 8、其他 21；Gen121 入选 714 中 5 只变化（008936/015239→secondary，018679/018830→secondary，270044→primary）",
           "review_notes": "4 只边界副作用：013140/021331（法律中短债，benchmark_short→pure）、660016（法律中短债，benchmark_credit→pure）、005610（长债，benchmark_rate→pure）；部署前需确认是否接受或补法律类型短债映射；其余变化为预期修复方向（混合二级→secondary 132、混合一级→primary 30、持仓转债→convertible 8）",
-          "deployment_decision": "未部署；先评审 177 只当前基金变化与 4 只边界副作用，再决定是否构建 1.8.14 并让新分类在后续 run 生效",
+          "deployment_decision": "已评审 4 只边界副作用并接受（013140/021331/660016 中短债→pure 与现有 551 只同法律类型处理一致；005610 长债→pure 避免命中 40% 国债误归 rate）；不追加关键词映射；待 2026-12-23 22:50 自然窗口核验 3/3 后构建部署 1.8.14（style-2026.12.4），不改写 Gen121 publication",
+          "review_decision_file": "audit/2026-12-api-audit/stage640/style_fix_review_decision_20261223.json",
           "deployed": false,
           "gen121_rewritten": false,
           "note": "代码与测试已实现但未构建/部署；生产仍 1.8.13 + style-2026.12.3，Gen121 publication 不改写。部署后新分类只在后续 run 生效，旧历史 style 行保留。"
@@ -5391,6 +5392,71 @@
           "note": "6 只无 fund 行的孤儿 style 行（已不在当前基金表）；3 只法律类型中短债由 short/credit 变为 pure（013140/021331/660016）与 1 只长债 005610 rate→pure 属回退修复的边界副作用，部署前需确认是否接受；其余 104+14+14 只混合二级→secondary、22+8 只混合一级→primary、8 只→convertible 均为预期修复方向。"
         },
         "note": "离线影响评估：不改写生产 fund_style/fund_style_history；新版本 style-2026.12.4 仅在后续运行/部署后生效。"
+      },
+      "style_fix_review_decision": {
+        "stage": "6.40",
+        "decided_at": "2026-12-23T09:15:00+08:00",
+        "subject": "style-2026.12.4 分类修复 183 只影响评审与部署决定",
+        "reviewed_evidence": [
+          "audit/2026-12-api-audit/stage640/style_fix_impact_result.json",
+          "audit/2026-12-api-audit/stage640/classification_audit_gen121_result.json",
+          "audit/2026-12-api-audit/stage640/style_fix_impact.py"
+        ],
+        "impact": {
+          "total_changed_rows": 183,
+          "orphan_rows_not_in_fund": 6,
+          "real_current_funds_changed": 177,
+          "gen121_picks_changed": 5,
+          "expected_direction": "混合二级→secondary 132；混合一级→primary 30；持仓转债→convertible 8；其余为基准权重回退修复",
+          "boundary_side_effects": [
+            {
+              "fcode": "013140",
+              "name": "中金金信债券A",
+              "legal_type": "债券型-中短债",
+              "old": "bond_short",
+              "new": "bond_pure",
+              "old_rule": "benchmark_short"
+            },
+            {
+              "fcode": "021331",
+              "name": "中金金信债券C",
+              "legal_type": "债券型-中短债",
+              "old": "bond_short",
+              "new": "bond_pure",
+              "old_rule": "benchmark_short"
+            },
+            {
+              "fcode": "660016",
+              "name": "农银汇理金聚高等级债券",
+              "legal_type": "债券型-中短债",
+              "old": "bond_credit",
+              "new": "bond_pure",
+              "old_rule": "benchmark_credit"
+            },
+            {
+              "fcode": "005610",
+              "name": "中银泰享定期开放债券",
+              "legal_type": "债券型-长债",
+              "old": "bond_rate",
+              "new": "bond_pure",
+              "old_rule": "benchmark_rate"
+            }
+          ]
+        },
+        "review_conclusion": {
+          "013140/021331/660016": "接受。三只法律类型均为债券型-中短债且名称不含短债关键词；当前库中同法律类型 551 只已按 default_pure 处理，新归类与多数一致。若未来统一按法律类型映射中短债→short，需单独评审 551 只并升级分类版本。",
+          "005610": "接受。基准 60% 商业银行债 + 40% 国债及政策性银行债，显式权重无 >=50% 主导类（商业银行债不在信用关键词表，国债仅 40%）；新逻辑返回 None 后按法律类型长债走 default_pure，避免旧的“命中 40% 国债即 rate”误归。",
+          "no_additional_keyword_mapping": true,
+          "no_code_change_after_review": true
+        },
+        "decision": "接受 4 只边界副作用；style-2026.12.4 代码/测试冻结，待 2026-12-23 22:50 自然窗口核验 3/3 后构建部署 1.8.14（不改写 Gen121 publication，保留 style-2026.12.3 历史行；新分类仅在部署后后续 run 生效）。",
+        "not_deployed_yet": true,
+        "gen121_unchanged": true,
+        "followups": [
+          "22:50 窗口后核验 daily/publication 是否 3/3；成功后构建 1.8.14（style-2026.12.4）并跑镜像全量测试、部署、健康检查",
+          "部署后确认 fund_style_history 同时保留 style-2026.12.3 旧行与 style-2026.12.4 新行",
+          "未来统一法律类型中短债映射需单独评审 551 只"
+        ]
       },
       "files": [
         "natural_2250_verify.py",

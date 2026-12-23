@@ -307,7 +307,8 @@
       "impact": "audit/2026-12-api-audit/stage640/style_fix_impact_result.json",
       "impact_summary": "全库 9,273 只离线模拟：183 只风格变化，其中 6 只为无 fund 行的孤儿 style 行（不在当前基金表），177 只为当前基金；transition：credit→secondary 104、convertible→primary 22、rate→secondary 14、convertible→secondary 14、short→primary 8、其他 21；Gen121 入选 714 中 5 只变化（008936/015239→secondary，018679/018830→secondary，270044→primary）",
       "review_notes": "4 只边界副作用：013140/021331（法律中短债，benchmark_short→pure）、660016（法律中短债，benchmark_credit→pure）、005610（长债，benchmark_rate→pure）；部署前需确认是否接受或补法律类型短债映射；其余变化为预期修复方向（混合二级→secondary 132、混合一级→primary 30、持仓转债→convertible 8）",
-      "deployment_decision": "未部署；先评审 177 只当前基金变化与 4 只边界副作用，再决定是否构建 1.8.14 并让新分类在后续 run 生效",
+      "deployment_decision": "已评审 4 只边界副作用并接受（013140/021331/660016 中短债→pure 与现有 551 只同法律类型处理一致；005610 长债→pure 避免命中 40% 国债误归 rate）；不追加关键词映射；待 2026-12-23 22:50 自然窗口核验 3/3 后构建部署 1.8.14（style-2026.12.4），不改写 Gen121 publication",
+      "review_decision_file": "audit/2026-12-api-audit/stage640/style_fix_review_decision_20261223.json",
       "deployed": false,
       "gen121_rewritten": false,
       "note": "代码与测试已实现但未构建/部署；生产仍 1.8.13 + style-2026.12.3，Gen121 publication 不改写。部署后新分类只在后续 run 生效，旧历史 style 行保留。"
